@@ -253,6 +253,41 @@ machine (no working spreadsheet, no SMTP account) and stay `NOT_TESTED`.
 
 Exit marker: `REPORT_RELEASE_OK` (not printed; items 1-2 are `NOT_TESTED`).
 
+## Phase 5 — Production hand-over (demo data)
+
+Goal: a fresh production seed, and a dev database that is about to be used
+for real business, must not read fixture rows as sales.
+
+1. Seeder tiers. `DatabaseSeeder` now separates the reference data every
+   environment needs (settings, roles/admin, attributes, notification
+   templates, delivery rates, districts, templates, CMS pages, brand, report
+   permissions) from the fixture seeders (catalogue, orders, report fixtures,
+   demo traffic, storefront decoration, demo campaigns), which only run when
+   `APP_ENV` is local/development/testing. ✅ 2026-11-29.
+2. `php artisan demo:purge` is the supported removal path: dry-run by default,
+   `--force` writes, one transaction, and every order whose invoice does not
+   start `AD-ORD-` is kept. It deletes the full child tree, decrements
+   `coupons.used_count`, deletes ledger rows whose order/return is gone, and
+   rebuilds `variant_stocks` from the ledger that remains (RESERVE/RELEASE are
+   holds, not stock). ✅
+3. Tests. `PurgeDemoDataTest` (3 passed, 17 assertions: delete/keep/stock,
+   dry-run, orphan cleanup). `AdminReportAnalyticsTest` and
+   `AdminReportCouponRevenueTest` now write their own payment/courier/return/
+   coupon rows; the seed-baseline assertion in `AdminReportOverviewTest` was
+   removed because a production database has no fixture. ✅
+4. Live evidence. Backed up to `/tmp/z_evo-backup-2026-11-29.sql`; the dry run
+   reported 30 orders / 193 dependent rows / 3 orphan ledger rows; `--force`
+   left 3 real orders and 1 real customer. `/admin/order-report` prints
+   `orders=2 discount=0.00 shipping=140.00 total=6,110.00`, exactly the SQL
+   over the remaining delivered orders. ✅
+5. Verifier. `php verify/demo_purge_check.php` prints
+   `DEMO_PURGE_OK orders=3 customers=1 variants=90 orphans=0 ledger=clean`
+   after checking the invoice prefix, the customer name, every child order
+   reference, the stock-vs-ledger balance and the APP_ENV gate in
+   `DatabaseSeeder`. ✅
+
+Exit marker: `DEMO_PURGE_OK` (printed).
+
 ## Rules for every phase
 
 - Dictionary first: formula, grain, source, date basis, then code.

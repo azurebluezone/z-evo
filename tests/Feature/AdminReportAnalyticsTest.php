@@ -3,16 +3,18 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
  * The four analytics reports.
  *
- * Read-only on purpose: the suite runs against the development database, so
- * nothing here creates, resets or deletes a row. Each test recomputes the
- * aggregate straight from the database and then asserts that the rendered page
- * contains that exact number, which is what proves the page is not hard-coded.
+ * Each test writes its own row inside a rolled-back transaction instead of
+ * relying on the dev fixture: a production database legitimately has no paid
+ * payment, courier shipment, return or coupon usage, and the report must still
+ * be provable. The test recomputes the aggregate straight from the database
+ * and asserts the rendered page carries that exact number.
  *
  * The permission tests are part of the contract, not decoration:
  *   - Support holds no report permission and must be refused;
@@ -21,6 +23,8 @@ use Tests\TestCase;
  */
 class AdminReportAnalyticsTest extends TestCase
 {
+    use DatabaseTransactions;
+
     private function userWithRole(string $role): User
     {
         $user = User::query()
@@ -34,10 +38,12 @@ class AdminReportAnalyticsTest extends TestCase
 
     public function test_payment_report_shows_database_totals(): void
     {
+        $this->paidPayment(1234);
+
         $paid = (float) DB::table('payments')->where('payment_status', 'paid')->sum('amount');
         $pending = (float) DB::table('payments')->where('payment_status', 'pending')->sum('amount');
 
-        $this->assertGreaterThan(0, $paid, 'The baseline has no paid payment, so the report cannot be proven.');
+        $this->assertGreaterThan(0, $paid, 'The fixture paid payment was not written.');
 
         $response = $this->actingAs($this->userWithRole('Admin'))->get(route('admin.reports.payments'));
 
@@ -51,9 +57,12 @@ class AdminReportAnalyticsTest extends TestCase
 
     public function test_courier_report_shows_database_totals(): void
     {
+        $this->deliveredShipment('pathao', 500);
+        $this->deliveredShipment('steadfast', 300);
+
         $shipments = DB::table('courier_shipments')->count();
         $cost = (float) DB::table('courier_shipments')->sum('shipping_cost');
-        $delivered = DB::table('courier_shipments')->whereRaw("LOWER(current_status) = 'delivered'")->count();
+        $delivered = DB::table('courier_shipments')->where('status_normalized', 'delivered')->count();
 
         $this->assertGreaterThan(0, $shipments, 'The baseline has no courier shipment.');
         $this->assertGreaterThan(0, $cost, 'The baseline has no courier cost.');
@@ -73,6 +82,8 @@ class AdminReportAnalyticsTest extends TestCase
 
     public function test_returns_report_shows_database_totals(): void
     {
+        $this->pendingReturn(300);
+
         $required = (float) DB::table('order_returns')->where('refund_required', 1)->sum('refund_amount');
         $refunded = (float) DB::table('order_returns')->where('refunded', 1)->sum('refund_amount');
         $pending = max(0.0, $required - $refunded);
@@ -92,6 +103,8 @@ class AdminReportAnalyticsTest extends TestCase
 
     public function test_coupon_report_shows_database_totals(): void
     {
+        $this->couponUsage(75);
+
         $usages = DB::table('coupon_usages')->count();
         $discount = (float) DB::table('coupon_usages')->sum('discount_amount');
         $revenue = (float) DB::table('coupon_usages as u')
@@ -135,5 +148,67 @@ class AdminReportAnalyticsTest extends TestCase
         $this->actingAs($manager)->get(route('admin.reports.returns'))->assertOk();
         $this->actingAs($manager)->get(route('admin.reports.coupons'))->assertOk();
         $this->actingAs($manager)->get(route('admin.reports.payments'))->assertForbidden();
+    }
+
+    private function paidPayment(int $amount): void
+    {
+        DB::table('payments')->insert([
+            'order_id' => $this->orderId(),
+            'customer_id' => $this->customerId(),
+            'amount' => $amount,
+            'payment_status' => 'paid',
+            'payment_method' => 'bkash',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    private function deliveredShipment(string $provider = 'pathao', int $cost = 500): void
+    {
+        DB::table('courier_shipments')->insert([
+            'order_id' => $this->orderId(),
+            'provider' => $provider,
+            'consignment_id' => 'TEST-' . random_int(1000, 9999),
+            'current_status' => 'delivered',
+            'status_normalized' => 'delivered',
+            'shipping_cost' => $cost,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    private function pendingReturn(int $amount): void
+    {
+        DB::table('order_returns')->insert([
+            'order_id' => $this->orderId(),
+            'refund_required' => 1,
+            'refunded' => 0,
+            'refund_amount' => $amount,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    private function couponUsage(int $discount): void
+    {
+        DB::table('coupon_usages')->insert([
+            'coupon_id' => (int) DB::table('coupons')->value('id'),
+            'order_id' => $this->orderId(),
+            'coupon_code' => 'TEST-' . random_int(100, 999),
+            'source' => 'checkout',
+            'discount_amount' => $discount,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    private function orderId(): int
+    {
+        return (int) DB::table('orders')->value('id');
+    }
+
+    private function customerId(): int
+    {
+        return (int) DB::table('customers')->value('id');
     }
 }

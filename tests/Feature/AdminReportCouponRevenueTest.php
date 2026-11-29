@@ -47,12 +47,35 @@ class AdminReportCouponRevenueTest extends TestCase
 
     public function test_coupon_revenue_counts_an_order_once_when_the_same_coupon_is_used_twice(): void
     {
-        $usage = DB::table('coupon_usages')
-            ->whereNotNull('order_id')
-            ->orderBy('id')
-            ->first();
+        $orderId = (int) DB::table('orders')->insertGetId([
+            'invoice_id' => 'COUPON-TEST-' . random_int(100000, 999999),
+            'customer_id' => (int) DB::table('customers')->value('id'),
+            'amount' => 4321,
+            'discount' => 10,
+            'shipping_charge' => 0,
+            'order_status' => 'pending',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
 
-        $this->assertNotNull($usage, 'The baseline has no linked coupon usage.');
+        $usage = (object) [
+            'coupon_id' => (int) DB::table('coupons')->value('id'),
+            'order_id' => $orderId,
+            'coupon_code' => 'DUP-TEST-' . random_int(1000, 9999),
+            'source' => 'checkout',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ];
+
+        DB::table('coupon_usages')->insert([
+            'coupon_id' => $usage->coupon_id,
+            'order_id' => $usage->order_id,
+            'coupon_code' => $usage->coupon_code,
+            'source' => $usage->source,
+            'discount_amount' => 10.00,
+            'created_at' => $usage->created_at,
+            'updated_at' => $usage->updated_at,
+        ]);
 
         DB::table('coupon_usages')->insert([
             'coupon_id' => $usage->coupon_id,

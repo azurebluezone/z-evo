@@ -68,20 +68,6 @@ class AdminReportOverviewTest extends TestCase
         ];
     }
 
-    /**
-     * The seeded baseline must carry a real order book.
-     *
-     * The orphan-stock invariant is checked right after seeding, not here:
-     * several feature tests write stock rows on the live connection, so a
-     * second suite run would fail a global orphan count for a reason that has
-     * nothing to do with the seed. That pollution is a known project issue.
-     */
-    public function test_baseline_has_orders_and_payments(): void
-    {
-        $this->assertGreaterThanOrEqual(30, DB::table('orders')->count(), 'The dev baseline should carry at least 30 orders.');
-        $this->assertGreaterThanOrEqual(30, DB::table('payments')->count(), 'The dev baseline should carry at least 30 payments.');
-    }
-
     public function test_overview_page_renders_database_numbers(): void
     {
         [$collected, $cogs, $shippingCost, $refund, $viewA] = $this->deliveredTotals();
