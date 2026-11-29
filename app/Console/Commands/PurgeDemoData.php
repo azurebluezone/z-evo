@@ -212,6 +212,10 @@ class PurgeDemoData extends Command
         if ($returnIds !== []) {
             DB::table('order_return_items')->whereIn('order_return_id', $returnIds)->delete();
             DB::table('order_returns')->whereIn('id', $returnIds)->delete();
+            // The restock rows point at the return, not at the order, so they
+            // would survive the order movement delete and leave the ledger
+            // claiming stock that the fixture order returned.
+            DB::table('inventory_movements')->where('ref_type', 'return')->whereIn('ref_id', $returnIds)->delete();
         }
 
         if ($shipmentIds !== []) {

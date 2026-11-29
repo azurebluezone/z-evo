@@ -73,6 +73,64 @@ class PurgeDemoDataTest extends TestCase
         $this->assertSame($this->availableBefore, (int) $stock->available, 'available stock was not restored');
     }
 
+    public function test_return_restock_rows_are_removed_with_their_return(): void
+    {
+        [$orderId] = $this->demoOrder('AD-PURGE-TEST-3', 'Adora Dev Customer Return');
+        $detailId = (int) DB::table('order_details')->where('order_id', $orderId)->value('id');
+
+        $returnId = (int) DB::table('order_returns')->insertGetId([
+            'order_id' => $orderId,
+            'status' => 'approved',
+            'return_mode' => 'refund',
+            'restock_condition' => 'sellable',
+            'restocked' => 1,
+            'refund_required' => 1,
+            'refunded' => 0,
+            'refund_amount' => 100,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        DB::table('order_return_items')->insert([
+            'order_return_id' => $returnId,
+            'order_detail_id' => $detailId,
+            'variant_id' => $this->variantId,
+            'qty' => 1,
+            'refund_amount' => 100,
+            'restock_bucket' => 'sellable',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        DB::table('variant_stocks')->where('variant_id', $this->variantId)->update([
+            'on_hand' => DB::raw('on_hand + 1'),
+            'available' => DB::raw('available + 1'),
+        ]);
+
+        $restockId = (int) DB::table('inventory_movements')->insertGetId([
+            'variant_id' => $this->variantId,
+            'type' => 'RETURN',
+            'bucket' => 'sellable',
+            'qty_delta' => 1,
+            'ref_type' => 'return',
+            'ref_id' => $returnId,
+            'note' => 'Return restock fixture',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->artisan('demo:purge', ['--force' => true, '--prefix' => 'AD-PURGE-TEST-'])
+            ->assertExitCode(0);
+
+        $this->assertSame(0, DB::table('order_returns')->where('id', $returnId)->count(), 'return survived');
+        $this->assertSame(0, DB::table('order_return_items')->where('order_return_id', $returnId)->count(), 'return item survived');
+        $this->assertSame(0, DB::table('inventory_movements')->where('id', $restockId)->count(), 'restock movement survived');
+
+        $stock = DB::table('variant_stocks')->where('variant_id', $this->variantId)->first();
+        $this->assertSame($this->onHandBefore, (int) $stock->on_hand, 'stock kept the fixture return');
+        $this->assertSame($this->availableBefore, (int) $stock->available);
+    }
+
     public function test_without_force_nothing_is_deleted(): void
     {
         [$orderId] = $this->demoOrder('AD-PURGE-TEST-2', 'Adora Dev Customer Dry Run');

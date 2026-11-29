@@ -282,11 +282,12 @@ for real business, must not read fixture rows as sales.
 2. `php artisan demo:purge` is the supported removal path: dry-run by default,
    `--force` writes, one transaction, and every order whose invoice does not
    start `AD-ORD-` is kept. It deletes the full child tree, decrements
-   `coupons.used_count`, deletes ledger rows whose order/return is gone, and
+   `coupons.used_count`, deletes the return restock rows with their return, deletes
+   ledger rows whose order/return is gone, and
    rebuilds `variant_stocks` from the ledger that remains (RESERVE/RELEASE are
    holds, not stock). ✅
-3. Tests. `PurgeDemoDataTest` (3 passed, 17 assertions: delete/keep/stock,
-   dry-run, orphan cleanup). `AdminReportAnalyticsTest` and
+3. Tests. `PurgeDemoDataTest` (4 passed, 23 assertions: delete/keep/stock,
+   return restock rows, dry-run, orphan cleanup). `AdminReportAnalyticsTest` and
    `AdminReportCouponRevenueTest` now write their own payment/courier/return/
    coupon rows; the seed-baseline assertion in `AdminReportOverviewTest` was
    removed because a production database has no fixture. ✅

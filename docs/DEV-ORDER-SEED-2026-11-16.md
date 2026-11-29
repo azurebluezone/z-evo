@@ -154,7 +154,7 @@ php artisan demo:purge            # শুধু পরিকল্পনা, �
 php artisan demo:purge --force    # এক transaction-এ মোছে
 ```
 
-কী মোছে: `AD-ORD-*` invoice-এর অর্ডার এবং তার order_details, payments, shippings, order_returns/items, courier_shipments/events, coupon_usages, inventory_reservations, inventory_movements, order_attributions; `Adora Dev Customer *` কাস্টমার — তবে যার অন্য (আসল) অর্ডার আছে সে থাকে। coupon_usages মুছলে `coupons.used_count` কমে। স্টক লেজার থেকে পুনর্নির্মিত হয়: RESERVE/RELEASE বাদে বাকি movement-এর যোগফল = `on_hand`, damaged bucket = `damaged`, `available = on_hand − damaged`। যে movement-এর order/return আর নেই সেগুলোও একই transaction-এ পরিষ্কার হয়, তাই আধা-মোছা ডেটাবেসেও দ্বিতীয়বার চালানো নিরাপদ।
+কী মোছে: `AD-ORD-*` invoice-এর অর্ডার এবং তার order_details, payments, shippings, order_returns/items, courier_shipments/events, coupon_usages, inventory_reservations, inventory_movements (অর্ডারের SALE/RESERVE এবং রিটার্নের restock row — দুটোই), order_attributions; `Adora Dev Customer *` কাস্টমার — তবে যার অন্য (আসল) অর্ডার আছে সে থাকে। coupon_usages মুছলে `coupons.used_count` কমে। স্টক লেজার থেকে পুনর্নির্মিত হয়: RESERVE/RELEASE বাদে বাকি movement-এর যোগফল = `on_hand`, damaged bucket = `damaged`, `available = on_hand − damaged`। যে movement-এর order/return আর নেই সেগুলোও একই transaction-এ পরিষ্কার হয়, তাই আধা-মোছা ডেটাবেসেও দ্বিতীয়বার চালানো নিরাপদ।
 
 ২০২৬-১১-২৯-এ চালানো (backup: `/tmp/z_evo-backup-2026-11-29.sql`):
 
@@ -164,4 +164,3 @@ DEMO_PURGE_OK orders=3 customers=1 variants=90 orphans=0 ledger=clean
 ```
 
 বাকি ৩টি আসল অর্ডার (21078, 73458, 69874) অক্ষত; Sales Report-এ ২টি delivered অর্ডার, ৬,১১০৳ — SQL-এর সাথে হুবহু মিল। বিস্তারিত: `docs/report-metrics.md` §5 #17, changelog `gc-mx03ab14`।
-
