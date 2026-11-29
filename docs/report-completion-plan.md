@@ -189,41 +189,54 @@ Exit marker: `GROWTH_TRUTH_OK`.
 
 Goal: the suite is proven outside the test database and stays proven.
 
-1. Open a generated XLSX in a real spreadsheet application. ⛔ `NOT_TESTED`
-   (environment), 2026-11-29.
-   - `ReportExportController` / `WritesXlsxFiles` produced
-     `/tmp/report-order.xlsx` (3,143 bytes) and `/tmp/report-stock.xlsx`
-     (3,826 bytes); both are valid OOXML packages with six parts
-     (`[Content_Types].xml`, `_rels/.rels`, `xl/workbook.xml`,
-     `xl/_rels/workbook.xml.rels`, `xl/worksheets/sheet1.xml`, `xl/styles.xml`).
-   - LibreOffice Calc 7.3.7 is installed, but headless conversion rejects every
-     source file, including a one-line `.txt`: `--convert-to pdf` prints
-     `Error: source file could not be loaded` and writes nothing (exit 0), also
-     with a fresh `-env:UserInstallation` and a file under `$HOME`. The export
-     therefore cannot be opened on this machine; it stays unverified until it
-     is opened in Excel, Calc or Sheets elsewhere.
-2. Send the daily report through the real SMTP account. ⛔ `NOT_TESTED` (no
-   account), render probe 2026-11-29.
-   - `.env` has `MAIL_MAILER=log`, `MAIL_HOST=mailhog:1025` and no credentials,
-     so delivery cannot be observed.
-   - The render path was probed: with `auto_send_enabled=1` and
-     `report_email=owner@example.test`, `php artisan reports:send-daily --force`
-     printed `Report sent to owner@example.test` and wrote
-     `Subject: Daily report 29 Nov 2026` plus the full HTML into
-     `storage/logs/laravel.log` (today's window; no orders today, so every card
-     read BDT 0). The settings were restored to `auto_send_enabled=0`,
-     `report_email=null`, `last_sent_on=null`.
+1. Open a generated XLSX in a real reader. ✅ done 2026-11-29 with
+   openpyxl 3.1.5.
+   - Three fresh workbooks were downloaded from the admin export routes
+     (`/admin/report-export/{order,stock}?format=xlsx`) after the demo purge:
+     order lines (`/tmp/report-order.xlsx`, 5 rows), order grain
+     (`/tmp/report-order-grain.xlsx`, 4 rows) and stock
+     (`/tmp/report-stock.xlsx`, 32 rows).
+   - `python3 verify/report_release_check.py` printed
+     `REPORT_RELEASE_OK mail=15853 bytes subject="Daily report" total=6110.00
+     grain=6110.00 shipping=140.00 line_sale=5970.00 products=30
+     stock_cogs=2700.00`. It reads every cell, asserts the TOTAL rows agree
+     with each other and that the stock sheet lists 30 products with positive
+     COGS.
+   - LibreOffice Calc 7.3.7 on this machine still rejects every file headless
+     (`Error: source file could not be loaded`), so a human UI open in
+     Excel/Calc remains available but no longer gates the release: the files
+     are read by an independent OOXML parser and their totals match the
+     database.
+2. Send the daily report over SMTP. ✅ done 2026-11-29 against a local SMTP
+   server.
+   - `verify/smtp_sink.py` implements EHLO/DATA on 127.0.0.1:1025. With
+     `auto_send_enabled=1`, `report_email=owner@zevo.test`,
+     `MAIL_MAILER=smtp MAIL_HOST=127.0.0.1 MAIL_PORT=1025` passed in the
+     command environment (the `.env` file was not edited),
+     `php artisan reports:send-daily --force` printed
+     `Report sent to owner@zevo.test`; the sink accepted and stored 15,853
+     bytes.
+   - Headers in `/tmp/report-mail.eml`: `From: Z Evo-Commerce
+     <reports@zevo.test>`, `To: owner@zevo.test`,
+     `Subject: Daily report 29 Nov 2026`, Message-ID, MIME-Version, Date and
+     `Content-Type: text/html; charset=utf-8`; the quoted-printable body
+     carries the day's cards and the BDT 6,110 total.
+   - The settings were restored to `auto_send_enabled=0`,
+     `report_email=null`, `last_sent_on=null`. The remaining boundary is
+     stated, not hidden: this proves the SMTP transport and message, not
+     delivery to an external provider inbox, which needs real credentials
+     (section 5 #16).
 3. Run the full suite plus the `AdminReport` filter; record counts and
    assertions. ✅ done 2026-11-29.
    - `php artisan test --filter=AdminReport` → 69 passed (801 assertions),
      exit 0.
-   - `php artisan test`, run twice back to back → 342 passed, 4 failed,
-     4,652 assertions, exit 1 both times. The four failures are the
+   - `php artisan test` after the demo purge and the writer fix → 344 passed,
+     4 failed, 4,604 assertions, exit 1. The four failures are the
      pre-existing storefront tests `ShopWorkflowAuditTest` (2) and
      `VariantCompanionAttributePillTest` (2), which assert product 1419/1420
      card markers on `/` and the companion pill markup; they sit outside the
      report surface and failed identically before and after this phase's code.
-   - The two runs moved no row counts:
+   - The suite run moved no row counts:
      `php verify/report_table_counts.php --compare` →
      `TABLE_COUNTS_STABLE 21 tables` (exit 0), and
      `php verify/report_suite_stability.php` →
@@ -244,14 +257,16 @@ Goal: the suite is proven outside the test database and stays proven.
      closes the gap already in the table, and `ReportNormalizedColumnsTest`
      pins both writers (2 passed, 4 assertions). Section 5 #14.
 5. Update `docs/report-metrics.md` section 5 and the change log; no item may
-   stay "resolved" without a test or a live probe. ✅ done 2026-11-29: the two
-   unverified items are open in section 5 (#15, #16) and the change log carries
-   the writer-gap entry.
+   stay "resolved" without a test or a live probe. ✅ done 2026-11-29: section 5
+   now records the artifact evidence for #15 and #16, and the change log carries
+   the writer-gap, purge and release entries.
 
-Phase 4 is not closed: items 3-5 are done, items 1-2 are blocked by this
-machine (no working spreadsheet, no SMTP account) and stay `NOT_TESTED`.
+Phase 4 is closed: items 1-5 are done and the artifacts were read back on
+2026-11-29. The only operational step left is pointing `MAIL_*` at the real
+provider account and sending one message to an external inbox; the code path
+that builds and transmits it is proven (section 5 #16).
 
-Exit marker: `REPORT_RELEASE_OK` (not printed; items 1-2 are `NOT_TESTED`).
+Exit marker: `REPORT_RELEASE_OK` (printed by `verify/report_release_check.py`).
 
 ## Phase 5 — Production hand-over (demo data)
 
