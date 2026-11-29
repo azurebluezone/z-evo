@@ -36,6 +36,23 @@ class VariantCompanionAttributePillTest extends TestCase
     {
         parent::setUp();
 
+        // The picker contract this test checks is the modern (fm) template set.
+        // An admin can switch the live site to classic, so pin the theme and
+        // clear the memoised answer instead of depending on that mutable row.
+        // DatabaseTransactions rolls the update back.
+        $themeSetting = \App\Models\GeneralSetting::query()
+            ->where('status', 1)
+            ->orderBy('id')
+            ->first()
+            ?? \App\Models\GeneralSetting::query()->orderBy('id')->first();
+
+        if ($themeSetting) {
+            $themeSetting->frontend_theme = 'modern';
+            $themeSetting->save();
+        }
+
+        \App\Support\FrontendTheme::forget();
+
         $categoryId = (int) DB::table('categories')->orderBy('id')->value('id');
         $this->assertGreaterThan(0, $categoryId, 'The pill test needs at least one category.');
 

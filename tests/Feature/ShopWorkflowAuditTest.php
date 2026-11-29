@@ -48,6 +48,23 @@ class ShopWorkflowAuditTest extends TestCase
 
         $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
 
+        // The storefront contract this audit checks is the modern (fm) template
+        // set. An admin can switch the live site to classic, so pin the theme
+        // for this test and clear the memoised answer instead of depending on
+        // that mutable row. DatabaseTransactions rolls the update back.
+        $themeSetting = \App\Models\GeneralSetting::query()
+            ->where('status', 1)
+            ->orderBy('id')
+            ->first()
+            ?? \App\Models\GeneralSetting::query()->orderBy('id')->first();
+
+        if ($themeSetting) {
+            $themeSetting->frontend_theme = 'modern';
+            $themeSetting->save();
+        }
+
+        \App\Support\FrontendTheme::forget();
+
         try {
             \Cart::instance('shopping')->destroy();
         } catch (\Throwable $e) {
