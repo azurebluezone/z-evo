@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Admin\Concerns\BuildsGeoBreakdown;
 use App\Http\Controllers\Controller;
 use App\Models\ReportView;
+use App\Services\Admin\ReportPeriodComparer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -37,7 +38,53 @@ class ReportAnalyticsController extends Controller
     public function paymentMethods(Request $request)
     {
         $range = $this->range($request);
+        $data = $this->paymentData($range);
+        $metrics = $data['metrics'];
+        $rows = $data['rows'];
 
+        $charts = [];
+        $labels = [];
+        $series = [];
+        foreach ($rows as $row) {
+            if ($row['paid_amount'] > 0) {
+                $labels[] = $row['method'];
+                $series[] = $row['paid_amount'];
+            }
+        }
+        if (count($labels) > 0) {
+            $charts[] = [
+                'el' => '#paymentMethodChart',
+                'type' => 'donut',
+                'labels' => $labels,
+                'series' => $series,
+                'height' => 300,
+            ];
+        }
+
+        return view('backEnd.reports.analytics.payment', [
+            'metrics' => $metrics,
+            'comparison' => $this->comparison($range, $metrics, fn (Carbon $from, Carbon $to) => $this->paymentData([$from, $to])['metrics']),
+            'rows' => $rows,
+            'charts' => $charts,
+            'savedViews' => ReportView::forPage('payments', auth()->id()),
+            'filters' => $this->filters($request),
+            'settlementTargets' => DB::table('payments')
+                ->where('payment_status', 'paid')
+                ->orderByDesc('id')
+                ->limit(50)
+                ->get(['id', 'order_id', 'amount', 'payment_method', 'settlement_status']),
+        ]);
+    }
+
+    /**
+     * Payment cards and per-method table for one range. Both the page and the
+     * previous-period block call this method, so the comparison uses exactly
+     * the same status mapping and the same settlement arithmetic.
+     *
+     * @return array{metrics: array<string, float|int>, rows: array<int, array<string, mixed>>}
+     */
+    private function paymentData(?array $range): array
+    {
         $base = DB::table('payments');
         if ($range !== null) {
             $base->whereBetween('created_at', $range);
@@ -111,42 +158,11 @@ class ReportAnalyticsController extends Controller
             ])
             ->all();
 
-        // Collected - gateway fee - settled, per method and for the range.
         $metrics['fee'] = round((float) array_sum(array_column($rows, 'fee')), 2);
         $metrics['settled'] = round((float) array_sum(array_column($rows, 'settled')), 2);
         $metrics['settlement_gap'] = round((float) array_sum(array_column($rows, 'gap')), 2);
 
-        $charts = [];
-        $labels = [];
-        $series = [];
-        foreach ($rows as $row) {
-            if ($row['paid_amount'] > 0) {
-                $labels[] = $row['method'];
-                $series[] = $row['paid_amount'];
-            }
-        }
-        if (count($labels) > 0) {
-            $charts[] = [
-                'el' => '#paymentMethodChart',
-                'type' => 'donut',
-                'labels' => $labels,
-                'series' => $series,
-                'height' => 300,
-            ];
-        }
-
-        return view('backEnd.reports.analytics.payment', [
-            'metrics' => $metrics,
-            'rows' => $rows,
-            'charts' => $charts,
-            'savedViews' => ReportView::forPage('payments', auth()->id()),
-            'filters' => $this->filters($request),
-            'settlementTargets' => DB::table('payments')
-                ->where('payment_status', 'paid')
-                ->orderByDesc('id')
-                ->limit(50)
-                ->get(['id', 'order_id', 'amount', 'payment_method', 'settlement_status']),
-        ]);
+        return ['metrics' => $metrics, 'rows' => $rows];
     }
 
     /**
@@ -216,81 +232,10 @@ class ReportAnalyticsController extends Controller
     public function courierPerformance(Request $request)
     {
         $range = $this->range($request);
-
-        $base = DB::table('courier_shipments');
-        if ($range !== null) {
-            $base->whereBetween('created_at', $range);
-        }
-
-        $shipments = (clone $base)->count();
-        $cost = (float) (clone $base)->sum('shipping_cost');
-
-        $rows = (clone $base)
-            ->select(
-                'provider',
-                DB::raw('COUNT(*) as shipments'),
-                DB::raw("SUM(CASE WHEN status_normalized = 'delivered' THEN 1 ELSE 0 END) as delivered"),
-                DB::raw("SUM(CASE WHEN status_normalized IN ('returned','cancelled') THEN 1 ELSE 0 END) as returned"),
-                DB::raw("SUM(CASE WHEN status_normalized = 'in_transit' THEN 1 ELSE 0 END) as in_transit"),
-                DB::raw('SUM(shipping_cost) as cost'),
-                DB::raw('SUM(cod_amount - remitted_amount) as cod_outstanding'),
-                DB::raw('SUM(cod_amount) as cod_expected'),
-                DB::raw('SUM(remitted_amount) as remitted'),
-                DB::raw('SUM(return_charge) as return_charge'),
-                DB::raw('SUM(cod_amount - remitted_amount - return_charge) as shortfall'),
-                DB::raw("SUM(CASE WHEN settlement_status IS NULL OR settlement_status NOT IN ('pending','remitted','settled') THEN 1 ELSE 0 END) as settlement_unknown"),
-                DB::raw('MAX(last_synced_at) as last_synced_at')
-            )
-            ->groupBy('provider')
-            ->orderByDesc('shipments')
-            ->get()
-            ->map(function ($row) {
-                $shipments = (int) $row->shipments;
-                $delivered = (int) $row->delivered;
-                $returned = (int) $row->returned;
-                $inTransit = (int) $row->in_transit;
-
-                return [
-                    'provider' => (string) $row->provider,
-                    'shipments' => $shipments,
-                    'delivered' => $delivered,
-                    'returned' => $returned,
-                    'in_transit' => $inTransit,
-                    'cost' => (float) $row->cost,
-                    'cod_outstanding' => round((float) $row->cod_outstanding, 2),
-                    'cod_expected' => round((float) $row->cod_expected, 2),
-                    'remitted' => round((float) $row->remitted, 2),
-                    'return_charge' => round((float) $row->return_charge, 2),
-                    'shortfall' => round((float) $row->shortfall, 2),
-                    'settlement_unknown' => (int) $row->settlement_unknown,
-                    'avg_cost' => $shipments > 0 ? round((float) $row->cost / $shipments, 2) : 0.0,
-                    'delivery_rate' => $shipments > 0 ? round($delivered / $shipments * 100, 1) : 0.0,
-                    'last_synced_at' => $row->last_synced_at,
-                ];
-            })
-            ->all();
-
-        $delivered = array_sum(array_column($rows, 'delivered'));
-        $returned = array_sum(array_column($rows, 'returned'));
-        $inTransit = array_sum(array_column($rows, 'in_transit'));
-        $codOutstanding = round((float) array_sum(array_column($rows, 'cod_outstanding')), 2);
-        $settlementUnknown = (int) array_sum(array_column($rows, 'settlement_unknown'));
-
-        $metrics = [
-            'shipments' => $shipments,
-            'delivered' => $delivered,
-            'in_transit' => $inTransit,
-            'returned' => $returned,
-            'cost' => $cost,
-            'cod_outstanding' => $codOutstanding,
-            'cod_expected' => round((float) array_sum(array_column($rows, 'cod_expected')), 2),
-            'remitted' => round((float) array_sum(array_column($rows, 'remitted')), 2),
-            'return_charge' => round((float) array_sum(array_column($rows, 'return_charge')), 2),
-            'courier_shortfall' => round((float) array_sum(array_column($rows, 'shortfall')), 2),
-            'settlement_unknown' => $settlementUnknown,
-            'avg_cost' => $shipments > 0 ? round($cost / $shipments, 2) : 0.0,
-            'delivery_rate' => $shipments > 0 ? round($delivered / $shipments * 100, 1) : 0.0,
-        ];
+        $data = $this->courierData($range);
+        $rows = $data['rows'];
+        $metrics = $data['metrics'];
+        $shipments = $metrics['shipments'];
 
         $events = DB::table('courier_events')
             ->orderByDesc('created_at')
@@ -328,6 +273,7 @@ class ReportAnalyticsController extends Controller
 
         return view('backEnd.reports.analytics.courier', [
             'metrics' => $metrics,
+            'comparison' => $this->comparison($range, $metrics, fn (Carbon $from, Carbon $to) => $this->courierData([$from, $to])['metrics']),
             'rows' => $rows,
             'events' => $events,
             'charts' => $charts,
@@ -342,6 +288,86 @@ class ReportAnalyticsController extends Controller
         ]);
     }
 
+    /**
+     * Courier cards and provider rows for one range. The previous window
+     * calls the same method, so the comparison cannot use a different
+     * status bucket or a different COD definition.
+     *
+     * @return array{metrics: array<string, float|int>, rows: array<int, array<string, mixed>>}
+     */
+    private function courierData(?array $range): array
+    {
+        $base = DB::table('courier_shipments');
+        if ($range !== null) {
+            $base->whereBetween('created_at', $range);
+        }
+
+        $shipments = (clone $base)->count();
+        $cost = (float) (clone $base)->sum('shipping_cost');
+
+        $rows = (clone $base)
+            ->select(
+                'provider',
+                DB::raw('COUNT(*) as shipments'),
+                DB::raw("SUM(CASE WHEN status_normalized = 'delivered' THEN 1 ELSE 0 END) as delivered"),
+                DB::raw("SUM(CASE WHEN status_normalized IN ('returned','cancelled') THEN 1 ELSE 0 END) as returned"),
+                DB::raw("SUM(CASE WHEN status_normalized = 'in_transit' THEN 1 ELSE 0 END) as in_transit"),
+                DB::raw('SUM(shipping_cost) as cost'),
+                DB::raw('SUM(cod_amount - remitted_amount) as cod_outstanding'),
+                DB::raw('SUM(cod_amount) as cod_expected'),
+                DB::raw('SUM(remitted_amount) as remitted'),
+                DB::raw('SUM(return_charge) as return_charge'),
+                DB::raw('SUM(cod_amount - remitted_amount - return_charge) as shortfall'),
+                DB::raw("SUM(CASE WHEN settlement_status IS NULL OR settlement_status NOT IN ('pending','remitted','settled') THEN 1 ELSE 0 END) as settlement_unknown"),
+                DB::raw('MAX(last_synced_at) as last_synced_at')
+            )
+            ->groupBy('provider')
+            ->orderByDesc('shipments')
+            ->get()
+            ->map(function ($row) {
+                $providerShipments = (int) $row->shipments;
+                $delivered = (int) $row->delivered;
+
+                return [
+                    'provider' => (string) $row->provider,
+                    'shipments' => $providerShipments,
+                    'delivered' => $delivered,
+                    'returned' => (int) $row->returned,
+                    'in_transit' => (int) $row->in_transit,
+                    'cost' => (float) $row->cost,
+                    'cod_outstanding' => round((float) $row->cod_outstanding, 2),
+                    'cod_expected' => round((float) $row->cod_expected, 2),
+                    'remitted' => round((float) $row->remitted, 2),
+                    'return_charge' => round((float) $row->return_charge, 2),
+                    'shortfall' => round((float) $row->shortfall, 2),
+                    'settlement_unknown' => (int) $row->settlement_unknown,
+                    'avg_cost' => $providerShipments > 0 ? round((float) $row->cost / $providerShipments, 2) : 0.0,
+                    'delivery_rate' => $providerShipments > 0 ? round($delivered / $providerShipments * 100, 1) : 0.0,
+                    'last_synced_at' => $row->last_synced_at,
+                ];
+            })
+            ->all();
+
+        $delivered = array_sum(array_column($rows, 'delivered'));
+
+        $metrics = [
+            'shipments' => $shipments,
+            'delivered' => $delivered,
+            'in_transit' => array_sum(array_column($rows, 'in_transit')),
+            'returned' => array_sum(array_column($rows, 'returned')),
+            'cost' => $cost,
+            'cod_outstanding' => round((float) array_sum(array_column($rows, 'cod_outstanding')), 2),
+            'cod_expected' => round((float) array_sum(array_column($rows, 'cod_expected')), 2),
+            'remitted' => round((float) array_sum(array_column($rows, 'remitted')), 2),
+            'return_charge' => round((float) array_sum(array_column($rows, 'return_charge')), 2),
+            'courier_shortfall' => round((float) array_sum(array_column($rows, 'shortfall')), 2),
+            'settlement_unknown' => (int) array_sum(array_column($rows, 'settlement_unknown')),
+            'avg_cost' => $shipments > 0 ? round($cost / $shipments, 2) : 0.0,
+            'delivery_rate' => $shipments > 0 ? round($delivered / $shipments * 100, 1) : 0.0,
+        ];
+
+        return ['metrics' => $metrics, 'rows' => $rows];
+    }
     /**
      * Record one courier remittance for a shipment.
      *
@@ -404,58 +430,12 @@ class ReportAnalyticsController extends Controller
     public function returnsReport(Request $request)
     {
         $range = $this->range($request);
-
-        $orders = DB::table('orders');
-        if ($range !== null) {
-            $orders->whereBetween('created_at', $range);
-        }
-
-        $orderCount = (clone $orders)->count();
-        $deliveredCount = (clone $orders)->whereIn('order_status', self::DELIVERED)->count();
-        $cancelledCount = (clone $orders)->whereIn('order_status', self::CANCELLED)->count();
-        $cancelledAmount = (float) (clone $orders)->whereIn('order_status', self::CANCELLED)->sum('amount');
+        $metrics = $this->returnsMetrics($range);
 
         $base = DB::table('order_returns');
         if ($range !== null) {
             $base->whereBetween('order_returns.created_at', $range);
         }
-
-        $returnCount = (clone $base)->distinct()->count('order_id');
-        $refundRequired = (float) (clone $base)->where('refund_required', 1)->sum('refund_amount');
-        $refunded = (float) (clone $base)->where('refunded', 1)->sum('refund_amount');
-
-        // Item-level return rate: returned units / units placed in the same
-        // range. The numerator follows the return's created_at (the return
-        // event) and the denominator follows the parent order's created_at,
-        // the same basis the order-level rate uses (docs/report-metrics.md
-        // 3.5). One return row can carry several items; qty is the unit.
-        $returnedUnits = (int) DB::table('order_return_items as i')
-            ->join('order_returns as r', 'r.id', '=', 'i.order_return_id')
-            ->when($range !== null, fn ($query) => $query->whereBetween('r.created_at', $range))
-            ->sum('i.qty');
-
-        $soldUnits = (int) DB::table('order_details as d')
-            ->join('orders as o', 'o.id', '=', 'd.order_id')
-            ->when($range !== null, fn ($query) => $query->whereBetween('o.created_at', $range))
-            ->sum('d.qty');
-
-        $metrics = [
-            'order_count' => $orderCount,
-            'delivered_count' => $deliveredCount,
-            'return_count' => $returnCount,
-            'return_rate' => $orderCount > 0 ? round($returnCount / $orderCount * 100, 1) : 0.0,
-            'returned_units' => $returnedUnits,
-            'sold_units' => $soldUnits,
-            'item_return_rate' => $soldUnits > 0 ? round($returnedUnits / $soldUnits * 100, 1) : 0.0,
-            'refund_required' => $refundRequired,
-            'refunded' => $refunded,
-            'refund_pending' => max(0.0, $refundRequired - $refunded),
-            'restocked' => (clone $base)->where('restocked', 1)->count(),
-            'damaged' => (clone $base)->where('restock_condition', 'damaged')->count(),
-            'cancelled_count' => $cancelledCount,
-            'cancelled_amount' => $cancelledAmount,
-            'cancel_rate' => $orderCount > 0 ? round($cancelledCount / $orderCount * 100, 1) : 0.0,
-        ];
 
         $rows = (clone $base)
             ->leftJoin('orders as o', 'o.id', '=', 'order_returns.order_id')
@@ -508,12 +488,12 @@ class ReportAnalyticsController extends Controller
             ->get();
 
         $charts = [];
-        if ($refundRequired > 0 || $refunded > 0) {
+        if ($metrics['refund_required'] > 0 || $metrics['refunded'] > 0) {
             $charts[] = [
                 'el' => '#refundChart',
                 'type' => 'donut',
                 'labels' => ['Refunded', 'Pending'],
-                'series' => [$refunded, max(0.0, $refundRequired - $refunded)],
+                'series' => [$metrics['refunded'], max(0.0, $metrics['refund_required'] - $metrics['refunded'])],
                 'height' => 280,
             ];
         }
@@ -533,6 +513,7 @@ class ReportAnalyticsController extends Controller
 
         return view('backEnd.reports.analytics.returns', [
             'metrics' => $metrics,
+            'comparison' => $this->comparison($range, $metrics, fn (Carbon $from, Carbon $to) => $this->returnsMetrics([$from, $to])),
             'rows' => $rows,
             'items' => $items,
             'charts' => $charts,
@@ -543,6 +524,63 @@ class ReportAnalyticsController extends Controller
         ]);
     }
 
+    /**
+     * Returns cards for one range. The return-rate numerator follows the return
+     * event, the denominator follows the placed order, exactly as documented in
+     * docs/report-metrics.md 3.5.
+     *
+     * @return array<string, float|int>
+     */
+    private function returnsMetrics(?array $range): array
+    {
+        $orders = DB::table('orders');
+        if ($range !== null) {
+            $orders->whereBetween('created_at', $range);
+        }
+
+        $orderCount = (clone $orders)->count();
+        $deliveredCount = (clone $orders)->whereIn('order_status', self::DELIVERED)->count();
+        $cancelledCount = (clone $orders)->whereIn('order_status', self::CANCELLED)->count();
+        $cancelledAmount = (float) (clone $orders)->whereIn('order_status', self::CANCELLED)->sum('amount');
+
+        $base = DB::table('order_returns');
+        if ($range !== null) {
+            $base->whereBetween('order_returns.created_at', $range);
+        }
+
+        $returnCount = (clone $base)->distinct()->count('order_id');
+        $refundRequired = (float) (clone $base)->where('refund_required', 1)->sum('refund_amount');
+        $refunded = (float) (clone $base)->where('refunded', 1)->sum('refund_amount');
+
+        $returnedUnits = (int) DB::table('order_return_items as i')
+            ->join('order_returns as r', 'r.id', '=', 'i.order_return_id')
+            ->when($range !== null, fn ($query) => $query->whereBetween('r.created_at', $range))
+            ->sum('i.qty');
+
+        $soldUnits = (int) DB::table('order_details as d')
+            ->join('orders as o', 'o.id', '=', 'd.order_id')
+            ->when($range !== null, fn ($query) => $query->whereBetween('o.created_at', $range))
+            ->sum('d.qty');
+
+        return [
+            'order_count' => $orderCount,
+            'delivered_count' => $deliveredCount,
+            'return_count' => $returnCount,
+            'return_rate' => $orderCount > 0 ? round($returnCount / $orderCount * 100, 1) : 0.0,
+            'returned_units' => $returnedUnits,
+            'sold_units' => $soldUnits,
+            'item_return_rate' => $soldUnits > 0 ? round($returnedUnits / $soldUnits * 100, 1) : 0.0,
+            'refund_required' => $refundRequired,
+            'refunded' => $refunded,
+            'refund_pending' => max(0.0, $refundRequired - $refunded),
+            'restocked' => (clone $base)->where('restocked', 1)->count(),
+            'damaged' => (clone $base)->where('restock_condition', 'damaged')->count(),
+            'cancelled_count' => $cancelledCount,
+            'cancelled_amount' => $cancelledAmount,
+            'cancel_rate' => $orderCount > 0 ? round($cancelledCount / $orderCount * 100, 1) : 0.0,
+        ];
+    }
+
     /* ------------------------------------------------------------------ */
     /* Coupon impact                                                       */
     /* ------------------------------------------------------------------ */
@@ -550,6 +588,7 @@ class ReportAnalyticsController extends Controller
     public function couponImpact(Request $request)
     {
         $range = $this->range($request);
+        $metrics = $this->couponMetrics($range);
 
         // Usage grain: one row per coupon use. Do not join orders here, or an
         // order with two usages multiplies every order-level sum below.
@@ -557,38 +596,6 @@ class ReportAnalyticsController extends Controller
         if ($range !== null) {
             $base->whereBetween('u.created_at', $range);
         }
-
-        $usageCount = (clone $base)->count();
-        $totalDiscount = (float) (clone $base)->sum('u.discount_amount');
-        $linkedOrders = (clone $base)->whereNotNull('u.order_id')->distinct()->count('u.order_id');
-        $checkoutUsages = (clone $base)->where('u.source', 'checkout')->count();
-        $posUsages = (clone $base)->where('u.source', 'pos')->count();
-        $unlinked = (clone $base)->whereNull('u.order_id')->count();
-
-        // Order grain: the metric dictionary defines coupon revenue as the
-        // amount of each distinct order, counted once no matter how many
-        // coupon rows that order has.
-        $revenueOrderIds = (clone $base)
-            ->whereNotNull('u.order_id')
-            ->select('u.order_id')
-            ->distinct();
-
-        $revenue = (float) DB::table('orders')
-            ->whereIn('id', $revenueOrderIds)
-            ->sum('amount');
-
-        $metrics = [
-            'usage_count' => $usageCount,
-            'coupon_count' => (clone $base)->distinct()->count('u.coupon_code'),
-            'total_discount' => $totalDiscount,
-            'linked_orders' => $linkedOrders,
-            'revenue' => $revenue,
-            'avg_discount' => $usageCount > 0 ? round($totalDiscount / $usageCount, 2) : 0.0,
-            'avg_order_value' => $linkedOrders > 0 ? round($revenue / $linkedOrders, 2) : 0.0,
-            'checkout_usages' => $checkoutUsages,
-            'pos_usages' => $posUsages,
-            'unlinked' => $unlinked,
-        ];
 
         // Revenue per coupon code: one amount per (coupon_code, order_id),
         // so two rows of the same code on one order still count once.
@@ -655,6 +662,7 @@ class ReportAnalyticsController extends Controller
 
         return view('backEnd.reports.analytics.coupon', [
             'metrics' => $metrics,
+            'comparison' => $this->comparison($range, $metrics, fn (Carbon $from, Carbon $to) => $this->couponMetrics([$from, $to])),
             'rows' => $rows,
             'charts' => $charts,
             'savedViews' => ReportView::forPage('coupons', auth()->id()),
@@ -662,9 +670,59 @@ class ReportAnalyticsController extends Controller
         ]);
     }
 
+    /**
+     * Coupon cards for one range: usage grain for counts and discount, order
+     * grain for revenue, so a second usage on the same order does not double
+     * the money (docs/report-metrics.md 3.6).
+     *
+     * @return array<string, float|int>
+     */
+    private function couponMetrics(?array $range): array
+    {
+        $base = DB::table('coupon_usages as u');
+        if ($range !== null) {
+            $base->whereBetween('u.created_at', $range);
+        }
+
+        $usageCount = (clone $base)->count();
+        $totalDiscount = (float) (clone $base)->sum('u.discount_amount');
+        $linkedOrders = (clone $base)->whereNotNull('u.order_id')->distinct()->count('u.order_id');
+
+        $revenueOrderIds = (clone $base)
+            ->whereNotNull('u.order_id')
+            ->select('u.order_id')
+            ->distinct();
+
+        $revenue = (float) DB::table('orders')
+            ->whereIn('id', $revenueOrderIds)
+            ->sum('amount');
+
+        return [
+            'usage_count' => $usageCount,
+            'coupon_count' => (clone $base)->distinct()->count('u.coupon_code'),
+            'total_discount' => $totalDiscount,
+            'linked_orders' => $linkedOrders,
+            'revenue' => $revenue,
+            'avg_discount' => $usageCount > 0 ? round($totalDiscount / $usageCount, 2) : 0.0,
+            'avg_order_value' => $linkedOrders > 0 ? round($revenue / $linkedOrders, 2) : 0.0,
+            'checkout_usages' => (clone $base)->where('u.source', 'checkout')->count(),
+            'pos_usages' => (clone $base)->where('u.source', 'pos')->count(),
+            'unlinked' => (clone $base)->whereNull('u.order_id')->count(),
+        ];
+    }
+
     /* ------------------------------------------------------------------ */
     /* Shared helpers                                                      */
     /* ------------------------------------------------------------------ */
+
+    /**
+     * The previous window of the same length, from the same metrics method as
+     * the current cards, so a number and its badge can never drift apart.
+     */
+    private function comparison(?array $range, array $metrics, callable $previous): ?array
+    {
+        return app(ReportPeriodComparer::class)->build($range, $metrics, $previous);
+    }
 
     /**
      * Both dates must be present, otherwise the report covers everything.

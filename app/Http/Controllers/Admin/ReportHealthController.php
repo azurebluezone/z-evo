@@ -32,6 +32,10 @@ class ReportHealthController extends Controller
         ['name' => 'Returns & Cancellations', 'route' => 'admin.reports.returns', 'permission' => 'report-returns-view'],
         ['name' => 'Coupon Impact', 'route' => 'admin.reports.coupons', 'permission' => 'report-coupon-view'],
         ['name' => 'Stock Alerts', 'route' => 'admin.reports.stock-alerts', 'permission' => 'report-stock-view'],
+        ['name' => 'Marketing', 'route' => 'admin.reports.marketing', 'permission' => 'report-profit-view'],
+        ['name' => 'Cohort Retention', 'route' => 'admin.reports.cohorts', 'permission' => 'report-sales-view'],
+        ['name' => 'Abandoned Carts', 'route' => 'admin.reports.abandoned-carts', 'permission' => 'report-sales-view'],
+        ['name' => 'Expenses', 'route' => 'admin.reports.expenses.index', 'permission' => 'report-profit-view'],
     ];
 
     public function index()

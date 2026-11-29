@@ -108,8 +108,10 @@ delta         = null                                 when before = 0
 ```
 
 - A null delta is rendered as `no previous period`, never as `0%`, `infinity` or a blank.
-- The previous window uses the same formula, grain and date basis as the current one: both go through `ReportMetricsService::kpiTotals()`.
+- The previous window uses the same formula, grain and date basis as the current one: the dashboard calls `ReportMetricsService::kpiTotals()` twice, and every other period page extracts its own `*Metrics()` / `*Data()` method and calls that twice. Two hand-written formulas are a defect.
 - Delta is a percentage of the previous value, not of the range, and it is not annualised.
+- Snapshot pages have no selected window and therefore no previous-period badge: Stock Alerts (current balances), Cohort Retention (cohort history) and Abandoned Carts (stored lifecycle). This is an explicit exemption, not a missing badge.
+- A period page with no range selected is an all-time ledger and has no previous window, so it shows no badge either. Marketing is the exception: it always reports a window (default: the current month).
 
 ### 1.8 Export
 
@@ -287,11 +289,15 @@ Never label a number simply "revenue". Use one of these three names.
 | Sales Report | `/admin/order-report` | Gross Product Sales, COGS, order totals; delivered orders only; line view and order view toggle; summary cards (Filtered Delivered Orders, Order Discount, Shipping Charged, Order Total) | `orders.delivered_at`; summary cards use the page filter (`order_details.updated_at`) |
 | Product Report | `/admin/stock-report` | stock units, retail value, cost value, Product Units Sold, Product Revenue (delivered), Product COGS | `products.updated_at` for the product list; sales columns are lifetime delivered |
 | Report export | `/admin/report-export/{stock\|order}` | the source page's table plus a `TOTAL` row; `format=xlsx` (real workbook) or `format=csv`; Sales Report follows `view=line\|order` | same as the source page |
-| Sales & Profit | `/admin/reports/overview` | Order Value (placed), Delivered Revenue, COGS, Gross Profit, Courier Cost, Shipping Margin, Refund Required/Paid/Pending, Business Expenses, Net Profit A/B | `orders.created_at`, `orders.delivered_at` and `business_expenses.spent_at` |
-| Payment Methods | `/admin/reports/payments` | Collected Payment, Pending Payment, Payment Success Rate, Average Paid Payment | `payments.created_at` |
-| Courier Performance | `/admin/reports/couriers` | Shipments, Delivered/Returned/In-Transit, Courier Cost, Delivery Success Rate, Courier Average Cost | `courier_shipments.created_at`; status from `status_normalized` |
-| Returns & Cancellations | `/admin/reports/returns` | Return Rate (order, distinct orders), Return Rate (item), Refund Required/Paid/Pending, Cancelled Orders, Cancel Rate | `order_returns.created_at` and `orders.created_at` |
-| Coupon Impact | `/admin/reports/coupons` | Coupon Usage Count, Coupon Discount, Coupon Revenue, Coupon AOV | `coupon_usages.created_at` |
+| Sales & Profit | `/admin/reports/overview` | Order Value (placed), Delivered Revenue, COGS, Gross Profit, Courier Cost, Shipping Margin, Refund Required/Paid/Pending, Business Expenses, Net Profit A/B, previous-period change on the headline cards | `orders.created_at`, `orders.delivered_at` and `business_expenses.spent_at` |
+| Payment Methods | `/admin/reports/payments` | Collected Payment, Pending Payment, Payment Success Rate, Average Paid Payment, Settlement Gap, previous-period change | `payments.created_at` |
+| Courier Performance | `/admin/reports/couriers` | Shipments, Delivered/Returned/In-Transit, Courier Cost, Delivery Success Rate, Courier Average Cost, COD Outstanding/Shortfall, previous-period change | `courier_shipments.created_at`; status from `status_normalized` |
+| Returns & Cancellations | `/admin/reports/returns` | Return Rate (order, distinct orders), Return Rate (item), Refund Required/Paid/Pending, Cancelled Orders, Cancel Rate, previous-period change | `order_returns.created_at` and `orders.created_at` |
+| Coupon Impact | `/admin/reports/coupons` | Coupon Usage Count, Coupon Discount, Coupon Revenue, Coupon AOV, previous-period change | `coupon_usages.created_at` |
+| Marketing | `/admin/reports/marketing` | Marketing Spend, Attributed Delivered Revenue, Delivered Orders, New Customers, ROAS, CPA, CAC, Unattributed Delivered Revenue, previous-period change | spend `spent_at`; revenue `delivered_at` |
+| Cohort Retention | `/admin/reports/cohorts` | Cohort Size, Repeat(k), Retention(k) for M0-M6 | customer's first `delivered_at`; snapshot of cohort history |
+| Abandoned Carts | `/admin/reports/abandoned-carts` | Cart Snapshot, Last Activity, Abandoned Value, Recovered/Converted counts | `last_activity_at`, `abandoned_at`, `recovered_at`, `converted_at`; snapshot |
+| Expenses | `/admin/reports/expenses` | Business Expenses total and entry count, previous-period change when a range is selected | `business_expenses.spent_at` |
 | Stock Alerts | `/admin/reports/stock-alerts` | On Hand, Reserved, Available, Damaged, Stock Status Buckets, Inventory Movement Count, Last Sold, Avg Daily Sold (30d), Days Remaining | current and `inventory_movements.created_at`; velocity on `orders.delivered_at` (rolling 30 days) |
 | Report Health | `/admin/reports/health` | data-quality and access checks, not business metrics; the old `/admin/reports/summary` URL 301-redirects here | current |
 | Report Settings | `/admin/reports/settings` | stock thresholds, report email schedule | current |
@@ -309,7 +315,7 @@ Never label a number simply "revenue". Use one of these three names.
 | 6 | ~~COD Outstanding is not aggregated~~ resolved 2026-11-28 | `courierPerformance` sums `cod_amount - remitted_amount` per provider and in the range total; `AdminCodOutstandingTest` compares the page with an independent SQL sum and counts a `mystery_state` settlement row as unknown | COD collection can now be reconciled on the Courier page | fixed, `gc-mwzxs9g5` |
 | 7 | ~~Payment settlement metrics are not aggregated~~ resolved 2026-11-28 | `paymentMethods` sums paid `gateway_fee`, `settled_amount` and `amount - gateway_fee - settled_amount`; `storePaymentSettlement` writes `payment_settlements` and recomputes the payment from its rows; `AdminPaymentSettlementTest` compares the page gap with SQL | collected, settled and the gap are visible per method | fixed, `gc-mwzxy9w7` |
 | 8 | ~~Courier settlement metrics are not aggregated~~ resolved 2026-11-28 | `courierPerformance` shows expected COD, remitted, return charge and shortfall; `storeCourierSettlement` writes `courier_settlements` and recomputes `remitted_amount` from its rows; `AdminCourierSettlementTest` compares the page shortfall with SQL | remittance and return charges are now reportable | fixed, `gc-mwzy4hc3` |
-| 9 | District and division reports are not built | `shippings.district_id` and `shippings.division` exist (`2026_11_27_000003`); `districts` exists but has 0 rows | no district-level sales, returns or courier report | seed `districts`, make district mandatory at checkout, then add the report |
+| 9 | ~~District and division reports are not built~~ resolved 2026-11-28 | `BuildsGeoBreakdown` groups Sales & Profit, Courier and Returns by district and division, with an explicit Unassigned bucket so the rows add up to the national total; `districts` holds 495 rows; `AdminReportGeoBreakdownTest` proves the addition for all three pages | district/division totals exist on the three order-based reports; there is no separate geo landing page, which the surface map does not promise | fixed |
 | 10 | ~~In-Transit Shipments was derived~~ resolved 2026-11-28 | `CourierShipment` writes `status_normalized` on save via `CourierStatusNormalizer`; `courierPerformance` counts `status_normalized = 'in_transit'` and never subtracts | an unknown provider word is no longer counted as in transit | fixed |
 | 11 | ~~Stock status ignored the per-variant threshold~~ resolved 2026-11-28 | `ReportStockAlertController` and `StockAlertSignal` use `low_stock_threshold` when it is greater than zero, otherwise the global value; the remaining band is `max(global remaining, effective low line)` | a variant-specific threshold now changes the bucket | fixed |
 | 12 | ~~Dashboard Net Profit excluded other business expenses~~ resolved 2026-11-28 | `ReportMetricsService::kpiTotals` adds `SUM(business_expenses.amount)` by `spent_at`; the card is labelled "Estimated Net Profit" and the badge lists operating expenses | the number now covers the cost of running the business | fixed |
@@ -340,12 +346,15 @@ Never label a number simply "revenue". Use one of these three names.
 
 **Test evidence**
 
-- `php artisan test --filter=AdminReport` -> 31 passed, 233 assertions (2026-11-27).
+- `php artisan test --filter=AdminReport` -> 69 passed, 801 assertions (2026-11-29).
+- `tests/Feature/ReportPeriodComparisonTest.php` -> 2 passed, 25 assertions; proves the previous window is the same length, a zero previous value is null, and every period page renders a `data-kpi-delta` badge.
+- `tests/Feature/AdminReportRefundBasisTest.php` -> 1 passed, 4 assertions; puts the parent delivery and the return in different months and proves the refund follows `order_returns.created_at`.
 - `tests/Feature/AdminReportCouponRevenueTest.php` -> 1 passed, 7 assertions; inserts a second usage on the same order and proves coupon revenue counts the order once.
+- `tests/Feature/AdminExpenseEntryTest.php` -> 6 passed, 38 assertions; the range case filters the ledger and prints +25.0% against the previous window.
 
 **Live data evidence (2026-11-27)**
 
-- `orders` 31, `order_details` 36, `payments` 31, `courier_shipments` 6, `order_returns` 2, `coupon_usages` 3, `inventory_movements` 152, `variant_stocks` 90, `customers` 11, `districts` 0, `event_logs` 71.
+- `orders` 31, `order_details` 36, `payments` 31, `courier_shipments` 6, `order_returns` 2, `coupon_usages` 3, `inventory_movements` 152, `variant_stocks` 90, `customers` 11, `districts` 495, `event_logs` 77; `business_expenses`, `marketing_spends` and `order_attributions` are empty on this baseline.
 - Orders without a shipment: 25.
 - Coupon revenue: distinct-order sum 2,480; naive join sum 2,480 today; the regression fixture makes the naive sum 3,410 and the correct sum 2,480.
 
@@ -366,3 +375,4 @@ Never label a number simply "revenue". Use one of these three names.
 | 2026-11-28 | Marketing efficiency locked in section 3.8: Marketing Spend, Attributed Delivered Revenue, ROAS, CPA, CAC and Unattributed Delivered Revenue, all from `MarketingMetricsService`; dashboard blocks and the Marketing report share it | Phase 3 item 3 needed one written definition of ROAS before two screens could show it | `gc-mx015bem` |
 | 2026-11-28 | Cohort retention locked in section 3.9: cohort = month of first delivered order, size, Repeat(k) and Retention(k) for M0-M6, from `CohortRetentionService`; the cohort report is the only surface | Phase 3 item 4 needed the cohort definition written before a second screen could invent a different retention number | `gc-mx01cvgj` |
 | 2026-11-28 | Cart lifecycle locked in section 3.10: `abandoned_carts` stores one row per session cart with item count, subtotal, last activity and a status of open/abandoned/recovered/converted; `carts:mark-abandoned` applies the configurable window and `OrderPlacementService` stores the conversion | Phase 3 item 5 requires the recovery state to be stored, not inferred from logs | `gc-mx02ch15` |
+| 2026-11-28 | Section 1.7 applied to every period page: `ReportPeriodComparer` computes the same-length previous window; Payments, Couriers, Returns, Coupons and Marketing show deltas, and Expenses gained a spent-date filter with deltas. The Sales & Profit refund now follows `order_returns.created_at`, not the parent delivery date. Report Health registers Marketing, Cohorts, Abandoned Carts and Expenses. Section 5 #9 corrected: district/division breakdowns are live and `districts` holds 495 rows | the dictionary required a previous-period change on every headline KPI, and the overview was still filtering refunds through the parent order's delivery date, so the same refunds disappeared from a different date window | `gc-mx03ab12` |

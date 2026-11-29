@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Admin\Concerns\BuildsGeoBreakdown;
 use App\Http\Controllers\Controller;
 use App\Models\ReportView;
+use App\Services\Admin\ReportPeriodComparer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -29,6 +30,11 @@ use Illuminate\Support\Facades\DB;
  * orders.amount is the authoritative revenue: discount is already deducted
  * there, so orders.discount / order_details.product_discount are never
  * subtracted a second time.
+ *
+ * Refunds use order_returns.created_at, the basis in docs/report-metrics.md
+ * 3.2. A refund belongs to the day it was recorded, not to the day the parent
+ * order was delivered; otherwise this page and the dashboard disagree for a
+ * range that contains one event but not the other.
  */
 class ReportOverviewController extends Controller
 {
@@ -39,7 +45,52 @@ class ReportOverviewController extends Controller
     public function index(Request $request)
     {
         $range = $this->range($request);
+        $metrics = $this->metrics($range);
 
+        $orderedQuery = DB::table('orders');
+        $deliveredQuery = DB::table('orders')->whereIn('order_status', self::DELIVERED_STATUSES);
+
+        if ($range !== null) {
+            $orderedQuery->whereBetween('created_at', $range);
+            $deliveredQuery->whereBetween('delivered_at', $range);
+        }
+
+        // Same delivered_at base as the collected total above, so the district
+        // rows always add up to the national number for this range.
+        $geo = $this->geoBreakdown(
+            'orders',
+            'id',
+            'delivered_at',
+            $range,
+            'COUNT(DISTINCT t.id)',
+            ['amount' => 'SUM(t.amount)'],
+            fn ($query) => $query->whereIn('t.order_status', self::DELIVERED_STATUSES)
+        );
+
+        return view('backEnd.reports.overview', [
+            'metrics' => $metrics,
+            'comparison' => $this->comparison($range, $metrics),
+            'trend' => $this->trend($orderedQuery, $deliveredQuery),
+            'paymentMix' => $this->paymentMix($range),
+            'geo' => $geo,
+            'geoTotal' => round((float) $geo->sum('amount'), 2),
+            'savedViews' => ReportView::forPage('overview', auth()->id()),
+            'filters' => [
+                'start_date' => $request->input('start_date'),
+                'end_date' => $request->input('end_date'),
+            ],
+        ]);
+    }
+
+    /**
+     * Every scalar this page shows, for one range. The previous-period block
+     * calls the same method, so a current and a previous number cannot be
+     * built with two different formulas.
+     *
+     * @return array<string, float|int>
+     */
+    private function metrics(?array $range): array
+    {
         $orderedQuery = DB::table('orders');
         $deliveredQuery = DB::table('orders')->whereIn('order_status', self::DELIVERED_STATUSES);
 
@@ -64,14 +115,21 @@ class ReportOverviewController extends Controller
         $shippingCost = (float) $this->deliveredJoin('courier_shipments as c', 'c.order_id', $range)
             ->sum('c.shipping_cost');
 
-        $refundRealised = (float) $this->deliveredJoin('order_returns as r', 'r.order_id', $range)
-            ->where('r.refunded', 1)
-            ->sum('r.refund_amount');
+        // Refunds are their own event. The parent order only supplies the
+        // order identity; the date is order_returns.created_at (dictionary
+        // 3.2), never orders.delivered_at.
+        $refundQuery = DB::table('order_returns');
+        if ($range !== null) {
+            $refundQuery->whereBetween('created_at', $range);
+        }
 
-        $refundPending = (float) $this->deliveredJoin('order_returns as r', 'r.order_id', $range)
-            ->where('r.refund_required', 1)
-            ->where('r.refunded', 0)
-            ->sum('r.refund_amount');
+        $refundRequired = (float) (clone $refundQuery)
+            ->where('refund_required', 1)
+            ->sum('refund_amount');
+        $refundRealised = (float) (clone $refundQuery)
+            ->where('refunded', 1)
+            ->sum('refund_amount');
+        $refundPending = max(0.0, $refundRequired - $refundRealised);
 
         $productRevenueNet = $collected - $shippingRevenue;
 
@@ -86,7 +144,7 @@ class ReportOverviewController extends Controller
         $viewA = $collected - $shippingCost - $cogs - $refundRealised - $businessExpenses;
         $viewB = $productRevenueNet - $cogs - $refundRealised;
 
-        $metrics = [
+        return [
             'ordered_count' => $orderedCount,
             'ordered_revenue' => $orderedRevenue,
             'delivered_count' => $deliveredCount,
@@ -97,6 +155,7 @@ class ReportOverviewController extends Controller
             'free_shipping_value' => $freeShippingValue,
             'cogs' => $cogs,
             'gross_profit' => $grossProfit,
+            'refund_required' => $refundRequired,
             'refund_realised' => $refundRealised,
             'refund_pending' => $refundPending,
             'business_expenses' => $businessExpenses,
@@ -108,31 +167,15 @@ class ReportOverviewController extends Controller
             'margin_gross' => $productRevenueNet > 0 ? round($grossProfit / $productRevenueNet * 100, 1) : 0.0,
             'after_pending_refunds' => $viewA - $refundPending,
         ];
+    }
 
-        // Same delivered_at base as the collected total above, so the district
-        // rows always add up to the national number for this range.
-        $geo = $this->geoBreakdown(
-            'orders',
-            'id',
-            'delivered_at',
+    private function comparison(?array $range, array $metrics): ?array
+    {
+        return app(ReportPeriodComparer::class)->build(
             $range,
-            'COUNT(DISTINCT t.id)',
-            ['amount' => 'SUM(t.amount)'],
-            fn ($query) => $query->whereIn('t.order_status', self::DELIVERED_STATUSES)
+            $metrics,
+            fn (Carbon $from, Carbon $to) => $this->metrics([$from, $to])
         );
-
-        return view('backEnd.reports.overview', [
-            'metrics' => $metrics,
-            'trend' => $this->trend($orderedQuery, $deliveredQuery),
-            'paymentMix' => $this->paymentMix(),
-            'geo' => $geo,
-            'geoTotal' => round((float) $geo->sum('amount'), 2),
-            'savedViews' => ReportView::forPage('overview', auth()->id()),
-            'filters' => [
-                'start_date' => $request->input('start_date'),
-                'end_date' => $request->input('end_date'),
-            ],
-        ]);
     }
 
     /**
@@ -190,13 +233,15 @@ class ReportOverviewController extends Controller
     }
 
     /**
-     * Paid amount per payment method.
+     * Paid amount per payment method, on the same range as the rest of the
+     * page.
      */
-    private function paymentMix(): array
+    private function paymentMix(?array $range): array
     {
         $rows = DB::table('payments')
             ->select('payment_method', DB::raw('SUM(amount) as total'), DB::raw('COUNT(*) as orders'))
             ->where('payment_status', 'paid')
+            ->when($range !== null, fn ($query) => $query->whereBetween('created_at', $range))
             ->groupBy('payment_method')
             ->orderByDesc('total')
             ->get();

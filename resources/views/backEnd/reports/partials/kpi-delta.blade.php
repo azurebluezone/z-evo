@@ -5,7 +5,7 @@
     value was zero has no percentage, so the badge says "no previous period"
     instead of printing infinity or a made-up number.
 --}}
-@php($delta = $summary['previous']['delta'][$key] ?? null)
+@php($delta = $delta ?? ($summary['previous']['delta'][$key] ?? null))
 @if ($delta === null)
     <span class="badge bg-label-secondary" data-kpi-delta="{{ $key }}">no previous period</span>
 @else

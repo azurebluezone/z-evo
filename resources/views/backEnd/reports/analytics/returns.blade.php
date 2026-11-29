@@ -42,6 +42,7 @@
                     <h4 class="mb-1" data-metric="returned-orders">{{ number_format($metrics['return_count'], 0) }}</h4>
                     <span class="badge bg-label-warning" data-metric="return-rate">{{ number_format($metrics['return_rate'], 1) }}% of orders</span>
                     <span class="badge bg-label-info" data-metric="item-return-rate">{{ number_format($metrics['item_return_rate'], 1) }}% of units</span>
+                    @include('backEnd.reports.partials.period-delta', ['key' => 'return_count', 'comparison' => $comparison ?? null])
                 </div>
             </div>
         </div>
@@ -51,6 +52,7 @@
                     <p class="text-muted mb-1 small">Refunded</p>
                     <h4 class="mb-1">BDT {{ number_format($metrics['refunded'], 0) }}</h4>
                     <span class="badge bg-label-success">{{ number_format($metrics['restocked'], 0) }} restocked</span>
+                    @include('backEnd.reports.partials.period-delta', ['key' => 'refunded', 'comparison' => $comparison ?? null])
                 </div>
             </div>
         </div>
@@ -60,6 +62,7 @@
                     <p class="text-muted mb-1 small">Pending refund</p>
                     <h4 class="mb-1">BDT {{ number_format($metrics['refund_pending'], 0) }}</h4>
                     <span class="badge bg-label-danger">{{ number_format($metrics['damaged'], 0) }} damaged returns</span>
+                    @include('backEnd.reports.partials.period-delta', ['key' => 'refund_pending', 'comparison' => $comparison ?? null])
                 </div>
             </div>
         </div>
@@ -69,6 +72,7 @@
                     <p class="text-muted mb-1 small">Cancelled orders</p>
                     <h4 class="mb-1">{{ number_format($metrics['cancelled_count'], 0) }}</h4>
                     <span class="badge bg-label-secondary">BDT {{ number_format($metrics['cancelled_amount'], 0) }} · {{ number_format($metrics['cancel_rate'], 1) }}%</span>
+                    @include('backEnd.reports.partials.period-delta', ['key' => 'cancelled_count', 'comparison' => $comparison ?? null])
                 </div>
             </div>
         </div>

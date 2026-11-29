@@ -197,6 +197,11 @@ class MarketingReportTest extends TestCase
         $page->assertSee($this->marker('cac', $expected['cac']), false);
         $page->assertSee($this->marker('unattributed', $expected['unattributed']), false);
 
+        // The fixture range has no previous-period spend, so the badge must
+        // state that instead of inventing a percentage (dictionary 1.7).
+        $page->assertSee('data-kpi-delta="spend"', false);
+        $page->assertSee('no previous period', false);
+
         // The channel row must carry its own ROAS, not the range total: 3000
         // earned on 900 spent is 3.33x for facebook even though the whole range
         // (which includes google's spend) is 3.00x. Both are recomputed here.

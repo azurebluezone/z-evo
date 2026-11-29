@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Services\Admin\MarketingMetricsService;
+use App\Services\Admin\ReportPeriodComparer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
@@ -25,6 +26,11 @@ class MarketingReportController extends Controller
         return view('backEnd.reports.marketing.report', [
             'rows' => $totals['channels'],
             'totals' => $totals,
+            'comparison' => app(ReportPeriodComparer::class)->build(
+                [$from, $to],
+                $totals,
+                fn (Carbon $previousFrom, Carbon $previousTo) => $metrics->totals($previousFrom, $previousTo)
+            ),
             'label' => $label,
             'from' => $from->toDateString(),
             'to' => $to->toDateString(),

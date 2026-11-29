@@ -19,22 +19,88 @@ use Toastr;
  */
 class ExpenseController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        [$from, $to] = $this->range($request);
+
         $categories = ExpenseCategory::query()
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get();
 
-        $expenses = BusinessExpense::query()
+        $query = BusinessExpense::query();
+        if ($from !== null && $to !== null) {
+            $query->whereBetween('spent_at', [$from->toDateString(), $to->toDateString()]);
+        }
+
+        $expenses = (clone $query)
             ->with(['category', 'creator'])
             ->orderByDesc('spent_at')
             ->orderByDesc('id')
-            ->paginate(20);
+            ->paginate(20)
+            ->withQueryString();
 
-        $total = (float) BusinessExpense::query()->sum('amount');
+        $total = (float) (clone $query)->sum('amount');
+        $entryCount = (clone $query)->count();
 
-        return view('backEnd.reports.expenses.index', compact('categories', 'expenses', 'total'));
+        // Only a range has a previous-window comparison. With no filter the
+        // page is the all-time ledger and a delta would compare it to nothing.
+        $comparison = ($from !== null && $to !== null)
+            ? app(\App\Services\Admin\ReportPeriodComparer::class)->build(
+                [$from, $to],
+                ['total' => $total, 'entries' => $entryCount],
+                function (\Illuminate\Support\Carbon $previousFrom, \Illuminate\Support\Carbon $previousTo) {
+                    return [
+                        'total' => (float) BusinessExpense::query()
+                            ->whereBetween('spent_at', [$previousFrom->toDateString(), $previousTo->toDateString()])
+                            ->sum('amount'),
+                        'entries' => BusinessExpense::query()
+                            ->whereBetween('spent_at', [$previousFrom->toDateString(), $previousTo->toDateString()])
+                            ->count(),
+                    ];
+                }
+            )
+            : null;
+
+        return view('backEnd.reports.expenses.index', compact(
+            'categories',
+            'expenses',
+            'total',
+            'entryCount',
+            'comparison'
+        ) + [
+            'from' => $from?->toDateString(),
+            'to' => $to?->toDateString(),
+        ]);
+    }
+
+    /**
+     * Both dates are required; a half-filled form shows the all-time ledger
+     * rather than silently filtering on one end.
+     *
+     * @return array{0: \Illuminate\Support\Carbon|null, 1: \Illuminate\Support\Carbon|null}
+     */
+    private function range(Request $request): array
+    {
+        $start = $request->query('from');
+        $end = $request->query('to');
+
+        if (! $start || ! $end) {
+            return [null, null];
+        }
+
+        try {
+            $from = \Illuminate\Support\Carbon::parse($start)->startOfDay();
+            $to = \Illuminate\Support\Carbon::parse($end)->endOfDay();
+        } catch (\Throwable $e) {
+            return [null, null];
+        }
+
+        if ($from->greaterThan($to)) {
+            return [$to->copy()->startOfDay(), $from->copy()->endOfDay()];
+        }
+
+        return [$from, $to];
     }
 
     public function store(Request $request)

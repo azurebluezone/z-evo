@@ -162,10 +162,26 @@ order.
      delivered orders in one month count once. Definitions are locked in
      `docs/report-metrics.md` section 3.9.
 5. Abandoned cart: a cart with no order after a configurable window, with
-   recovery state stored, not inferred from logs.
+   recovery state stored, not inferred from logs. ✅ done 2026-11-28, marker
+   `ABANDONED_CART_OK`, contract `gc-mx02ch15`, commit `1140475`.
+   - Evidence: `abandoned_carts` stores one row per session cart with
+     `item_count`, `subtotal`, `last_activity_at` and a status of
+     open/abandoned/recovered/converted; `CartActivityRecorder` records on every
+     cart mutation and converts from `OrderPlacementService::place()`;
+     `carts:mark-abandoned` applies `config('reports.abandoned_cart_window_hours')`
+     (default 24); `reports/abandoned-carts` prints the stored status and writes
+     `recovered_at` on the admin action. `tests/Feature/AbandonedCartTest.php`
+     covers one-row refresh, the window boundary, order conversion and the
+     recovery write. Definitions are locked in `docs/report-metrics.md` section
+     3.10.
 6. Done when ROAS = attributed delivered revenue / spend for the same range,
    recomputed independently, and a cohort row's month-1 repeat rate matches a
-   plain SQL count.
+   plain SQL count. ✅ satisfied by items 3 and 4:
+   `php artisan test --filter="/(MarketingReport|CohortRetention)/"` → 6 passed
+   (37 assertions), exit 0.
+
+Phase 3 complete 2026-11-28 — all five items done, exit marker
+`GROWTH_TRUTH_OK` (the two tests above, run together, exit 0).
 
 Exit marker: `GROWTH_TRUTH_OK`.
 

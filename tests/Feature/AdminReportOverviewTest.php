@@ -53,11 +53,11 @@ class AdminReportOverviewTest extends TestCase
             ->whereIn('o.order_status', self::DELIVERED_STATUSES)
             ->sum(DB::raw('d.purchase_price * d.qty'));
 
-        $refunds = (float) DB::table('order_returns as r')
-            ->join('orders as o', 'o.id', '=', 'r.order_id')
-            ->whereIn('o.order_status', self::DELIVERED_STATUSES)
-            ->where('r.refunded', 1)
-            ->sum('r.refund_amount');
+        // Refunds follow the return event, not the parent delivery date:
+        // docs/report-metrics.md 3.2 fixes the basis at order_returns.created_at.
+        $refunds = (float) DB::table('order_returns')
+            ->where('refunded', 1)
+            ->sum('refund_amount');
 
         return [
             $collected,

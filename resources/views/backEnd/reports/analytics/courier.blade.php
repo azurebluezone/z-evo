@@ -40,6 +40,7 @@
                     <p class="text-muted mb-1 small">Shipments</p>
                     <h4 class="mb-1">{{ number_format($metrics['shipments'], 0) }}</h4>
                     <span class="badge bg-label-primary">all providers</span>
+                    @include('backEnd.reports.partials.period-delta', ['key' => 'shipments', 'comparison' => $comparison ?? null])
                 </div>
             </div>
         </div>
@@ -49,6 +50,7 @@
                     <p class="text-muted mb-1 small">Delivered</p>
                     <h4 class="mb-1">{{ number_format($metrics['delivered'], 0) }}</h4>
                     <span class="badge bg-label-success">{{ number_format($metrics['delivery_rate'], 1) }}% delivery rate</span>
+                    @include('backEnd.reports.partials.period-delta', ['key' => 'delivered', 'comparison' => $comparison ?? null])
                 </div>
             </div>
         </div>
@@ -58,6 +60,7 @@
                     <p class="text-muted mb-1 small">In transit</p>
                     <h4 class="mb-1" data-metric="in-transit">{{ number_format($metrics['in_transit'], 0) }}</h4>
                     <span class="badge bg-label-warning" data-metric="returned">{{ number_format($metrics['returned'], 0) }} returned</span>
+                    @include('backEnd.reports.partials.period-delta', ['key' => 'in_transit', 'comparison' => $comparison ?? null])
                 </div>
             </div>
         </div>
@@ -67,6 +70,7 @@
                     <p class="text-muted mb-1 small">Courier cost</p>
                     <h4 class="mb-1">BDT {{ number_format($metrics['cost'], 0) }}</h4>
                     <span class="badge bg-label-secondary">avg BDT {{ number_format($metrics['avg_cost'], 0) }}</span>
+                    @include('backEnd.reports.partials.period-delta', ['key' => 'cost', 'comparison' => $comparison ?? null])
                 </div>
             </div>
         </div>
@@ -81,6 +85,7 @@
                         <span class="badge bg-label-secondary" data-metric="settlement-unknown">no unknown settlement state</span>
                     @endif
                     <p class="text-muted small mb-0 mt-1">cod_amount - remitted_amount, date basis shipment created_at</p>
+                    @include('backEnd.reports.partials.period-delta', ['key' => 'cod_outstanding', 'comparison' => $comparison ?? null])
                 </div>
             </div>
         </div>
@@ -91,6 +96,7 @@
                     <h4 class="mb-1" data-metric="courier-shortfall">BDT {{ number_format($metrics['courier_shortfall'], 2) }}</h4>
                     <span class="badge bg-label-secondary">expected BDT {{ number_format($metrics['cod_expected'], 2) }}, remitted BDT {{ number_format($metrics['remitted'], 2) }}, return charge BDT {{ number_format($metrics['return_charge'], 2) }}</span>
                     <p class="text-muted small mb-0 mt-1">expected COD - remitted - return charge</p>
+                    @include('backEnd.reports.partials.period-delta', ['key' => 'courier_shortfall', 'comparison' => $comparison ?? null])
                 </div>
             </div>
         </div>

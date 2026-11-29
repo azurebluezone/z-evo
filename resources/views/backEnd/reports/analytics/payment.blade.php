@@ -43,6 +43,7 @@
                     <p class="text-muted mb-1 small">Collected (paid)</p>
                     <h4 class="mb-1">BDT {{ number_format($metrics['paid_amount'], 0) }}</h4>
                     <span class="badge bg-label-success">{{ number_format($metrics['paid_count'], 0) }} payments</span>
+                    @include('backEnd.reports.partials.period-delta', ['key' => 'paid_amount', 'comparison' => $comparison ?? null])
                 </div>
             </div>
         </div>
@@ -52,6 +53,7 @@
                     <p class="text-muted mb-1 small">Pending</p>
                     <h4 class="mb-1">BDT {{ number_format($metrics['pending_amount'], 0) }}</h4>
                     <span class="badge bg-label-warning">{{ number_format($metrics['pending_count'], 0) }} payments</span>
+                    @include('backEnd.reports.partials.period-delta', ['key' => 'pending_amount', 'comparison' => $comparison ?? null])
                 </div>
             </div>
         </div>
@@ -61,6 +63,7 @@
                     <p class="text-muted mb-1 small">Refunded</p>
                     <h4 class="mb-1">BDT {{ number_format($metrics['refunded_amount'], 0) }}</h4>
                     <span class="badge bg-label-info">{{ number_format($metrics['refunded_count'], 0) }} payments</span>
+                    @include('backEnd.reports.partials.period-delta', ['key' => 'refunded_amount', 'comparison' => $comparison ?? null])
                 </div>
             </div>
         </div>
@@ -70,6 +73,7 @@
                     <p class="text-muted mb-1 small">Cancelled</p>
                     <h4 class="mb-1">BDT {{ number_format($metrics['cancelled_amount'], 0) }}</h4>
                     <span class="badge bg-label-danger">{{ number_format($metrics['cancelled_count'], 0) }} payments</span>
+                    @include('backEnd.reports.partials.period-delta', ['key' => 'cancelled_amount', 'comparison' => $comparison ?? null])
                 </div>
             </div>
         </div>
@@ -80,6 +84,7 @@
                     <h4 class="mb-1" data-metric="settlement-gap">BDT {{ number_format($metrics['settlement_gap'], 2) }}</h4>
                     <span class="badge bg-label-secondary">fee BDT {{ number_format($metrics['fee'], 2) }}, settled BDT {{ number_format($metrics['settled'], 2) }}</span>
                     <p class="text-muted small mb-0 mt-1">collected - gateway fee - settled, paid payments in range</p>
+                    @include('backEnd.reports.partials.period-delta', ['key' => 'settlement_gap', 'comparison' => $comparison ?? null])
                 </div>
             </div>
         </div>

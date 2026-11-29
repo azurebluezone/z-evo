@@ -171,6 +171,41 @@ class AdminExpenseEntryTest extends TestCase
         $this->assertDatabaseMissing('expense_categories', ['id' => $category->id]);
     }
 
+    public function test_expense_range_filters_the_ledger_and_compares_the_previous_window(): void
+    {
+        $admin = $this->userWithRole('Admin');
+
+        $category = ExpenseCategory::create([
+            'name' => 'TEST RANGE CATEGORY '.uniqid(),
+            'is_active' => true,
+            'sort_order' => 0,
+        ]);
+
+        foreach ([
+            ['2099-05-10', 100.0, 'CURRENT RANGE EXPENSE'],
+            ['2099-05-09', 80.0, 'PREVIOUS RANGE EXPENSE'],
+        ] as [$day, $amount, $note]) {
+            BusinessExpense::create([
+                'expense_category_id' => $category->id,
+                'amount' => $amount,
+                'spent_at' => $day,
+                'payment_method' => 'cash',
+                'note' => $note,
+                'created_by' => $admin->id,
+            ]);
+        }
+
+        $response = $this->actingAs($admin)->get(route('admin.reports.expenses.index', [
+            'from' => '2099-05-10',
+            'to' => '2099-05-11',
+        ]));
+
+        $response->assertOk();
+        $response->assertSee('CURRENT RANGE EXPENSE', false);
+        $response->assertDontSee('PREVIOUS RANGE EXPENSE', false);
+        $response->assertSee('data-kpi-delta="total">+25.0% vs previous period', false);
+        $response->assertSee('data-kpi-delta="entries">0.0% vs previous period', false);
+    }
     public function test_expense_delete_removes_the_row(): void
     {
         $admin = $this->userWithRole('Admin');

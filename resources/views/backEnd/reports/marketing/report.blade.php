@@ -58,6 +58,7 @@
                 <p class="text-muted mb-1 small">Marketing spend</p>
                 <h4 class="mb-1" data-marketing-report-spend="{{ number_format($totals['spend'], 2, '.', '') }}">BDT {{ number_format($totals['spend'], 0) }}</h4>
                 <span class="badge bg-label-secondary"><code>spent_at</code> in range</span>
+                @include('backEnd.reports.partials.period-delta', ['key' => 'spend', 'comparison' => $comparison ?? null])
             </div>
         </div>
     </div>
@@ -67,6 +68,7 @@
                 <p class="text-muted mb-1 small">Attributed delivered revenue</p>
                 <h4 class="mb-1" data-marketing-report-revenue="{{ number_format($totals['revenue'], 2, '.', '') }}">BDT {{ number_format($totals['revenue'], 0) }}</h4>
                 <span class="badge bg-label-info">{{ number_format($totals['orders'], 0) }} orders, {{ number_format($totals['new_customers'], 0) }} new customers</span>
+                @include('backEnd.reports.partials.period-delta', ['key' => 'revenue', 'comparison' => $comparison ?? null])
             </div>
         </div>
     </div>
@@ -78,6 +80,7 @@
                     {{ $totals['roas'] === null ? '-' : number_format($totals['roas'], 2).'x' }}
                 </h4>
                 <span class="badge bg-label-secondary">attributed revenue / spend</span>
+                @include('backEnd.reports.partials.period-delta', ['key' => 'roas', 'comparison' => $comparison ?? null])
             </div>
         </div>
     </div>
@@ -91,6 +94,8 @@
                 <span class="badge bg-label-secondary" data-marketing-report-cac="{{ $totals['cac'] === null ? '' : number_format($totals['cac'], 2, '.', '') }}">
                     CAC {{ $totals['cac'] === null ? '-' : 'BDT '.number_format($totals['cac'], 0) }}
                 </span>
+                @include('backEnd.reports.partials.period-delta', ['key' => 'cpa', 'comparison' => $comparison ?? null])
+                @include('backEnd.reports.partials.period-delta', ['key' => 'cac', 'comparison' => $comparison ?? null])
             </div>
         </div>
     </div>

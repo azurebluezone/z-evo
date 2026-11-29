@@ -80,6 +80,7 @@
                             <p class="text-muted mb-1 small">Ordered revenue</p>
                             <h4 class="mb-1">BDT {{ number_format($metrics['ordered_revenue'], 0) }}</h4>
                             <span class="badge bg-label-secondary">{{ number_format($metrics['ordered_count'], 0) }} orders</span>
+                            @include('backEnd.reports.partials.period-delta', ['key' => 'ordered_revenue', 'comparison' => $comparison ?? null])
                         </div>
                         <div class="avatar">
                             <div class="avatar-initial bg-label-primary rounded">
@@ -98,6 +99,7 @@
                             <p class="text-muted mb-1 small">Delivered revenue</p>
                             <h4 class="mb-1">BDT {{ number_format($metrics['collected'], 0) }}</h4>
                             <span class="badge bg-label-success">{{ number_format($metrics['delivered_count'], 0) }} delivered</span>
+                            @include('backEnd.reports.partials.period-delta', ['key' => 'collected', 'comparison' => $comparison ?? null])
                         </div>
                         <div class="avatar">
                             <div class="avatar-initial bg-label-success rounded">
@@ -117,6 +119,7 @@
                             <p class="text-muted mb-1 small">Net profit A — delivery inclusive, after operating expenses</p>
                             <h4 class="mb-1">BDT {{ number_format($metrics['view_a'], 0) }}</h4>
                             <span class="badge bg-label-primary">margin {{ number_format($metrics['margin_a'], 1) }}%</span>
+                            @include('backEnd.reports.partials.period-delta', ['key' => 'view_a', 'comparison' => $comparison ?? null])
                         </div>
                         <div class="avatar">
                             <div class="avatar-initial bg-label-primary rounded">
@@ -135,6 +138,7 @@
                             <p class="text-muted mb-1 small">Net profit B — product only</p>
                             <h4 class="mb-1">BDT {{ number_format($metrics['view_b'], 0) }}</h4>
                             <span class="badge bg-label-info">margin {{ number_format($metrics['margin_b'], 1) }}%</span>
+                            @include('backEnd.reports.partials.period-delta', ['key' => 'view_b', 'comparison' => $comparison ?? null])
                         </div>
                         <div class="avatar">
                             <div class="avatar-initial bg-label-info rounded">
@@ -181,8 +185,13 @@
                             <td class="text-end text-danger">− BDT {{ number_format($metrics['cogs'], 0) }}</td>
                         </tr>
                         <tr>
+                            <td>Refunds required</td>
+                            <td><code>order_returns.refund_amount</code> where <code>refund_required = 1</code>, by <code>created_at</code></td>
+                            <td class="text-end" data-metric="refund-required">BDT {{ number_format($metrics['refund_required'], 0) }}</td>
+                        </tr>
+                        <tr>
                             <td>Refunds already paid</td>
-                            <td><code>order_returns.refund_amount</code> where <code>refunded = 1</code></td>
+                            <td><code>order_returns.refund_amount</code> where <code>refunded = 1</code>, by <code>created_at</code></td>
                             <td class="text-end text-danger">− BDT {{ number_format($metrics['refund_realised'], 0) }}</td>
                         </tr>
                         <tr>
@@ -212,8 +221,8 @@
                         </tr>
                         <tr>
                             <td>Pending refunds</td>
-                            <td><code>refund_required = 1</code> and <code>refunded = 0</code></td>
-                            <td class="text-end text-warning">BDT {{ number_format($metrics['refund_pending'], 0) }}</td>
+                            <td><code>refund_required − refunded</code> by <code>created_at</code></td>
+                            <td class="text-end text-warning" data-metric="refund-pending">BDT {{ number_format($metrics['refund_pending'], 0) }}</td>
                         </tr>
                         <tr>
                             <td>After pending refunds</td>

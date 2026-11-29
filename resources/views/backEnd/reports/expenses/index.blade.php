@@ -26,12 +26,35 @@
     </div>
 @endif
 
+<div class="card mb-4 no-print">
+    <div class="card-header border-bottom">
+        <h5 class="card-title mb-0">Filter by spent date</h5>
+    </div>
+    <div class="card-body">
+        <form method="get" action="{{ route('admin.reports.expenses.index') }}" class="row g-3 align-items-end">
+            <div class="col-12 col-md-4 col-lg-3">
+                <label for="from" class="form-label">From</label>
+                <input type="date" id="from" name="from" value="{{ $from }}" class="form-control">
+            </div>
+            <div class="col-12 col-md-4 col-lg-3">
+                <label for="to" class="form-label">To</label>
+                <input type="date" id="to" name="to" value="{{ $to }}" class="form-control">
+            </div>
+            <div class="col-12 col-md-4 col-lg-6 d-flex gap-2">
+                <button type="submit" class="btn btn-sm btn-primary">Apply</button>
+                <a href="{{ route('admin.reports.expenses.index') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+        <p class="text-muted small mb-0 mt-2">Both dates are required. Empty shows the all-time ledger.</p>
+    </div>
+</div>
 <div class="row g-4 mb-4">
     <div class="col-12 col-sm-4">
         <div class="card h-100">
             <div class="card-body">
-                <p class="text-muted mb-1 small">Total expenses recorded</p>
+                <p class="text-muted mb-1 small">{{ $from && $to ? 'Total expenses in range' : 'Total expenses recorded' }}</p>
                 <h4 class="mb-0">BDT {{ number_format($total, 2) }}</h4>
+                @include('backEnd.reports.partials.period-delta', ['key' => 'total', 'comparison' => $comparison])
             </div>
         </div>
     </div>
@@ -39,7 +62,8 @@
         <div class="card h-100">
             <div class="card-body">
                 <p class="text-muted mb-1 small">Expense entries</p>
-                <h4 class="mb-0">{{ number_format($expenses->total(), 0) }}</h4>
+                <h4 class="mb-0">{{ number_format($entryCount, 0) }}</h4>
+                @include('backEnd.reports.partials.period-delta', ['key' => 'entries', 'comparison' => $comparison])
             </div>
         </div>
     </div>

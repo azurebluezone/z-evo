@@ -41,6 +41,7 @@
                     <p class="text-muted mb-1 small">Coupon usages</p>
                     <h4 class="mb-1">{{ number_format($metrics['usage_count'], 0) }}</h4>
                     <span class="badge bg-label-primary">{{ number_format($metrics['coupon_count'], 0) }} coupons</span>
+                    @include('backEnd.reports.partials.period-delta', ['key' => 'usage_count', 'comparison' => $comparison ?? null])
                 </div>
             </div>
         </div>
@@ -50,6 +51,7 @@
                     <p class="text-muted mb-1 small">Discount given</p>
                     <h4 class="mb-1">BDT {{ number_format($metrics['total_discount'], 0) }}</h4>
                     <span class="badge bg-label-warning">avg BDT {{ number_format($metrics['avg_discount'], 0) }} per use</span>
+                    @include('backEnd.reports.partials.period-delta', ['key' => 'total_discount', 'comparison' => $comparison ?? null])
                 </div>
             </div>
         </div>
@@ -59,6 +61,7 @@
                     <p class="text-muted mb-1 small">Revenue on coupon orders</p>
                     <h4 class="mb-1">BDT {{ number_format($metrics['revenue'], 0) }}</h4>
                     <span class="badge bg-label-success">{{ number_format($metrics['linked_orders'], 0) }} orders</span>
+                    @include('backEnd.reports.partials.period-delta', ['key' => 'revenue', 'comparison' => $comparison ?? null])
                 </div>
             </div>
         </div>
@@ -68,6 +71,7 @@
                     <p class="text-muted mb-1 small">Average order value</p>
                     <h4 class="mb-1">BDT {{ number_format($metrics['avg_order_value'], 0) }}</h4>
                     <span class="badge bg-label-info">{{ number_format($metrics['checkout_usages'], 0) }} checkout · {{ number_format($metrics['pos_usages'], 0) }} POS</span>
+                    @include('backEnd.reports.partials.period-delta', ['key' => 'avg_order_value', 'comparison' => $comparison ?? null])
                 </div>
             </div>
         </div>
