@@ -53,6 +53,18 @@ class Order extends Model
         }
 
         $this->attributes['order_status'] = $value;
+
+        // order_status_id is the normalised copy the report column map added;
+        // its migration only backfilled the rows that existed then, so every
+        // later write mirrors it. An id with no order_statuses row leaves the
+        // copy null instead of pointing at nothing.
+        $statusId = is_numeric($value)
+            ? OrderStatus::query()->whereKey((int) $value)->value('id')
+            : null;
+
+        if ($statusId !== null) {
+            $this->attributes['order_status_id'] = (int) $statusId;
+        }
     }
 
     public function status()
