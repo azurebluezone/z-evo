@@ -159,7 +159,7 @@
 
     @if($fmInStock)
         {{-- Quantity + purchase CTAs --}}
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+        <div id="fmDetailActions" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
             {{-- Stepper --}}
             <div class="inline-flex items-center justify-between bg-gray-50 border border-gray-200 rounded-xl p-1 w-full sm:w-36">
                 <button class="w-9 h-9 rounded-lg bg-white border border-gray-200 hover:bg-gray-100 text-gray-700 flex items-center justify-center transition-colors" data-fm-qty="-1" title="Decrease" aria-label="Decrease quantity">
@@ -199,7 +199,7 @@
         </div>
 
         @if($fmWhatsapp)
-            <a class="inline-flex items-center justify-center gap-2 py-2.5 px-6 rounded-xl border-2 border-emerald-800 text-emerald-800 hover:bg-emerald-50 font-bold text-sm transition-all"
+            <a id="fmDetailWhatsapp" class="inline-flex items-center justify-center gap-2 py-2.5 px-6 rounded-xl border-2 border-emerald-800 text-emerald-800 hover:bg-emerald-50 font-bold text-sm transition-all"
                href="{{ $fmWhatsapp }}" target="_blank" rel="noopener">
                 <i class="bi bi-whatsapp"></i> Order on WhatsApp
             </a>
@@ -243,3 +243,24 @@
         </a>
     </div>
 </div>
+
+@push('script')
+<script>
+    // fm-product-detail.js updates #fmDetailStockText after every variant pick.
+    // Hide the purchase actions when that answer is out of stock, so a sold-out
+    // variant never leaves an order button on screen.
+    (function () {
+        const stockText = document.getElementById('fmDetailStockText');
+        const actions = document.getElementById('fmDetailActions');
+        const whatsapp = document.getElementById('fmDetailWhatsapp');
+        if (!stockText) return;
+        const sync = function () {
+            const out = /out of stock/i.test(stockText.textContent || '');
+            if (actions) actions.classList.toggle('hidden', out);
+            if (whatsapp) whatsapp.classList.toggle('hidden', out);
+        };
+        new MutationObserver(sync).observe(stockText, { childList: true, subtree: true, characterData: true });
+        sync();
+    })();
+</script>
+@endpush

@@ -127,32 +127,41 @@
             @endif
         </div>
 
-        {{-- Two actions, exactly as the approved card shows them. --}}
-        <div class="fm-product-actions-grid">
-            <form method="POST" action="{{ route('cart.store') }}" data-add-to-cart>
-                @csrf
-                <input type="hidden" name="id" value="{{ $product->id }}">
-                <input type="hidden" name="qty" value="1">
-                <button type="submit" class="fm-btn-cart-secondary"
-                        title="Add to cart" aria-label="Add {{ $name }} to cart"
-                        {{ $inStock ? '' : 'disabled' }}>
-                    <i class="bi bi-cart-plus"></i>
-                    <span>Add to Cart</span>
-                </button>
-            </form>
+        {{-- Two actions, exactly as the approved card shows them. A sold-out
+             product gets one disabled status button instead of either order
+             action, so no cart POST can start from the card. --}}
+        @if($inStock)
+            <div class="fm-product-actions-grid">
+                <form method="POST" action="{{ route('cart.store') }}" data-add-to-cart>
+                    @csrf
+                    <input type="hidden" name="id" value="{{ $product->id }}">
+                    <input type="hidden" name="qty" value="1">
+                    <button type="submit" class="fm-btn-cart-secondary"
+                            title="Add to cart" aria-label="Add {{ $name }} to cart">
+                        <i class="bi bi-cart-plus"></i>
+                        <span>Add to Cart</span>
+                    </button>
+                </form>
 
-            <form method="POST" action="{{ route('cart.store.buy') }}">
-                @csrf
-                <input type="hidden" name="id" value="{{ $product->id }}">
-                <input type="hidden" name="qty" value="1">
-                <button type="submit" class="fm-btn-order-primary"
-                        title="Buy Now" aria-label="Buy {{ $name }} now"
-                        {{ $inStock ? '' : 'disabled' }}>
-                    <i class="bi bi-lightning-charge-fill"></i>
-                    <span>Buy Now</span>
+                <form method="POST" action="{{ route('cart.store.buy') }}">
+                    @csrf
+                    <input type="hidden" name="id" value="{{ $product->id }}">
+                    <input type="hidden" name="qty" value="1">
+                    <button type="submit" class="fm-btn-order-primary"
+                            title="Buy Now" aria-label="Buy {{ $name }} now">
+                        <i class="bi bi-lightning-charge-fill"></i>
+                        <span>Buy Now</span>
+                    </button>
+                </form>
+            </div>
+        @else
+            <div class="fm-product-actions-grid">
+                <button type="button" class="fm-btn-order-primary" disabled style="grid-column: 1 / -1;">
+                    <i class="bi bi-x-circle"></i>
+                    <span>Out of stock</span>
                 </button>
-            </form>
-        </div>
+            </div>
+        @endif
     </div>
 
 </article>

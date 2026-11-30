@@ -1,6 +1,6 @@
 {{--
     Classic customer forgot-password ---------------------------------------
-    Was @extends('frontend.layouts.master') - the legacy shell, whose header is
+    Was on the legacy master layout - the old shell, whose header is
     marked "modern-header" and whose /frontEnd/* assets do not exist in public/.
     That put a classic-template page outside the classic header and footer.
 

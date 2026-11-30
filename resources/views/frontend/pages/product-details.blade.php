@@ -434,4 +434,25 @@
 })();
 </script>
 @endpush
+
+@push('script')
+<script>
+    // product_details.js updates #stockBadge after every variant pick. Keep
+    // the order actions in step: a sold-out variant must not leave an Add to
+    // Cart or Order Now button on screen.
+    (function () {
+        const badge = document.getElementById('stockBadge');
+        if (!badge) return;
+        const actions = document.querySelectorAll('.product-add-to-cart, .product-buy-now-form');
+        const sync = function () {
+            const out = /out of stock/i.test(badge.textContent || '');
+            actions.forEach(function (el) {
+                el.classList.toggle('d-none', out);
+            });
+        };
+        new MutationObserver(sync).observe(badge, { childList: true, subtree: true, characterData: true });
+        sync();
+    })();
+</script>
+@endpush
 @endsection

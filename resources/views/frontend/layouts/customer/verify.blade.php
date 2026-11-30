@@ -1,6 +1,6 @@
 {{--
     Classic customer verify ------------------------------------------------
-    Was @extends('frontend.layouts.master'), which is the legacy shell with its
+    Was on the legacy master layout, which is the old shell with its
     own "modern-header" and /frontEnd/* asset paths (that directory does not
     exist under public/, so its stylesheets 404). The result was a classic
     template page that rendered outside the classic header/footer.

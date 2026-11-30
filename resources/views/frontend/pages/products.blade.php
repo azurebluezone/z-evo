@@ -128,7 +128,12 @@
                                 @if(isset($products) && (is_object($products) ? $products->count() > 0 : count($products) > 0))
                                     @foreach(is_object($products) ? $products->items() : $products as $product)
                                         <div class="col-6 grid-control col-md-4 col-lg-3">
-                                            <div class="product-card" data-in-stock="{{ (isset($product) && method_exists($product, 'isInStock') && $product->isInStock()) ? 1 : 0 }}">
+                                            @php
+                                                // One stock decision for the whole card: the badge,
+                                                // the data attribute and the action must agree.
+                                                $cardInStock = isset($product) && method_exists($product, 'isInStock') && $product->isInStock();
+                                            @endphp
+                                            <div class="product-card" data-product-id="{{ $product->id }}" data-in-stock="{{ $cardInStock ? 1 : 0 }}">
                                                 <div class="product-thumb">
                                                     <ul class="product-card-buttons">
                                                         <li class="product-wishlist-btn">
@@ -158,6 +163,10 @@
                                                             onerror="{{ $thumbOnError }}"
                                                         >
                                                     </a>
+
+                                                    @if(!$cardInStock)
+                                                        <span class="product-stock-badge">Out of Stock</span>
+                                                    @endif
                                                 </div>
 
                                                 <div class="product-content">
@@ -185,10 +194,18 @@
                                                         @endif
                                                     </div>
 
-                                                    <input type="hidden" name="quantity" value="1">
-                                                    <button type="button" class="addToCart add-to-cart-btn" data-id="{{ $product->id }}" data-product_type="{{ $product->product_type ?? 1 }}">
-                                                        <i class="las la-shopping-bag"></i> Add to Cart
-                                                    </button>
+                                                    @if($cardInStock)
+                                                        <input type="hidden" name="quantity" value="1">
+                                                        <button type="button" class="addToCart add-to-cart-btn" data-id="{{ $product->id }}" data-product_type="{{ $product->product_type ?? 1 }}">
+                                                            <i class="las la-shopping-bag"></i> Add to Cart
+                                                        </button>
+                                                    @else
+                                                        {{-- No cart action for a sold-out product; the disabled
+                                                             label keeps the card height and never posts. --}}
+                                                        <button type="button" class="add-to-cart-btn" disabled>
+                                                            <i class="las la-shopping-bag"></i> Out of Stock
+                                                        </button>
+                                                    @endif
                                                 </div>
                                             </div>
                                         </div>

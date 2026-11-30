@@ -1,4 +1,4 @@
-@extends('frontend.layouts.master')
+@extends('frontend.layouts.app')
 @section('title', $page->title)
 @section('meta_description', \Illuminate\Support\Str::limit(trim(strip_tags((string) $page->description)), 160))
 @section('content')

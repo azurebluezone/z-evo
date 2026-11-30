@@ -131,15 +131,22 @@
             </span>
 
             @if($addToCart)
-                <form method="POST" action="{{ route('cart.store') }}" data-add-to-cart class="fm-product__cart m-0">
-                    @csrf
-                    <input type="hidden" name="id" value="{{ $product->id }}">
-                    <input type="hidden" name="qty" value="1">
-                    <button type="submit" class="fm-add-btn px-3.5 py-1.5 rounded-full bg-[#1b5e20] hover:bg-[#144618] text-white text-xs font-bold inline-flex items-center gap-1 shadow-xs active:scale-95 transition-all"
-                            title="Add to cart" aria-label="Add to cart" {{ $inStock ? '' : 'disabled' }}>
-                        <i class="bi bi-plus-lg"></i> <span>Add</span>
+                @if($inStock)
+                    <form method="POST" action="{{ route('cart.store') }}" data-add-to-cart class="fm-product__cart m-0">
+                        @csrf
+                        <input type="hidden" name="id" value="{{ $product->id }}">
+                        <input type="hidden" name="qty" value="1">
+                        <button type="submit" class="fm-add-btn px-3.5 py-1.5 rounded-full bg-[#1b5e20] hover:bg-[#144618] text-white text-xs font-bold inline-flex items-center gap-1 shadow-xs active:scale-95 transition-all"
+                                title="Add to cart" aria-label="Add to cart">
+                            <i class="bi bi-plus-lg"></i> <span>Add</span>
+                        </button>
+                    </form>
+                @else
+                    {{-- Sold out: no cart form, just a disabled status label. --}}
+                    <button type="button" class="fm-add-btn px-3.5 py-1.5 rounded-full bg-gray-200 text-gray-500 text-xs font-bold inline-flex items-center gap-1 cursor-not-allowed" disabled>
+                        <i class="bi bi-x-circle"></i> <span>Out of stock</span>
                     </button>
-                </form>
+                @endif
             @endif
         </div>
     </div>

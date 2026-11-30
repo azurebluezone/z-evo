@@ -1,4 +1,4 @@
-@extends('frontend.layouts.master')
+@extends('frontend.layouts.app')
 
 @section('title', $pageTitle ?? 'Search')
 @section('meta_description', $metaDescription ?? 'Search products')

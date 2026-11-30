@@ -18,7 +18,14 @@
                     <div class="auth-form">
                         <div class="auth-form__head text-center">
                             <div class="logo">
-                                <a href="{{ url('/') }}"><img src="{{ asset('assets/images/logo_icon/logo_dark.png') }}" alt="logo"></a>
+                                @php
+                                    $authLogoPath = $generalsetting->dark_logo ?? 'assets/images/logo_icon/logo_dark.png';
+                                    $authLogoPath = preg_replace('~^public/~', '', (string) $authLogoPath);
+                                    if (!empty($authLogoPath) && !\Illuminate\Support\Facades\File::exists(public_path($authLogoPath))) {
+                                        $authLogoPath = 'assets/images/logo_icon/logo_dark.png';
+                                    }
+                                @endphp
+                                <a href="{{ url('/') }}"><img src="{{ asset($authLogoPath) }}" alt="{{ $generalsetting->name ?? 'logo' }}"></a>
                             </div>
                         </div>
 
@@ -43,7 +50,7 @@
                                             <label class="form-check-label" for="remember">Remember Me</label>
                                         </div>
 
-                                        <a href="{{ route('password.request') }}" class="t-link d-block text-end text--base heading-clr sm-text fw-md">Forgot Password?</a>
+                                        <a href="{{ route('customer.forgot.password') }}" class="t-link d-block text-end text--base heading-clr sm-text fw-md">Forgot Password?</a>
                                     </div>
                                 </div>
 

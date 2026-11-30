@@ -1,6 +1,6 @@
 {{--
     Classic customer forgot-password reset ---------------------------------
-    Was @extends('frontend.layouts.master') (legacy shell, modern-header, dead
+    Was on the legacy master layout (modern-header, dead
     /frontEnd/* asset paths). Rebuilt on frontend.layouts.app with the shared
     auth-form card so it renders inside the classic header and footer.
 

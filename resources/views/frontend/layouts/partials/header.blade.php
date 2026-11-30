@@ -76,7 +76,7 @@
                     </a>
                 </div>
                 <div class="header-search-wrapper">
-                    <form action="{{ route('products.index') }}" method="GET" class="header-search-form me-auto">
+                    <form action="{{ route('search') }}" method="GET" class="header-search-form me-auto">
                         <div class="header-form-group">
                             <button type="button" class="search-close-btn"><i class="las la-arrow-up"></i></button>
                             <input type="text" class="form--control" name="search" value="{{ request('search') }}" placeholder="I am shopping for...">
