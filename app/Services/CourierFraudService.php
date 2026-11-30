@@ -201,8 +201,12 @@ class CourierFraudService
      * A combined check stores `courier_apis` and keeps the individual answers
      * under raw_payload.api_data. The order row must show those names, because
      * "Pathao" and "our own shipments" are not the same evidence.
+     *
+     * Public because the orders list restores a missing risk badge from the
+     * newest courier_fraud_checks row, and it must print the same label the
+     * checkout path wrote - not the raw storage value `courier_apis`.
      */
-    private function providerLabel(CourierFraudCheck $check): string
+    public function providerLabel(CourierFraudCheck $check): string
     {
         $payload = $check->raw_payload;
 

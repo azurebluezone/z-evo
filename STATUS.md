@@ -1091,3 +1091,29 @@ php artisan test --filter=LandingPageAdminTest   # 5 passed, 23 assertions
 **পরবর্তী:** live token দিয়ে তিন dashboard-এ একই `event_id` জোড়া মিলিয়ে দেখা।
 
 বিস্তারিত: `work/2026/TRACKING-AUDIT-2026-11-30.md` (resolution block); উত্তর অডিও: `work/mp3/answer-tracking-fixes-2026-11-30.mp3`।
+
+---
+
+## ১৫. ২০২৬-১১-৩০ — Courier fraud audit (COURIER_FRAUD_AUDIT_2026_11_30)
+
+**স্থিতি:** classic ও FM checkout একই `customer.ordersave` path ব্যবহার করে; fraud check order place হওয়ার পরে server-side চলে, form start-এ নয়। SteadFast ও Pathao merchant API configured থাকলে raw phone পায়; browser থেকে direct courier call নেই। Admin orders list score/provider দেখায়, কিন্তু batch sync-এর precedence উল্টো এবং fallback row-এ provider/time হারায়।
+
+**Findings:** `NO_FORM_START_CHECK`, `STEADFAST_AND_PATHAO`, `BATCH_PRECEDENCE_MISMATCH`, `FALLBACK_PROVIDER_GAP`।
+
+**প্রমাণ:** `work/2026/COURIER-FRAUD-AUDIT-2026-11-30.md`।
+
+**অডিও:** `work/mp3/answer-courier-fraud-audit-2026-11-30.mp3`।
+
+**সীমা:** live provider delivery `UNVERIFIED` — SteadFast-এর 200 shape কোডেই `NOT_TESTED`, DB credential state এই pass-এ দেখা হয়নি।
+
+---
+
+## ১৬. ২০২৬-১১-৩০ — Courier fraud sync ও fallback align (COURIER_SYNC_ALIGNED_2026_11_30)
+
+**স্থিতি:** admin batch sync এখন checkout-এর মতো একই `checkAndAttachToOrder` path ব্যবহার করে — courier API আগে, local history fallback। DataTables fallback এখন `risk_provider`, `risk_last_checked_at` এবং `risk_source` (`courier_fraud_checks`) তিনটাই পূরণ করে, তাই restored row-তেও provider badge আর checked-at tooltip দেখা যায়।
+
+**প্রমাণ:** `app/Http/Controllers/Admin/CourierSettingsController.php` (`checkAndAttachToOrder`, আর local-first call নেই); `app/Http/Controllers/Admin/OrderController.php` (fallback provenance); `app/Services/CourierFraudService.php` (public `providerLabel`)।
+
+**টেস্ট:** `tests/Feature/CourierFraudSyncAndFallbackTest.php` — 2 passed; সংশ্লিষ্ট courier suites 21 passed (168 assertions); full suite 355 passed (4667 assertions)।
+
+**অডিও:** `work/mp3/answer-courier-sync-2026-11-30.mp3`।

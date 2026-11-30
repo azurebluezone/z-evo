@@ -22,6 +22,7 @@ use App\Models\ShippingCharge;
 use App\Models\Category;
 use App\Models\User;
 use App\Models\Courierapi;
+use App\Services\CourierFraudService;
 use App\Services\PathaoClient;
 use App\Models\CourierFraudCheck;
 use App\Models\CourierShipment;
@@ -144,12 +145,17 @@ class OrderController extends Controller
         }
 
         $latestChecks = CourierFraudCheck::query()
-            ->select('phone', 'risk_label', 'success_rate_percent', 'checked_at')
+            ->select('phone', 'provider', 'risk_label', 'success_rate_percent', 'raw_payload', 'checked_at')
             ->whereIn('phone', $phones)
             ->orderByDesc('checked_at')
             ->get()
             ->groupBy('phone')
             ->map(fn ($rows) => $rows->first());
+
+        // The same label function the checkout/attach path writes, so a
+        // restored badge reads "SteadFast" rather than the storage value
+        // `courier_apis`.
+        $fraudService = app(CourierFraudService::class);
 
         foreach ($orders as $order) {
             if (!empty($order->risk_label)) {
@@ -165,6 +171,14 @@ class OrderController extends Controller
             }
             $order->risk_label = $check->risk_label;
             $order->risk_score_percent = $check->success_rate_percent;
+            // The fallback used to copy only the label and percentage, so the
+            // row showed a number with no evidence behind it. Carry the source
+            // of the number too: which provider answered, when, and that the
+            // value was restored from the fraud check log rather than written
+            // by this order's own checkout.
+            $order->risk_provider = $fraudService->providerLabel($check);
+            $order->risk_last_checked_at = $check->checked_at;
+            $order->risk_source = 'courier_fraud_checks';
         }
     }
 

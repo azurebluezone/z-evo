@@ -64,16 +64,19 @@ class CourierSettingsController extends Controller
                 continue;
             }
 
-            // Check courier history first
-            $check = $fraudService->checkPhoneFromCourierHistory($phone);
-            
-            if (!$check || $check->risk_label === 'unknown') {
-                // If no history, check real courier APIs
-                $check = $fraudService->checkPhoneFromCourierAPIs($phone);
-            }
+            /*
+             * Checkout parity: courier APIs first, local history second.
+             *
+             * This used to call checkPhoneFromCourierHistory() first and the
+             * live APIs only when that returned nothing. That is the reverse of
+             * checkPhone(), which checkout runs, so the same phone could carry
+             * a local-only label here and a cross-merchant courier label at
+             * checkout. checkAndAttachToOrder() is the one entry point both
+             * paths use, so the two can no longer disagree.
+             */
+            $check = $fraudService->checkAndAttachToOrder($order, $phone, null, 'sync');
 
             if ($check) {
-                $fraudService->attachToOrder($order, $check, 'sync');
                 $results[] = [
                     'order_id' => $order->id,
                     'invoice_id' => $order->invoice_id,
