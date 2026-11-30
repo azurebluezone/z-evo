@@ -67,8 +67,8 @@ class CourierSettingsController extends Controller
             /*
              * Checkout parity: courier APIs first, local history second.
              *
-             * This used to call checkPhoneFromCourierHistory() first and the
-             * live APIs only when that returned nothing. That is the reverse of
+             * This used to ask the local delivery history first and the live
+             * APIs only when that returned nothing. That is the reverse of
              * checkPhone(), which checkout runs, so the same phone could carry
              * a local-only label here and a cross-merchant courier label at
              * checkout. checkAndAttachToOrder() is the one entry point both

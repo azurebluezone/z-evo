@@ -156,6 +156,11 @@ class CourierFraudSyncAndFallbackTest extends TestCase
 
             $response->assertOk();
             $response->assertJson(['status' => 'completed']);
+            $this->assertGreaterThanOrEqual(
+                1,
+                (int) $response->json('processed'),
+                'The batch must process the unscored order, not skip the whole run.'
+            );
 
             $order = DB::table('orders')->where('id', $orderId)->first();
 
