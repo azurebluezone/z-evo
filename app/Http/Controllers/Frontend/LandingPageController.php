@@ -25,7 +25,25 @@ class LandingPageController extends Controller
 
         $tpl = \App\Support\LandingTemplateVars::make($landingPage, $landingPage->template, null);
 
-        return view($templateView, compact('landingPage', 'tpl'));
+        // Direct landing pages previously passed no campaign context, so the
+        // event layer skipped ViewContent and Lead entirely. The page's own
+        // slug/product/price are the honest attribution here; campaign_id is
+        // null unless the page's extra_fields names a real campaign.
+        $campaignTracking = [
+            'id' => $tpl->campaignId(),
+            'slug' => $landingPage->slug,
+            'name' => $landingPage->title,
+            'template' => $landingPage->template->view_name ?? 'default',
+            'product_id' => $tpl->productId(),
+            'product_name' => $tpl->productName(),
+            'price' => $tpl->priceCurrentNumber(),
+            'regular_price' => $tpl->priceOldNumber(),
+            'price_source' => 'landing',
+            'campaign_active' => true,
+            'currency' => 'BDT',
+        ];
+
+        return view($templateView, compact('landingPage', 'tpl', 'campaignTracking'));
     }
 
     public function index()

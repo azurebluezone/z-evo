@@ -427,6 +427,19 @@
                 content_category: viewContentData.category
             });
         }
+
+        // TikTok ViewContent: previously only a click binding existed, so a
+        // product page view never reached TikTok on load.
+        const ttTracker = window.__ttTracker;
+        if (ttTracker && typeof ttTracker.trackViewContent === 'function') {
+            ttTracker.trackViewContent({
+                product_id: viewContentData.product_id,
+                name: viewContentData.name,
+                price: viewContentData.price,
+                currency: viewContentData.currency,
+                category: viewContentData.category
+            });
+        }
     }
 
     if (document.readyState === 'complete') fireViewContent();

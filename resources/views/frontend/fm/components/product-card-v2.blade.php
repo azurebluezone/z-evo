@@ -132,7 +132,11 @@
              action, so no cart POST can start from the card. --}}
         @if($inStock)
             <div class="fm-product-actions-grid">
-                <form method="POST" action="{{ route('cart.store') }}" data-add-to-cart>
+                <form method="POST" action="{{ route('cart.store') }}" data-add-to-cart
+                      data-id="{{ $product->id }}"
+                      data-product-name="{{ $name }}"
+                      data-product-price="{{ $newPrice }}"
+                      data-quantity="1">
                     @csrf
                     <input type="hidden" name="id" value="{{ $product->id }}">
                     <input type="hidden" name="qty" value="1">

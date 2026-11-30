@@ -973,6 +973,7 @@
 
   // 🎯 InitiateCheckout Event: Pixel + CAPI (fires when checkout page loads)
   (function() {
+    const checkoutEventId = @json($checkoutEventId ?? null);
     const checkoutData = {
       total: {{ ($subtotal + $shipping) - $discount }},
       currency: 'BDT',
@@ -985,18 +986,30 @@
     };
 
     function fireInitiateCheckout() {
-      // window.facebookTracker — already initialized singleton
+      // window.facebookTracker — already initialized singleton. The server
+      // sent the same event_id from CustomerController@checkout.
       const tracker = window.facebookTracker;
       if (tracker && typeof tracker.trackInitiateCheckout === 'function') {
-        tracker.trackInitiateCheckout(checkoutData);
+        tracker.trackInitiateCheckout(checkoutData, checkoutEventId);
       } else if (typeof fbq === 'function') {
-        fbq('track', 'InitiateCheckout', {
+        const payload = {
           value: checkoutData.total,
           currency: checkoutData.currency,
           content_ids: checkoutData.product_ids,
           content_type: 'product',
           num_items: checkoutData.num_items
-        });
+        };
+        if (checkoutEventId) {
+          fbq('track', 'InitiateCheckout', payload, { eventID: checkoutEventId });
+        } else {
+          fbq('track', 'InitiateCheckout', payload);
+        }
+      }
+
+      // TikTok browser half was missing entirely on this page.
+      const ttTracker = window.__ttTracker;
+      if (ttTracker && typeof ttTracker.trackInitiateCheckout === 'function') {
+        ttTracker.trackInitiateCheckout(checkoutData, checkoutEventId);
       }
     }
 

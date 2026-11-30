@@ -554,7 +554,8 @@
                 total:       {{ $coGrand }},
                 currency:    'BDT',
                 num_items:   {{ $coCount }},
-                product_ids: @json($coProductIds)
+                product_ids: @json($coProductIds),
+                event_id:    @json($checkoutEventId ?? null)
             }
         };
     </script>

@@ -1405,9 +1405,24 @@
             }
 
             let addToCartUrl = `{{ url('/add-to-cart') }}/${productId}/${quantity}`;
+            const addToCartParams = [];
             if (Array.isArray(attributeValues) && attributeValues.length) {
-                const qs = attributeValues.map(v => `variant[]=${encodeURIComponent(v)}`).join('&');
-                addToCartUrl = `${addToCartUrl}?${qs}`;
+                addToCartParams.push(attributeValues.map(v => `variant[]=${encodeURIComponent(v)}`).join('&'));
+            }
+
+            // The event layer runs first (capture phase) and mints one id for
+            // this click. Forwarding it on the GET lets the controller send its
+            // CAPI AddToCart with the same event_id the pixel used.
+            let sharedTrackingId = $btn.attr('data-tracking-event-id') || '';
+            if (!sharedTrackingId && window.__EVENT_LAYER__ && typeof window.__EVENT_LAYER__.sharedEventId === 'function') {
+                sharedTrackingId = window.__EVENT_LAYER__.sharedEventId($btn[0]);
+            }
+            if (sharedTrackingId) {
+                addToCartParams.push('tracking_event_id=' + encodeURIComponent(sharedTrackingId));
+            }
+
+            if (addToCartParams.length) {
+                addToCartUrl = `${addToCartUrl}?${addToCartParams.join('&')}`;
             }
 
             $.get(addToCartUrl).done((response) => {

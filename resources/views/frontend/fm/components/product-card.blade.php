@@ -132,7 +132,11 @@
 
             @if($addToCart)
                 @if($inStock)
-                    <form method="POST" action="{{ route('cart.store') }}" data-add-to-cart class="fm-product__cart m-0">
+                    <form method="POST" action="{{ route('cart.store') }}" data-add-to-cart class="fm-product__cart m-0"
+                          data-id="{{ $product->id }}"
+                          data-product-name="{{ $product->name }}"
+                          data-product-price="{{ $newPrice }}"
+                          data-quantity="1">
                         @csrf
                         <input type="hidden" name="id" value="{{ $product->id }}">
                         <input type="hidden" name="qty" value="1">

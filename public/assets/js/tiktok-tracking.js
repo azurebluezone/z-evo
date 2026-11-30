@@ -35,6 +35,57 @@
         return 'tt_' + Array.from(array, function (v) { return v.toString(16).padStart(8, '0'); }).join('') + '_' + Date.now();
     }
 
+    function formField(form, name) {
+        if (!form || typeof form.querySelector !== 'function') return '';
+        var field = form.querySelector('[name="' + name + '"]');
+        return field && field.value != null ? String(field.value) : '';
+    }
+
+    /**
+     * The event layer writes one id into the form before the click reaches the
+     * tracker. PHP reads the same value from the POST, so TikTok can dedupe the
+     * browser pixel against the Events API copy.
+     */
+    function eventIdFromElement(el) {
+        if (!el || typeof el.getAttribute !== 'function') return null;
+
+        var own = el.getAttribute('data-tracking-event-id');
+        if (own) return own;
+
+        var form = el.tagName === 'FORM' ? el : (el.closest ? el.closest('form') : null);
+        if (form) {
+            var input = form.querySelector('input[name="tracking_event_id"]');
+            if (input && input.value) return input.value;
+        }
+
+        return null;
+    }
+
+    function ensureSharedEventId(el) {
+        var existing = eventIdFromElement(el);
+        if (existing) return existing;
+
+        var id = generateEventId();
+        var form = el && el.tagName === 'FORM' ? el : (el && el.closest ? el.closest('form') : null);
+
+        if (form) {
+            var input = form.querySelector('input[name="tracking_event_id"]');
+            if (!input) {
+                input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'tracking_event_id';
+                form.appendChild(input);
+            }
+            input.value = id;
+        }
+
+        if (el && typeof el.setAttribute === 'function') {
+            el.setAttribute('data-tracking-event-id', id);
+        }
+
+        return id;
+    }
+
     // ──────────────────────────────────────────────
     // 2. TikTokTracker Constructor
     // ──────────────────────────────────────────────
@@ -124,10 +175,12 @@
     /**
      * Log event to localStorage (for admin dashboard reporting)
      */
-    TikTokTracker.prototype.logLocalEvent = function (eventName, eventData) {
+    TikTokTracker.prototype.logLocalEvent = function (eventName, eventData, eventId) {
         try {
             if (typeof window.__EVENT_LOGGER__ !== 'undefined' && typeof window.__EVENT_LOGGER__.queue === 'function') {
-                window.__EVENT_LOGGER__.queue(eventName, eventData);
+                // Keep the ecommerce fields where the GA4 bridge and the event
+                // recorder expect them.
+                window.__EVENT_LOGGER__.queue(eventName, { event_data: eventData || {} }, eventId);
             }
         } catch (e) { /* silent */ }
     };
@@ -136,26 +189,28 @@
     // 4. Standard Event Methods
     // ──────────────────────────────────────────────
 
-    TikTokTracker.prototype.trackPageView = function (pageData) {
+    TikTokTracker.prototype.trackPageView = function (pageData, eventId) {
         var eventData = pageData || {};
-        var eventId = generateEventId();
-        this.sendClientEvent('PageView', eventData, eventId);
-        this.logLocalEvent('PageView', eventData);
+        var id = eventId || generateEventId();
+        this.sendClientEvent('PageView', eventData, id);
+        this.logLocalEvent('PageView', eventData, id);
     };
 
-    TikTokTracker.prototype.trackViewContent = function (productData) {
-        var eventId = generateEventId();
+    TikTokTracker.prototype.trackViewContent = function (productData, eventId) {
+        var id = eventId || generateEventId();
+        var price = parseFloat(productData.price) || 0;
         var eventData = {
             content_id: productData.product_id || productData.content_id || '',
             content_type: 'product',
             content_name: productData.name || '',
-            price: productData.price || 0,
+            price: price,
+            value: price,
             currency: productData.currency || 'BDT',
             content_category: productData.category || ''
         };
-        this.sendClientEvent('ViewContent', eventData, eventId);
-        this.sendServerEvent('ViewContent', eventData, eventId);
-        this.logLocalEvent('ViewContent', eventData);
+        this.sendClientEvent('ViewContent', eventData, id);
+        this.sendServerEvent('ViewContent', eventData, id);
+        this.logLocalEvent('ViewContent', eventData, id);
     };
 
     TikTokTracker.prototype.trackSearch = function (searchData) {
@@ -169,20 +224,22 @@
         this.logLocalEvent('Search', eventData);
     };
 
-    TikTokTracker.prototype.trackAddToCart = function (cartData) {
-        var eventId = generateEventId();
+    TikTokTracker.prototype.trackAddToCart = function (cartData, eventId) {
+        var id = eventId || generateEventId();
+        var price = parseFloat(cartData.price) || 0;
+        var quantity = parseInt(cartData.quantity) || 1;
         var eventData = {
             content_id: cartData.product_id || cartData.content_id || '',
             content_type: 'product',
             content_name: cartData.name || '',
-            price: cartData.price || 0,
-            quantity: cartData.quantity || 1,
+            price: price,
+            quantity: quantity,
             currency: cartData.currency || 'BDT',
-            value: (cartData.price || 0) * (cartData.quantity || 1)
+            value: price * quantity
         };
-        this.sendClientEvent('AddToCart', eventData, eventId);
-        this.sendServerEvent('AddToCart', eventData, eventId);
-        this.logLocalEvent('AddToCart', eventData);
+        this.sendClientEvent('AddToCart', eventData, id);
+        this.sendServerEvent('AddToCart', eventData, id);
+        this.logLocalEvent('AddToCart', eventData, id);
 
         // Also flush event logger
         try {
@@ -218,20 +275,23 @@
         this.logLocalEvent('AddPaymentInfo', eventData);
     };
 
-    TikTokTracker.prototype.trackInitiateCheckout = function (checkoutData) {
-        var eventId = generateEventId();
+    TikTokTracker.prototype.trackInitiateCheckout = function (checkoutData, eventId) {
+        var id = eventId || generateEventId();
+        var value = parseFloat(checkoutData.total || checkoutData.value) || 0;
         var eventData = {
-            price: checkoutData.total || checkoutData.value || 0,
+            // TikTok's documented total-value field is `value`; `price` was a
+            // single-item field and the Events API copy already sends value.
+            value: value,
             currency: checkoutData.currency || 'BDT',
             quantity: checkoutData.num_items || 0,
             content_type: 'product',
-            contents: Array.isArray(checkoutData.product_ids) 
-                ? checkoutData.product_ids.map(function (id) { return { content_id: id, quantity: 1 }; }) 
+            contents: Array.isArray(checkoutData.product_ids)
+                ? checkoutData.product_ids.map(function (id) { return { content_id: id, quantity: 1 }; })
                 : []
         };
-        this.sendClientEvent('InitiateCheckout', eventData, eventId);
-        this.sendServerEvent('InitiateCheckout', eventData, eventId);
-        this.logLocalEvent('InitiateCheckout', eventData);
+        this.sendClientEvent('InitiateCheckout', eventData, id);
+        this.sendServerEvent('InitiateCheckout', eventData, id);
+        this.logLocalEvent('InitiateCheckout', eventData, id);
     };
 
     TikTokTracker.prototype.trackPurchase = function (purchaseData, eventId) {
@@ -343,16 +403,30 @@
         });
 
         // AddToCart
-        document.querySelectorAll('[data-add-to-cart], .add-to-cart, .btn-add-cart, [data-action="add-to-cart"]').forEach(function (btn) {
+        document.querySelectorAll('[data-add-to-cart], .add-to-cart, .addToCart, .btn-add-cart, [data-action="add-to-cart"]').forEach(function (btn) {
             if (btn.getAttribute('data-tt-tracked')) return;
             btn.setAttribute('data-tt-tracked', '1');
             btn.addEventListener('click', function (e) {
+                var form = btn.tagName === 'FORM' ? btn : (btn.closest ? btn.closest('form') : null);
                 self.trackAddToCart({
-                    product_id: btn.getAttribute('data-product-id') || btn.getAttribute('data-id') || '',
-                    name: btn.getAttribute('data-product-name') || btn.getAttribute('data-name') || '',
-                    price: btn.getAttribute('data-product-price') || btn.getAttribute('data-price') || 0,
-                    quantity: btn.getAttribute('data-quantity') || btn.getAttribute('data-qty') || 1
-                });
+                    product_id: btn.getAttribute('data-product-id')
+                        || btn.getAttribute('data-id')
+                        || (form && form.getAttribute('data-product-id'))
+                        || formField(form, 'id'),
+                    name: btn.getAttribute('data-product-name')
+                        || btn.getAttribute('data-name')
+                        || (form && form.getAttribute('data-product-name'))
+                        || '',
+                    price: btn.getAttribute('data-product-price')
+                        || btn.getAttribute('data-price')
+                        || (form && form.getAttribute('data-product-price'))
+                        || 0,
+                    quantity: btn.getAttribute('data-quantity')
+                        || btn.getAttribute('data-qty')
+                        || (form && form.getAttribute('data-quantity'))
+                        || formField(form, 'qty')
+                        || 1
+                }, ensureSharedEventId(btn));
             });
         });
 
@@ -393,10 +467,9 @@
     var tracker = new TikTokTracker(config);
     window.__ttTracker = tracker;
 
-    // Fire PageView on init
-    if (tracker.isEnabled()) {
-        tracker.trackPageView({ url: window.location.href, title: document.title });
-    }
+    // The base snippet in event-layer-head already calls ttq.page(). Firing
+    // trackPageView() here produced a second PageView with a different id on
+    // every page. PageView stays available for manual callers.
 
     // Bind DOM events
     if (typeof tracker.bindDOMEvents === 'function') {

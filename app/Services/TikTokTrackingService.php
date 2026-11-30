@@ -208,14 +208,16 @@ class TikTokTrackingService
      */
     public function sendAddToCartEvent($productData, $userData = [], ?string $eventId = null)
     {
+        $quantity = max(1, (int) ($productData['quantity'] ?? 1));
+        $price = (float) ($productData['price'] ?? 0);
         $eventData = [
             'currency' => 'BDT',
-            'value' => $productData['price'] ?? 0,
+            'value' => $price * $quantity,
             'contents' => [
                 [
                     'content_id' => (string) ($productData['product_id'] ?? ''),
-                    'quantity' => $productData['quantity'] ?? 1,
-                    'price' => $productData['price'] ?? 0,
+                    'quantity' => $quantity,
+                    'price' => $price,
                 ],
             ],
             'content_type' => 'product',

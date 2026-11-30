@@ -558,6 +558,18 @@
                 content_category: viewContentData.category
             });
         }
+
+        // TikTok ViewContent on page load, matching the classic surface.
+        var ttTracker = window.__ttTracker;
+        if (ttTracker && typeof ttTracker.trackViewContent === 'function') {
+            ttTracker.trackViewContent({
+                product_id: viewContentData.product_id,
+                name: viewContentData.name,
+                price: viewContentData.price,
+                currency: viewContentData.currency,
+                category: viewContentData.category
+            });
+        }
     }
 
     if (document.readyState === 'complete') fireViewContent();

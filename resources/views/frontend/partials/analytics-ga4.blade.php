@@ -94,18 +94,45 @@
                 if (row.url) params.page_location = row.url;
                 if (row.page_title) params.page_title = row.page_title;
 
-                var data = meta.event_data || {};
-                var value = money(data.value != null ? data.value : data.total);
+                // Tracker events arrive as {event_data: {...}}; the event
+                // layer's own queue rows arrive flat. Accept both, otherwise
+                // view_item/add_to_cart/begin_checkout lose items and value.
+                var data = meta.event_data || meta || {};
+                var rawValue = data.value != null ? data.value : (data.total != null ? data.total : data.price);
+                var value = money(rawValue);
                 if (value !== undefined) params.value = value;
                 if (data.currency) params.currency = data.currency;
 
-                if (data.product_id || data.product_name) {
-                    params.items = [{
+                var items = [];
+                if (Array.isArray(data.items) && data.items.length) {
+                    items = data.items;
+                } else if (Array.isArray(data.contents) && data.contents.length) {
+                    items = data.contents.map(function (item) {
+                        item = item || {};
+                        return {
+                            item_id: String(item.content_id || item.item_id || ''),
+                            item_name: String(item.content_name || data.content_name || ''),
+                            price: money(item.price != null ? item.price : item.item_price),
+                            quantity: parseInt(item.quantity, 10) || 1
+                        };
+                    });
+                } else if (Array.isArray(data.content_ids) && data.content_ids.length) {
+                    items = data.content_ids.map(function (id) {
+                        return {
+                            item_id: String(id),
+                            item_name: String(data.content_name || data.product_name || ''),
+                            price: money(data.price)
+                        };
+                    });
+                } else if (data.product_id || data.product_name) {
+                    items = [{
                         item_id: String(data.product_id || ''),
                         item_name: String(data.product_name || ''),
                         price: money(data.product_price)
                     }];
                 }
+
+                if (items.length) params.items = items;
 
                 if (name === 'Search' && meta.click_target) {
                     params.search_term = String(meta.click_target);

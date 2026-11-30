@@ -187,10 +187,17 @@ class ShoppingController extends Controller
     {
         $userData = $this->trackingUserData();
 
+        // The browser tracker writes this id into the form before submit, so
+        // the PHP fan-out and the pixel/relay hits carry one event_id and the
+        // platforms can deduplicate them. A request without it still works:
+        // the service mints its own id.
+        $eventId = request()->input('tracking_event_id');
+        $eventId = is_string($eventId) && $eventId !== '' ? $eventId : null;
+
         try {
             $facebook = app(FacebookTrackingService::class);
             if ($facebook->isEnabled()) {
-                $facebook->sendAddToCartEvent($productData, $userData);
+                $facebook->sendAddToCartEvent($productData, $userData, $eventId);
             }
         } catch (\Throwable $e) {
         }
@@ -198,7 +205,7 @@ class ShoppingController extends Controller
         try {
             $tiktok = app(TikTokTrackingService::class);
             if ($tiktok->isEnabled()) {
-                $tiktok->sendAddToCartEvent($productData, $userData);
+                $tiktok->sendAddToCartEvent($productData, $userData, $eventId);
             }
         } catch (\Throwable $e) {
         }

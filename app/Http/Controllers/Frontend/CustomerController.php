@@ -352,6 +352,7 @@ class CustomerController extends Controller
         }
 
         $cartItems = Cart::instance('shopping')->content();
+        $checkoutEventId = null;
         if ($cartItems->count() > 0) {
             $productIds = [];
             $numItems = 0;
@@ -374,10 +375,14 @@ class CustomerController extends Controller
                 'num_items' => $numItems,
             ];
 
+            // One id for this checkout render: the PHP Events API hits and the
+            // browser pixel both use it, so Meta/TikTok deduplicate the pair.
+            $checkoutEventId = bin2hex(random_bytes(16));
+
             try {
                 $facebook = app(FacebookTrackingService::class);
                 if ($facebook->isEnabled()) {
-                    $facebook->sendInitiateCheckoutEvent($checkoutData, $userData);
+                    $facebook->sendInitiateCheckoutEvent($checkoutData, $userData, $checkoutEventId);
                 }
             } catch (\Throwable $e) {
                 // no-op
@@ -386,7 +391,7 @@ class CustomerController extends Controller
             try {
                 $tiktok = app(TikTokTrackingService::class);
                 if ($tiktok->isEnabled()) {
-                    $tiktok->sendInitiateCheckoutEvent($checkoutData, $userData);
+                    $tiktok->sendInitiateCheckoutEvent($checkoutData, $userData, $checkoutEventId);
                 }
             } catch (\Throwable $e) {
                 // no-op
@@ -394,7 +399,7 @@ class CustomerController extends Controller
         }
 
         //  return redirect()->back();
-        return view('frontend.layouts.customer.checkout', compact('shippingcharge', 'districts', 'bkash_gateway', 'shurjopay_gateway'));
+        return view('frontend.layouts.customer.checkout', compact('shippingcharge', 'districts', 'bkash_gateway', 'shurjopay_gateway', 'checkoutEventId'));
     }
     public function order_save(Request $request)
     {

@@ -574,17 +574,29 @@
 
         function send() {
             var tracker = window.facebookTracker;
+            var eventId = payload.event_id || null;
 
             if (tracker && typeof tracker.trackInitiateCheckout === 'function') {
-                tracker.trackInitiateCheckout(payload);
+                tracker.trackInitiateCheckout(payload, eventId);
             } else if (typeof window.fbq === 'function') {
-                window.fbq('track', 'InitiateCheckout', {
+                var fbPayload = {
                     value: payload.total,
                     currency: payload.currency,
                     content_ids: payload.product_ids,
                     content_type: 'product',
                     num_items: payload.num_items
-                });
+                };
+                if (eventId) {
+                    window.fbq('track', 'InitiateCheckout', fbPayload, { eventID: eventId });
+                } else {
+                    window.fbq('track', 'InitiateCheckout', fbPayload);
+                }
+            }
+
+            // TikTok browser half, using the same server-provided id.
+            var ttTracker = window.__ttTracker;
+            if (ttTracker && typeof ttTracker.trackInitiateCheckout === 'function') {
+                ttTracker.trackInitiateCheckout(payload, eventId);
             }
         }
 

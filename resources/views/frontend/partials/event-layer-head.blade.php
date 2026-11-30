@@ -229,6 +229,42 @@
             }
         }
 
+        function sharedEventId(el) {
+            if (!el || typeof el.getAttribute !== 'function') {
+                return newEventId();
+            }
+
+            var existing = el.getAttribute('data-tracking-event-id');
+            if (existing) return existing;
+
+            var form = el.tagName === 'FORM' ? el : (el.closest ? el.closest('form') : null);
+            var id = null;
+
+            if (form) {
+                var input = form.querySelector('input[name="tracking_event_id"]');
+                if (input && input.value) {
+                    id = input.value;
+                }
+            }
+
+            if (!id) id = newEventId();
+
+            if (form) {
+                var field = form.querySelector('input[name="tracking_event_id"]');
+                if (!field) {
+                    field = document.createElement('input');
+                    field.type = 'hidden';
+                    field.name = 'tracking_event_id';
+                    form.appendChild(field);
+                }
+                field.value = id;
+            }
+
+            el.setAttribute('data-tracking-event-id', id);
+
+            return id;
+        }
+
         var CLICK_IDS = readClickIds();
 
         function queueEvent(name, meta, eventId) {
@@ -522,7 +558,7 @@
                     if (!el) return;
 
                     // Check for add to cart buttons
-                    var btn = el.closest ? el.closest('[data-add-to-cart], .add-to-cart, .btn-add-cart') : null;
+                    var btn = el.closest ? el.closest('[data-add-to-cart], .add-to-cart, .addToCart, .btn-add-cart') : null;
                     if (!btn) {
                         // Check by text content
                         var text = el.textContent || '';
@@ -534,6 +570,7 @@
                     }
 
                     if (btn) {
+                        var sharedId = sharedEventId(btn);
                         try {
                             var productId = btn.getAttribute('data-product-id') || btn.getAttribute('data-id') || '';
                             var productName = btn.getAttribute('data-product-name') || btn.getAttribute('data-name') || '';
@@ -555,7 +592,7 @@
                                         product_name: productName,
                                         product_price: productPrice
                                     }
-                                });
+                                }, sharedId);
                             }
                         } catch (e) {
                         }
@@ -781,6 +818,7 @@
             // Exposed so the pixel snippets can reuse the exact same event id and
             // let Meta deduplicate the browser hit against our server-side CAPI.
             newEventId: newEventId,
+            sharedEventId: sharedEventId,
             campaignContext: campaignContext,
             bindCampaignAttribution: bindCampaignAttribution
         };
@@ -835,7 +873,16 @@
     </script>
 @endif
 
-@if(!empty($generalsetting?->tiktok_pixel_id) && ($generalsetting?->tiktok_browser_tracking ?? false) && $consentMarketing)
+@php
+    // Browser and server TikTok switches are independent. The tracker script
+    // must load when either half is on; `enabled` and `serverSideEnabled` tell
+    // it which half it may actually send.
+    $ttBrowserEnabled = (bool) ($generalsetting?->tiktok_browser_tracking ?? false);
+    $ttServerEnabled = (bool) ($generalsetting?->tiktok_server_side_tracking ?? false);
+@endphp
+
+@if(!empty($generalsetting?->tiktok_pixel_id) && ($ttBrowserEnabled || $ttServerEnabled) && $consentMarketing)
+    @if($ttBrowserEnabled)
     <script>
         (function (w, d, t) {
             w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e};ttq.load=function(e,n){var i="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{};ttq._i[e]=[];ttq._i[e]._u=i;ttq._t=ttq._t||{};ttq._t[e]=+new Date;ttq._o=ttq._o||{};ttq._o[e]=n||{};var o=d.createElement("script");o.type="text/javascript";o.async=!0;o.src=i+"?sdkid="+e+"&lib="+t;var a=d.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};
@@ -843,18 +890,17 @@
             ttq.page();
         })(window, document, 'ttq');
     </script>
-    
-    @if(($generalsetting?->tiktok_server_side_tracking ?? false))
+    @endif
+
     <script>
         window.tiktokTrackingConfig = {
-            enabled: true,
+            enabled: {{ $ttBrowserEnabled ? 'true' : 'false' }},
             pixelId: '{{ $generalsetting->tiktok_pixel_id }}',
-            serverSideEnabled: true,
+            serverSideEnabled: {{ $ttServerEnabled ? 'true' : 'false' }},
             testMode: {{ ($generalsetting?->tiktok_test_mode ?? false) ? 'true' : 'false' }}
         };
     </script>
     <script src="{{ asset('assets/js/tiktok-tracking.js') }}"></script>
-    @endif
 @endif
 
 @if(!empty($generalsetting?->facebook_pixel_id) && $consentMarketing)

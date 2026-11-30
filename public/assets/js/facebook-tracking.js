@@ -96,6 +96,57 @@
         return Array.from(arr, function (b) { return b.toString(16).padStart(2, '0'); }).join('');
     }
 
+    function formField(form, name) {
+        if (!form || typeof form.querySelector !== 'function') return '';
+        var field = form.querySelector('[name="' + name + '"]');
+        return field && field.value != null ? String(field.value) : '';
+    }
+
+    /**
+     * One id per logical action. The event layer writes it into the form as a
+     * hidden field before the click reaches this tracker, so the PHP controller
+     * reads the same value and Meta can deduplicate the browser/CAPI pair.
+     */
+    function eventIdFromElement(el) {
+        if (!el || typeof el.getAttribute !== 'function') return null;
+
+        var own = el.getAttribute('data-tracking-event-id');
+        if (own) return own;
+
+        var form = el.tagName === 'FORM' ? el : (el.closest ? el.closest('form') : null);
+        if (form) {
+            var input = form.querySelector('input[name="tracking_event_id"]');
+            if (input && input.value) return input.value;
+        }
+
+        return null;
+    }
+
+    function ensureSharedEventId(el) {
+        var existing = eventIdFromElement(el);
+        if (existing) return existing;
+
+        var id = generateEventId();
+        var form = el && el.tagName === 'FORM' ? el : (el && el.closest ? el.closest('form') : null);
+
+        if (form) {
+            var input = form.querySelector('input[name="tracking_event_id"]');
+            if (!input) {
+                input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'tracking_event_id';
+                form.appendChild(input);
+            }
+            input.value = id;
+        }
+
+        if (el && typeof el.setAttribute === 'function') {
+            el.setAttribute('data-tracking-event-id', id);
+        }
+
+        return id;
+    }
+
     // ──────────────────────────────────────────────
     // 4. Main FacebookTracker
     // ──────────────────────────────────────────────
@@ -231,7 +282,9 @@
     FacebookTracker.prototype.logLocalEvent = function (eventName, eventData, eventId) {
         try {
             if (window.__EVENT_LOGGER__ && typeof window.__EVENT_LOGGER__.queue === 'function') {
-                window.__EVENT_LOGGER__.queue(eventName, eventData || {}, eventId);
+                // The queue stores ecommerce fields only under event_data; a flat
+                // object lost items/value on the GA4 bridge.
+                window.__EVENT_LOGGER__.queue(eventName, { event_data: eventData || {} }, eventId);
             }
         } catch (e) {}
     };
@@ -243,26 +296,26 @@
     /**
      * PageView - Page visit
      */
-    FacebookTracker.prototype.trackPageView = function (pageData) {
-        var eventId = generateEventId();
+    FacebookTracker.prototype.trackPageView = function (pageData, eventId) {
+        var id = eventId || generateEventId();
         var eventData = {
             page_url: pageData && pageData.url ? pageData.url : window.location.href,
             page_title: document.title,
             page_referrer: document.referrer
         };
 
-        this.sendClientEvent('PageView', eventData, eventId);
-        this.sendServerEvent('PageView', eventData, eventId);
-        this.logLocalEvent('PageView', eventData);
+        this.sendClientEvent('PageView', eventData, id);
+        this.sendServerEvent('PageView', eventData, id);
+        this.logLocalEvent('PageView', eventData, id);
     };
 
     /**
      * ViewContent - Product/page viewed
      */
-    FacebookTracker.prototype.trackViewContent = function (productData) {
-        var eventId = generateEventId();
+    FacebookTracker.prototype.trackViewContent = function (productData, eventId) {
+        var id = eventId || generateEventId();
         var eventData = {
-            currency: 'BDT',
+            currency: productData.currency || 'BDT',
             value: parseFloat(productData.price) || 0,
             content_ids: [String(productData.product_id || productData.id || '')],
             content_type: 'product',
@@ -270,9 +323,9 @@
             content_category: productData.category || ''
         };
 
-        this.sendClientEvent('ViewContent', eventData, eventId);
-        this.sendServerEvent('ViewContent', eventData, eventId);
-        this.logLocalEvent('ViewContent', eventData);
+        this.sendClientEvent('ViewContent', eventData, id);
+        this.sendServerEvent('ViewContent', eventData, id);
+        this.logLocalEvent('ViewContent', eventData, id);
     };
 
     /**
@@ -295,20 +348,21 @@
     /**
      * AddToCart - Product added to cart
      */
-    FacebookTracker.prototype.trackAddToCart = function (productData) {
-        var eventId = generateEventId();
+    FacebookTracker.prototype.trackAddToCart = function (productData, eventId) {
+        var id = eventId || generateEventId();
+        var quantity = parseInt(productData.quantity) || 1;
         var eventData = {
-            currency: 'BDT',
-            value: parseFloat(productData.price) || 0,
+            currency: productData.currency || 'BDT',
+            value: (parseFloat(productData.price) || 0) * quantity,
             content_ids: [String(productData.product_id || productData.id || '')],
             content_type: 'product',
             content_name: productData.name || '',
-            quantity: parseInt(productData.quantity) || 1
+            quantity: quantity
         };
 
-        this.sendClientEvent('AddToCart', eventData, eventId);
-        this.sendServerEvent('AddToCart', eventData, eventId);
-        this.logLocalEvent('AddToCart', eventData);
+        this.sendClientEvent('AddToCart', eventData, id);
+        this.sendServerEvent('AddToCart', eventData, id);
+        this.logLocalEvent('AddToCart', eventData, id);
     };
 
     /**
@@ -350,19 +404,19 @@
     /**
      * InitiateCheckout - Checkout flow started
      */
-    FacebookTracker.prototype.trackInitiateCheckout = function (cartData) {
-        var eventId = generateEventId();
+    FacebookTracker.prototype.trackInitiateCheckout = function (cartData, eventId) {
+        var id = eventId || generateEventId();
         var eventData = {
-            currency: 'BDT',
+            currency: cartData.currency || 'BDT',
             value: parseFloat(cartData.total) || 0,
             content_ids: cartData.product_ids || [],
             content_type: 'product',
             num_items: parseInt(cartData.num_items) || 0
         };
 
-        this.sendClientEvent('InitiateCheckout', eventData, eventId);
-        this.sendServerEvent('InitiateCheckout', eventData, eventId);
-        this.logLocalEvent('InitiateCheckout', eventData);
+        this.sendClientEvent('InitiateCheckout', eventData, id);
+        this.sendServerEvent('InitiateCheckout', eventData, id);
+        this.logLocalEvent('InitiateCheckout', eventData, id);
     };
 
     /**
@@ -494,21 +548,37 @@
         });
 
         // AddToCart: elements with data-add-to-cart or .add-to-cart buttons
-        var addToCartButtons = document.querySelectorAll('[data-add-to-cart], .add-to-cart, .btn-add-cart, [data-action="add-to-cart"]');
+        var addToCartButtons = document.querySelectorAll('[data-add-to-cart], .add-to-cart, .addToCart, .btn-add-cart, [data-action="add-to-cart"]');
         addToCartButtons.forEach(function (btn) {
             if (btn.getAttribute('data-fb-tracked')) return;
             btn.setAttribute('data-fb-tracked', '1');
 
             btn.addEventListener('click', function (e) {
+                var form = btn.tagName === 'FORM' ? btn : (btn.closest ? btn.closest('form') : null);
                 var data = {
-                    product_id: btn.getAttribute('data-product-id') || btn.getAttribute('data-id') || '',
-                    name: btn.getAttribute('data-product-name') || btn.getAttribute('data-name') || '',
-                    price: btn.getAttribute('data-product-price') || btn.getAttribute('data-price') || 0,
-                    quantity: btn.getAttribute('data-quantity') || btn.getAttribute('data-qty') || 1
+                    product_id: btn.getAttribute('data-product-id')
+                        || btn.getAttribute('data-id')
+                        || (form && form.getAttribute('data-product-id'))
+                        || formField(form, 'id'),
+                    name: btn.getAttribute('data-product-name')
+                        || btn.getAttribute('data-name')
+                        || (form && form.getAttribute('data-product-name'))
+                        || '',
+                    price: btn.getAttribute('data-product-price')
+                        || btn.getAttribute('data-price')
+                        || (form && form.getAttribute('data-product-price'))
+                        || 0,
+                    quantity: btn.getAttribute('data-quantity')
+                        || btn.getAttribute('data-qty')
+                        || (form && form.getAttribute('data-quantity'))
+                        || formField(form, 'qty')
+                        || 1
                 };
 
                 if (data.product_id || data.name) {
-                    self.trackAddToCart(data);
+                    // Same id the event layer wrote into the form, so PHP can
+                    // send its CAPI AddToCart with the identical event_id.
+                    self.trackAddToCart(data, ensureSharedEventId(btn));
                 }
 
                 // Also flush the event logger
@@ -617,8 +687,10 @@
             setupFacebookSDK(this.pixelId);
         }
 
-        // Track initial page view
-        this.trackPageView();
+        // The base snippet in event-layer-head already fires the single
+        // PageView. Calling trackPageView() here produced a second browser hit
+        // (and a CAPI PageView) on every page, with a different id.
+        // PageView stays available for manual callers.
 
         // Bind DOM events if enhanced e-commerce is enabled
         if (this.enhancedEcommerce) {

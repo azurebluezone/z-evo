@@ -181,18 +181,19 @@ class FacebookTrackingService
     /**
      * Send AddToCart event
      */
-    public function sendAddToCartEvent($productData, $userData = [])
+    public function sendAddToCartEvent($productData, $userData = [], ?string $eventId = null)
     {
+        $quantity = max(1, (int) ($productData['quantity'] ?? 1));
         $eventData = [
             'currency' => 'BDT',
-            'value' => $productData['price'] ?? 0,
+            'value' => ((float) ($productData['price'] ?? 0)) * $quantity,
             'content_ids' => [$productData['product_id'] ?? ''],
             'content_type' => 'product',
             'content_name' => $productData['name'] ?? '',
-            'quantity' => $productData['quantity'] ?? 1
+            'quantity' => $quantity
         ];
 
-        return $this->sendEvent('AddToCart', $eventData, $userData);
+        return $this->sendEvent('AddToCart', $eventData, $userData, $eventId);
     }
 
     /**
@@ -215,7 +216,7 @@ class FacebookTrackingService
     /**
      * Send InitiateCheckout event
      */
-    public function sendInitiateCheckoutEvent($cartData, $userData = [])
+    public function sendInitiateCheckoutEvent($cartData, $userData = [], ?string $eventId = null)
     {
         $eventData = [
             'currency' => 'BDT',
@@ -225,7 +226,7 @@ class FacebookTrackingService
             'num_items' => $cartData['num_items'] ?? 0
         ];
 
-        return $this->sendEvent('InitiateCheckout', $eventData, $userData);
+        return $this->sendEvent('InitiateCheckout', $eventData, $userData, $eventId);
     }
 
     /**

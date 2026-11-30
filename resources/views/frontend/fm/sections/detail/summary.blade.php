@@ -173,7 +173,11 @@
             </div>
 
             {{-- Add to cart: fm-app.js intercepts data-add-to-cart --}}
-            <form method="POST" action="{{ route('cart.store') }}" data-add-to-cart class="flex-1">
+            <form method="POST" action="{{ route('cart.store') }}" data-add-to-cart class="flex-1"
+                  data-id="{{ $fmProduct->id }}"
+                  data-product-name="{{ $fmProduct->name }}"
+                  data-product-price="{{ $fmProduct->new_price }}"
+                  data-quantity="1">
                 @csrf
                 <input type="hidden" name="id" value="{{ $fmProduct->id }}">
                 <input type="hidden" name="qty" value="1" data-fm-qty-source>

@@ -1040,3 +1040,54 @@ php artisan test --filter=LandingPageAdminTest   # 5 passed, 23 assertions
 জানা সীমাবদ্ধতা: `default` ও `sample-template` প্রাইস স্ট্রিং/প্রোডাক্ট `<img>` রেন্ডার করে না (ডেটা আছে, টেমপ্লেটে স্লট নেই); `cta_link` আপেক্ষিক `/landing-order`; demo প্রোডাক্ট ইমেজ `public/uploads/`-এ (gitignored)। Placeholder: ফোন `01XXXXXXXXX`, ইমেইল `support@zevo.example`, সোশ্যাল `example.com/zevo/*`। NOT_TESTED: লাইভ অর্ডার সাবমিট, পেমেন্ট, Pathao, Meta CAPI, TikTok API।
 
 বিস্তারিত: `docs/LANDING-PAGES-2026-11-11.md` ও `docs/LANDING-CAMPAIGNS-2026-11-10.md`।
+
+---
+
+## ১৩. ২০২৬-১১-৩০ — Out-of-stock verified + tracking audit (TRACKING_AUDIT_2026_11_30)
+
+**স্থিতি:** out-of-stock কাজ সম্পূর্ণ ও commit করা; tracking audit সম্পূর্ণ, কিন্তু live token না থাকায় platform delivery `NOT_TESTED`।
+
+**Out-of-stock (verified):** classic listing, FM v1/v2 card এবং দুই details page-এ stock-zero হলে order/cart action hide হয়। প্রমাণ: `work/2026/out-of-stock-evidence/final-gc2/FINAL-STATE.md:1-28`; heavy run `exit_code: 0`; `tests.log:535` = `349 passed (4635 assertions)`; commit `d97e6becc4903baf90f40f8e785dd1f76dab5b42`, `HEAD == origin/main`। Legacy view quarantine 39 entries, manifest `work/quarantine/legacy-frontend-views-20261130T000513Z/manifest.json`। FM UI proposals: `work/2026/FM-UI-POLISH-PROPOSALS.md`।
+
+**Tracking coverage:** classic `resources/views/frontend/layouts/app.blade.php:257`, FM `resources/views/frontend/fm/layouts.blade.php:289`, landing `resources/views/layouts/templates.blade.php:35` — তিন জায়গাতেই `event-layer-head` আছে; consent gate `event-layer-head.blade.php:37-39,838,860`।
+
+**Confirmed issues (historical audit; resolutions in section ১৪):**
+
+1. AddToCart ও InitiateCheckout PHP controller এবং browser tracker দুই জায়গা থেকে আলাদা `event_id` নিয়ে যায়; platform দুইবার count করতে পারে। প্রমাণ: `ShoppingController.php:186-205`, `CustomerController.php:377-393`, `facebook-tracking.js:298-312,353-366`, `tiktok-tracking.js:172-193,221-235`।
+2. PageView snippet ও tracker auto-init দুইবার fire হয়; snippet-এ `eventID` নেই, তাই dedupe হয় না। প্রমাণ: `event-layer-head.blade.php:871-872,842-843`, `facebook-tracking.js:621`, `tiktok-tracking.js:397-399`।
+3. TikTok tracker script শুধু `tiktok_server_side_tracking` true হলে load হয়; browser flag আলাদা। ফলে browser on/server off হলে `__ttTracker` নেই। প্রমাণ: `event-layer-head.blade.php:838,847-857`।
+4. TikTok ViewContent product page load-এ fire হয় না; শুধু `[data-product-id]` click-এ bind করা। প্রমাণ: `product-details.blade.php:409-430`, `fm-product-detail.js:541-561`, `tiktok-tracking.js:331-343`।
+5. GA4 queue শুধু `meta.event_data` পড়ে, tracker flat data পাঠায়; ফলে `view_item`, `add_to_cart`, `begin_checkout`-এ items/value/currency থাকে না। Purchase সঠিক। প্রমাণ: `event-layer-head.blade.php:260-262`, `analytics-ga4.blade.php:97,124-130`।
+6. Direct landing page-এ `campaignTracking` নেই; ViewContent ও Lead fire হয় না। প্রমাণ: `LandingPageController.php:26-28`, `event-layer-head.blade.php:704-755,806-823`।
+
+**Existing tests:** `Chapter2TrackingTest` 11 passed (38 assertions), `Phase3EventCanonicalizationTest` 2 passed (7 assertions)। এই testগুলো payload shape, hashing, consent, event-id forwarding আর purchase determinism কভার করে; উপরের double-send/gate/GA4/landing gap কভার করে না।
+
+**পরবর্তী সেশনের অগ্রাধিকার:** (1) PageView duplicate সরানো; (2) AddToCart/InitiateCheckout-এ PHP ও browser-এর shared event id; (3) TikTok tracker load gate ঠিক করা; (4) TikTok ViewContent যোগ; (5) GA4 payload wrap; (6) direct landing context; (7) AddToCart value = price × qty; (8) live token দিয়ে Events Manager/DebugView verification।
+
+বিস্তারিত প্রমাণ: `work/2026/TRACKING-AUDIT-2026-11-30.md`। উত্তর অডিও: `work/mp3/answer-tracking-audit-2026-11-30.mp3`।
+
+---
+
+## ১৪. ২০২৬-১১-৩০ — Tracking fixes verified (TRACKING_FIXES_2026_11_30)
+
+**স্থিতি:** section ১৩-এর ছয়টি confirmed issue ক্রম অনুযায়ী fix করা হয়েছে। Focused suite 19 passed (64 assertions), full suite 353 passed (4651 assertions), Node runtime harness `TRACKING_FIXES_VERIFIED`। Live Meta/TikTok/GA4 token না থাকায় platform delivery ও dashboard count `UNVERIFIED`; যাচাই হয়েছে code path, forwarded id আর rendered payload।
+
+**Fixes:**
+
+1. **PageView duplicate:** tracker auto-init আর `trackPageView()` ডাকে না (`public/assets/js/facebook-tracking.js:691`, `public/assets/js/tiktok-tracking.js:471`); `trackPageView` explicit id নেয় (`facebook-tracking.js:299`, `tiktok-tracking.js:192`)। snippet-এর এক PageView-ই থাকে।
+2. **Shared event id (AddToCart):** `ensureSharedEventId` form-এ `tracking_event_id` লেখে (`facebook-tracking.js:125`, `tiktok-tracking.js:64`); classic AJAX URL-এ id যোগ হয় (`resources/views/frontend/layouts/app.blade.php:1416-1421`); PHP পড়ে `app/Http/Controllers/Frontend/ShoppingController.php:194`; Meta ও TikTok একই id পায়।
+3. **Shared event id (InitiateCheckout):** checkout render-এ একবার id mint (`CustomerController.php:380`), দুই service-এ same id (`:385,:394`), classic view `resources/views/frontend/layouts/customer/checkout.blade.php:976`, FM payload `resources/views/frontend/fm/pages/customer/checkout.blade.php:558` ও `public/frontend/js/fm-checkout.js`।
+4. **TikTok gate:** tracker script এখন browser বা server যেকোনো flag on থাকলেই load হয় (`event-layer-head.blade.php:884`); `enabled` ও `serverSideEnabled` আলাদা flag থেকে (`:897-899`)।
+5. **TikTok ViewContent:** classic product page (`resources/views/frontend/pages/product-details.blade.php:433`) ও FM (`public/frontend/js/fm-product-detail.js:563`) page load-এ tracker-এ যায়; payload-এ `value` যোগ (`public/assets/js/tiktok-tracking.js:207`)।
+6. **GA4 payload:** bridge `meta.event_data` ও flat meta দুইটাই পড়ে (`analytics-ga4.blade.php:100`); `contents`/`content_ids` → `items` (`:110-135`)।
+7. **Direct landing context:** `$campaignTracking` (`LandingPageController.php:32-45`) layout-এ `window.__CAMPAIGN__` হিসেবে render হয়।
+
+**Regression evidence:** `tests/Feature/TrackingDeduplicationFixesTest.php` 4 passed; focused filter `TrackingDeduplicationFixesTest|Chapter2TrackingTest|Phase4TikTokWiringAndVariantStockGuardTest` = 19 passed (64 assertions), exit 0; full `php artisan test` = 353 passed (4651 assertions), exit 0; `node tools/verify/tracking-js-check.mjs` prints `PAGEVIEW_SINGLE_OK`, `SHARED_EVENT_ID_BROWSER_OK`, `TIKTOK_VIEWCONTENT_OK`, `GA4_PAYLOAD_OK`, `TRACKING_FIXES_VERIFIED`।
+
+**Commit:** `git log -1 --oneline`; `HEAD == origin/main`। Live platform check বাকি: Events Manager Test Events, TikTok DebugView, GA4 DebugView।
+
+**সীমাবদ্ধতা:** কোনো live ad-account token নেই, তাই pixel/CAPI/Events API-এর actual delivery, platform dedupe count এবং GA4 property-তে event arrival `UNVERIFIED`।
+
+**পরবর্তী:** live token দিয়ে তিন dashboard-এ একই `event_id` জোড়া মিলিয়ে দেখা।
+
+বিস্তারিত: `work/2026/TRACKING-AUDIT-2026-11-30.md` (resolution block); উত্তর অডিও: `work/mp3/answer-tracking-fixes-2026-11-30.mp3`।
