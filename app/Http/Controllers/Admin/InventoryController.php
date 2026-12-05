@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\InventoryMovement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use App\Models\InventoryMovement;
 
 class InventoryController extends Controller
 {
@@ -15,7 +15,7 @@ class InventoryController extends Controller
         $q = trim((string) $request->query('q', ''));
 
         $search = function ($query) use ($q) {
-            $like = '%' . $q . '%';
+            $like = '%'.$q.'%';
             $maybeId = is_numeric($q) ? (int) $q : null;
             $query->where(function ($qq) use ($like, $maybeId) {
                 $qq->where('p.name', 'like', $like)
@@ -43,15 +43,15 @@ class InventoryController extends Controller
          * use the same number or the two screens disagree.
          */
         $availableToPromise = 'GREATEST(COALESCE(s.available, 0) - COALESCE(s.reserved, 0) - ('
-            . 'SELECT COALESCE(SUM(r.qty), 0) FROM inventory_reservations r '
-            . 'WHERE r.variant_id = v.id AND r.expires_at > NOW()), 0)';
+            .'SELECT COALESCE(SUM(r.qty), 0) FROM inventory_reservations r '
+            .'WHERE r.variant_id = v.id AND r.expires_at > NOW()), 0)';
 
-        // KPIs count the whole filtered result, not the 50 rows on this page.
+        // KPIs count the whole filtered result, not the 20 rows on this page.
         $kpiTotal = (clone $base)->count('v.id');
-        $kpiOut = (clone $base)->whereRaw($availableToPromise . ' <= 0')->count();
+        $kpiOut = (clone $base)->whereRaw($availableToPromise.' <= 0')->count();
         $kpiLow = (clone $base)
-            ->whereRaw($availableToPromise . ' > 0')
-            ->whereRaw($availableToPromise . ' <= 2')
+            ->whereRaw($availableToPromise.' > 0')
+            ->whereRaw($availableToPromise.' <= 2')
             ->count();
 
         $variants = (clone $base)
@@ -63,11 +63,11 @@ class InventoryController extends Controller
                 'p.name as product_name',
                 DB::raw('COALESCE(s.on_hand, 0) as on_hand'),
                 DB::raw('COALESCE(s.reserved, 0) as reserved'),
-                DB::raw($availableToPromise . ' as available'),
+                DB::raw($availableToPromise.' as available'),
                 DB::raw('COALESCE(s.damaged, 0) as damaged')
             )
             ->orderBy('v.id', 'desc')
-            ->paginate(50)
+            ->paginate(20)
             ->appends($request->query());
 
         $activeReservedTotal = 0;
@@ -79,6 +79,7 @@ class InventoryController extends Controller
         $damagedTotal = (int) DB::table('variant_stocks')->sum('damaged');
 
         $filters = ['q' => $q];
+
         return view('backEnd.inventory.index', compact(
             'variants',
             'filters',
@@ -99,7 +100,7 @@ class InventoryController extends Controller
             ->leftJoin('products as p', 'p.id', '=', 'v.product_id')
             ->select('v.id', 'v.sku', 'v.title', 'p.name as product_name')
             ->when($q !== '', function ($query) use ($q) {
-                $like = '%' . $q . '%';
+                $like = '%'.$q.'%';
                 $query->where(function ($qq) use ($like) {
                     $qq->where('p.name', 'like', $like)
                         ->orWhere('v.sku', 'like', $like)
@@ -111,6 +112,7 @@ class InventoryController extends Controller
             ->get();
 
         $filters = ['q' => $q, 'variant_id' => $preselectedVariantId];
+
         return view('backEnd.inventory.adjustment', compact('variants', 'filters'));
     }
 
@@ -132,7 +134,7 @@ class InventoryController extends Controller
             ->select('v.id', 'v.sku', 'v.title', 'v.product_id', 'p.name as product_name')
             ->where('v.id', $variantId)
             ->first();
-        if (!$variant) {
+        if (! $variant) {
             abort(404);
         }
 
@@ -233,16 +235,16 @@ class InventoryController extends Controller
         $damagedDelta = $type === 'DAMAGE' ? $unitCount : 0;
         $ledgerQty = $type === 'DAMAGE' ? $unitCount : $onHandDelta;
 
-        DB::transaction(function () use ($variantId, $type, $qtyDelta, $onHandDelta, $damagedDelta, $ledgerQty, $unitCount, $note) {
+        DB::transaction(function () use ($variantId, $type, $onHandDelta, $damagedDelta, $ledgerQty, $unitCount, $note) {
             $variant = DB::table('product_variants')->where('id', $variantId)->first();
-            if (!$variant) {
+            if (! $variant) {
                 throw ValidationException::withMessages([
                     'variant_id' => 'That variant no longer exists. Pick another one.',
                 ]);
             }
 
             $stock = DB::table('variant_stocks')->where('variant_id', $variantId)->lockForUpdate()->first();
-            if (!$stock) {
+            if (! $stock) {
                 DB::table('variant_stocks')->insert([
                     'variant_id' => $variantId,
                     'on_hand' => 0,
@@ -260,14 +262,14 @@ class InventoryController extends Controller
             $newOnHand = $currentOnHand + $onHandDelta;
             if ($newOnHand < 0) {
                 throw ValidationException::withMessages([
-                    'qty_delta' => 'Stock cannot go below 0. Only ' . $currentOnHand . ' unit(s) are on hand.',
+                    'qty_delta' => 'Stock cannot go below 0. Only '.$currentOnHand.' unit(s) are on hand.',
                 ]);
             }
 
             $sellable = max(0, $currentOnHand - $currentDamaged - $currentReserved);
             if ($type === 'DAMAGE' && $unitCount > $sellable) {
                 throw ValidationException::withMessages([
-                    'qty_delta' => 'Only ' . $sellable . ' sellable unit(s) can be marked damaged.',
+                    'qty_delta' => 'Only '.$sellable.' sellable unit(s) can be marked damaged.',
                 ]);
             }
 

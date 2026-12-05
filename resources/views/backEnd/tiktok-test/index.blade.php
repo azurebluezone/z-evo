@@ -5,11 +5,14 @@
 <div class="w-100">
     <div class="row">
         <div class="col-12">
-            <div class="card mb-4">
-                <div class="card-header d-flex align-items-center justify-content-between">
-                    <h5 class="mb-0">🎯 TikTok Server-Side Tracking Test</h5>
-                    <a href="{{ route('admin.social-events.index') }}" class="btn btn-sm btn-label-secondary">
-                        <i class="icon-base ri ri-settings-line"></i> Settings
+            <div class="card rounded-0 mb-4">
+                <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 bg-white border-bottom py-3">
+                    <div>
+                        <h5 class="mb-0 text-uppercase fw-bold">TikTok Server-Side Tracking Test</h5>
+                        <div class="text-muted small mt-1" data-admin-subtitle>Send a test event and read the provider response.</div>
+                    </div>
+                    <a href="{{ route('admin.social-events.index') }}" class="btn btn-sm btn-outline-secondary btn-square">
+                        <i class="icon-base ri ri-settings-line me-1"></i> Settings
                     </a>
                 </div>
                 <div class="card-body">
@@ -47,12 +50,12 @@
                                         @endphp
                                         <li><strong>Pixel ID:</strong> {{ $settings->tiktok_pixel_id ?? '❌ Not Set' }}</li>
                                         <li><strong>Access Token:</strong> {{ $settings->tiktok_access_token ? '✓ Set' : '❌ Not Set' }}</li>
-                                        <li><strong>Server Tracking:</strong> 
+                                        <li><strong>Server Tracking:</strong>
                                             <span class="badge {{ $settings->tiktok_server_side_tracking ? 'bg-success' : 'bg-label-secondary' }}">
                                                 {{ $settings->tiktok_server_side_tracking ? 'Enabled' : 'Disabled' }}
                                             </span>
                                         </li>
-                                        <li><strong>Test Mode:</strong> 
+                                        <li><strong>Test Mode:</strong>
                                             <span class="badge {{ $settings->tiktok_test_mode ? 'bg-warning' : 'bg-label-secondary' }}">
                                                 {{ $settings->tiktok_test_mode ? 'ON' : 'OFF' }}
                                             </span>

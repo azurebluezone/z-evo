@@ -86,9 +86,7 @@ class PathaoClient
      */
     public ?int $lastStatus = null;
 
-    public function __construct(private Courierapi $config)
-    {
-    }
+    public function __construct(private Courierapi $config) {}
 
     /**
      * The Pathao account, but only when it is switched on AND fully filled in.
@@ -142,9 +140,19 @@ class PathaoClient
         $base = rtrim(trim($base), '/');
         $path = ltrim(trim($path), '/');
 
+        /*
+         * An empty base used to produce a relative URI, and the HTTP client
+         * rejected it with "URI must include a scheme and host. Use an absolute
+         * URI..." - a driver sentence printed on the admin dashboard. Return an
+         * empty string and let the caller report a settings problem instead.
+         */
+        if ($base === '') {
+            return '';
+        }
+
         // A caller that already passes the full documented path wins.
         if (str_starts_with($path, 'aladdin/')) {
-            return $base . '/' . $path;
+            return $base.'/'.$path;
         }
 
         foreach (['/aladdin/api/v1', '/aladdin', '/api/v1'] as $suffix) {
@@ -155,7 +163,7 @@ class PathaoClient
             }
         }
 
-        return $base . '/aladdin/' . $path;
+        return $base.'/aladdin/'.$path;
     }
 
     /**
@@ -178,22 +186,37 @@ class PathaoClient
      */
     public function refreshToken(): ?string
     {
-        $this->lastError  = null;
+        $this->lastError = null;
         $this->lastStatus = null;
+
+        /*
+         * Stop before the HTTP client: a missing base URL is a settings problem,
+         * not a network problem, and it must not surface as a URI parser error.
+         */
+        if (trim((string) $this->config->url) === '') {
+            $this->lastError = 'Pathao API URL is not set. Open Courier Settings and add the API URL.';
+            Log::warning('Pathao request skipped: API URL is empty');
+
+            return null;
+        }
 
         try {
             $response = Http::asJson()
                 ->connectTimeout(self::CONNECT_TIMEOUT_SECONDS)
                 ->timeout(self::TIMEOUT_SECONDS)
                 ->post($this->url('api/v1/issue-token'), [
-                    'client_id'     => $this->config->client_id,
+                    'client_id' => $this->config->client_id,
                     'client_secret' => $this->config->client_secret,
-                    'grant_type'    => 'password',
-                    'username'      => $this->config->username,
-                    'password'      => $this->config->password,
+                    'grant_type' => 'password',
+                    'username' => $this->config->username,
+                    'password' => $this->config->password,
                 ]);
         } catch (\Throwable $e) {
-            $this->lastError = 'Could not reach Pathao: ' . $e->getMessage();
+            /*
+             * The driver message is for the log, not the admin screen: "URI must
+             * include a scheme and host" tells an admin nothing they can act on.
+             */
+            $this->lastError = 'Pathao could not be reached. Check the network and the API URL in Courier Settings.';
             Log::warning('Pathao token request failed', ['error' => $e->getMessage()]);
 
             return null;
@@ -207,15 +230,15 @@ class PathaoClient
             // so do not end the sentence with a dangling colon.
             $detail = trim(substr((string) $response->body(), 0, 300));
 
-            $this->lastError = 'Pathao refused the request (HTTP ' . $response->status() . ')'
-                . ($detail !== '' ? ': ' . $detail : '.');
+            $this->lastError = 'Pathao refused the request (HTTP '.$response->status().')'
+                .($detail !== '' ? ': '.$detail : '.');
 
             Log::warning('Pathao refused the token request', ['status' => $response->status()]);
 
             return null;
         }
 
-        $data  = $response->json();
+        $data = $response->json();
         $token = is_array($data) ? ($data['access_token'] ?? $data['token'] ?? null) : null;
 
         if (! filled($token)) {
@@ -267,8 +290,8 @@ class PathaoClient
 
         if (! $result['ok']) {
             return [
-                'ok'      => false,
-                'stores'  => [],
+                'ok' => false,
+                'stores' => [],
                 'message' => $result['message'] ?? 'Pathao stores could not be fetched.',
             ];
         }
@@ -277,8 +300,8 @@ class PathaoClient
 
         if (! is_array($stores)) {
             return [
-                'ok'      => false,
-                'stores'  => [],
+                'ok' => false,
+                'stores' => [],
                 'message' => 'Pathao answered the store list in an unexpected shape.',
             ];
         }
@@ -359,9 +382,9 @@ class PathaoClient
          */
         if ($token === null) {
             return [
-                'ok'      => false,
-                'status'  => 0,
-                'body'    => null,
+                'ok' => false,
+                'status' => 0,
+                'body' => null,
                 'message' => $this->lastError ?? 'No Pathao access token could be obtained.',
             ];
         }
@@ -400,8 +423,8 @@ class PathaoClient
     {
         try {
             $pending = Http::withHeaders([
-                'Authorization' => 'Bearer ' . (string) $token,
-                'Accept'        => 'application/json',
+                'Authorization' => 'Bearer '.(string) $token,
+                'Accept' => 'application/json',
             ])
                 ->connectTimeout(self::CONNECT_TIMEOUT_SECONDS)
                 ->timeout(self::TIMEOUT_SECONDS);
@@ -413,10 +436,10 @@ class PathaoClient
             Log::warning('Pathao request failed', ['path' => $path, 'error' => $e->getMessage()]);
 
             return [
-                'ok'      => false,
-                'status'  => 0,
-                'body'    => null,
-                'message' => 'Could not reach Pathao: ' . $e->getMessage(),
+                'ok' => false,
+                'status' => 0,
+                'body' => null,
+                'message' => 'Pathao could not be reached. Check the network and the API URL in Courier Settings.',
             ];
         }
 
@@ -424,18 +447,18 @@ class PathaoClient
 
         if ($response->successful()) {
             return [
-                'ok'      => true,
-                'status'  => $response->status(),
-                'body'    => $body,
+                'ok' => true,
+                'status' => $response->status(),
+                'body' => $body,
                 'message' => null,
             ];
         }
 
         return [
-            'ok'      => false,
-            'status'  => $response->status(),
-            'body'    => $body ?? substr((string) $response->body(), 0, 300),
-            'message' => 'Pathao answered HTTP ' . $response->status() . '.',
+            'ok' => false,
+            'status' => $response->status(),
+            'body' => $body ?? substr((string) $response->body(), 0, 300),
+            'message' => 'Pathao answered HTTP '.$response->status().'.',
         ];
     }
 }

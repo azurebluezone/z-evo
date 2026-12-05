@@ -53,27 +53,27 @@ class SeedProductGalleryCommand extends Command
     private const DEMO_MAIN = [
         // [source path, crop top fraction, crop bottom fraction]
         // Canvas CWC-201: the store's own product mockup (same code on the box).
-        1  => ['uploads/landing-pages/1770593897-cwc-201-mockupjpg.webp', 0.0, 0.0],
+        1 => ['uploads/landing-pages/1770593897-cwc-201-mockupjpg.webp', 0.0, 0.0],
         // Navy hooded sweatshirt on white (Wikimedia Commons via Openverse,
         // CC0). The old source was the shop's "Subscription Bd" logo banner.
-        2  => ['uploads/product/demo/winter-hoodie-navy.jpg', 0.0, 0.0],
+        2 => ['uploads/product/demo/winter-hoodie-navy.jpg', 0.0, 0.0],
         // Wooden regulator wall clock, white background.
-        3  => ['uploads/product/demo/clock-regulator.webp', 0.0, 0.0],
+        3 => ['uploads/product/demo/clock-regulator.webp', 0.0, 0.0],
         // White gift box with ribbon.
-        4  => ['uploads/product/demo/gift-box-white.jpg', 0.0, 0.0],
+        4 => ['uploads/product/demo/gift-box-white.jpg', 0.0, 0.0],
         // Blue khadi kurta (panjabi), photographed on a hanger.
-        5  => ['uploads/product/demo/mens-kurta-blue.jpg', 0.0, 0.0],
+        5 => ['uploads/product/demo/mens-kurta-blue.jpg', 0.0, 0.0],
         // Black abaya, flat-lay on grey (Wikimedia Commons, CC0). The previous
         // source was a marketing composition whose "Flore Touch Zilbab" banner
         // and "Premium Quality" callout were baked into the pixels.
-        6  => ['uploads/product/demo/womens-abaya-black.jpg', 0.0, 0.0],
+        6 => ['uploads/product/demo/womens-abaya-black.jpg', 0.0, 0.0],
         // Second canvas product: same category mockup, different framing.
-        7  => ['uploads/landing-pages/1770593897-cwc-201-mockupjpg.webp', 0.0, 0.0],
+        7 => ['uploads/landing-pages/1770593897-cwc-201-mockupjpg.webp', 0.0, 0.0],
         // Pendulum wall clock with a dog design, white background.
-        8  => ['uploads/product/demo/clock-pendulum-dog.jpg', 0.0, 0.0],
+        8 => ['uploads/product/demo/clock-pendulum-dog.jpg', 0.0, 0.0],
         // Pink t-shirt on a hanger. The bottom ~10% carries a garment-shop
         // watermark, so it is cropped off.
-        9  => ['uploads/campaign/1707538410-campaign.webp', 0.0, 0.10],
+        9 => ['uploads/campaign/1707538410-campaign.webp', 0.0, 0.10],
         // Two matching knit shirts = "Couple Pack". The "Organic Knit cotton"
         // headline sits above the garments, so it is cropped off the top.
         10 => ['uploads/campaign/1757101863-copy-of-copy-of-50%25_20250904_230951_0000.webp', 0.34, 0.06],
@@ -115,7 +115,7 @@ class SeedProductGalleryCommand extends Command
             // 1. Replace a placeholder main image with the demo photo.
             $sourcePath = public_path((string) $mainPath);
             $demoEntry = self::DEMO_MAIN[$id] ?? null;
-            $generatedMain = 'uploads/product/gallery/' . $id . '-01.jpg';
+            $generatedMain = 'uploads/product/gallery/'.$id.'-01.jpg';
             $isPlaceholder = $mainPath === null || str_contains($mainPath, 'default');
 
             // A main image this command generated itself is also re-derivable:
@@ -132,7 +132,7 @@ class SeedProductGalleryCommand extends Command
                     continue;
                 }
 
-                $target = 'uploads/product/gallery/' . $id . '-01.jpg';
+                $target = 'uploads/product/gallery/'.$id.'-01.jpg';
                 $absolute = public_path($target);
 
                 if (! $dry && ($force || ! is_file($absolute))) {
@@ -170,7 +170,7 @@ class SeedProductGalleryCommand extends Command
             $existing = Productimage::where('product_id', $id)->count();
 
             foreach (self::SHOTS as $shot) {
-                $target = 'uploads/product/gallery/' . $id . '-' . $shot['suffix'] . '.jpg';
+                $target = 'uploads/product/gallery/'.$id.'-'.$shot['suffix'].'.jpg';
                 $absolute = public_path($target);
                 $already = Productimage::where('product_id', $id)->where('image', $target)->exists();
                 $fileExists = is_file($absolute);

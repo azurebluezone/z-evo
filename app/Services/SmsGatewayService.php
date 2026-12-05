@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\SmsGateway;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -46,11 +47,25 @@ use Illuminate\Support\Facades\Log;
  *     after the fact at all.
  *
  * ---------------------------------------------------------------------------
+ * TWO PROVIDERS, ONE SEND PATH
+ * ---------------------------------------------------------------------------
+ * Each sms_gateways row now names its `provider`, because BulkSMSBD and SMS
+ * Bangladesh accept different field names for the same three facts:
+ *
+ *     bulksmsbd      -> api_key, senderid, number,  message
+ *     smsbangladesh  -> api_key, senderid, contacts, type=text, msg
+ *
+ * Rows are tried in `priority` order (smallest first). The first send the
+ * gateway accepts wins; a refusal is logged and the next row is tried, which is
+ * the automatic fallback the provider doc asks for. When every row fails, the
+ * LAST result is returned so the caller still sees the most recent reason.
+ *
+ * ---------------------------------------------------------------------------
  * WHAT THIS RETURNS
  * ---------------------------------------------------------------------------
  * An array, never an exception:
  *
- *   ['sent' => bool, 'reason' => ?string, 'status' => ?int, 'body' => ?string]
+ *   ['sent' => bool, 'reason' => ?string, 'gateway' => ?string, 'status' => ?int, 'body' => ?string]
  *
  * Callers are expected to branch on `sent`. The old code could not branch
  * because it had nothing to branch on.
@@ -66,9 +81,7 @@ use Illuminate\Support\Facades\Log;
  * 200 that says "failed" is strictly worse, and the raw body is returned either
  * way so the admin screen can show exactly what came back.
  *
- * The payload keys (api_key, contacts, type, senderid, msg) are kept exactly as
- * they were, because they match the gateway this shop is configured for; they
- * are sent form-encoded, which every gateway in this family accepts.
+ * Payloads are sent form-encoded, which every gateway in this family accepts.
  */
 class SmsGatewayService
 {
@@ -76,31 +89,89 @@ class SmsGatewayService
     private const TIMEOUT_SECONDS = 10;
 
     /**
-     * Send one SMS through the enabled gateway.
+     * Send one SMS through the enabled gateways, in priority order.
      *
-     * @param  string       $phone    recipient number, as stored
-     * @param  string       $message  the body text
-     * @param  string|null  $scope    'order' or 'forget_pass' to pick a purpose-specific
-     *                                gateway, null for any enabled gateway
+     * A row that refuses the message does not end the attempt: the next row is
+     * tried, which is the BulkSMSBD -> SMS Bangladesh fallback from the doc.
+     *
+     * @param  string  $phone  recipient number, as stored
+     * @param  string  $message  the body text
+     * @param  string|null  $scope  'order' or 'forget_pass' to pick a purpose-specific
+     *                              gateway, null for any enabled gateway
      * @return array{sent: bool, reason: ?string, gateway: ?string, status: ?int, body: ?string}
      */
     public function send(string $phone, string $message, ?string $scope = null): array
     {
-        $gateway = $this->gateway($scope);
+        $gateways = $this->gateways($scope);
 
-        if (! $gateway) {
+        if ($gateways->isEmpty()) {
             Log::info('SMS skipped: no enabled gateway for this scope.', ['scope' => $scope]);
 
             return $this->result(
                 false,
                 'no enabled SMS gateway is configured'
-                    . ($scope ? " for '{$scope}'" : ''),
-                $gateway,
+                    .($scope ? " for '{$scope}'" : ''),
+                null,
                 null,
                 null
             );
         }
 
+        $last = null;
+
+        foreach ($gateways as $gateway) {
+            $last = $this->sendVia($gateway, $phone, $message);
+
+            if ($last['sent']) {
+                return $last;
+            }
+
+            Log::warning('SMS gateway failed; trying the next enabled gateway.', [
+                'gateway_id' => $gateway->id,
+                'provider' => $gateway->provider,
+                'priority' => $gateway->priority,
+                'reason' => $last['reason'],
+            ]);
+        }
+
+        return $last;
+    }
+
+    /**
+     * The payload fields a provider expects.
+     *
+     * Only the field names change: the same phone, message, key and sender id
+     * travel to both gateways.
+     *
+     * @return array<string, string>
+     */
+    private function payload(SmsGateway $gateway, string $phone, string $message): array
+    {
+        if ($gateway->provider === 'bulksmsbd') {
+            return [
+                'api_key' => (string) $gateway->api_key,
+                'senderid' => (string) $gateway->serderid,
+                'number' => $phone,
+                'message' => $message,
+            ];
+        }
+
+        return [
+            'api_key' => (string) $gateway->api_key,
+            'contacts' => $phone,
+            'type' => 'text',
+            'senderid' => (string) $gateway->serderid,
+            'msg' => $message,
+        ];
+    }
+
+    /**
+     * One attempt against one gateway row.
+     *
+     * @return array{sent: bool, reason: ?string, gateway: ?string, status: ?int, body: ?string}
+     */
+    private function sendVia(SmsGateway $gateway, string $phone, string $message): array
+    {
         $url = trim((string) $gateway->url);
 
         if ($url === '') {
@@ -109,59 +180,51 @@ class SmsGatewayService
             return $this->result(false, 'the SMS gateway has an empty URL', $gateway, null, null);
         }
 
-        $payload = [
-            'api_key'  => (string) $gateway->api_key,
-            'contacts' => $phone,
-            'type'     => 'text',
-            'senderid' => (string) $gateway->serderid,
-            'msg'      => $message,
-        ];
-
         try {
             // Http (Guzzle) verifies TLS certificates by default, which is the
             // opposite of the CURLOPT_SSL_VERIFYPEER=false this replaces.
             $response = Http::asForm()
                 ->timeout(self::TIMEOUT_SECONDS)
-                ->post($url, $payload);
+                ->post($url, $this->payload($gateway, $phone, $message));
         } catch (\Throwable $e) {
             Log::warning('SMS send failed before a response arrived.', [
                 'gateway_id' => $gateway->id,
-                'error'      => $e->getMessage(),
+                'error' => $e->getMessage(),
             ]);
 
             return $this->result(
                 false,
-                'could not reach the SMS gateway: ' . $e->getMessage(),
+                'could not reach the SMS gateway: '.$e->getMessage(),
                 $gateway,
                 null,
                 null
             );
         }
 
-        $body   = substr((string) $response->body(), 0, 500);
+        $body = substr((string) $response->body(), 0, 500);
         $status = $response->status();
 
         if (! $response->successful()) {
             Log::warning('SMS gateway refused the message.', [
                 'gateway_id' => $gateway->id,
-                'status'     => $status,
-                'body'       => $body,
+                'status' => $status,
+                'body' => $body,
             ]);
 
-            return $this->result(false, 'gateway answered HTTP ' . $status, $gateway, $status, $body);
+            return $this->result(false, 'gateway answered HTTP '.$status, $gateway, $status, $body);
         }
 
         // A 200 is not proof: see the note on the heuristic in the class docblock.
         if (preg_match('/\b(error|invalid|failed|failure|insufficient|denied|unauthori[sz]ed|blocked)\b/i', $body) === 1) {
             Log::warning('SMS gateway answered 2xx but the body reports a failure.', [
                 'gateway_id' => $gateway->id,
-                'status'     => $status,
-                'body'       => $body,
+                'status' => $status,
+                'body' => $body,
             ]);
 
             return $this->result(
                 false,
-                'gateway answered HTTP ' . $status . ' but reported: ' . $body,
+                'gateway answered HTTP '.$status.' but reported: '.$body,
                 $gateway,
                 $status,
                 $body
@@ -170,24 +233,29 @@ class SmsGatewayService
 
         Log::info('SMS accepted by the gateway.', [
             'gateway_id' => $gateway->id,
-            'status'     => $status,
+            'status' => $status,
         ]);
 
         return $this->result(true, null, $gateway, $status, $body);
     }
 
     /**
-     * The enabled gateway for a scope, or null.
+     * Every enabled gateway for a scope, in fallback order.
      *
      * The `forget_pass` / `order` flags exist so a shop can route different
      * message types through different accounts; when the flag column has no row
      * switched on, no gateway is used for that purpose. Falling back to "any
      * enabled gateway" would send password codes through an order-only account,
      * which is why it is not done.
+     *
+     * @return Collection<int, SmsGateway>
      */
-    private function gateway(?string $scope): ?SmsGateway
+    private function gateways(?string $scope)
     {
-        $query = SmsGateway::query()->where('status', 1);
+        $query = SmsGateway::query()
+            ->where('status', 1)
+            ->orderBy('priority')
+            ->orderBy('id');
 
         if ($scope === 'order') {
             $query->where('order', 1);
@@ -195,7 +263,7 @@ class SmsGatewayService
             $query->where('forget_pass', 1);
         }
 
-        return $query->first();
+        return $query->get();
     }
 
     /**
@@ -204,11 +272,11 @@ class SmsGatewayService
     private function result(bool $sent, ?string $reason, ?SmsGateway $gateway, ?int $status, ?string $body): array
     {
         return [
-            'sent'    => $sent,
-            'reason'  => $reason,
+            'sent' => $sent,
+            'reason' => $reason,
             'gateway' => $gateway?->id ? (string) $gateway->id : null,
-            'status'  => $status,
-            'body'    => $body,
+            'status' => $status,
+            'body' => $body,
         ];
     }
 }

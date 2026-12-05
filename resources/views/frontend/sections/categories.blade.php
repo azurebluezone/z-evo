@@ -18,9 +18,9 @@
                                     ? ($isUrl ? $path : asset($path))
                                     : asset(\App\Support\MediaPath::fallbackPath());
                             @endphp
-                            <img src="{{ $src }}" 
-                                 data-src="{{ $src }}" 
-                                 class="w-100 lazyload owl-lazy" 
+                            <img src="{{ $src }}"
+                                 data-src="{{ $src }}"
+                                 class="w-100 lazyload owl-lazy"
                                  alt="{{ $category->name }}"
                                  width="150" height="150" decoding="async">
                             <span class="title line-limitation-1">{{ $category->name }}</span>

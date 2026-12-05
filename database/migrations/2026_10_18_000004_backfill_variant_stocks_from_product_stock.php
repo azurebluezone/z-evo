@@ -79,8 +79,8 @@ return new class extends Migration
         }
 
         $hasMovements = Schema::hasTable('inventory_movements');
-        $hasDamaged   = Schema::hasColumn('variant_stocks', 'damaged');
-        $hasProducts  = Schema::hasTable('products');
+        $hasDamaged = Schema::hasColumn('variant_stocks', 'damaged');
+        $hasProducts = Schema::hasTable('products');
         $now = now();
         $backfilled = 0;
 
@@ -103,8 +103,8 @@ return new class extends Migration
                     ? DB::table('products')->pluck('stock', 'id')
                     : collect();
 
-                $stockRows   = [];
-                $moveRows    = [];
+                $stockRows = [];
+                $moveRows = [];
 
                 foreach ($variants as $variant) {
                     $variantId = (int) $variant->id;
@@ -120,9 +120,9 @@ return new class extends Migration
 
                     $stockRow = [
                         'variant_id' => $variantId,
-                        'on_hand'    => $initial,
-                        'reserved'   => 0,
-                        'available'  => $initial,
+                        'on_hand' => $initial,
+                        'reserved' => 0,
+                        'available' => $initial,
                         'created_at' => $now,
                         'updated_at' => $now,
                     ];
@@ -135,19 +135,19 @@ return new class extends Migration
 
                     if ($hasMovements) {
                         $moveRows[] = [
-                            'variant_id'  => $variantId,
-                            'type'        => 'OPENING_BALANCE',
-                            'bucket'      => Schema::hasColumn('inventory_movements', 'bucket')
+                            'variant_id' => $variantId,
+                            'type' => 'OPENING_BALANCE',
+                            'bucket' => Schema::hasColumn('inventory_movements', 'bucket')
                                 ? 'sellable'
                                 : null,
-                            'qty_delta'   => $initial,
-                            'ref_type'    => 'backfill',
-                            'ref_id'      => null,
-                            'created_by'  => null,
-                            'note'        => 'Opening balance seeded from products.stock '
-                                . 'because variant_stocks had no row for this variant.',
-                            'created_at'  => $now,
-                            'updated_at'  => $now,
+                            'qty_delta' => $initial,
+                            'ref_type' => 'backfill',
+                            'ref_id' => null,
+                            'created_by' => null,
+                            'note' => 'Opening balance seeded from products.stock '
+                                .'because variant_stocks had no row for this variant.',
+                            'created_at' => $now,
+                            'updated_at' => $now,
                         ];
                     }
                 }

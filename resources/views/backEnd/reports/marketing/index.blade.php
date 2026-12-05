@@ -13,10 +13,6 @@
 <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3" data-marketing-spend>
     <div>
         <h4 class="mb-0">Marketing Spend</h4>
-        <p class="text-muted mb-0 small">
-            Enter what was spent per channel and day. This is the denominator of ROAS, so it stays
-            Admin-only and is never inferred from orders.
-        </p>
     </div>
     <div class="d-flex flex-wrap gap-2">
         <a href="{{ route('admin.reports.expenses.index') }}" class="btn btn-sm btn-outline-secondary">Expenses</a>
@@ -90,9 +86,6 @@
             <div class="card-body">
                 <p class="text-muted mb-1 small">Clicks / CTR</p>
                 <h4 class="mb-0">{{ number_format($totals['clicks'], 0) }}</h4>
-                <p class="text-muted small mb-0">
-                    {{ $totals['impressions'] > 0 ? number_format($totals['clicks'] / $totals['impressions'] * 100, 2).'%' : 'no impressions' }}
-                </p>
             </div>
         </div>
     </div>

@@ -9,14 +9,14 @@
         @if(isset($sections) && ($sections['hero']['show'] ?? true))
             @include('frontend.sections.hero-banner')
         @endif
-        
+
                   <!-- Service Section -->
 
         {{-- Promo Banners Section --}}
         @if(isset($sections) && ($sections['promo']['show'] ?? true))
             @include('frontend.sections.promo-banners')
         @endif
-        
+
 
         {{-- Categories Section --}}
         @if(isset($sections) && ($sections['category']['show'] ?? true))
@@ -103,27 +103,27 @@
         if (typeof initializeSliders === 'function') {
             initializeSliders();
         }
-        
+
         // Initialize cart functionality
         if (typeof initializeCart === 'function') {
             initializeCart();
         }
-        
+
         // Initialize wishlist functionality
         if (typeof initializeWishlist === 'function') {
             initializeWishlist();
         }
-        
+
         // Initialize quick view
         if (typeof initializeQuickView === 'function') {
             initializeQuickView();
         }
-        
+
         // Initialize search functionality
         if (typeof initializeSearch === 'function') {
             initializeSearch();
         }
-        
+
         // Initialize mobile menu
         if (typeof initializeMobileMenu === 'function') {
             initializeMobileMenu();

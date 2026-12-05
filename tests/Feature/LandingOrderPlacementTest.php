@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\VerifyCsrfToken;
 use App\Models\Campaign;
 use App\Models\ShippingCharge;
 use App\Services\FacebookTrackingService;
 use App\Services\TikTokTrackingService;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -29,21 +31,24 @@ use Tests\TestCase;
  */
 class LandingOrderPlacementTest extends TestCase
 {
-    use GrantsVariantStock;
     use EnsuresDesignCampaigns;
+    use GrantsVariantStock;
 
     private const DESIGN_VIEWS = ['ht2', 't1', 'th3', 'th4', 'th5', 'th6', 'th7', 'th8', 'th9'];
 
     protected array $createdProductIds = [];
+
     protected array $createdCampaignIds = [];
+
     protected array $createdOrderIds = [];
+
     protected array $createdPhones = [];
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
+        $this->withoutMiddleware(VerifyCsrfToken::class);
 
         $this->mock(FacebookTrackingService::class, function ($mock) {
             $mock->shouldReceive('isEnabled')->andReturn(false);
@@ -63,21 +68,21 @@ class LandingOrderPlacementTest extends TestCase
             DB::table('orders')->where('id', $orderId)->delete();
         }
 
-        if (!empty($this->createdPhones)) {
+        if (! empty($this->createdPhones)) {
             DB::table('customers')->whereIn('phone', $this->createdPhones)->delete();
         }
 
-        if (!empty($this->createdCampaignIds)) {
+        if (! empty($this->createdCampaignIds)) {
             DB::table('campaigns')->whereIn('id', $this->createdCampaignIds)->delete();
         }
 
-        if (!empty($this->createdProductIds)) {
+        if (! empty($this->createdProductIds)) {
             $variantIds = DB::table('product_variants')
                 ->whereIn('product_id', $this->createdProductIds)
                 ->pluck('id')
                 ->all();
 
-            if (!empty($variantIds)) {
+            if (! empty($variantIds)) {
                 DB::table('variant_stocks')->whereIn('variant_id', $variantIds)->delete();
                 DB::table('inventory_movements')->whereIn('variant_id', $variantIds)->delete();
                 DB::table('inventory_reservations')->whereIn('variant_id', $variantIds)->delete();
@@ -96,7 +101,7 @@ class LandingOrderPlacementTest extends TestCase
     public function test_every_design_landing_page_renders_the_normal_order_fields(): void
     {
         foreach ($this->campaignsByDesign() as $view => $campaign) {
-            $response = $this->get('/campaign/' . $campaign->slug);
+            $response = $this->get('/campaign/'.$campaign->slug);
 
             $response->assertOk();
             $html = $response->getContent();
@@ -104,25 +109,25 @@ class LandingOrderPlacementTest extends TestCase
             $this->assertSame(
                 1,
                 preg_match_all('~action="[^"]*/landing-order"~', $html),
-                $view . ' must contain exactly one landing order form.'
+                $view.' must contain exactly one landing order form.'
             );
 
             // The fields a normal product order saves.
             foreach (['name', 'address', 'phone', 'area', 'payment_method'] as $field) {
                 $this->assertStringContainsString(
-                    'name="' . $field . '"',
+                    'name="'.$field.'"',
                     $html,
-                    $view . ' must ask for the "' . $field . '" field of a normal order.'
+                    $view.' must ask for the "'.$field.'" field of a normal order.'
                 );
             }
 
             // The landing-only fields.
             foreach (['product_id', 'campaign_id', 'quantity', '_token'] as $field) {
-                $this->assertStringContainsString('name="' . $field . '"', $html, $view . ' lost the "' . $field . '" field.');
+                $this->assertStringContainsString('name="'.$field.'"', $html, $view.' lost the "'.$field.'" field.');
             }
 
-            $this->assertStringContainsString('name="product_id" value="' . $campaign->product_id . '"', $html);
-            $this->assertStringContainsString('name="campaign_id" value="' . $campaign->id . '"', $html);
+            $this->assertStringContainsString('name="product_id" value="'.$campaign->product_id.'"', $html);
+            $this->assertStringContainsString('name="campaign_id" value="'.$campaign->id.'"', $html);
         }
     }
 
@@ -134,7 +139,7 @@ class LandingOrderPlacementTest extends TestCase
 
         $this->assertNotNull($area, 'No active shipping area exists, so the order form cannot be tested.');
 
-        $phone = '017' . str_pad((string) random_int(0, 99999999), 8, '0', STR_PAD_LEFT);
+        $phone = '017'.str_pad((string) random_int(0, 99999999), 8, '0', STR_PAD_LEFT);
         $this->createdPhones[] = $phone;
 
         $response = $this->post('/landing-order', [
@@ -197,7 +202,7 @@ class LandingOrderPlacementTest extends TestCase
 
         $ordersBefore = (int) DB::table('orders')->count();
 
-        $response = $this->from('/campaign/' . $campaign->slug)->post('/landing-order', [
+        $response = $this->from('/campaign/'.$campaign->slug)->post('/landing-order', [
             'product_id' => $product->id,
             'campaign_id' => $campaign->id,
             'quantity' => 1,
@@ -208,14 +213,14 @@ class LandingOrderPlacementTest extends TestCase
             'payment_method' => 'Cash On Delivery',
         ]);
 
-        $response->assertRedirect('/campaign/' . $campaign->slug);
+        $response->assertRedirect('/campaign/'.$campaign->slug);
         $response->assertSessionHasErrors(['name', 'phone', 'address']);
 
         $this->assertSame($ordersBefore, (int) DB::table('orders')->count(), 'A rejected form must not write an order.');
     }
 
     /**
-     * @return \Illuminate\Support\Collection<string, Campaign>
+     * @return Collection<string, Campaign>
      */
     private function campaignsByDesign()
     {
@@ -231,11 +236,11 @@ class LandingOrderPlacementTest extends TestCase
     private function createProduct(int $newPrice): object
     {
         $id = DB::table('products')->insertGetId([
-            'name' => 'Landing Order Test Product ' . Str::random(6),
-            'slug' => 'landing-order-test-product-' . Str::random(8),
+            'name' => 'Landing Order Test Product '.Str::random(6),
+            'slug' => 'landing-order-test-product-'.Str::random(8),
             'category_id' => 1,
             'brand_id' => null,
-            'product_code' => 'LO-' . strtoupper(Str::random(8)),
+            'product_code' => 'LO-'.strtoupper(Str::random(8)),
             'purchase_price' => (int) round($newPrice / 2),
             'old_price' => $newPrice + 300,
             'new_price' => $newPrice,
@@ -263,8 +268,8 @@ class LandingOrderPlacementTest extends TestCase
     private function createCampaign(int $productId, float $price, bool $enabled, array $overrides = []): object
     {
         $id = DB::table('campaigns')->insertGetId(array_merge([
-            'name' => 'Landing Order Test ' . Str::random(6),
-            'slug' => 'landing-order-test-' . Str::random(8),
+            'name' => 'Landing Order Test '.Str::random(6),
+            'slug' => 'landing-order-test-'.Str::random(8),
             'date' => now()->toDateString(),
             'short_description' => 'Test campaign',
             'review' => 'Test review',

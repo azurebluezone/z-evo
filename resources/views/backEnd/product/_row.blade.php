@@ -138,16 +138,16 @@
                     </td>
                     <td>
                         <div class="d-flex gap-1 justify-content-end">
-                            <a class="btn btn-icon btn-text-secondary btn-sm btn-square waves-effect" href="{{route('products.edit',$value->id)}}" title="Edit">
+                            <x-admin.button variant="text-secondary" size="sm" shape="icon square" ripple="true" href="{{route('products.edit',$value->id)}}" title="Edit">
                                 <i class="icon-base ri ri-edit-box-line"></i>
-                            </a>
+                            </x-admin.button>
 
                             <form method="post" action="{{route('products.destroy')}}" class="d-inline">
                                 @csrf
                                 <input type="hidden" value="{{$value->id}}" name="hidden_id">
-                                <button type="submit" class="btn btn-icon btn-text-danger btn-sm btn-square waves-effect delete-confirm" title="Delete">
+                                <x-admin.button variant="text-danger" size="sm" shape="icon square" ripple="true" type="submit" class="delete-confirm" title="Delete">
                                     <i class="icon-base ri ri-delete-bin-7-line"></i>
-                                </button>
+                                </x-admin.button>
                             </form>
                         </div>
                     </td>

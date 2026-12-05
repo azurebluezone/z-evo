@@ -29,8 +29,11 @@ class OrderAttributionTest extends TestCase
     use GrantsVariantStock;
 
     protected array $createdOrderIds = [];
+
     protected array $createdCustomerIds = [];
+
     protected array $createdProductIds = [];
+
     protected array $createdVisitorIds = [];
 
     protected function tearDown(): void
@@ -44,21 +47,21 @@ class OrderAttributionTest extends TestCase
             DB::table('orders')->where('id', $orderId)->delete();
         }
 
-        if (!empty($this->createdCustomerIds)) {
+        if (! empty($this->createdCustomerIds)) {
             DB::table('customers')->whereIn('id', $this->createdCustomerIds)->delete();
         }
 
-        if (!empty($this->createdVisitorIds)) {
+        if (! empty($this->createdVisitorIds)) {
             DB::table('visitors_master')->whereIn('visitor_id', $this->createdVisitorIds)->delete();
         }
 
-        if (!empty($this->createdProductIds)) {
+        if (! empty($this->createdProductIds)) {
             $variantIds = DB::table('product_variants')
                 ->whereIn('product_id', $this->createdProductIds)
                 ->pluck('id')
                 ->all();
 
-            if (!empty($variantIds)) {
+            if (! empty($variantIds)) {
                 DB::table('variant_stocks')->whereIn('variant_id', $variantIds)->delete();
                 DB::table('inventory_movements')->whereIn('variant_id', $variantIds)->delete();
                 DB::table('inventory_reservations')->whereIn('variant_id', $variantIds)->delete();
@@ -174,10 +177,10 @@ class OrderAttributionTest extends TestCase
     private function createCustomer(): int
     {
         $id = DB::table('customers')->insertGetId([
-            'name' => 'Attribution Test Customer ' . Str::random(6),
-            'slug' => 'attribution-test-customer-' . Str::random(8),
-            'phone' => '017' . random_int(10000000, 99999999),
-            'email' => 'attribution-test-' . Str::random(8) . '@example.test',
+            'name' => 'Attribution Test Customer '.Str::random(6),
+            'slug' => 'attribution-test-customer-'.Str::random(8),
+            'phone' => '017'.random_int(10000000, 99999999),
+            'email' => 'attribution-test-'.Str::random(8).'@example.test',
             'balance' => 0,
             'password' => bcrypt('secret'),
             'status' => '1',
@@ -193,11 +196,11 @@ class OrderAttributionTest extends TestCase
     private function createProduct(): object
     {
         $id = DB::table('products')->insertGetId([
-            'name' => 'Attribution Test Product ' . Str::random(6),
-            'slug' => 'attribution-test-product-' . Str::random(8),
+            'name' => 'Attribution Test Product '.Str::random(6),
+            'slug' => 'attribution-test-product-'.Str::random(8),
             'category_id' => 1,
             'brand_id' => null,
-            'product_code' => 'AT-' . strtoupper(Str::random(8)),
+            'product_code' => 'AT-'.strtoupper(Str::random(8)),
             'purchase_price' => 250,
             'old_price' => 600,
             'new_price' => 500,

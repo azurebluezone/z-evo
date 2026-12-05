@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\VerifyCsrfToken;
 use App\Models\Campaign;
 use App\Models\Product;
 use App\Models\Template;
 use App\Models\User;
+use App\Support\LandingTemplateVars;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -34,33 +36,36 @@ class CampaignPhase4AdminTest extends TestCase
     private const PREFIX = 'qa-phase4-';
 
     private array $createdCampaignIds = [];
+
     private array $createdProductIds = [];
+
     private array $createdTemplateIds = [];
+
     private array $createdUserIds = [];
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
+        $this->withoutMiddleware(VerifyCsrfToken::class);
     }
 
     protected function tearDown(): void
     {
-        DB::table('campaigns')->where('slug', 'like', self::PREFIX . '%')->delete();
+        DB::table('campaigns')->where('slug', 'like', self::PREFIX.'%')->delete();
 
-        if (!empty($this->createdCampaignIds)) {
+        if (! empty($this->createdCampaignIds)) {
             DB::table('campaigns')->whereIn('id', $this->createdCampaignIds)->delete();
         }
 
-        if (!empty($this->createdProductIds)) {
+        if (! empty($this->createdProductIds)) {
             DB::table('products')->whereIn('id', $this->createdProductIds)->delete();
         }
 
-        if (!empty($this->createdTemplateIds)) {
+        if (! empty($this->createdTemplateIds)) {
             DB::table('templates')->whereIn('id', $this->createdTemplateIds)->delete();
         }
 
-        if (!empty($this->createdUserIds)) {
+        if (! empty($this->createdUserIds)) {
             DB::table('model_has_roles')
                 ->whereIn('model_id', $this->createdUserIds)
                 ->where('model_type', User::class)
@@ -86,11 +91,11 @@ class CampaignPhase4AdminTest extends TestCase
     private function product(array $overrides = []): Product
     {
         $id = DB::table('products')->insertGetId(array_merge([
-            'name' => 'QA Phase4 Product ' . Str::random(6),
-            'slug' => self::PREFIX . 'product-' . Str::random(8),
+            'name' => 'QA Phase4 Product '.Str::random(6),
+            'slug' => self::PREFIX.'product-'.Str::random(8),
             'category_id' => 1,
             'brand_id' => null,
-            'product_code' => 'QA4-' . strtoupper(Str::random(8)),
+            'product_code' => 'QA4-'.strtoupper(Str::random(8)),
             'purchase_price' => 800,
             'old_price' => 1500,
             'new_price' => 1200,
@@ -112,7 +117,7 @@ class CampaignPhase4AdminTest extends TestCase
     private function template(bool $active = true): Template
     {
         $template = Template::create([
-            'name' => 'QA Phase4 Template ' . Str::random(5),
+            'name' => 'QA Phase4 Template '.Str::random(5),
             'description' => 'QA phase4 template',
             'view_name' => 'ht2',
             'is_active' => $active,
@@ -128,7 +133,7 @@ class CampaignPhase4AdminTest extends TestCase
     private function payload(array $overrides = []): array
     {
         return array_merge([
-            'name' => self::PREFIX . 'campaign ' . Str::random(6),
+            'name' => self::PREFIX.'campaign '.Str::random(6),
             'short_description' => 'QA phase4 short description',
             'description' => 'QA phase4 description',
             'review' => 'QA phase4 review',
@@ -147,8 +152,8 @@ class CampaignPhase4AdminTest extends TestCase
         unset($overrides['product'], $overrides['template']);
 
         $id = DB::table('campaigns')->insertGetId(array_merge([
-            'name' => self::PREFIX . 'row ' . Str::random(6),
-            'slug' => self::PREFIX . 'row-' . Str::random(8),
+            'name' => self::PREFIX.'row '.Str::random(6),
+            'slug' => self::PREFIX.'row-'.Str::random(8),
             'date' => now()->toDateString(),
             'short_description' => 'QA phase4 short description',
             'review' => 'QA phase4 review',
@@ -173,7 +178,7 @@ class CampaignPhase4AdminTest extends TestCase
     {
         $product = $this->product();
         $template = $this->template();
-        $name = self::PREFIX . 'duplicate name ' . Str::random(4);
+        $name = self::PREFIX.'duplicate name '.Str::random(4);
         $payload = $this->payload([
             'name' => $name,
             'product_id' => $product->id,
@@ -196,12 +201,12 @@ class CampaignPhase4AdminTest extends TestCase
         $base = Str::slug($name);
         $this->assertCount(2, $rows);
         $this->assertSame($base, $rows[0]->slug);
-        $this->assertSame($base . '-2', $rows[1]->slug);
+        $this->assertSame($base.'-2', $rows[1]->slug);
     }
 
     public function test_database_rejects_a_duplicate_slug(): void
     {
-        $slug = self::PREFIX . 'db-dup-' . Str::random(6);
+        $slug = self::PREFIX.'db-dup-'.Str::random(6);
         $this->campaignRow(['slug' => $slug]);
 
         $this->expectException(QueryException::class);
@@ -222,22 +227,22 @@ class CampaignPhase4AdminTest extends TestCase
         ]);
 
         $response = $this->actingAs($this->admin(), 'web')
-            ->get('/admin/campaign/' . $campaign->id . '/edit');
+            ->get('/admin/campaign/'.$campaign->id.'/edit');
 
         $response->assertOk();
         $response->assertSee('QA Phase4 Inactive Product');
         $response->assertSee('(inactive)');
-        $response->assertSee(\App\Support\LandingTemplateVars::displayName($template));
+        $response->assertSee(LandingTemplateVars::displayName($template));
         $response->assertDontSee($template->name);
 
         $html = $response->getContent();
         $this->assertMatchesRegularExpression(
-            '/value="' . $product->id . '"[^>]*selected/',
+            '/value="'.$product->id.'"[^>]*selected/',
             $html,
             'The inactive current product is not the selected option on the edit form.'
         );
         $this->assertMatchesRegularExpression(
-            '/value="' . $template->id . '"[^>]*selected/',
+            '/value="'.$template->id.'"[^>]*selected/',
             $html,
             'The inactive current template is not the selected option on the edit form.'
         );
@@ -247,7 +252,7 @@ class CampaignPhase4AdminTest extends TestCase
     {
         $user = User::create([
             'name' => 'QA Phase4 No Permission',
-            'email' => self::PREFIX . Str::random(8) . '@example.test',
+            'email' => self::PREFIX.Str::random(8).'@example.test',
             'password' => bcrypt('secret123'),
             'status' => 1,
         ]);
@@ -274,12 +279,12 @@ class CampaignPhase4AdminTest extends TestCase
         ]);
 
         $this->actingAs($this->admin(), 'web')
-            ->get('/admin/campaign/' . $campaign->id . '/preview')
+            ->get('/admin/campaign/'.$campaign->id.'/preview')
             ->assertOk()
             ->assertSee($product->name)
             ->assertSee($campaign->slug);
 
-        $this->get('/campaign/' . $campaign->slug)->assertNotFound();
+        $this->get('/campaign/'.$campaign->slug)->assertNotFound();
     }
 
     public function test_template_preview_works_for_an_inactive_template(): void
@@ -287,7 +292,7 @@ class CampaignPhase4AdminTest extends TestCase
         $template = $this->template(false);
 
         $this->actingAs($this->admin(), 'web')
-            ->get('/admin/campaign/template/' . $template->id . '/preview')
+            ->get('/admin/campaign/template/'.$template->id.'/preview')
             ->assertOk();
     }
 
@@ -295,7 +300,7 @@ class CampaignPhase4AdminTest extends TestCase
     {
         $product = $this->product();
         $template = $this->template();
-        $name = self::PREFIX . 'rename ' . Str::random(4);
+        $name = self::PREFIX.'rename '.Str::random(4);
         $campaign = $this->campaignRow([
             'product' => $product,
             'template' => $template,
@@ -319,7 +324,7 @@ class CampaignPhase4AdminTest extends TestCase
 
         // Rename to a name whose slug is already taken: the edited campaign
         // must move to -2 without touching the other campaign.
-        $takenName = self::PREFIX . 'taken ' . Str::random(4);
+        $takenName = self::PREFIX.'taken '.Str::random(4);
         $taken = $this->campaignRow([
             'product' => $product,
             'template' => $template,
@@ -332,7 +337,7 @@ class CampaignPhase4AdminTest extends TestCase
             ->assertRedirect(route('campaign.index'))
             ->assertSessionHasNoErrors();
 
-        $this->assertSame(Str::slug($takenName) . '-2', $campaign->fresh()->slug);
+        $this->assertSame(Str::slug($takenName).'-2', $campaign->fresh()->slug);
         $this->assertSame(Str::slug($takenName), $taken->fresh()->slug);
     }
 
@@ -412,7 +417,7 @@ class CampaignPhase4AdminTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('QA Phase4 List Product');
-        $response->assertSee(\App\Support\LandingTemplateVars::displayName($template));
+        $response->assertSee(LandingTemplateVars::displayName($template));
         $response->assertDontSee($template->name);
         $response->assertSee('Nov 01, 2026');
         $response->assertSee('Nov 30, 2026');

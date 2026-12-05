@@ -59,6 +59,6 @@ class LandingPageSeeder extends Seeder
             );
         }
 
-        $this->command->info('Landing pages seeded: ' . count($pages));
+        $this->command->info('Landing pages seeded: '.count($pages));
     }
 }

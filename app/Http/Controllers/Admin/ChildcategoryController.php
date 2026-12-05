@@ -3,37 +3,47 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\Category;
 use App\Models\Childcategory;
 use App\Models\Subcategory;
-use Toastr;
-use Image;
-use File;
-use Str;
+use App\Services\MediaStoreService;
+use App\Services\SeoMetaService;
 use DB;
+use File;
+use Illuminate\Http\Request;
+use Image;
 
 class ChildcategoryController extends Controller
 {
-    public function getSubCategory(Request $request){
-        $category = DB::table("subcategories")
-        ->where("subcategorytype", $request->childcategorytype)
-        ->pluck('subcategoryName', 'id');
-        return response()->json($category);
-    }        
-
-    function __construct()
+    public function getSubCategory(Request $request)
     {
-        $this->middleware('permission:childcategory-list|childcategory-create|childcategory-edit|childcategory-delete', ['only' => ['index','store']]);
-        $this->middleware('permission:childcategory-create', ['only' => ['create','store']]);
-        $this->middleware('permission:childcategory-edit', ['only' => ['edit','update']]);
+        $category = DB::table('subcategories')
+            ->where('subcategorytype', $request->childcategorytype)
+            ->pluck('subcategoryName', 'id');
+
+        return response()->json($category);
+    }
+
+    public function __construct()
+    {
+        $this->middleware('permission:childcategory-list|childcategory-create|childcategory-edit|childcategory-delete', ['only' => ['index', 'store']]);
+        $this->middleware('permission:childcategory-create', ['only' => ['create', 'store']]);
+        $this->middleware('permission:childcategory-edit', ['only' => ['edit', 'update']]);
         $this->middleware('permission:childcategory-delete', ['only' => ['destroy', 'bulkDestroy']]);
     }
 
     public function index(Request $request)
     {
-        $data = Childcategory::orderBy('id','DESC')->with('subcategory')->get();
+        $perPage = (int) $request->query('per_page', 20);
+        if (! in_array($perPage, [20, 40, 30], true)) {
+            $perPage = 20;
+        }
+
+        $data = Childcategory::orderBy('id', 'DESC')->with('subcategory')->paginate($perPage)->withQueryString();
+
         return view('backEnd.childcategory.index', compact('data'));
     }
+
     /** `{id}/show` had no method behind it and returned a 500; redirect to the edit screen like the other Admin controllers do. */
     public function show($id)
     {
@@ -42,7 +52,7 @@ class ChildcategoryController extends Controller
 
     public function create()
     {
-        $menucategories = \App\Models\Category::where('parent_id', 0)
+        $menucategories = Category::where('parent_id', 0)
             ->where('status', 1)
             ->with(['subcategories' => function ($q) {
                 $q->where('status', 1);
@@ -51,10 +61,11 @@ class ChildcategoryController extends Controller
             ->orderBy('id', 'DESC')
             ->get();
 
-        $model = new Childcategory();
+        $model = new Childcategory;
 
         return view('backEnd.childcategory.create', compact('menucategories', 'model'));
     }
+
     public function store(Request $request)
     {
         $this->validate($request, [
@@ -62,27 +73,54 @@ class ChildcategoryController extends Controller
             'childcategoryName' => 'required',
             'status' => 'required',
         ]);
-        // image with intervention 
-        
-        
-        $input = $request->except(['seo_meta']);
+        // Image: an uploaded file wins, otherwise the media-library picker.
+        $image = $request->file('image');
+
+        if ($image) {
+            $name = time().'-'.$image->getClientOriginalName();
+            $name = preg_replace('"\.(jpg|jpeg|png|webp)$"', '.webp', $name);
+            $name = strtolower(preg_replace('/\s+/', '-', $name));
+
+            $uploadDir = public_path('uploads/childcategory/');
+            if (! file_exists($uploadDir)) {
+                mkdir($uploadDir, 0755, true);
+            }
+
+            $imageUrl = 'uploads/childcategory/'.$name;
+            $img = Image::make($image->getRealPath());
+            $img->encode('webp', 90);
+            $width = '';
+            $height = '';
+            $img->height() > $img->width() ? $width = null : $height = null;
+            $img->resize($width, $height, function ($constraint) {
+                $constraint->aspectRatio();
+            });
+            $img->save(public_path($imageUrl));
+        } else {
+            $imageUrl = MediaStoreService::pathForId($request->input('image_media'));
+        }
+
+        $input = $request->except(['seo_meta', 'image_media']);
+        $input['image'] = $imageUrl;
 
         $input['slug'] = strtolower(preg_replace('/\s+/', '-', $request->childcategoryName));
         $input['slug'] = str_replace('/', '', $input['slug']);
-        
+
         $child = Childcategory::create($input);
+        MediaStoreService::importModelImages($child, 'childcategories.image');
 
         if ($request->has('seo_meta')) {
-            $child->updateSeoMeta($request->seo_meta);
+            app(SeoMetaService::class)->persist($child, $request);
         }
+
         return redirect()->route('childcategories.index')->with('success', 'Childcategory created successfully');
     }
-    
+
     public function edit($id)
     {
         $edit_data = Childcategory::find($id);
-        $categories = Subcategory::select('id','subcategoryName')->get();
-        $menucategories = \App\Models\Category::where('parent_id', 0)
+        $categories = Subcategory::select('id', 'subcategoryName')->get();
+        $menucategories = Category::where('parent_id', 0)
             ->where('status', 1)
             ->with(['subcategories' => function ($q) {
                 $q->where('status', 1);
@@ -93,9 +131,9 @@ class ChildcategoryController extends Controller
 
         $model = $edit_data;
 
-        return view('backEnd.childcategory.edit',compact('edit_data','categories', 'menucategories', 'model'));
+        return view('backEnd.childcategory.edit', compact('edit_data', 'categories', 'menucategories', 'model'));
     }
-    
+
     public function update(Request $request)
     {
         $this->validate($request, [
@@ -104,47 +142,82 @@ class ChildcategoryController extends Controller
             'status' => 'required',
         ]);
         $update_data = Childcategory::find($request->id);
-        $input = $request->except(['seo_meta']);
-        
-       
+
+        $image = $request->file('image');
+        $imageUrl = $update_data->image;
+
+        if ($image) {
+            $name = time().'-'.$image->getClientOriginalName();
+            $name = preg_replace('"\.(jpg|jpeg|png|webp)$"', '.webp', $name);
+            $name = strtolower(preg_replace('/\s+/', '-', $name));
+
+            $uploadDir = public_path('uploads/childcategory/');
+            if (! file_exists($uploadDir)) {
+                mkdir($uploadDir, 0755, true);
+            }
+
+            $imageUrl = 'uploads/childcategory/'.$name;
+            $img = Image::make($image->getRealPath());
+            $img->encode('webp', 90);
+            $width = '';
+            $height = '';
+            $img->height() > $img->width() ? $width = null : $height = null;
+            $img->resize($width, $height, function ($constraint) {
+                $constraint->aspectRatio();
+            });
+            $img->save(public_path($imageUrl));
+        } elseif ($request->filled('image_media')) {
+            $imageUrl = MediaStoreService::pathForId($request->input('image_media'))
+                ?? $update_data->image;
+        }
+
+        $input = $request->except(['seo_meta', 'image_media']);
+        $input['image'] = $imageUrl;
+
         $input['slug'] = strtolower(preg_replace('/\s+/', '-', $request->childcategoryName));
         $input['slug'] = str_replace('/', '', $input['slug']);
-        $input['status'] = $request->status?1:0;
-        
+        $input['status'] = $request->status ? 1 : 0;
+
         $update_data->update($input);
+        MediaStoreService::importModelImages($update_data, 'childcategories.image');
 
         if ($request->has('seo_meta')) {
-            $update_data->updateSeoMeta($request->seo_meta);
+            app(SeoMetaService::class)->persist($update_data, $request);
         }
 
         return redirect()->route('childcategories.index')->with('success', 'Childcategory updated successfully');
     }
- 
+
     public function inactive(Request $request)
     {
         $inactive = Childcategory::find($request->hidden_id);
         $inactive->status = 0;
         $inactive->save();
+
         return redirect()->back()->with('success', 'Childcategory deactivated successfully');
     }
+
     public function active(Request $request)
     {
         $active = Childcategory::find($request->hidden_id);
         $active->status = 1;
         $active->save();
+
         return redirect()->back()->with('success', 'Childcategory activated successfully');
     }
+
     public function destroy(Request $request)
     {
         $delete_data = Childcategory::find($request->hidden_id);
         $delete_data->delete();
+
         return redirect()->back()->with('success', 'Childcategory deleted successfully');
     }
 
     public function bulkDestroy(Request $request)
     {
         $ids = $request->input('ids', []);
-        if (!is_array($ids)) {
+        if (! is_array($ids)) {
             $ids = [];
         }
 
@@ -154,6 +227,7 @@ class ChildcategoryController extends Controller
         }
 
         Childcategory::whereIn('id', $ids)->delete();
+
         return redirect()->back()->with('success', 'Selected items deleted successfully');
     }
 }

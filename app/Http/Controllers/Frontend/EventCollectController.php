@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Models\VisitorMaster;
 use App\Services\Analytics\EventRecorder;
+use App\Services\Analytics\UserAgentParser;
 use App\Support\Consent;
 use App\Support\TrackingEvents;
 use App\Support\TrackToken;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -25,7 +25,7 @@ class EventCollectController extends Controller
 
     public function collect(Request $request)
     {
-        if (!$this->originAllowed($request)) {
+        if (! $this->originAllowed($request)) {
             return response()->json(['message' => 'Origin not allowed'], 403);
         }
 
@@ -42,7 +42,7 @@ class EventCollectController extends Controller
 
         $hasToken = is_string($token) && $token !== '';
 
-        if ($hasToken && !TrackToken::verify($token, $cookieVisitorId, $cookieSessionId)) {
+        if ($hasToken && ! TrackToken::verify($token, $cookieVisitorId, $cookieSessionId)) {
             return response()->json(['message' => 'Invalid track_token'], 422);
         }
 
@@ -61,12 +61,12 @@ class EventCollectController extends Controller
             $sessionId = $cookieSessionId;
         }
 
-        if (empty($visitorId) || !Str::isUuid($visitorId)) {
+        if (empty($visitorId) || ! Str::isUuid($visitorId)) {
             return response()->json(['message' => 'Invalid visitor_id'], 422);
         }
 
         $events = $request->input('events', []);
-        if (!is_array($events)) {
+        if (! is_array($events)) {
             return response()->json(['message' => 'Invalid events payload'], 422);
         }
 
@@ -79,14 +79,14 @@ class EventCollectController extends Controller
             abort(403, '403 Forbidden');
         }
 
-        if (!$visitor) {
+        if (! $visitor) {
             // sendBeacon can race the normal page request that would have created
             // the visitor row, so bootstrap defensively with what we know here.
             $visitor = VisitorMaster::create([
                 'visitor_id' => $visitorId,
                 'ip' => (string) $request->getClientIp(),
                 'user_agent' => $request->userAgent(),
-                'device_type' => (new \App\Services\Analytics\UserAgentParser())
+                'device_type' => (new UserAgentParser)
                     ->parse($request->userAgent())['device_type'],
                 'status' => 1,
                 'last_seen_at' => now(),
@@ -95,13 +95,13 @@ class EventCollectController extends Controller
 
         $filtered = [];
         foreach ($events as $event) {
-            if (!is_array($event)) {
+            if (! is_array($event)) {
                 continue;
             }
 
             $rawName = $event['name'] ?? $event['event_name'] ?? null;
 
-            if (!$this->isAllowedEventName($rawName)) {
+            if (! $this->isAllowedEventName($rawName)) {
                 continue;
             }
 
@@ -211,11 +211,11 @@ class EventCollectController extends Controller
 
     private function hostOf(?string $url): string
     {
-        if (!is_string($url) || $url === '') {
+        if (! is_string($url) || $url === '') {
             return '';
         }
 
-        $host = parse_url(str_contains($url, '://') ? $url : 'https://' . $url, PHP_URL_HOST);
+        $host = parse_url(str_contains($url, '://') ? $url : 'https://'.$url, PHP_URL_HOST);
 
         return is_string($host) ? strtolower($host) : '';
     }
@@ -229,12 +229,12 @@ class EventCollectController extends Controller
      */
     private function resolvePagePath(array $event): string
     {
-        if (!empty($event['page_path']) && is_string($event['page_path'])) {
+        if (! empty($event['page_path']) && is_string($event['page_path'])) {
             return mb_substr($event['page_path'], 0, 500);
         }
 
         foreach (['url', 'page_url', 'event_source_url'] as $key) {
-            if (empty($event[$key]) || !is_string($event[$key])) {
+            if (empty($event[$key]) || ! is_string($event[$key])) {
                 continue;
             }
 

@@ -97,14 +97,14 @@ class ZevoBrandAssets
         $relative = ltrim($bundleRelative, '/');
 
         if (str_starts_with($relative, 'videos/')) {
-            return self::BANNER_UPLOAD_DIR . '/videos/' . basename($relative);
+            return self::BANNER_UPLOAD_DIR.'/videos/'.basename($relative);
         }
 
         if ($relative === 'banner.jpg' || str_starts_with($relative, 'banner.')) {
-            return self::BANNER_UPLOAD_DIR . '/zevo-banner.jpg';
+            return self::BANNER_UPLOAD_DIR.'/zevo-banner.jpg';
         }
 
-        return self::BRAND_UPLOAD_DIR . '/' . basename($relative);
+        return self::BRAND_UPLOAD_DIR.'/'.basename($relative);
     }
 
     /** Absolute path inside the bundle. */
@@ -112,11 +112,11 @@ class ZevoBrandAssets
     {
         $relative = ltrim($relative, '/');
 
-        return public_path(self::BUNDLE . ($relative === '' ? '' : '/' . $relative));
+        return public_path(self::BUNDLE.($relative === '' ? '' : '/'.$relative));
     }
 
     /**
-     * @param array{copied: int, unchanged: int, bytes: int} $summary
+     * @param  array{copied: int, unchanged: int, bytes: int}  $summary
      */
     private static function copyBundleFile(string $sourceRelative, string $targetRelative, array &$summary): void
     {

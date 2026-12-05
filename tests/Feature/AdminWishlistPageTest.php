@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\Customer;
+use App\Models\Product;
 use App\Models\User;
+use App\Models\Wishlist;
 use Tests\TestCase;
 
 /**
@@ -35,19 +38,19 @@ class AdminWishlistPageTest extends TestCase
 
     public function test_logged_in_customer_add_to_wishlist_writes_a_db_row(): void
     {
-        $customer = \App\Models\Customer::query()->first();
-        $product = \App\Models\Product::query()->first();
+        $customer = Customer::query()->first();
+        $product = Product::query()->first();
 
         if (! $customer || ! $product) {
             $this->markTestSkipped('No customer or product in this database.');
         }
 
-        \App\Models\Wishlist::where('customer_id', $customer->id)
+        Wishlist::where('customer_id', $customer->id)
             ->where('product_id', $product->id)
             ->delete();
 
         $response = $this->actingAs($customer, 'customer')
-            ->post('/add-to-wishlist/' . $product->id);
+            ->post('/add-to-wishlist/'.$product->id);
 
         $response->assertOk();
         $response->assertJson(['status' => 'success']);
@@ -58,7 +61,7 @@ class AdminWishlistPageTest extends TestCase
         ]);
 
         // Keep the dev database clean after the probe.
-        \App\Models\Wishlist::where('customer_id', $customer->id)
+        Wishlist::where('customer_id', $customer->id)
             ->where('product_id', $product->id)
             ->delete();
     }

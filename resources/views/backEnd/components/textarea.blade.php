@@ -4,9 +4,9 @@
     'label',
     'value' => null,
     'id' => null,
-    'help' => null,
     'required' => false,
     'rows' => 4,
+    'placeholder' => null,
 ])
 
 @php
@@ -32,7 +32,3 @@
 @error($name)
     <div class="invalid-feedback">{{ $message }}</div>
 @enderror
-
-@if($help)
-    <div class="form-text">{{ $help }}</div>
-@endif

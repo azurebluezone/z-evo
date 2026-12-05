@@ -98,7 +98,7 @@
                         </tbody>
                     </table>
                     <div class="invoice-bottom">
-                       
+
                         <table class="table" style="width: 300px; float: right; margin-bottom: 30px;">
                             <tbody style="background:#00aef0">
                                 <tr style="color:#fff">

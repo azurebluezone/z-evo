@@ -10,17 +10,17 @@
         var selectedProductName = document.getElementById('selectedProductName');
         var addProductBtn = document.getElementById('addProductBtn');
         var searchUrl = document.querySelector('[data-search-url]').getAttribute('data-search-url');
-        
+
         function performSearch() {
             var term = searchInput.value.trim();
             if (!term) return;
-            
+
             fetch(searchUrl + '?q=' + encodeURIComponent(term))
                 .then(function(r) { return r.json(); })
                 .then(function(data) {
                     resultsDiv.innerHTML = '';
                     resultsDiv.style.display = 'block';
-                    
+
                     if (data.results && data.results.length) {
                         data.results.forEach(function(item) {
                             var btn = document.createElement('button');
@@ -48,21 +48,21 @@
                     resultsDiv.innerHTML = '<div class="list-group-item text-danger py-3 text-center"><i class="ri ri-error-warning-line ri-lg me-2"></i>Search failed. Please try again.</div>';
                 });
         }
-        
+
         if (searchBtn) searchBtn.addEventListener('click', performSearch);
         if (searchInput) {
             searchInput.addEventListener('keyup', function(e) {
                 if (e.key === 'Enter') performSearch();
             });
         }
-        
+
         // Hide results when clicking outside
         document.addEventListener('click', function(e) {
             if (!e.target.closest('#searchResults') && !e.target.closest('.input-group')) {
                 resultsDiv.style.display = 'none';
             }
         });
-        
+
         // Reset modal on close
         var addProductModal = document.getElementById('addProductModal');
         if (addProductModal) {
@@ -84,7 +84,7 @@
                 var button = event.relatedTarget;
                 var productId = button.getAttribute('data-product-id');
                 var productName = button.getAttribute('data-product-name');
-                
+
                 document.getElementById('deleteProductId').value = productId;
                 document.getElementById('deleteProductName').textContent = productName;
             });

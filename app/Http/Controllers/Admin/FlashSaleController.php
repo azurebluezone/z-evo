@@ -4,10 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\FlashSale;
+use App\Models\MediaItem;
 use App\Models\Product;
-use Illuminate\Http\Request;
-use Toastr;
+use App\Services\MediaStoreService;
 use File;
+use Illuminate\Http\Request;
 
 class FlashSaleController extends Controller
 {
@@ -33,6 +34,7 @@ class FlashSaleController extends Controller
     public function create()
     {
         $products = Product::where('status', 1)->select('id', 'name', 'status')->orderByDesc('id')->limit(500)->get();
+
         return view('backEnd.flash-sale.create', compact('products'));
     }
 
@@ -44,6 +46,7 @@ class FlashSaleController extends Controller
             'end_time' => 'required|date|after:start_time',
             'banner_link' => 'nullable|string|max:255',
             'banner_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'banner_image_media' => 'nullable|integer|exists:media_items,id',
             'product_ids' => 'required|array',
             'product_ids.*' => 'integer|exists:products,id',
         ]);
@@ -54,17 +57,22 @@ class FlashSaleController extends Controller
 
         if ($request->hasFile('banner_image')) {
             $uploadPath = 'public/uploads/flash-sale/';
-            if (!file_exists($uploadPath)) {
+            if (! file_exists($uploadPath)) {
                 mkdir($uploadPath, 0755, true);
             }
             $image = $request->file('banner_image');
-            $name = time() . '-' . $image->getClientOriginalName();
+            $name = time().'-'.$image->getClientOriginalName();
             $name = preg_replace('/[^a-zA-Z0-9\-\.]/', '', $name);
             $name = preg_replace('/\.(jpg|jpeg|png|gif|webp)$/i', '.webp', $name);
             $name = strtolower($name);
-            $imageUrl = $uploadPath . $name;
+            $imageUrl = $uploadPath.$name;
             $image->move($uploadPath, $name);
             $input['banner_image'] = $imageUrl;
+        }
+
+        if (! $request->hasFile('banner_image')
+            && ($libraryBanner = MediaStoreService::pathForId($request->input('banner_image_media')))) {
+            $input['banner_image'] = $libraryBanner;
         }
 
         $flashSale = FlashSale::create($input);
@@ -76,7 +84,7 @@ class FlashSaleController extends Controller
         foreach ($productIds as $pid) {
             $attach[$pid] = ['sort_order' => $order++];
         }
-        if (!empty($attach)) {
+        if (! empty($attach)) {
             $flashSale->products()->sync($attach);
         }
 
@@ -102,6 +110,7 @@ class FlashSaleController extends Controller
             'end_time' => 'required|date|after:start_time',
             'banner_link' => 'nullable|string|max:255',
             'banner_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'banner_image_media' => 'nullable|integer|exists:media_items,id',
             'product_ids' => 'required|array',
             'product_ids.*' => 'integer|exists:products,id',
         ]);
@@ -112,24 +121,30 @@ class FlashSaleController extends Controller
 
         if ($request->hasFile('banner_image')) {
             $uploadPath = 'public/uploads/flash-sale/';
-            if (!file_exists($uploadPath)) {
+            if (! file_exists($uploadPath)) {
                 mkdir($uploadPath, 0755, true);
             }
             $image = $request->file('banner_image');
-            $name = time() . '-' . $image->getClientOriginalName();
+            $name = time().'-'.$image->getClientOriginalName();
             $name = preg_replace('/[^a-zA-Z0-9\-\.]/', '', $name);
             $name = preg_replace('/\.(jpg|jpeg|png|gif|webp)$/i', '.webp', $name);
             $name = strtolower($name);
-            $imageUrl = $uploadPath . $name;
+            $imageUrl = $uploadPath.$name;
             $image->move($uploadPath, $name);
             $input['banner_image'] = $imageUrl;
 
-            if (!empty($flashSale->banner_image)) {
+            if (! empty($flashSale->banner_image)
+                && ! MediaItem::idForPath($flashSale->banner_image)) {
                 try {
                     File::delete($flashSale->banner_image);
                 } catch (\Throwable $e) {
                 }
             }
+        }
+
+        if (! $request->hasFile('banner_image')
+            && ($libraryBanner = MediaStoreService::pathForId($request->input('banner_image_media')))) {
+            $input['banner_image'] = $libraryBanner;
         }
 
         $flashSale->update($input);
@@ -151,6 +166,7 @@ class FlashSaleController extends Controller
         $flashSale = FlashSale::findOrFail($request->hidden_id);
         $flashSale->status = 0;
         $flashSale->save();
+
         return redirect()->back()->with('success', 'Flash sale deactivated successfully');
     }
 
@@ -159,19 +175,21 @@ class FlashSaleController extends Controller
         $flashSale = FlashSale::findOrFail($request->hidden_id);
         $flashSale->status = 1;
         $flashSale->save();
+
         return redirect()->back()->with('success', 'Flash sale activated successfully');
     }
 
     public function destroy(Request $request)
     {
         $flashSale = FlashSale::findOrFail($request->hidden_id);
-        if (!empty($flashSale->banner_image)) {
+        if (! empty($flashSale->banner_image)) {
             try {
                 File::delete($flashSale->banner_image);
             } catch (\Throwable $e) {
             }
         }
         $flashSale->delete();
+
         return redirect()->back()->with('success', 'Flash sale deleted successfully');
     }
 
@@ -180,8 +198,8 @@ class FlashSaleController extends Controller
         $query = Product::where('status', 1)
             ->select('id', 'name as text');
 
-        if ($request->has('q') && !empty($request->q)) {
-            $query->where('name', 'like', '%' . $request->q . '%');
+        if ($request->has('q') && ! empty($request->q)) {
+            $query->where('name', 'like', '%'.$request->q.'%');
         }
 
         $products = $query->paginate(20);

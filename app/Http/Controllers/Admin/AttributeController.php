@@ -49,7 +49,7 @@ class AttributeController extends Controller
     public function edit(Request $request, $id)
     {
         $attribute = DB::table('attributes')->where('id', (int) $id)->first();
-        if (!$attribute) {
+        if (! $attribute) {
             abort(404);
         }
 
@@ -61,7 +61,7 @@ class AttributeController extends Controller
         $attributeId = (int) $id;
 
         $attribute = DB::table('attributes')->where('id', $attributeId)->first();
-        if (!$attribute) {
+        if (! $attribute) {
             abort(404);
         }
 
@@ -71,7 +71,7 @@ class AttributeController extends Controller
 
         $request->validate([
             'name' => 'required|string|max:120',
-            'slug' => 'nullable|string|max:140|unique:attributes,slug,' . $attributeId,
+            'slug' => 'nullable|string|max:140|unique:attributes,slug,'.$attributeId,
             'status' => 'nullable|in:0,1',
         ]);
 
@@ -92,7 +92,7 @@ class AttributeController extends Controller
     {
         $attributeId = (int) $id;
         $attribute = DB::table('attributes')->where('id', $attributeId)->first();
-        if (!$attribute) {
+        if (! $attribute) {
             abort(404);
         }
 
@@ -109,7 +109,7 @@ class AttributeController extends Controller
     {
         $attributeId = (int) $id;
         $attribute = DB::table('attributes')->where('id', $attributeId)->first();
-        if (!$attribute) {
+        if (! $attribute) {
             abort(404);
         }
 
@@ -142,7 +142,7 @@ class AttributeController extends Controller
     {
         $attributeId = (int) $id;
         $attribute = DB::table('attributes')->where('id', $attributeId)->first();
-        if (!$attribute) {
+        if (! $attribute) {
             abort(404);
         }
 
@@ -164,12 +164,12 @@ class AttributeController extends Controller
         $valId = (int) $valueId;
 
         $attribute = DB::table('attributes')->where('id', $attrId)->first();
-        if (!$attribute) {
+        if (! $attribute) {
             abort(404);
         }
 
         $value = DB::table('attribute_values')->where('id', $valId)->where('attribute_id', $attrId)->first();
-        if (!$value) {
+        if (! $value) {
             abort(404);
         }
 

@@ -66,25 +66,8 @@
                     </div>
 
                     <div class="col-md-6">
-                        <div class="d-flex align-items-center mb-3">
-                            <div class="flex-grow-1 me-3">
-                                <label class="form-label" for="banner_image">Banner Image</label>
-                                <input type="file" name="banner_image" id="banner_image" class="form-control @error('banner_image') is-invalid @enderror">
-                            </div>
-                            <div>
-                                @if(!empty($flash_sale->banner_image))
-                                    @php
-                                        $bannerPath = preg_replace('~^public/~', '', (string) ($flash_sale->banner_image ?? ''));
-                                        $bannerPath = ltrim($bannerPath, '/');
-                                    @endphp
-                                    @if($bannerPath)
-                                    <div class="mt-4">
-                                        <img src="{{ asset($bannerPath) }}" alt="banner" class="rounded border" style="max-height: 50px; object-fit: cover;" onerror="this.style.display='none'">
-                                    </div>
-                                    @endif
-                                @endif
-                            </div>
-                        </div>
+                        <x-admin.media-picker name="banner_image_media" label="Banner Image"
+                            :value="\App\Models\MediaItem::idForPath($flash_sale->banner_image ?? null)" />
                         @error('banner_image')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                     </div>
 

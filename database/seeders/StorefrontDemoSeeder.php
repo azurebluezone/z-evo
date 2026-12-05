@@ -10,7 +10,6 @@ use App\Models\FlashSale;
 use App\Models\GeneralSetting;
 use App\Models\HomepageCollection;
 use App\Models\Product;
-use App\Models\Productimage;
 use App\Models\PromoBanner;
 use App\Models\Service;
 use App\Models\Subcategory;
@@ -85,17 +84,17 @@ class StorefrontDemoSeeder extends Seeder
      * photo it already had.
      */
     private const DESIGN_PHOTOS = [
-        'Organic Hass Avocados'   => 'organic-hass-avocado.jpg',
-        'Crisp Farm Broccoli'     => 'crispy-fresh-broccoli.jpg',
+        'Organic Hass Avocados' => 'organic-hass-avocado.jpg',
+        'Crisp Farm Broccoli' => 'crispy-fresh-broccoli.jpg',
         'Pure Organic Whole Milk' => 'pure-organic-milk.jpg',
-        'Artisan Raw Honey'       => 'artisan-raw-honey.jpg',
-        'Farm Fresh Tomatoes'     => 'farm-fresh-tomatoes.jpg',
-        'Organic Potatoes'        => 'organic-potatoes.jpg',
-        'Organic Spinach Bundle'  => 'fresh-spinach-bundle.jpg',
-        'Free Range Eggs'         => 'free-range-eggs.jpg',
-        'Fresh Carrots'           => 'fresh-carrots.jpg',
-        'Red Apple'               => 'red-apple.jpg',
-        'Skinless Chicken'        => 'skinless-chicken.jpg',
+        'Artisan Raw Honey' => 'artisan-raw-honey.jpg',
+        'Farm Fresh Tomatoes' => 'farm-fresh-tomatoes.jpg',
+        'Organic Potatoes' => 'organic-potatoes.jpg',
+        'Organic Spinach Bundle' => 'fresh-spinach-bundle.jpg',
+        'Free Range Eggs' => 'free-range-eggs.jpg',
+        'Fresh Carrots' => 'fresh-carrots.jpg',
+        'Red Apple' => 'red-apple.jpg',
+        'Skinless Chicken' => 'skinless-chicken.jpg',
         'Artisan Sourdough Bread' => 'artisan-sourdough-bread.jpg',
     ];
 
@@ -131,10 +130,10 @@ class StorefrontDemoSeeder extends Seeder
         $this->command?->info('Seeding storefront demo data...');
 
         $bannerCategory = $this->seedBannerCategory();
-        $brands         = $this->writeCatalog ? $this->seedBrands() : [];
-        $categories     = $this->writeCatalog ? $this->seedCategories() : [];
-        $subcategories  = $this->writeCatalog ? $this->seedSubcategories($categories) : [];
-        $products       = $this->writeProducts ? $this->seedProducts($categories, $subcategories, $brands) : [];
+        $brands = $this->writeCatalog ? $this->seedBrands() : [];
+        $categories = $this->writeCatalog ? $this->seedCategories() : [];
+        $subcategories = $this->writeCatalog ? $this->seedSubcategories($categories) : [];
+        $products = $this->writeProducts ? $this->seedProducts($categories, $subcategories, $brands) : [];
 
         $this->seedBanners($bannerCategory);
         $this->seedPromoBanners();
@@ -202,12 +201,12 @@ class StorefrontDemoSeeder extends Seeder
 
         // "uploads/product/x.jpg" -> also try public/uploads/product/x.jpg
         if (! str_starts_with($path, 'assets/')) {
-            $candidates[] = 'public/' . $path;
+            $candidates[] = 'public/'.$path;
         }
 
         // A bare filename ("x.jpg") has always meant the product folder.
         if (! str_contains($path, '/')) {
-            $candidates[] = self::MEDIA . 'product/' . $path;
+            $candidates[] = self::MEDIA.'product/'.$path;
         }
 
         return array_values(array_unique($candidates));
@@ -252,7 +251,7 @@ class StorefrontDemoSeeder extends Seeder
         $rows = [
             ['name' => 'Fresh Farm',    'image' => 'uploads/brand/1731219136-ecofresh-logo.webp'],
             ['name' => 'Organic Valley', 'image' => 'uploads/brand/1731219306-indian.webp'],
-            ["name" => "Nature's Best",  'image' => 'uploads/brand/1731219064-hi-pure-logo.webp'],
+            ['name' => "Nature's Best",  'image' => 'uploads/brand/1731219064-hi-pure-logo.webp'],
             ['name' => 'Farm Pure',      'image' => 'uploads/brand/1731219064-hi-pure-logo.webp'],
         ];
 
@@ -262,12 +261,12 @@ class StorefrontDemoSeeder extends Seeder
             $slug = Str::slug($row['name']);
 
             $payload = $this->columns('brands', [
-                'name'    => $row['name'],
+                'name' => $row['name'],
                 // name_bn is NOT NULL with no default, so it has to be sent.
                 'name_bn' => $row['name'],
-                'slug'    => $slug,
-                'image'   => $this->mediaOr($row['image'], self::SAFE_FALLBACK),
-                'status'  => 1,
+                'slug' => $slug,
+                'image' => $this->mediaOr($row['image'], self::SAFE_FALLBACK),
+                'status' => 1,
             ]);
 
             $out[$row['name']] = Brand::updateOrCreate(['slug' => $slug], $payload);
@@ -296,18 +295,18 @@ class StorefrontDemoSeeder extends Seeder
             $slug = Str::slug($row['name']);
 
             $payload = $this->columns('categories', [
-                'name'        => $row['name'],
-                'slug'        => $slug,
+                'name' => $row['name'],
+                'slug' => $slug,
                 // categories.parent_id is NOT NULL; top level uses 0.
-                'parent_id'   => 0,
-                'image'       => $this->mediaOr($row['image'], self::SAFE_FALLBACK),
-                'meta_title'  => $row['name'],
-                'meta_decription' => 'Shop ' . $row['name'] . ' at Z Evo-Commerce. Fresh, local and delivered fast across Bangladesh.',
-                'status'      => 1,
-                'home_page'   => 1,
+                'parent_id' => 0,
+                'image' => $this->mediaOr($row['image'], self::SAFE_FALLBACK),
+                'meta_title' => $row['name'],
+                'meta_decription' => 'Shop '.$row['name'].' at Z Evo-Commerce. Fresh, local and delivered fast across Bangladesh.',
+                'status' => 1,
+                'home_page' => 1,
                 'is_featured' => 1,
                 'featured_sort_order' => $index,
-                'front_view'  => 0,
+                'front_view' => 0,
             ]);
 
             $out[$row['name']] = Category::updateOrCreate(['slug' => $slug], $payload);
@@ -319,13 +318,13 @@ class StorefrontDemoSeeder extends Seeder
     private function seedSubcategories(array $categories): array
     {
         $map = [
-            'Fresh Farm Vegetables'   => ['Leafy Greens', 'Root Vegetables', 'Green & Seasonal'],
-            'Fresh Fruits'            => ['Tropical Fruits', 'Imported Fruits'],
-            'Dairy & Eggs'            => ['Milk & Cream', 'Eggs', 'Ghee & Butter'],
-            'Meat & Seafood'          => ['Chicken', 'Mutton & Beef'],
-            'Bakery & Pantry'         => ['Breads', 'Artisan Bakery'],
+            'Fresh Farm Vegetables' => ['Leafy Greens', 'Root Vegetables', 'Green & Seasonal'],
+            'Fresh Fruits' => ['Tropical Fruits', 'Imported Fruits'],
+            'Dairy & Eggs' => ['Milk & Cream', 'Eggs', 'Ghee & Butter'],
+            'Meat & Seafood' => ['Chicken', 'Mutton & Beef'],
+            'Bakery & Pantry' => ['Breads', 'Artisan Bakery'],
             'Wild Raw Honey & Pantry' => ['Raw Honey', 'Cold Pressed Oils'],
-            'Grains & Pulses'         => ['Rice & Grains', 'Pulses'],
+            'Grains & Pulses' => ['Rice & Grains', 'Pulses'],
         ];
 
         $out = [];
@@ -343,12 +342,12 @@ class StorefrontDemoSeeder extends Seeder
                     ['slug' => $slug],
                     $this->columns('subcategories', [
                         'subcategoryName' => $name,
-                        'slug'        => $slug,
-                        'category_id'  => $category->id,
-                        'image'        => $category->image,
-                        'meta_title'   => $name,
-                        'meta_decription' => $name . ' - shop online at Z Evo-Commerce.',
-                        'status'       => 1,
+                        'slug' => $slug,
+                        'category_id' => $category->id,
+                        'image' => $category->image,
+                        'meta_title' => $name,
+                        'meta_decription' => $name.' - shop online at Z Evo-Commerce.',
+                        'status' => 1,
                     ])
                 );
             }
@@ -378,11 +377,11 @@ class StorefrontDemoSeeder extends Seeder
             ['Farm Fresh Tomatoes',     'farm-fresh-tomatoes.jpg',    'Fresh Farm Vegetables',   'Green & Seasonal',  'Fresh Farm',    180,  240,  '1kg',  'ftrd'],
             ['Organic Potatoes',        'organic-potatoes.jpg',       'Fresh Farm Vegetables',   'Root Vegetables',   'Organic Valley', 210,  260,  '2kg',  'ftrd'],
             ['Organic Spinach Bundle',  'fresh-spinach-bundle.jpg',   'Fresh Farm Vegetables',   'Leafy Greens',      'Fresh Farm',    120,  150,  '500g', 'ftrd'],
-            ['Free Range Eggs',         'free-range-eggs.jpg',        'Dairy & Eggs',            'Eggs',              'Farm Pure',     240,  300,  '12 pcs','ftrd'],
+            ['Free Range Eggs',         'free-range-eggs.jpg',        'Dairy & Eggs',            'Eggs',              'Farm Pure',     240,  300,  '12 pcs', 'ftrd'],
             ['Fresh Carrots',           'fresh-carrots.jpg',          'Fresh Farm Vegetables',   'Root Vegetables',   'Fresh Farm',    160,  200,  '1kg',  'ftrd'],
             ['Red Apple',               'red-apple.jpg',              'Fresh Fruits',            'Imported Fruits',   'Farm Pure',     320,  400,  '1kg',  'ftrd'],
             ['Skinless Chicken',        'skinless-chicken.jpg',       'Meat & Seafood',          'Chicken',           'Fresh Farm',    420,  560,  '1kg',  'ftrd'],
-            ['Artisan Sourdough Bread', 'artisan-sourdough-bread.jpg','Bakery & Pantry',         'Artisan Bakery',    'Organic Valley', 150,  200,  '400g', 'ftrd'],
+            ['Artisan Sourdough Bread', 'artisan-sourdough-bread.jpg', 'Bakery & Pantry',         'Artisan Bakery',    'Organic Valley', 150,  200,  '400g', 'ftrd'],
             ['Red Rice',                'red-rice.jpg',               'Grains & Pulses',         'Rice & Grains',     "Nature's Best",  260,  320,  '1kg',  'fd'],
             ['Mustard Oil (1L)',        'mustard-oil.jpg',            'Wild Raw Honey & Pantry', 'Cold Pressed Oils', 'Farm Pure',     330,  440,  '1L',   'fd'],
             ['Desi Ghee',               'desi-ghee.jpg',              'Dairy & Eggs',            'Ghee & Butter',     "Nature's Best",  750,  890,  '500g', 'fd'],
@@ -390,7 +389,7 @@ class StorefrontDemoSeeder extends Seeder
             ['Roasted Chickpeas',       'roasted-chickpeas.jpg',      'Grains & Pulses',         'Pulses',            'Organic Valley', 190,  240,  '300g', 'td'],
             ['Red Onion',               'red-onion.jpg',              'Fresh Farm Vegetables',   'Green & Seasonal',  'Fresh Farm',    130,  160,  '1kg',  'td'],
             ['Green Chili',             'green-chili.jpg',            'Fresh Farm Vegetables',   'Green & Seasonal',  'Fresh Farm',     85,  110,  '500g', 'td'],
-            ['Fresh Creamer Pack',      'fresh-creamer-pack.jpg',     'Dairy & Eggs',            'Milk & Cream',      'Farm Pure',     260,  320,  '12 pcs','td'],
+            ['Fresh Creamer Pack',      'fresh-creamer-pack.jpg',     'Dairy & Eggs',            'Milk & Cream',      'Farm Pure',     260,  320,  '12 pcs', 'td'],
         ];
 
         $out = [];
@@ -398,38 +397,39 @@ class StorefrontDemoSeeder extends Seeder
         foreach ($rows as $index => $row) {
             [$name, $image, $categoryName, $subcategoryName, $brandName, $new, $old, $unit, $flags] = $row;
 
-            $slug      = Str::slug($name);
-            $category  = $categories[$categoryName] ?? null;
-            $brand     = $brands[$brandName] ?? null;
+            $slug = Str::slug($name);
+            $category = $categories[$categoryName] ?? null;
+            $brand = $brands[$brandName] ?? null;
 
             if (! $category) {
                 $this->command?->warn("  skipped '$name': category '$categoryName' missing");
+
                 continue;
             }
 
             $payload = $this->columns('products', [
-                'name'          => $name,
-                'slug'          => $slug,
-                'category_id'   => $category->id,
-                'subcategory_id'=> $subcategories[$subcategoryName]->id ?? null,
+                'name' => $name,
+                'slug' => $slug,
+                'category_id' => $category->id,
+                'subcategory_id' => $subcategories[$subcategoryName]->id ?? null,
                 'childcategory_id' => null,
-                'brand_id'      => $brand?->id,
-                'product_code'  => 'GS-' . str_pad((string) ($index + 1), 4, '0', STR_PAD_LEFT),
-                'purchase_price'=> (int) round($new * 0.72),
-                'old_price'     => $old,
-                'new_price'     => $new,
-                'pro_unit'      => $unit,
-                'meta_description' => $name . ' - buy online at Z Evo-Commerce.',
-                'description'   => $name . ' sourced fresh and delivered to your door across Bangladesh.',
-                'topsale'       => str_contains($flags, 't') ? 1 : 0,
+                'brand_id' => $brand?->id,
+                'product_code' => 'GS-'.str_pad((string) ($index + 1), 4, '0', STR_PAD_LEFT),
+                'purchase_price' => (int) round($new * 0.72),
+                'old_price' => $old,
+                'new_price' => $new,
+                'pro_unit' => $unit,
+                'meta_description' => $name.' - buy online at Z Evo-Commerce.',
+                'description' => $name.' sourced fresh and delivered to your door across Bangladesh.',
+                'topsale' => str_contains($flags, 't') ? 1 : 0,
                 'feature_product' => str_contains($flags, 'f') ? 1 : 0,
-                'is_recommended'=> str_contains($flags, 'r') ? 1 : 0,
+                'is_recommended' => str_contains($flags, 'r') ? 1 : 0,
                 // recommended_sort_order is NOT NULL with no default in this
                 // schema, so an un-recommended product still needs a value.
                 // 0 sorts it last; the rail itself filters on is_recommended.
                 'recommended_sort_order' => str_contains($flags, 'r') ? $index : 0,
-                'campaign_id'   => null,
-                'status'        => 1,
+                'campaign_id' => null,
+                'status' => 1,
             ]);
 
             $product = Product::updateOrCreate(['slug' => $slug], $payload);
@@ -442,14 +442,14 @@ class StorefrontDemoSeeder extends Seeder
             // row may exist per product - a second row is silently ignored
             // and the card keeps showing whichever row sorts first. Delete
             // first, then write, so a re-run cannot accumulate rows.
-            $imagePath = $this->mediaOr(self::MEDIA . 'product/' . $image, $category->image);
+            $imagePath = $this->mediaOr(self::MEDIA.'product/'.$image, $category->image);
 
             DB::table('productimages')->where('product_id', $product->id)->delete();
 
             DB::table('productimages')->insert(
                 $this->columns('productimages', [
-                    'image'      => $imagePath,
-                    'title'      => $name,
+                    'image' => $imagePath,
+                    'title' => $name,
                     'product_id' => $product->id,
                 ]) + ['created_at' => now(), 'updated_at' => now()]
             );
@@ -487,17 +487,17 @@ class StorefrontDemoSeeder extends Seeder
             [
                 'title' => 'Fresh Picks of the Day',
                 'image' => 'uploads/banner/1731189481-banner-1.webp',
-                'link'  => '/products',
+                'link' => '/products',
             ],
             [
                 'title' => 'Organic Harvest Festival',
                 'image' => 'uploads/banner/1731189650-banner-2.webp',
-                'link'  => '/products?type=discount',
+                'link' => '/products?type=discount',
             ],
             [
                 'title' => 'Farm Direct Vegetables',
                 'image' => 'uploads/banner/1731189770-banner-3.webp',
-                'link'  => '/category/fresh-farm-vegetables',
+                'link' => '/category/fresh-farm-vegetables',
             ],
         ];
 
@@ -508,12 +508,12 @@ class StorefrontDemoSeeder extends Seeder
                 ['image' => $image, 'title' => $row['title']],
                 $this->columns('banners', [
                     'category_id' => $categoryId,
-                    'link'        => $row['link'],
-                    'image'       => $image,
-                    'video'       => null,
-                    'title'       => $row['title'],
-                    'media_type'  => 'image',
-                    'status'      => 1,
+                    'link' => $row['link'],
+                    'image' => $image,
+                    'video' => null,
+                    'title' => $row['title'],
+                    'media_type' => 'image',
+                    'status' => 1,
                 ])
             );
         }
@@ -536,11 +536,11 @@ class StorefrontDemoSeeder extends Seeder
             PromoBanner::updateOrCreate(
                 ['title' => $row['title']],
                 $this->columns('promo_banners', [
-                    'title'      => $row['title'],
-                    'image'      => $image,
-                    'link'       => $row['link'],
+                    'title' => $row['title'],
+                    'image' => $image,
+                    'link' => $row['link'],
                     'sort_order' => $index,
-                    'status'     => 1,
+                    'status' => 1,
                 ])
             );
         }
@@ -561,12 +561,12 @@ class StorefrontDemoSeeder extends Seeder
         $sale = FlashSale::updateOrCreate(
             ['title' => 'Flash Sale - 60% Off'],
             $this->columns('flash_sales', [
-                'title'        => 'Flash Sale - 60% Off',
-                'start_time'   => Carbon::now()->subHour(),
-                'end_time'     => Carbon::now()->addDays(2),
+                'title' => 'Flash Sale - 60% Off',
+                'start_time' => Carbon::now()->subHour(),
+                'end_time' => Carbon::now()->addDays(2),
                 'banner_image' => $this->mediaOr('uploads/banner/1731189481-banner-1.webp', self::SAFE_FALLBACK),
-                'banner_link'  => '/products?type=discount',
-                'status'       => 1,
+                'banner_link' => '/products?type=discount',
+                'status' => 1,
             ])
         );
 
@@ -603,12 +603,12 @@ class StorefrontDemoSeeder extends Seeder
             HomepageCollection::updateOrCreate(
                 ['title' => $row['title']],
                 $this->columns('homepage_collections', [
-                    'title'         => $row['title'],
-                    'category_id'   => $category?->id,
-                    'banner_image'  => $category?->image,
+                    'title' => $row['title'],
+                    'category_id' => $category?->id,
+                    'banner_image' => $category?->image,
                     'product_limit' => 12,
-                    'sort_order'    => $index,
-                    'status'        => 1,
+                    'sort_order' => $index,
+                    'status' => 1,
                 ])
             );
         }
@@ -631,13 +631,13 @@ class StorefrontDemoSeeder extends Seeder
             Service::updateOrCreate(
                 ['title' => $row['title']],
                 $this->columns('services', [
-                    'title'      => $row['title'],
-                    'subtitle'   => $row['subtitle'],
+                    'title' => $row['title'],
+                    'subtitle' => $row['subtitle'],
                     // services.image is NOT NULL; the service strip never
                     // renders it, so the site's fallback keeps the row valid.
-                    'image'      => $this->mediaOr('', self::SAFE_FALLBACK),
+                    'image' => $this->mediaOr('', self::SAFE_FALLBACK),
                     'sort_order' => $index,
-                    'status'     => 1,
+                    'status' => 1,
                 ])
             );
         }
@@ -668,31 +668,31 @@ class StorefrontDemoSeeder extends Seeder
             'frontend_theme' => 'modern',
 
             'home_page_top_categories_section' => 1,
-            'home_page_brands_section'         => 1,
-            'home_hero_section'                => 1,
-            'home_recommended_section'          => 1,
-            'home_category_section'            => 1,
-            'home_promo_section'               => 1,
-            'home_featured_section'            => 1,
-            'home_collections_section'         => 1,
-            'home_brands_section'              => 1,
-            'home_service_section'             => 1,
-            'home_best_selling_section'        => 1,
-            'home_discount_products_section'   => 1,
-            'home_flash_sale_section'          => 1,
-            'home_footer_section'              => 1,
+            'home_page_brands_section' => 1,
+            'home_hero_section' => 1,
+            'home_recommended_section' => 1,
+            'home_category_section' => 1,
+            'home_promo_section' => 1,
+            'home_featured_section' => 1,
+            'home_collections_section' => 1,
+            'home_brands_section' => 1,
+            'home_service_section' => 1,
+            'home_best_selling_section' => 1,
+            'home_discount_products_section' => 1,
+            'home_flash_sale_section' => 1,
+            'home_footer_section' => 1,
         ];
 
         $titles = [
-            'home_hero_title'               => 'Fresh Food, Healthy Life',
-            'home_category_title'           => 'Popular categories',
-            'home_recommended_title'        => 'Recommended',
-            'home_featured_title'           => 'Featured Products',
-            'home_best_selling_title'       => 'Best Selling Products',
-            'home_discount_products_title'  => 'Discount Products',
-            'home_brands_title'             => 'Shop by brand',
-            'home_collections_title'        => 'Collections',
-            'home_flash_sale_title'         => 'FLASH SALE',
+            'home_hero_title' => 'Fresh Food, Healthy Life',
+            'home_category_title' => 'Popular categories',
+            'home_recommended_title' => 'Recommended',
+            'home_featured_title' => 'Featured Products',
+            'home_best_selling_title' => 'Best Selling Products',
+            'home_discount_products_title' => 'Discount Products',
+            'home_brands_title' => 'Shop by brand',
+            'home_collections_title' => 'Collections',
+            'home_flash_sale_title' => 'FLASH SALE',
         ];
 
         foreach ($titles as $key => $title) {
@@ -727,7 +727,7 @@ class StorefrontDemoSeeder extends Seeder
         $applied = 0;
 
         foreach (self::DESIGN_PHOTOS as $name => $file) {
-            $path = self::DESIGN_MEDIA . $file;
+            $path = self::DESIGN_MEDIA.$file;
 
             // Nothing to do when the download has not happened (a fresh clone
             // without the folder) - the existing photo stays.
@@ -756,8 +756,8 @@ class StorefrontDemoSeeder extends Seeder
 
             DB::table('productimages')->insert([
                 'product_id' => $productId,
-                'image'      => $path,
-                'title'      => $name,
+                'image' => $path,
+                'title' => $name,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
@@ -808,7 +808,7 @@ class StorefrontDemoSeeder extends Seeder
         $reference = DB::table('productimages')
             ->join('products', 'products.id', '=', 'productimages.product_id')
             ->where('products.status', 1)
-            ->where('productimages.image', 'like', self::MEDIA . 'product/%')
+            ->where('productimages.image', 'like', self::MEDIA.'product/%')
             ->select('products.category_id', 'productimages.image')
             ->get()
             ->groupBy('category_id')
@@ -864,13 +864,13 @@ class StorefrontDemoSeeder extends Seeder
             return;
         }
 
-        $candidates = glob(public_path(self::MEDIA . 'settings/*')) ?: [];
+        $candidates = glob(public_path(self::MEDIA.'settings/*')) ?: [];
 
         $pick = function (array $needles) use ($candidates): ?string {
             foreach ($needles as $needle) {
                 foreach ($candidates as $file) {
                     if (stripos(basename($file), $needle) !== false) {
-                        return self::MEDIA . 'settings/' . basename($file);
+                        return self::MEDIA.'settings/'.basename($file);
                     }
                 }
             }
@@ -878,7 +878,7 @@ class StorefrontDemoSeeder extends Seeder
             return null;
         };
 
-        $logo   = $pick(['logo', 'ador', 'zevo']);
+        $logo = $pick(['logo', 'ador', 'zevo']);
         $favicon = $pick(['favicon', 'faveicon']);
 
         // The favicon is repaired independently of the logo: fixing one does
@@ -902,7 +902,7 @@ class StorefrontDemoSeeder extends Seeder
 
         if ($updates !== []) {
             $row->forceFill($this->columns('general_settings', $updates))->save();
-            $this->command?->info('Fixed branding: ' . implode(', ', array_keys($updates)) . '.');
+            $this->command?->info('Fixed branding: '.implode(', ', array_keys($updates)).'.');
         }
     }
 }

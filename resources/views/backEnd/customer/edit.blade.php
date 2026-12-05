@@ -93,7 +93,7 @@
 
                     <div class="col-md-6">
                         <div class="form-floating form-floating-outline">
-                            <input type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ $edit_data->email}}" id="email" placeholder="Email">
+                            <input type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ $edit_data->email}}" id="email">
                             <label for="email">Email Address *</label>
                             @error('email')
                                 <span class="invalid-feedback" role="alert">
@@ -106,7 +106,7 @@
                     <div class="col-md-6">
                         <div class="form-floating form-floating-outline">
                             <input type="password" class="form-control @error('password') is-invalid @enderror" name="password" id="password" placeholder="Password">
-                            <label for="password">New Password (optional)</label>
+                            <label for="password">New Password</label>
                             @error('password')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>

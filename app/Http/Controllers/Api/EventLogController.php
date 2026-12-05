@@ -8,6 +8,7 @@ use App\Services\Analytics\EventRecorder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
+use Stevebauman\Location\Facades\Location;
 
 /**
  * Legacy event endpoints.
@@ -24,17 +25,17 @@ class EventLogController extends Controller
     {
         $visitorId = $request->cookie('visitor_id', $request->input('visitor_id'));
 
-        if (!$visitorId) {
+        if (! $visitorId) {
             $visitorId = $request->header('X-Visitor-Id');
         }
 
-        if (!$visitorId) {
+        if (! $visitorId) {
             return response()->json(['error' => 'visitor_id is required'], 400);
         }
 
         $visitor = VisitorMaster::where('visitor_id', $visitorId)->first();
 
-        if (!$visitor) {
+        if (! $visitor) {
             $visitor = VisitorMaster::create([
                 'visitor_id' => $visitorId,
                 'ip' => $request->ip(),
@@ -49,7 +50,7 @@ class EventLogController extends Controller
 
         $events = $request->input('events', []);
 
-        if (!is_array($events) || empty($events)) {
+        if (! is_array($events) || empty($events)) {
             return response()->json(['error' => 'events array is required'], 400);
         }
 
@@ -60,8 +61,9 @@ class EventLogController extends Controller
         $normalised = [];
 
         foreach ($events as $event) {
-            if (!is_array($event)) {
+            if (! is_array($event)) {
                 $normalised[] = $event;
+
                 continue;
             }
 
@@ -106,7 +108,7 @@ class EventLogController extends Controller
 
         $visitorId = $request->cookie('visitor_id', $request->header('X-Visitor-Id'));
 
-        if (!$visitorId) {
+        if (! $visitorId) {
             return response()->json(['error' => 'visitor_id is required'], 400);
         }
 
@@ -149,23 +151,23 @@ class EventLogController extends Controller
     private function fillVisitorGeo(Request $request, VisitorMaster $visitor): void
     {
         try {
-            $position = \Stevebauman\Location\Facades\Location::get($request->ip());
+            $position = Location::get($request->ip());
 
-            if (!$position) {
+            if (! $position) {
                 return;
             }
 
             $updateData = [];
 
-            if (empty($visitor->country) && !empty($position->countryName)) {
+            if (empty($visitor->country) && ! empty($position->countryName)) {
                 $updateData['country'] = $position->countryName;
             }
 
-            if (empty($visitor->city) && !empty($position->cityName)) {
+            if (empty($visitor->city) && ! empty($position->cityName)) {
                 $updateData['city'] = $position->cityName;
             }
 
-            if (!empty($updateData)) {
+            if (! empty($updateData)) {
                 $visitor->update($updateData);
             }
         } catch (\Throwable $e) {

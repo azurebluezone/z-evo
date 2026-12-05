@@ -142,7 +142,7 @@
                                     <h6 class="title">
                                         <a data-src="{{ $productImageSrc }}" href="{{ route('product', $product->slug) }}">{{ $product->name }}</a>
                                     </h6>
-                                    
+
                                     <div class="single_content__info">
                                         <div class="price">
                                             ৳ {{ $product->new_price }}

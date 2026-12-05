@@ -25,12 +25,6 @@
 <div class="row">
     <div class="col-12">
 
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-            <h4 class="mb-0">Courier API Settings</h4>
-            <x-admin.button variant="outline-secondary" size="sm" href="{{ route('admin.courier.index') }}">
-                <i class="ri ri-arrow-left-line me-1"></i>Couriers
-            </x-admin.button>
-        </div>
 
         {{-- One result line. Saving already runs the live test, so the message
              here IS the save confirmation too - printing "Settings saved" next
@@ -107,7 +101,7 @@
                                     </div>
                                     <input type="password" class="form-control" id="{{ $p }}-api-key" name="api_key"
                                            value="{{ old('api_key') }}"
-                                           placeholder="{{ filled($courier->api_key) ? $mask : '' }}"
+
                                            autocomplete="new-password" @if(! filled($courier->api_key)) required @endif>
                                     @error('api_key')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                                 </div>
@@ -120,7 +114,7 @@
                                     </div>
                                     <input type="password" class="form-control" id="{{ $p }}-secret-key" name="secret_key"
                                            value="{{ old('secret_key') }}"
-                                           placeholder="{{ filled($courier->secret_key) ? $mask : '' }}"
+
                                            autocomplete="new-password" @if(! filled($courier->secret_key)) required @endif>
                                     @error('secret_key')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                                 </div>
@@ -140,7 +134,7 @@
                                     </div>
                                     <input type="password" class="form-control" id="{{ $p }}-client-secret" name="client_secret"
                                            value="{{ old('client_secret') }}"
-                                           placeholder="{{ filled($courier->client_secret) ? $mask : '' }}"
+
                                            autocomplete="new-password" @if(! filled($courier->client_secret)) required @endif>
                                     @error('client_secret')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                                 </div>
@@ -160,7 +154,7 @@
                                     </div>
                                     <input type="password" class="form-control" id="{{ $p }}-password" name="password"
                                            value="{{ old('password') }}"
-                                           placeholder="{{ filled($courier->password) ? $mask : '' }}"
+
                                            autocomplete="new-password" @if(! filled($courier->password)) required @endif>
                                     @error('password')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                                 </div>
@@ -170,7 +164,7 @@
                                 <label class="form-label" for="{{ $p }}-url">Base URL</label>
                                 <input type="url" class="form-control" id="{{ $p }}-url" name="url"
                                        value="{{ old('url', $courier->url) }}"
-                                       placeholder="{{ $courier->type === 'pathao' ? 'https://courier-api-sandbox.pathao.com' : 'https://portal.packzy.com/api/v1' }}"
+
                                        required>
                                 @error('url')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                             </div>
@@ -213,8 +207,7 @@
                                     <input type="text" class="form-control" readonly
                                            value="{{ url('/api/' . $courier->type . '-webhook') }}"
                                            id="hook-url-{{ $courier->type }}">
-                                    <button class="btn btn-outline-secondary" type="button"
-                                            data-copy="hook-url-{{ $courier->type }}">Copy</button>
+                                    <x-admin.button variant="outline-secondary" type="button" data-copy="hook-url-{{ $courier->type }}">Copy</x-admin.button>
                                 </div>
                             </div>
 
@@ -228,10 +221,9 @@
                                 <div class="input-group">
                                     <input type="text" class="form-control" readonly
                                            value="{{ filled($courier->webhook_token) ? $mask : '' }}"
-                                           placeholder="{{ filled($courier->webhook_token) ? '' : '— none generated yet —' }}"
+
                                            id="hook-token-{{ $courier->type }}">
-                                    <button class="btn btn-outline-secondary" type="button"
-                                            data-copy-url="{{ route('admin.courier.webhook-token', $courier->type) }}">Copy token</button>
+                                    <x-admin.button variant="outline-secondary" type="button" data-copy-url="{{ route('admin.courier.webhook-token', $courier->type) }}">Copy token</x-admin.button>
                                 </div>
                             </div>
                         </div>

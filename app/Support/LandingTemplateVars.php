@@ -21,14 +21,23 @@ use App\Models\Product;
 class LandingTemplateVars
 {
     protected array $config;
+
     protected array $extra = [];
+
     protected array $values = [];
+
     protected array $rows = [];
+
     protected array $enabled = [];
+
     protected ?Product $product = null;
+
     protected ?Campaign $campaign = null;
+
     protected ?GeneralSetting $settings = null;
+
     protected string $templateKey = 'ht2';
+
     protected bool $orderRendered = false;
 
     public function __construct(array $config = [])
@@ -61,15 +70,15 @@ class LandingTemplateVars
     public static function templateKeyFor($template, string $fallback = 'ht2'): string
     {
         $config = self::configArray($template);
-        if (!empty($config['landing_template'])) {
+        if (! empty($config['landing_template'])) {
             return (string) $config['landing_template'];
         }
 
-        if (is_object($template) && !empty($template->view_name)) {
+        if (is_object($template) && ! empty($template->view_name)) {
             return (string) $template->view_name;
         }
 
-        if (is_array($template) && !empty($template['view_name'])) {
+        if (is_array($template) && ! empty($template['view_name'])) {
             return (string) $template['view_name'];
         }
 
@@ -151,7 +160,7 @@ class LandingTemplateVars
         $pattern = '~(?:youtube(?:-nocookie)?\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/)|youtu\.be/)([A-Za-z0-9_-]{6,})~i';
 
         if (preg_match($pattern, $url, $matches)) {
-            return 'https://www.youtube-nocookie.com/embed/' . $matches[1];
+            return 'https://www.youtube-nocookie.com/embed/'.$matches[1];
         }
 
         return $url;
@@ -172,7 +181,7 @@ class LandingTemplateVars
 
         foreach ((array) ($registry['groups'] ?? []) as $group) {
             foreach ((array) ($group['variables'] ?? []) as $key => $definition) {
-                if (($definition['source'] ?? '') !== 'content' || !in_array($key, $enabled, true)) {
+                if (($definition['source'] ?? '') !== 'content' || ! in_array($key, $enabled, true)) {
                     continue;
                 }
 
@@ -191,7 +200,7 @@ class LandingTemplateVars
 
     public static function make($landingPage = null, $template = null, $campaign = null): self
     {
-        $instance = new self();
+        $instance = new self;
         $instance->boot($landingPage, $template, $campaign);
 
         return $instance;
@@ -204,13 +213,13 @@ class LandingTemplateVars
 
         if ($campaign instanceof Campaign) {
             $this->campaign = $campaign;
-        } elseif (!empty($this->extra['campaign_id'])) {
+        } elseif (! empty($this->extra['campaign_id'])) {
             $this->campaign = Campaign::find((int) $this->extra['campaign_id']);
         }
 
-        if (!empty($this->extra['product']) && is_array($this->extra['product'])) {
+        if (! empty($this->extra['product']) && is_array($this->extra['product'])) {
             $this->product = null;
-        } elseif (!empty($this->extra['product_id'])) {
+        } elseif (! empty($this->extra['product_id'])) {
             $this->product = Product::with(['image', 'images'])->find((int) $this->extra['product_id']);
         }
 
@@ -309,7 +318,7 @@ class LandingTemplateVars
     {
         $number = $this->number($value);
 
-        return '৳' . number_format($number, 0);
+        return '৳'.number_format($number, 0);
     }
 
     public function bnNumber($value): string
@@ -321,14 +330,14 @@ class LandingTemplateVars
 
     public function moneyBn($value): string
     {
-        return '৳' . $this->bnNumber(number_format($this->number($value), 0));
+        return '৳'.$this->bnNumber(number_format($this->number($value), 0));
     }
 
     public function imageUrl(?string $path, ?string $fallback = null): string
     {
         $path = $path ?: $fallback;
 
-        if (!$path) {
+        if (! $path) {
             return '';
         }
 
@@ -427,7 +436,7 @@ class LandingTemplateVars
             return self::templateKeyFor($template);
         }
 
-        if (is_object($landingPage) && !empty($landingPage->template->view_name)) {
+        if (is_object($landingPage) && ! empty($landingPage->template->view_name)) {
             return self::templateKeyFor($landingPage->template);
         }
 
@@ -451,10 +460,10 @@ class LandingTemplateVars
         $productDescription = $extra['product']['description'] ?? ($product->description ?? '');
         $productImage = $extra['hero_image'] ?? ($extra['product']['image'] ?? (optional(optional($product)->image)->image ?? null));
         $gallery = $extra['gallery_images'] ?? ($extra['product']['images'] ?? []);
-        if ((!is_array($gallery) || $gallery === []) && $product) {
+        if ((! is_array($gallery) || $gallery === []) && $product) {
             $gallery = $product->images->pluck('image')->all();
         }
-        if (!is_array($gallery) || $gallery === []) {
+        if (! is_array($gallery) || $gallery === []) {
             $gallery = $this->defaultGallery();
         }
         // The admin repeater stores gallery_images as rows (image => path);
@@ -466,7 +475,7 @@ class LandingTemplateVars
 
             return is_scalar($item) ? (string) $item : '';
         }, $gallery)));
-        if (!$productImage) {
+        if (! $productImage) {
             $productImage = $gallery[0] ?? null;
         }
 
@@ -489,7 +498,7 @@ class LandingTemplateVars
 
         $discount = '';
         if ($old !== null && $current !== null && (float) $old > 0 && (float) $current < (float) $old) {
-            $discount = 'সাশ্রয় ' . $this->moneyBn((float) $old - (float) $current);
+            $discount = 'সাশ্রয় '.$this->moneyBn((float) $old - (float) $current);
         }
 
         return [
@@ -584,7 +593,7 @@ class LandingTemplateVars
     {
         $rows = $this->extra[$key] ?? null;
 
-        if (!is_array($rows) || $rows === []) {
+        if (! is_array($rows) || $rows === []) {
             return $default;
         }
 

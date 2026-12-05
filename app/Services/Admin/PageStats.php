@@ -53,7 +53,7 @@ class PageStats
             $cards = [];
             foreach (config('admin_stats.overview', []) as $index => $metric) {
                 $cards[] = $this->card(
-                    'Total ' . $metric['label'],
+                    'Total '.$metric['label'],
                     $metric['icon'],
                     $this->count($metric['table']),
                     $tones[$index] ?? 'primary'
@@ -76,7 +76,7 @@ class PageStats
         $total = $this->countScoped($table, $scopes);
 
         $cards = [
-            $this->card('Total ' . $definition['label'], $definition['icon'], $total, 'primary'),
+            $this->card('Total '.$definition['label'], $definition['icon'], $total, 'primary'),
         ];
 
         if (! empty($definition['metrics'])) {
@@ -104,9 +104,9 @@ class PageStats
                     $scopes
                 );
 
-                $cards[] = $this->card('Active ' . $definition['label'], 'ri-checkbox-circle-line', $active, 'success');
+                $cards[] = $this->card('Active '.$definition['label'], 'ri-checkbox-circle-line', $active, 'success');
                 $cards[] = $this->card(
-                    'Inactive ' . $definition['label'],
+                    'Inactive '.$definition['label'],
                     'ri-close-circle-line',
                     $active === null ? null : max(0, $total - $active),
                     'warning'
@@ -169,7 +169,7 @@ class PageStats
          */
         $routes = config('admin_stats.routes', []);
         $definition = (is_array($routes) && $name !== null ? ($routes[$name] ?? null) : null)
-            ?? config('admin_stats.modules.' . $segment);
+            ?? config('admin_stats.modules.'.$segment);
 
         return is_array($definition) && ! empty($definition['table']) ? $definition : null;
     }
@@ -303,7 +303,7 @@ class PageStats
 
     public function count(string $table): ?int
     {
-        return $this->memo($table . '|all', function () use ($table) {
+        return $this->memo($table.'|all', function () use ($table) {
             return (int) DB::table($table)->count();
         });
     }
@@ -313,7 +313,7 @@ class PageStats
      */
     private function countScoped(string $table, array $scopes): ?int
     {
-        return $this->memo($table . '|scoped|' . $this->scopeKey($scopes), function () use ($table, $scopes) {
+        return $this->memo($table.'|scoped|'.$this->scopeKey($scopes), function () use ($table, $scopes) {
             return (int) $this->applyScopes(DB::table($table), $scopes)->count();
         });
     }
@@ -324,7 +324,7 @@ class PageStats
      */
     private function countWhereInScoped(string $table, string $column, array $values, array $scopes = []): ?int
     {
-        $key = $table . '|' . $column . '|in|' . implode(',', $values) . '|' . $this->scopeKey($scopes);
+        $key = $table.'|'.$column.'|in|'.implode(',', $values).'|'.$this->scopeKey($scopes);
 
         return $this->memo($key, function () use ($table, $column, $values, $scopes) {
             return (int) $this->applyScopes(DB::table($table), $scopes)
@@ -338,7 +338,7 @@ class PageStats
      */
     private function countWhereOp(string $table, string $column, string $operator, mixed $value, array $scopes = []): ?int
     {
-        $key = $table . '|' . $column . '|' . $operator . '|' . (string) $value . '|' . $this->scopeKey($scopes);
+        $key = $table.'|'.$column.'|'.$operator.'|'.(string) $value.'|'.$this->scopeKey($scopes);
 
         return $this->memo($key, function () use ($table, $column, $operator, $value, $scopes) {
             return (int) $this->applyScopes(DB::table($table), $scopes)
@@ -352,7 +352,7 @@ class PageStats
      */
     private function countWhereNullScoped(string $table, string $column, array $scopes = []): ?int
     {
-        $key = $table . '|' . $column . '|null|' . $this->scopeKey($scopes);
+        $key = $table.'|'.$column.'|null|'.$this->scopeKey($scopes);
 
         return $this->memo($key, function () use ($table, $column, $scopes) {
             return (int) $this->applyScopes(DB::table($table), $scopes)
@@ -366,7 +366,7 @@ class PageStats
      */
     private function countSinceScoped(string $table, Carbon $since, array $scopes = []): ?int
     {
-        $key = $table . '|since|' . $since->toDateString() . '|' . $this->scopeKey($scopes);
+        $key = $table.'|since|'.$since->toDateString().'|'.$this->scopeKey($scopes);
 
         return $this->memo($key, function () use ($table, $since, $scopes) {
             return (int) $this->applyScopes(DB::table($table), $scopes)
@@ -383,6 +383,7 @@ class PageStats
         foreach ($scopes as $scope) {
             if (($scope[0] ?? null) === '__in__') {
                 $query->whereIn($scope[1], $scope[2]);
+
                 continue;
             }
 
@@ -400,10 +401,10 @@ class PageStats
         return implode('&', array_map(
             static function (array $scope): string {
                 if (($scope[0] ?? null) === '__in__') {
-                    return $scope[1] . ' in ' . implode(',', array_map('strval', $scope[2]));
+                    return $scope[1].' in '.implode(',', array_map('strval', $scope[2]));
                 }
 
-                return $scope[0] . '=' . (string) $scope[1];
+                return $scope[0].'='.(string) $scope[1];
             },
             $scopes
         ));

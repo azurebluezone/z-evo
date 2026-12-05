@@ -271,7 +271,7 @@
         display: block;
         flex: 1;
     }
-    
+
     .zombie-product-link:hover {
         text-decoration: none;
         color: inherit;
@@ -433,13 +433,13 @@
                         <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
                             <div class="sv-boss-product-card">
                                 <div class="sv-boss-product-image-container">
-                                    <img src="{{ asset(preg_replace('~^public/~', '', (string) ($homecat->image ?? \App\Support\MediaPath::fallbackPath()))) }}" 
-                                         alt="{{ $homecat->name }}" 
+                                    <img src="{{ asset(preg_replace('~^public/~', '', (string) ($homecat->image ?? \App\Support\MediaPath::fallbackPath()))) }}"
+                                         alt="{{ $homecat->name }}"
                                          class="sv-boss-product-image primary">
-                                    <img src="{{ asset(preg_replace('~^public/~', '', (string) ($homecat->image ?? \App\Support\MediaPath::fallbackPath()))) }}" 
-                                         alt="{{ $homecat->name }} Alternate" 
+                                    <img src="{{ asset(preg_replace('~^public/~', '', (string) ($homecat->image ?? \App\Support\MediaPath::fallbackPath()))) }}"
+                                         alt="{{ $homecat->name }} Alternate"
                                          class="sv-boss-product-image secondary">
-                                    
+
                                     <div class="sv-boss-product-actions">
                                         <a href="{{ route('category', $homecat->slug) }}" class="sv-boss-action-btn">
                                             <i class="fas fa-eye"></i>
@@ -579,24 +579,24 @@
             button.addEventListener('click', function(e) {
                 e.preventDefault();
                 const productId = this.getAttribute('data-product-id');
-                
+
                 // Animation effect
                 const originalText = this.innerHTML;
                 this.innerHTML = '<i class="fas fa-check me-2"></i>ADDED TO CART';
                 this.style.backgroundColor = '#4caf50';
-                
+
                 // Update cart count if exists
                 const cartCount = document.querySelector('.cart-count, .sv-cart-count, .modern-cart-count');
                 if (cartCount) {
                     cartCount.textContent = parseInt(cartCount.textContent) + 1;
                 }
-                
+
                 // Reset button after delay
                 setTimeout(() => {
                     this.innerHTML = originalText;
                     this.style.backgroundColor = '';
                 }, 2000);
-                
+
                 // Add to cart logic here
                 console.log('Adding product to cart:', productId);
             });
@@ -607,18 +607,18 @@
             button.addEventListener('click', function(e) {
                 e.preventDefault();
                 const productId = this.getAttribute('data-product-id');
-                
+
                 // Animation effect
                 const originalText = this.innerHTML;
                 this.innerHTML = '<i class="fas fa-check me-2"></i>PROCEEDING TO CHECKOUT';
                 this.style.backgroundColor = '#2e5e3f';
-                
+
                 // Update cart count if exists
                 const cartCount = document.querySelector('.cart-count, .sv-cart-count, .modern-cart-count');
                 if (cartCount) {
                     cartCount.textContent = parseInt(cartCount.textContent) + 1;
                 }
-                
+
                 // Redirect after delay
                 setTimeout(() => {
                     this.innerHTML = originalText;
@@ -634,14 +634,14 @@
             button.addEventListener('click', function(e) {
                 e.preventDefault();
                 const icon = this.querySelector('i');
-                
+
                 if (icon && icon.classList.contains('far')) {
                     // Wishlist functionality
                     if (icon.classList.contains('fa-heart')) {
                         icon.classList.remove('far');
                         icon.classList.add('fas');
                         this.style.color = '#e74c3c';
-                        
+
                         setTimeout(() => {
                             icon.classList.remove('fas');
                             icon.classList.add('far');
@@ -654,12 +654,12 @@
                     this.innerHTML = '<i class="fas fa-check"></i>';
                     this.style.backgroundColor = '#4caf50';
                     this.style.color = 'white';
-                    
+
                     const cartCount = document.querySelector('.cart-count, .sv-cart-count, .modern-cart-count');
                     if (cartCount) {
                         cartCount.textContent = parseInt(cartCount.textContent) + 1;
                     }
-                    
+
                     setTimeout(() => {
                         this.innerHTML = originalHTML;
                         this.style.backgroundColor = '';
@@ -668,7 +668,7 @@
                 }
             });
         });
-        
+
         // Zombie product add to cart functionality
         window.add_to_cart = function(button, event) {
             event.preventDefault();
@@ -690,7 +690,7 @@
                     if (response.success == true) {
                         toastr.success(response.message);
                         var cart_count = response.cart_count;
-                        
+
                         // Update all cart count elements
                         $('#cart_count').text(cart_count);
                         $('.cart_count').text(cart_count);

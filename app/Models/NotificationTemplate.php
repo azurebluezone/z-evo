@@ -31,7 +31,7 @@ class NotificationTemplate extends Model
     {
         $channels = is_array($this->channels) ? $this->channels : [];
 
-        $channels = array_values(array_unique(array_intersect($channels, ['database', 'mail'])));
+        $channels = array_values(array_unique(array_intersect($channels, ['database', 'mail', 'sms'])));
 
         return $channels !== [] ? $channels : ['database'];
     }
@@ -56,7 +56,7 @@ class NotificationTemplate extends Model
     /**
      * Render the subject for a notification.
      *
-     * @param array<string, scalar|null> $variables
+     * @param  array<string, scalar|null>  $variables
      */
     public function renderTitle(array $variables = []): string
     {
@@ -70,7 +70,7 @@ class NotificationTemplate extends Model
      * it with `white-space: pre-wrap`; stripping tags here is what stops a
      * customer from seeing `<p>Hi</p>` literally.
      *
-     * @param array<string, scalar|null> $variables
+     * @param  array<string, scalar|null>  $variables
      */
     public function renderBody(array $variables = []): string
     {
@@ -94,7 +94,7 @@ class NotificationTemplate extends Model
     }
 
     /**
-     * @param array<string, scalar|null> $variables
+     * @param  array<string, scalar|null>  $variables
      */
     protected function renderText(string $text, array $variables): string
     {
@@ -102,7 +102,7 @@ class NotificationTemplate extends Model
 
         foreach ($variables as $key => $value) {
             if (is_scalar($value) || $value === null) {
-                $replacements['{' . $key . '}'] = (string) ($value ?? '');
+                $replacements['{'.$key.'}'] = (string) ($value ?? '');
             }
         }
 

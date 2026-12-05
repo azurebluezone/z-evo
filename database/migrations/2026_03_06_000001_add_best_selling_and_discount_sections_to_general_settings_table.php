@@ -9,17 +9,17 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('general_settings', function (Blueprint $table) {
-            if (!Schema::hasColumn('general_settings', 'home_best_selling_section')) {
+            if (! Schema::hasColumn('general_settings', 'home_best_selling_section')) {
                 $table->tinyInteger('home_best_selling_section')->default(1);
             }
-            if (!Schema::hasColumn('general_settings', 'home_best_selling_title')) {
+            if (! Schema::hasColumn('general_settings', 'home_best_selling_title')) {
                 $table->string('home_best_selling_title')->nullable();
             }
 
-            if (!Schema::hasColumn('general_settings', 'home_discount_products_section')) {
+            if (! Schema::hasColumn('general_settings', 'home_discount_products_section')) {
                 $table->tinyInteger('home_discount_products_section')->default(1);
             }
-            if (!Schema::hasColumn('general_settings', 'home_discount_products_title')) {
+            if (! Schema::hasColumn('general_settings', 'home_discount_products_title')) {
                 $table->string('home_discount_products_title')->nullable();
             }
         });

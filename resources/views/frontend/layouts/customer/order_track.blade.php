@@ -11,8 +11,8 @@
                 <div class="col-lg-7 col-md-9 col-xl-6">
                     <form class="order-track-form" id="order-track" method="get" action="{{ route('customer.order_track_result') }}">
                         <div class="order-track-form-group">
-                            <input type="text" name="invoice_id" placeholder="Enter Your Invoice Number (Optional)" value="{{ request('invoice_id') }}">
-                            <input type="text" name="phone" placeholder="Enter Your Phone Number (Optional)" value="{{ request('phone') }}">
+                            <input type="text" name="invoice_id" placeholder="Enter Your Invoice Number" value="{{ request('invoice_id') }}">
+                            <input type="text" name="phone" placeholder="Enter Your Phone Number" value="{{ request('phone') }}">
                             <button type="submit" class="track-btn">Track Now</button>
                         </div>
                     </form>

@@ -34,12 +34,12 @@ class LandingCardImage
         // only a fallback when the design has no preview of its own.
         if ($template && $template->view_name) {
             $candidates[] = (string) config(
-                'landing_templates.templates.' . $template->view_name . '.card_image',
+                'landing_templates.templates.'.$template->view_name.'.card_image',
                 ''
             );
         }
 
-        if (!empty($extra['hero_image']) && is_scalar($extra['hero_image'])) {
+        if (! empty($extra['hero_image']) && is_scalar($extra['hero_image'])) {
             $candidates[] = (string) $extra['hero_image'];
         }
 
@@ -48,7 +48,7 @@ class LandingCardImage
         }
 
         if ($template && $template->view_name) {
-            $candidates[] = 'frontend/landing/pictures/generated/' . $template->view_name . '-hero.jpg';
+            $candidates[] = 'frontend/landing/pictures/generated/'.$template->view_name.'-hero.jpg';
         }
 
         // Appearance-controlled fallback. MediaPath returns the uploaded image

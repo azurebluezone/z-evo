@@ -5,7 +5,7 @@
     <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3">
         <h5 class="mb-0 text-uppercase fw-bold">Manage Promo Banners</h5>
         <div class="d-flex gap-2 align-items-center flex-wrap">
-            <a href="{{ route('promo_banners.create') }}" class="btn btn-primary btn-square waves-effect">Create</a>
+            <x-admin.button variant="primary" shape="square" ripple="true" href="{{ route('promo_banners.create') }}">Create</x-admin.button>
         </div>
     </div>
 
@@ -34,10 +34,10 @@
                                         $imgPath = ltrim($imgPath, '/');
                                     @endphp
                                     @if($imgPath)
-<img src="{{ asset($imgPath) }}" 
-     class="backend-image" 
-     alt="Image" 
-     style="max-width: 50px; max-height: 50px; object-fit: cover;" 
+<img src="{{ asset($imgPath) }}"
+     class="backend-image"
+     alt="Image"
+     style="max-width: 50px; max-height: 50px; object-fit: cover;"
      onerror="this.style.display='none'">
                                     @endif
                                 </td>
@@ -73,13 +73,13 @@
                                 </td>
                                 <td class="text-end">
                                     <div class="d-inline-flex justify-content-end align-items-center gap-1">
-                                        <a href="{{ route('promo_banners.edit', $value->id) }}" class="btn btn-sm btn-icon btn-text-secondary btn-square waves-effect" title="Edit">
+                                        <x-admin.button variant="text-secondary" size="sm" shape="icon square" ripple="true" href="{{ route('promo_banners.edit', $value->id) }}" title="Edit">
                                             <i class="icon-base ri ri-edit-line"></i>
-                                        </a>
+                                        </x-admin.button>
                                         <form method="post" action="{{ route('promo_banners.destroy') }}" class="d-inline" id="deleteForm-{{ $value->id }}">
                                             @csrf
                                             <input type="hidden" value="{{ $value->id }}" name="hidden_id">
-                                            <x-admin.button variant="text-danger" size="sm" shape="icon square" ripple="true" type="button" title="Delete" onclick="triggerDeleteModal('deleteForm-{{ $value->id }}')">
+                                            <x-admin.button variant="text-danger" size="sm" shape="icon square" ripple="true" type="submit" class="delete-confirm" title="Delete">
                                                 <i class="icon-base ri ri-delete-bin-line"></i>
                                             </x-admin.button>
                                         </form>

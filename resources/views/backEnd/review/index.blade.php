@@ -1,9 +1,9 @@
 @extends('backEnd.layouts.app')
-@section('title','All Review')
+@section('title', $pageTitle ?? 'All Review')
 @section('content')
 <div class="card rounded-0">
     <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3">
-        <h5 class="mb-0 text-uppercase fw-bold">Manage Reviews</h5>
+        <h5 class="mb-0 text-uppercase fw-bold">{{ $pageTitle ?? 'Manage Reviews' }}</h5>
         <div class="d-flex gap-2 align-items-center flex-wrap">
             <div class="dropdown">
                 <button class="btn btn-outline-secondary btn-square dropdown-toggle waves-effect" type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -86,9 +86,9 @@
                         <td class="text-end">
                             <div class="d-inline-flex justify-content-end align-items-center gap-1">
                                 @if($value->status == 'active')
-                                <form method="post" action="{{route('reviews.inactive')}}" class="d-inline"> 
+                                <form method="post" action="{{route('reviews.inactive')}}" class="d-inline">
                                     @csrf
-                                    <input type="hidden" value="{{$value->id}}" name="hidden_id">       
+                                    <input type="hidden" value="{{$value->id}}" name="hidden_id">
                                     <x-admin.button variant="text-warning" size="sm" shape="icon square" ripple="true" class="change-confirm" type="button" title="Mark Pending" data-bs-toggle="tooltip" data-bs-title="Mark Pending">
                                         <i class="icon-base ri ri-thumb-down-line icon-22px"></i>
                                     </x-admin.button>
@@ -96,7 +96,7 @@
                                 @else
                                 <form method="post" action="{{route('reviews.active')}}" class="d-inline">
                                     @csrf
-                                    <input type="hidden" value="{{$value->id}}" name="hidden_id">        
+                                    <input type="hidden" value="{{$value->id}}" name="hidden_id">
                                     <x-admin.button variant="text-success" size="sm" shape="icon square" ripple="true" class="change-confirm" type="button" title="Mark Active" data-bs-toggle="tooltip" data-bs-title="Mark Active">
                                         <i class="icon-base ri ri-thumb-up-line icon-22px"></i>
                                     </x-admin.button>
@@ -111,7 +111,7 @@
                                     <i class="icon-base ri ri-edit-box-line icon-22px"></i>
                                 </a>
 
-                                <form method="post" action="{{route('reviews.destroy')}}" class="d-inline">        
+                                <form method="post" action="{{route('reviews.destroy')}}" class="d-inline">
                                     @csrf
                                     <input type="hidden" value="{{$value->id}}" name="hidden_id">
                                     <x-admin.button variant="text-danger" size="sm" shape="icon square" ripple="true" class="delete-confirm" type="submit" title="Delete" data-bs-toggle="tooltip" data-bs-title="Delete">

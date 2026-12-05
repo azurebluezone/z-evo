@@ -136,7 +136,7 @@ class DevReportFixtureSeeder extends Seeder
                     $returnId,
                     $approvedAt,
                     $adminId,
-                    'Return restock for ' . $invoice
+                    'Return restock for '.$invoice
                 );
             }
         }
@@ -192,14 +192,14 @@ class DevReportFixtureSeeder extends Seeder
         foreach (['AD-ORD-0001', 'AD-ORD-0002'] as $offset => $invoice) {
             $order = $this->order($invoice);
             $placedAt = Carbon::parse((string) $order->created_at);
-            $consignment = 'AD-PTH-' . str_pad((string) ($offset + 1), 4, '0', STR_PAD_LEFT);
+            $consignment = 'AD-PTH-'.str_pad((string) ($offset + 1), 4, '0', STR_PAD_LEFT);
 
             $shipment = CourierShipment::query()->updateOrCreate(
                 ['order_id' => (int) $order->id, 'provider' => 'pathao'],
                 [
                     'merchant_order_id' => (string) $order->invoice_id,
                     'consignment_id' => $consignment,
-                    'tracking_code' => 'PTH-TRK-' . str_pad((string) ($offset + 1), 4, '0', STR_PAD_LEFT),
+                    'tracking_code' => 'PTH-TRK-'.str_pad((string) ($offset + 1), 4, '0', STR_PAD_LEFT),
                     'current_status' => 'Delivered',
                     'shipping_cost' => 60,
                     'raw_payload' => [
@@ -225,14 +225,14 @@ class DevReportFixtureSeeder extends Seeder
         foreach (['AD-ORD-0023', 'AD-ORD-0024', 'AD-ORD-0025', 'AD-ORD-0026'] as $offset => $invoice) {
             $order = $this->order($invoice);
             $placedAt = Carbon::parse((string) $order->created_at);
-            $consignment = 'AD-STF-' . str_pad((string) ($offset + 23), 4, '0', STR_PAD_LEFT);
+            $consignment = 'AD-STF-'.str_pad((string) ($offset + 23), 4, '0', STR_PAD_LEFT);
 
             $shipment = CourierShipment::query()->updateOrCreate(
                 ['order_id' => (int) $order->id, 'provider' => 'steadfast'],
                 [
                     'merchant_order_id' => (string) $order->invoice_id,
                     'consignment_id' => $consignment,
-                    'tracking_code' => 'STF-TRK-' . str_pad((string) ($offset + 23), 4, '0', STR_PAD_LEFT),
+                    'tracking_code' => 'STF-TRK-'.str_pad((string) ($offset + 23), 4, '0', STR_PAD_LEFT),
                     'current_status' => 'in_transit',
                     'shipping_cost' => 70,
                     'raw_payload' => [
@@ -278,7 +278,7 @@ class DevReportFixtureSeeder extends Seeder
                     'consignment_id' => $consignment,
                     'delivery_fee' => (float) $shipment->shipping_cost,
                 ], JSON_UNESCAPED_UNICODE),
-                'message' => 'Seeded courier timeline event: ' . $courierStatus,
+                'message' => 'Seeded courier timeline event: '.$courierStatus,
                 'created_at' => $at,
             ]
         );

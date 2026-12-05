@@ -53,6 +53,7 @@ class GeoIpResolver
 
         if ($payload === null) {
             $this->writeCache($ip, array_merge($this->emptyPayload(), ['status' => 'error']));
+
             return $this->emptyPayload();
         }
 
@@ -70,10 +71,11 @@ class GeoIpResolver
             $position = Location::get($ip);
         } catch (\Throwable $e) {
             Log::info('Geo-IP package lookup failed', ['ip' => $ip, 'error' => $e->getMessage()]);
+
             return null;
         }
 
-        if (!$position) {
+        if (! $position) {
             return null;
         }
 
@@ -105,8 +107,9 @@ class GeoIpResolver
                     ->connectTimeout(2)
                     ->get($url);
 
-                if (!$response->successful()) {
-                    $errors[$driver] = 'HTTP ' . $response->status();
+                if (! $response->successful()) {
+                    $errors[$driver] = 'HTTP '.$response->status();
+
                     continue;
                 }
 
@@ -137,13 +140,13 @@ class GeoIpResolver
         $key = (string) config('services.ip_api.key', '');
 
         return [
-            'ipwho.is' => 'https://ipwho.is/' . $ip,
-            'ipapi.co' => 'https://ipapi.co/' . $ip . '/json/',
+            'ipwho.is' => 'https://ipwho.is/'.$ip,
+            'ipapi.co' => 'https://ipapi.co/'.$ip.'/json/',
             'ip-api.com' => $key !== ''
-                ? 'https://pro.ip-api.com/json/' . $ip . '?key=' . rawurlencode($key)
-                    . '&fields=status,country,regionName,city,lat,lon,timezone,isp,org'
-                : 'http://ip-api.com/json/' . $ip
-                    . '?fields=status,country,regionName,city,lat,lon,timezone,isp,org',
+                ? 'https://pro.ip-api.com/json/'.$ip.'?key='.rawurlencode($key)
+                    .'&fields=status,country,regionName,city,lat,lon,timezone,isp,org'
+                : 'http://ip-api.com/json/'.$ip
+                    .'?fields=status,country,regionName,city,lat,lon,timezone,isp,org',
         ];
     }
 
@@ -236,7 +239,7 @@ class GeoIpResolver
             return null;
         }
 
-        if (!$row) {
+        if (! $row) {
             return null;
         }
 
@@ -247,7 +250,7 @@ class GeoIpResolver
             $fresh = $lookedUpAt !== null
                 && $lookedUpAt->greaterThan(now()->subHours(self::NEGATIVE_TTL_HOURS));
 
-            if (!$fresh) {
+            if (! $fresh) {
                 return null;
             }
         }
@@ -318,7 +321,7 @@ class GeoIpResolver
 
     private function text($value): ?string
     {
-        if (!is_string($value)) {
+        if (! is_string($value)) {
             return null;
         }
 
@@ -329,7 +332,7 @@ class GeoIpResolver
 
     private function coordinate($value): ?string
     {
-        if (!is_numeric($value)) {
+        if (! is_numeric($value)) {
             return null;
         }
 

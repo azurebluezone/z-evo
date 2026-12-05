@@ -36,6 +36,7 @@ class UserSubmissionBulkActionController extends Controller
         }
 
         Toastr::success("Deleted {$deleted} item(s)", 'Success!');
+
         return redirect()->back();
     }
 
@@ -59,8 +60,9 @@ class UserSubmissionBulkActionController extends Controller
             $items = NewsletterSubscriber::query()->whereIn('id', $ids)->get(['id', 'email']);
             foreach ($items as $item) {
                 $customer = Customer::query()->where('email', $item->email)->first();
-                if (!$customer) {
+                if (! $customer) {
                     $skipped++;
+
                     continue;
                 }
                 app(NotificationDispatcher::class)->sendTemplate($template, [$customer], [
@@ -76,8 +78,9 @@ class UserSubmissionBulkActionController extends Controller
             $items = ContactMessage::query()->whereIn('id', $ids)->get(['id', 'email']);
             foreach ($items as $item) {
                 $customer = Customer::query()->where('email', $item->email)->first();
-                if (!$customer) {
+                if (! $customer) {
                     $skipped++;
+
                     continue;
                 }
                 app(NotificationDispatcher::class)->sendTemplate($template, [$customer], [
@@ -93,8 +96,9 @@ class UserSubmissionBulkActionController extends Controller
             $items = ServiceRequest::query()->whereIn('id', $ids)->get(['id', 'phone']);
             foreach ($items as $item) {
                 $customer = Customer::query()->where('phone', $item->phone)->first();
-                if (!$customer) {
+                if (! $customer) {
                     $skipped++;
+
                     continue;
                 }
                 app(NotificationDispatcher::class)->sendTemplate($template, [$customer], [
@@ -109,6 +113,7 @@ class UserSubmissionBulkActionController extends Controller
         }
 
         Toastr::success("Sent {$sent} notification(s). Skipped {$skipped}.", 'Success!');
+
         return redirect()->back();
     }
 }

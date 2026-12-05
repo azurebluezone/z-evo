@@ -62,6 +62,6 @@ class MetaText
         $cut = mb_substr($text, 0, $limit);
         $space = mb_strrpos($cut, ' ');
 
-        return rtrim($space !== false ? mb_substr($cut, 0, $space) : $cut, " ,.;:-");
+        return rtrim($space !== false ? mb_substr($cut, 0, $space) : $cut, ' ,.;:-');
     }
 }

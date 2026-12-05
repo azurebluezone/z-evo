@@ -71,11 +71,11 @@ class CourierDashboardService
         }
 
         return [
-            'couriers'  => $couriers,
+            'couriers' => $couriers,
             'snapshots' => $snapshots,
-            'totals'    => $this->totals($snapshots),
-            'recent'    => $this->recentShipments(),
-            'statuses'  => $this->statusBreakdown(),
+            'totals' => $this->totals($snapshots),
+            'recent' => $this->recentShipments(),
+            'statuses' => $this->statusBreakdown(),
         ];
     }
 
@@ -88,8 +88,8 @@ class CourierDashboardService
         return [
             'courier' => $courier,
             'balance' => $this->balance($courier),
-            'stats'   => $this->stats((string) $courier->type),
-            'live'    => $this->live($courier),
+            'stats' => $this->stats((string) $courier->type),
+            'live' => $this->live($courier),
         ];
     }
 
@@ -106,9 +106,9 @@ class CourierDashboardService
     {
         if ($courier->type === 'pathao') {
             return [
-                'available'  => false,
-                'amount'     => null,
-                'message'    => 'Pathao keeps the merchant balance on its own portal, not on the courier API.',
+                'available' => false,
+                'amount' => null,
+                'message' => 'Pathao keeps the merchant balance on its own portal, not on the courier API.',
                 'checked_at' => null,
             ];
         }
@@ -117,9 +117,9 @@ class CourierDashboardService
 
         if ($base === '') {
             return [
-                'available'  => false,
-                'amount'     => null,
-                'message'    => 'Add the courier base URL in Courier Settings.',
+                'available' => false,
+                'amount' => null,
+                'message' => 'Add the courier base URL in Courier Settings.',
                 'checked_at' => null,
             ];
         }
@@ -128,30 +128,30 @@ class CourierDashboardService
             $response = Http::withHeaders($this->steadfastHeaders($courier))
                 ->timeout(self::TIMEOUT_SECONDS)
                 ->acceptJson()
-                ->get($base . '/get_balance');
+                ->get($base.'/get_balance');
 
             $body = $response->json();
 
             if ($response->successful() && is_array($body) && array_key_exists('current_balance', $body)) {
                 return [
-                    'available'  => true,
-                    'amount'     => (float) $body['current_balance'],
-                    'message'    => 'Live balance from the courier.',
+                    'available' => true,
+                    'amount' => (float) $body['current_balance'],
+                    'message' => 'Live balance from the courier.',
                     'checked_at' => now()->toDateTimeString(),
                 ];
             }
 
             return [
-                'available'  => false,
-                'amount'     => null,
-                'message'    => $this->courierMessage($body, $response->status()),
+                'available' => false,
+                'amount' => null,
+                'message' => $this->courierMessage($body, $response->status()),
                 'checked_at' => now()->toDateTimeString(),
             ];
         } catch (\Throwable $e) {
             return [
-                'available'  => false,
-                'amount'     => null,
-                'message'    => 'The courier could not be reached just now.',
+                'available' => false,
+                'amount' => null,
+                'message' => 'The courier could not be reached just now.',
                 'checked_at' => now()->toDateTimeString(),
             ];
         }
@@ -188,7 +188,7 @@ class CourierDashboardService
             return ['ok' => false, 'kind' => 'steadfast', 'error' => 'No courier base URL is configured.'];
         }
 
-        $cacheKey = 'courier.dashboard.steadfast.' . md5($base . '|' . (string) $courier->api_key);
+        $cacheKey = 'courier.dashboard.steadfast.'.md5($base.'|'.(string) $courier->api_key);
 
         return Cache::remember($cacheKey, now()->addMinutes(self::LIVE_CACHE_MINUTES), function () use ($base, $courier) {
             try {
@@ -197,21 +197,21 @@ class CourierDashboardService
                 $statesResponse = Http::withHeaders($headers)
                     ->timeout(self::TIMEOUT_SECONDS)
                     ->acceptJson()
-                    ->get($base . '/parcel_states');
+                    ->get($base.'/parcel_states');
 
                 $statsResponse = Http::withHeaders($headers)
                     ->timeout(self::TIMEOUT_SECONDS)
                     ->acceptJson()
-                    ->get($base . '/stats');
+                    ->get($base.'/stats');
 
                 $statesBody = $statesResponse->json();
-                $statsBody  = $statsResponse->json();
+                $statsBody = $statsResponse->json();
 
                 if (! $statesResponse->successful() || ! is_array($statesBody)) {
                     return [
-                        'ok'         => false,
-                        'kind'       => 'steadfast',
-                        'error'      => $this->courierMessage($statesBody, $statesResponse->status()),
+                        'ok' => false,
+                        'kind' => 'steadfast',
+                        'error' => $this->courierMessage($statesBody, $statesResponse->status()),
                         'checked_at' => now()->toDateTimeString(),
                     ];
                 }
@@ -219,46 +219,46 @@ class CourierDashboardService
                 $states = [];
 
                 foreach ([
-                    'in_review'           => 'In review',
+                    'in_review' => 'In review',
                     'delivery_processing' => 'Delivery processing',
-                    'cod_processing'      => 'COD processing',
-                    'return_requests'     => 'Return requests',
+                    'cod_processing' => 'COD processing',
+                    'return_requests' => 'Return requests',
                 ] as $key => $label) {
                     $states[] = [
-                        'key'        => $key,
-                        'label'      => $label,
-                        'count'      => (int) data_get($statesBody, 'states.' . $key . '.count', 0),
-                        'cod_amount' => (float) data_get($statesBody, 'states.' . $key . '.cod_amount', 0),
+                        'key' => $key,
+                        'label' => $label,
+                        'count' => (int) data_get($statesBody, 'states.'.$key.'.count', 0),
+                        'cod_amount' => (float) data_get($statesBody, 'states.'.$key.'.cod_amount', 0),
                     ];
                 }
 
                 $stats = is_array($statsBody) && isset($statsBody['total'])
                     ? [
-                        'total'        => (int) data_get($statsBody, 'total.count', 0),
-                        'total_cod'    => (float) data_get($statsBody, 'total.cod_amount', 0),
-                        'delivered'    => (int) data_get($statsBody, 'delivered.count', 0),
-                        'pending'      => (int) data_get($statsBody, 'pending.count', 0),
-                        'cancelled'    => (int) data_get($statsBody, 'cancelled.count', 0),
+                        'total' => (int) data_get($statsBody, 'total.count', 0),
+                        'total_cod' => (float) data_get($statsBody, 'total.cod_amount', 0),
+                        'delivered' => (int) data_get($statsBody, 'delivered.count', 0),
+                        'pending' => (int) data_get($statsBody, 'pending.count', 0),
+                        'cancelled' => (int) data_get($statsBody, 'cancelled.count', 0),
                         'success_rate' => (float) data_get($statsBody, 'success_rate', 0),
-                        'cancel_rate'  => (float) data_get($statsBody, 'cancel_rate', 0),
-                        'from'         => (string) data_get($statsBody, 'from', ''),
-                        'to'           => (string) data_get($statsBody, 'to', ''),
+                        'cancel_rate' => (float) data_get($statsBody, 'cancel_rate', 0),
+                        'from' => (string) data_get($statsBody, 'from', ''),
+                        'to' => (string) data_get($statsBody, 'to', ''),
                     ]
                     : null;
 
                 return [
-                    'ok'         => true,
-                    'kind'       => 'steadfast',
-                    'states'     => $states,
-                    'stats'      => $stats,
-                    'error'      => null,
+                    'ok' => true,
+                    'kind' => 'steadfast',
+                    'states' => $states,
+                    'stats' => $stats,
+                    'error' => null,
                     'checked_at' => now()->toDateTimeString(),
                 ];
             } catch (\Throwable $e) {
                 return [
-                    'ok'         => false,
-                    'kind'       => 'steadfast',
-                    'error'      => 'The courier could not be reached just now.',
+                    'ok' => false,
+                    'kind' => 'steadfast',
+                    'error' => 'The courier could not be reached just now.',
                     'checked_at' => now()->toDateTimeString(),
                 ];
             }
@@ -270,7 +270,7 @@ class CourierDashboardService
      */
     private function pathaoStores(Courierapi $courier): array
     {
-        $cacheKey = 'courier.dashboard.pathao.stores.' . md5((string) $courier->url . '|' . (string) $courier->client_id);
+        $cacheKey = 'courier.dashboard.pathao.stores.'.md5((string) $courier->url.'|'.(string) $courier->client_id);
 
         return Cache::remember($cacheKey, now()->addMinutes(self::STORE_CACHE_MINUTES), function () use ($courier) {
             try {
@@ -279,9 +279,9 @@ class CourierDashboardService
 
                 if (! $result['ok']) {
                     return [
-                        'ok'         => false,
-                        'kind'       => 'pathao',
-                        'error'      => $result['message'] ?: 'Pathao stores could not be read.',
+                        'ok' => false,
+                        'kind' => 'pathao',
+                        'error' => $this->humanCourierError((string) ($result['message'] ?: 'Pathao could not be reached.')),
                         'checked_at' => now()->toDateTimeString(),
                     ];
                 }
@@ -294,25 +294,25 @@ class CourierDashboardService
                 $preferred = PathaoClient::preferredStore($result['stores']);
 
                 return [
-                    'ok'           => true,
-                    'kind'         => 'pathao',
+                    'ok' => true,
+                    'kind' => 'pathao',
                     'stores_count' => count($active),
-                    'store_names'  => array_values(array_filter(array_map(
+                    'store_names' => array_values(array_filter(array_map(
                         fn ($store) => trim((string) ($store['store_name'] ?? '')),
                         array_slice($active, 0, 3)
                     ))),
-                    'preferred'    => $preferred ? [
-                        'name'    => trim((string) ($preferred['store_name'] ?? '')),
+                    'preferred' => $preferred ? [
+                        'name' => trim((string) ($preferred['store_name'] ?? '')),
                         'address' => trim((string) ($preferred['store_address'] ?? '')),
                     ] : null,
-                    'error'        => null,
-                    'checked_at'   => now()->toDateTimeString(),
+                    'error' => null,
+                    'checked_at' => now()->toDateTimeString(),
                 ];
             } catch (\Throwable $e) {
                 return [
-                    'ok'         => false,
-                    'kind'       => 'pathao',
-                    'error'      => 'Pathao could not be reached just now.',
+                    'ok' => false,
+                    'kind' => 'pathao',
+                    'error' => 'Pathao could not be reached just now.',
                     'checked_at' => now()->toDateTimeString(),
                 ];
             }
@@ -332,7 +332,7 @@ class CourierDashboardService
 
         $total = (clone $base)->count();
         $today = (clone $base)->whereDate('created_at', today())->count();
-        $week  = (clone $base)->where('created_at', '>=', now()->subDays(7))->count();
+        $week = (clone $base)->where('created_at', '>=', now()->subDays(7))->count();
         $month = (clone $base)->where('created_at', '>=', now()->subDays(30))->count();
 
         $rows = (clone $base)->get(['current_status', 'order_id', 'last_synced_at']);
@@ -349,7 +349,7 @@ class CourierDashboardService
         $statusCounts = [];
 
         foreach ($rows as $row) {
-            $meta  = self::statusMeta($row->current_status);
+            $meta = self::statusMeta($row->current_status);
             $value = (float) ($amounts[$row->order_id] ?? 0);
 
             $bookedValue += $value;
@@ -372,20 +372,20 @@ class CourierDashboardService
         $lastEvent = CourierEvent::query()->where('provider', $provider)->orderByDesc('id')->first();
 
         return [
-            'total'           => $total,
-            'today'           => $today,
-            'week'            => $week,
-            'month'           => $month,
-            'delivered'       => $delivered,
-            'cancelled'       => $cancelled,
-            'pending'         => max(0, $total - $delivered - $cancelled),
-            'booked_value'    => $bookedValue,
+            'total' => $total,
+            'today' => $today,
+            'week' => $week,
+            'month' => $month,
+            'delivered' => $delivered,
+            'cancelled' => $cancelled,
+            'pending' => max(0, $total - $delivered - $cancelled),
+            'booked_value' => $bookedValue,
             'delivered_value' => $deliveredValue,
             'in_flight_value' => $inFlightValue,
-            'status_counts'   => $statusCounts,
-            'last_synced'     => $rows->max('last_synced_at'),
-            'events'          => CourierEvent::query()->where('provider', $provider)->count(),
-            'last_event'      => $lastEvent ? $lastEvent->created_at : null,
+            'status_counts' => $statusCounts,
+            'last_synced' => $rows->max('last_synced_at'),
+            'events' => CourierEvent::query()->where('provider', $provider)->count(),
+            'last_event' => $lastEvent ? $lastEvent->created_at : null,
         ];
     }
 
@@ -395,16 +395,16 @@ class CourierDashboardService
     private function totals(array $snapshots): array
     {
         $totals = [
-            'total'           => 0,
-            'delivered'       => 0,
-            'pending'         => 0,
-            'cancelled'       => 0,
-            'booked_value'    => 0.0,
+            'total' => 0,
+            'delivered' => 0,
+            'pending' => 0,
+            'cancelled' => 0,
+            'booked_value' => 0.0,
             'delivered_value' => 0.0,
             'in_flight_value' => 0.0,
-            'today'           => 0,
-            'week'            => 0,
-            'month'           => 0,
+            'today' => 0,
+            'week' => 0,
+            'month' => 0,
         ];
 
         foreach ($snapshots as $snapshot) {
@@ -434,7 +434,7 @@ class CourierDashboardService
             ->get()
             ->map(fn (CourierShipment $shipment) => [
                 'shipment' => $shipment,
-                'status'   => self::statusMeta($shipment->current_status),
+                'status' => self::statusMeta($shipment->current_status),
             ])
             ->all();
     }
@@ -455,7 +455,7 @@ class CourierDashboardService
             ->map(fn ($row) => [
                 'label' => self::statusMeta($row->current_status)['label'],
                 'count' => (int) $row->aggregate,
-                'meta'  => self::statusMeta($row->current_status),
+                'meta' => self::statusMeta($row->current_status),
             ])
             ->sortByDesc('count')
             ->values()
@@ -536,10 +536,41 @@ class CourierDashboardService
     private function steadfastHeaders(Courierapi $courier): array
     {
         return [
-            'Api-Key'    => (string) $courier->api_key,
+            'Api-Key' => (string) $courier->api_key,
             'Secret-Key' => (string) $courier->secret_key,
-            'Accept'     => 'application/json',
+            'Accept' => 'application/json',
         ];
+    }
+
+    /**
+     * The admin screen gets an action, never the HTTP driver's sentence.
+     *
+     * A missing base URL used to arrive as "URI must include a scheme and
+     * host. Use an absolute URI...", which reads like a crash. The technical
+     * wording stays in the log; the admin sees what to fix.
+     */
+    private function humanCourierError(string $message): string
+    {
+        $message = trim($message);
+
+        if ($message === '') {
+            return 'The courier could not be reached just now.';
+        }
+
+        foreach ([
+            'URI must include a scheme and host',
+            'base_uri',
+            'cURL error',
+            'Operation timed out',
+            'Connection refused',
+            'Could not resolve host',
+        ] as $needle) {
+            if (stripos($message, $needle) !== false) {
+                return 'Courier is not reachable right now. Check the API URL and credentials in Courier Settings.';
+            }
+        }
+
+        return $message;
     }
 
     /** The courier's own reason, when it gave one. */
@@ -555,8 +586,8 @@ class CourierDashboardService
             $status === 401 => 'The courier refused the API keys.',
             $status === 403 => 'The courier account is not active yet.',
             $status === 404 => 'The courier did not recognise that request.',
-            $status >= 500  => 'The courier is having a problem right now.',
-            default         => 'The courier answered HTTP ' . $status . '.',
+            $status >= 500 => 'The courier is having a problem right now.',
+            default => 'The courier answered HTTP '.$status.'.',
         };
     }
 }

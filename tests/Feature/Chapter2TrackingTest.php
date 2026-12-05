@@ -22,6 +22,7 @@ use Tests\TestCase;
 class Chapter2TrackingTest extends TestCase
 {
     private array $settingsSnapshot = [];
+
     private array $cookieSnapshot = [];
 
     protected function setUp(): void

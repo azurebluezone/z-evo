@@ -62,11 +62,8 @@
                     </div>
 
                     <div class="col-12" id="imageWrap">
-                        <label for="image" class="form-label">Image *</label>
-                        <input type="file" class="form-control js-dropify @error('image') is-invalid @enderror" name="image" id="image" data-default-file="{{ !empty($edit_data->image) ? asset($edit_data->image) : '' }}">
-                        @error('image')
-                            <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
-                        @enderror
+                        <x-admin.media-picker name="image_media" label="Image *"
+                            :value="\App\Models\MediaItem::idForPath($edit_data->image ?? null)" />
                     </div>
 
                     <div class="col-12" id="videoFileWrap" style="display:none;">

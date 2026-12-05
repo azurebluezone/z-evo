@@ -9,9 +9,9 @@
       <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
         <h5 class="mb-0 text-uppercase fw-bold">Category Create</h5>
         <div class="d-flex align-items-center gap-2">
-          <a href="{{ route('categories.index') }}" class="btn btn-outline-secondary btn-square waves-effect">
+          <x-admin.button variant="outline-secondary" shape="square" ripple="true" href="{{ route('categories.index') }}">
             <i class="ri ri-arrow-left-line me-1"></i> Manage
-          </a>
+          </x-admin.button>
           <x-admin.button variant="primary" shape="square" ripple="true" type="submit" form="categoryForm">
             <i class="ri ri-save-line me-1"></i> Submit
           </x-admin.button>
@@ -33,7 +33,8 @@
             </div>
 
             <div class="col-12 col-md-6">
-                <x-admin.input name="image" label="Category Image" type="file" required class="js-dropify" />
+                <x-admin.media-picker name="image_media" label="Category Image"
+                    :value="old('image_media')" />
             </div>
 
             <div class="col-12">

@@ -1,32 +1,43 @@
 {{-- Service Section --}}
+@once
+    {{-- Keep the 60x50 template icons at full size when the database subtitle
+         is longer than the demo copy. --}}
+    <style>
+        .service-section .services-card__icon {
+            flex: 0 0 auto;
+        }
+
+        @media (min-width: 992px) {
+            .service-section .services-card__icon img {
+                width: 60px;
+                height: 50px;
+            }
+        }
+    </style>
+@endonce
 @if(isset($services) && $services->count() > 0)
     <section class="py-60 service-section">
         <div class="container">
-            @if(!empty($sections['service']['title'] ?? null))
-                <div class="section-header left-style">
-                    <h5 class="title">{{ $sections['service']['title'] }}</h5>
-                </div>
-            @endif
             <div class="services-wrapper">
                 @foreach($services as $service)
                     <div class="services-card">
                         <div class="services-card__icon">
                             @php
-                                $generalsetting = $generalsetting ?? \App\Models\GeneralSetting::first();
-                                $fallbackImage = \App\Support\MediaPath::fallbackPath();
-                                $fallbackRaw = (string) $fallbackImage;
-                                $fallbackIsUrl = preg_match('~^https?://~i', $fallbackRaw) === 1;
-                                $fallbackPath = $fallbackIsUrl ? $fallbackRaw : ltrim(preg_replace('~^public/~', '', $fallbackRaw), '/');
-                                $fallbackImageSrc = !empty($fallbackPath)
-                                    ? ($fallbackIsUrl ? $fallbackPath : asset($fallbackPath))
-                                    : \App\Support\MediaPath::fallbackUrl();
+                                // Demo template service icons: 60x50 line art shipped with the theme.
+                                $serviceFallbackIcons = [
+                                    'assets/images/frontend/services/6739fca46ea611731853476.png',
+                                    'assets/images/frontend/services/6739fcbe2422c1731853502.png',
+                                    'assets/images/frontend/services/6739f654a40241731851860.png',
+                                    'assets/images/frontend/services/6739f65c524471731851868.png',
+                                ];
+                                $fallbackIcon = $serviceFallbackIcons[$loop->index % count($serviceFallbackIcons)];
 
                                 $serviceRaw = (string) ($service->image ?? '');
                                 $serviceIsUrl = preg_match('~^https?://~i', $serviceRaw) === 1;
                                 $servicePath = $serviceIsUrl ? $serviceRaw : ltrim(preg_replace('~^public/~', '', $serviceRaw), '/');
                                 $serviceImageSrc = !empty($servicePath)
                                     ? ($serviceIsUrl ? $servicePath : asset($servicePath))
-                                    : $fallbackImageSrc;
+                                    : asset($fallbackIcon);
                             @endphp
                             <img src="{{ $serviceImageSrc }}" alt="{{ $service->title }}">
                         </div>
@@ -43,11 +54,6 @@
     {{-- Fallback static content if no services in database --}}
     <section class="py-60 service-section">
         <div class="container">
-            @if(!empty($sections['service']['title'] ?? null))
-                <div class="section-header left-style">
-                    <h5 class="title">{{ $sections['service']['title'] }}</h5>
-                </div>
-            @endif
             <div class="services-wrapper">
                 <div class="services-card">
                     <div class="services-card__icon">

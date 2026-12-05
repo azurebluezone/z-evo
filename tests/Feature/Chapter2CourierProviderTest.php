@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\VerifyCsrfToken;
 use App\Models\Courierapi;
 use App\Models\CourierFraudCheck;
 use App\Models\Order;
@@ -21,19 +22,23 @@ use Tests\TestCase;
 class Chapter2CourierProviderTest extends TestCase
 {
     private const PHONE = '01799990001';
+
     private const PHONE_FALLBACK = '01799990002';
 
     private ?int $pathaoId = null;
+
     private bool $pathaoExisted = false;
+
     private array $pathaoSnapshot = [];
 
     private ?int $orderId = null;
+
     private array $orderSnapshot = [];
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
+        $this->withoutMiddleware(VerifyCsrfToken::class);
 
         $pathao = Courierapi::query()->where('type', 'pathao')->first();
 
@@ -216,7 +221,7 @@ class Chapter2CourierProviderTest extends TestCase
     private function forgetToken(): void
     {
         if ($this->pathaoId !== null) {
-            Cache::forget('courier.pathao.merchant_token.' . $this->pathaoId);
+            Cache::forget('courier.pathao.merchant_token.'.$this->pathaoId);
         }
     }
 }

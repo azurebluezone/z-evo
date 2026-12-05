@@ -7,7 +7,7 @@
     <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
         <h5 class="mb-0 text-uppercase fw-bold">Manage Subcategories</h5>
         <div class="d-flex gap-2 align-items-center">
-            
+
             <form id="subcategoriesBulkDeleteForm" method="post" action="{{ route('subcategories.bulk-destroy') }}" class="d-inline mb-0">
                 @csrf
                 <x-admin.button variant="outline-danger" shape="square" ripple="true" class="delete-confirm" type="submit" title="Delete selected subcategories">
@@ -15,9 +15,9 @@
                 </x-admin.button>
             </form>
 
-            <a href="{{ route('subcategories.create') }}" class="btn btn-primary btn-square waves-effect">
+            <x-admin.button variant="primary" shape="square" ripple="true" href="{{ route('subcategories.create') }}">
                 <i class="ri ri-add-line me-1"></i> Create Subcategory
-            </a>
+            </x-admin.button>
         </div>
     </div>
 
@@ -69,13 +69,13 @@
                         </td>
                         <td class="text-end">
                             <div class="d-inline-flex justify-content-end align-items-center gap-1">
-                                <a href="{{ route('subcategories.edit', $value->id) }}" class="btn btn-icon btn-text-secondary btn-sm btn-square waves-effect" title="Edit">
+                                <x-admin.button variant="text-secondary" size="sm" shape="icon square" ripple="true" href="{{ route('subcategories.edit', $value->id) }}" title="Edit">
                                     <i class="icon-base ri ri-edit-box-line"></i>
-                                </a>
+                                </x-admin.button>
                                 <form method="post" action="{{ route('subcategories.destroy') }}" class="d-inline" id="deleteForm-{{ $value->id }}">
                                     @csrf
                                     <input type="hidden" value="{{ $value->id }}" name="hidden_id">
-                                    <x-admin.button variant="text-danger" size="sm" shape="icon square" ripple="true" type="button" title="Delete" onclick="triggerDeleteModal('deleteForm-{{ $value->id }}')">
+                                    <x-admin.button variant="text-danger" size="sm" shape="icon square" ripple="true" type="submit" class="delete-confirm" title="Delete">
                                         <i class="icon-base ri ri-delete-bin-7-line"></i>
                                     </x-admin.button>
                                 </form>
@@ -86,7 +86,7 @@
                 </tbody>
             </table>
         </div>
-        
+
         @if(method_exists($data, 'links'))
         <div class="card-footer border-top bg-white py-3">
             <div class="d-flex justify-content-end pagination-rounded pagination-outline-primary">

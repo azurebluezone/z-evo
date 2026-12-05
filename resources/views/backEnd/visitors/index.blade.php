@@ -8,28 +8,17 @@
 
 @section('content')
 <!-- Page Header -->
-<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
-        <h4 class="fw-bold mb-1"><i class="icon-base ri ri-bar-chart-box-line me-2"></i>Visitor Analytics</h4>
-        <p class="text-muted mb-0">
-            @if($from && $to)
-                Showing {{ number_format($totalVisitors) }} visitors from
-                {{ $from->format('d M Y') }} to {{ $to->format('d M Y') }}
-            @elseif($from || $to)
-                Showing {{ number_format($totalVisitors) }} visitors on
-                {{ ($from ?? $to)->format('d M Y') }}
-            @else
-                Showing all-time visitor traffic
-            @endif
-        </p>
+        <h4 class="fw-bold mb-0"><i class="icon-base ri ri-bar-chart-box-line me-2"></i>Visitor Analytics</h4>
     </div>
     <div class="d-flex gap-2 flex-wrap">
-        <a href="{{ route('admin.visitors.list', request()->query()) }}" class="btn btn-outline-secondary">
+        <x-admin.button variant="outline-secondary" href="{{ route('admin.visitors.list', request()->query()) }}">
             <i class="icon-base ri ri-list-check me-2"></i>Visitor List
-        </a>
-        <a href="{{ route('admin.visitors.phone-blocks') }}" class="btn btn-outline-danger">
+        </x-admin.button>
+        <x-admin.button variant="outline-danger" href="{{ route('admin.visitors.phone-blocks') }}">
             <i class="icon-base ri ri-shield-user-line me-2"></i>Phone Blocks
-        </a>
+        </x-admin.button>
     </div>
 </div>
 
@@ -37,10 +26,10 @@
 <div class="card rounded-0 mb-4">
     <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3">
         <h5 class="mb-0"><i class="icon-base ri ri-filter-3-line me-2"></i>Filter</h5>
-        <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse"
+        <x-admin.button variant="outline-secondary" size="sm" type="button" data-bs-toggle="collapse"
                 data-bs-target="#analyticsFilterBody" aria-expanded="true" aria-controls="analyticsFilterBody">
             <i class="icon-base ri ri-arrow-down-s-line"></i>
-        </button>
+        </x-admin.button>
     </div>
     <div class="collapse show" id="analyticsFilterBody">
         <div class="card-body">
@@ -63,24 +52,24 @@
                     <div class="col-12 col-md-6 col-lg-3">
                         <div class="form-floating form-floating-outline">
                             <input type="text" name="country" id="analytics-country" class="form-control"
-                                   value="{{ request()->get('country') }}" placeholder="Country">
+                                   value="{{ request()->get('country') }}">
                             <label for="analytics-country">Country</label>
                         </div>
                     </div>
                     <div class="col-12 col-md-6 col-lg-3">
                         <div class="form-floating form-floating-outline">
                             <input type="text" name="city" id="analytics-city" class="form-control"
-                                   value="{{ request()->get('city') }}" placeholder="City">
+                                   value="{{ request()->get('city') }}">
                             <label for="analytics-city">City</label>
                         </div>
                     </div>
                     <div class="col-12 col-lg-2 d-flex gap-2">
-                        <button type="submit" class="btn btn-primary flex-grow-1">
+                        <x-admin.button variant="primary" type="submit" class="flex-grow-1">
                             <i class="icon-base ri ri-search-line me-1"></i>Apply
-                        </button>
-                        <a href="{{ route('admin.visitors.index') }}" class="btn btn-outline-secondary" title="Reset filters">
+                        </x-admin.button>
+                        <x-admin.button variant="outline-secondary" href="{{ route('admin.visitors.index') }}" title="Reset filters">
                             <i class="icon-base ri ri-refresh-line"></i>
-                        </a>
+                        </x-admin.button>
                     </div>
                 </div>
 
@@ -89,63 +78,63 @@
                         <div class="col-12 col-md-4 col-lg-3">
                             <div class="form-floating form-floating-outline">
                                 <input type="text" name="visitor_id" id="analytics-visitor-id" class="form-control"
-                                       value="{{ request()->get('visitor_id') }}" placeholder="Visitor ID">
+                                       value="{{ request()->get('visitor_id') }}">
                                 <label for="analytics-visitor-id">Visitor ID</label>
                             </div>
                         </div>
                         <div class="col-12 col-md-4 col-lg-3">
                             <div class="form-floating form-floating-outline">
                                 <input type="text" name="ip" id="analytics-ip" class="form-control"
-                                       value="{{ request()->get('ip') }}" placeholder="IP Address">
+                                       value="{{ request()->get('ip') }}">
                                 <label for="analytics-ip">IP Address</label>
                             </div>
                         </div>
                         <div class="col-12 col-md-4 col-lg-3">
                             <div class="form-floating form-floating-outline">
                                 <input type="text" name="division" id="analytics-division" class="form-control"
-                                       value="{{ request()->get('division') }}" placeholder="Division">
+                                       value="{{ request()->get('division') }}">
                                 <label for="analytics-division">Division</label>
                             </div>
                         </div>
                         <div class="col-12 col-md-4 col-lg-3">
                             <div class="form-floating form-floating-outline">
                                 <input type="text" name="district" id="analytics-district" class="form-control"
-                                       value="{{ request()->get('district') }}" placeholder="District">
+                                       value="{{ request()->get('district') }}">
                                 <label for="analytics-district">District</label>
                             </div>
                         </div>
                         <div class="col-12 col-md-4 col-lg-3">
                             <div class="form-floating form-floating-outline">
                                 <input type="text" name="isp" id="analytics-isp" class="form-control"
-                                       value="{{ request()->get('isp') }}" placeholder="ISP">
+                                       value="{{ request()->get('isp') }}">
                                 <label for="analytics-isp">ISP</label>
                             </div>
                         </div>
                         <div class="col-12 col-md-4 col-lg-3">
                             <div class="form-floating form-floating-outline">
                                 <input type="text" name="device_type" id="analytics-device" class="form-control"
-                                       value="{{ request()->get('device_type') }}" placeholder="Device">
+                                       value="{{ request()->get('device_type') }}">
                                 <label for="analytics-device">Device Type</label>
                             </div>
                         </div>
                         <div class="col-12 col-md-4 col-lg-3">
                             <div class="form-floating form-floating-outline">
                                 <input type="text" name="browser" id="analytics-browser" class="form-control"
-                                       value="{{ request()->get('browser') }}" placeholder="Browser">
+                                       value="{{ request()->get('browser') }}">
                                 <label for="analytics-browser">Browser</label>
                             </div>
                         </div>
                         <div class="col-12 col-md-4 col-lg-3">
                             <div class="form-floating form-floating-outline">
                                 <input type="text" name="os" id="analytics-os" class="form-control"
-                                       value="{{ request()->get('os') }}" placeholder="Operating System">
+                                       value="{{ request()->get('os') }}">
                                 <label for="analytics-os">Operating System</label>
                             </div>
                         </div>
                         <div class="col-12 col-md-4 col-lg-3">
                             <div class="form-floating form-floating-outline">
                                 <input type="text" name="channel" id="analytics-channel" class="form-control"
-                                       value="{{ request()->get('channel') }}" placeholder="Channel">
+                                       value="{{ request()->get('channel') }}">
                                 <label for="analytics-channel">Channel</label>
                             </div>
                         </div>
@@ -153,7 +142,7 @@
                             <div class="form-floating form-floating-outline">
                                 <input type="text" name="agent" id="analytics-agent" class="form-control"
                                        value="{{ request()->get('agent', request()->get('user_agent')) }}"
-                                       placeholder="User agent contains">
+                                      >
                                 <label for="analytics-agent">User Agent (browser string)</label>
                             </div>
                         </div>
@@ -161,10 +150,10 @@
                 </div>
 
                 <div class="mt-3">
-                    <button class="btn btn-sm btn-link px-0" type="button" data-bs-toggle="collapse"
+                    <x-admin.button variant="link" size="sm" type="button" class="px-0" data-bs-toggle="collapse"
                             data-bs-target="#analyticsMoreFilters" aria-expanded="false" aria-controls="analyticsMoreFilters">
                         <i class="icon-base ri ri-add-line me-1"></i>More column filters
-                    </button>
+                    </x-admin.button>
                 </div>
             </form>
         </div>
@@ -279,9 +268,9 @@
                     </small>
                 </div>
                 <div class="btn-group" role="group" aria-label="Chart range">
-                    <button type="button" class="btn btn-outline-secondary active" data-chart-range="daily" aria-pressed="true">Daily</button>
-                    <button type="button" class="btn btn-outline-secondary" data-chart-range="weekly" aria-pressed="false">Weekly</button>
-                    <button type="button" class="btn btn-outline-secondary" data-chart-range="monthly" aria-pressed="false">Monthly</button>
+                    <x-admin.button variant="outline-secondary" type="button" class="active" data-chart-range="daily" aria-pressed="true">Daily</x-admin.button>
+                    <x-admin.button variant="outline-secondary" type="button" data-chart-range="weekly" aria-pressed="false">Weekly</x-admin.button>
+                    <x-admin.button variant="outline-secondary" type="button" data-chart-range="monthly" aria-pressed="false">Monthly</x-admin.button>
                 </div>
             </div>
             <div class="card-body">
@@ -397,9 +386,9 @@
                         @endif
                     </small>
                 </div>
-                <a href="{{ route('admin.visitors.list', request()->query()) }}" class="btn btn-outline-secondary btn-sm">
+                <x-admin.button variant="outline-secondary" size="sm" href="{{ route('admin.visitors.list', request()->query()) }}">
                     View Full List
-                </a>
+                </x-admin.button>
             </div>
             <div class="card-body">
                 <div class="row g-3">
@@ -529,9 +518,9 @@
             <span class="badge bg-label-primary">Total: {{ number_format($totalVisitors) }}</span>
             <span class="badge bg-label-success">Recent: {{ $recentVisitors->count() }} shown</span>
         </div>
-        <a href="{{ route('admin.visitors.list', request()->query()) }}" class="btn btn-primary btn-sm">
+        <x-admin.button variant="primary" size="sm" href="{{ route('admin.visitors.list', request()->query()) }}">
             <i class="icon-base ri ri-list-check me-2"></i>View Full Visitor List
-        </a>
+        </x-admin.button>
     </div>
 </div>
 

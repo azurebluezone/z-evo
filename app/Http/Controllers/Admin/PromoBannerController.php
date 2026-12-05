@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\MediaItem;
 use App\Models\PromoBanner;
+use App\Services\MediaStoreService;
+use App\Support\MediaPath;
 use Brian2694\Toastr\Facades\Toastr;
 use File;
 use Illuminate\Http\Request;
@@ -11,7 +14,7 @@ use Image;
 
 class PromoBannerController extends Controller
 {
-    function __construct()
+    public function __construct()
     {
         $this->middleware('permission:banner-list|banner-create|banner-edit|banner-delete', ['only' => ['index', 'store']]);
         $this->middleware('permission:banner-create', ['only' => ['create', 'store']]);
@@ -22,6 +25,7 @@ class PromoBannerController extends Controller
     public function index()
     {
         $data = PromoBanner::orderBy('sort_order')->orderBy('id')->get();
+
         return view('backEnd.promo-banner.index', compact('data'));
     }
 
@@ -34,6 +38,7 @@ class PromoBannerController extends Controller
     {
         $this->validate($request, [
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'image_media' => 'nullable|integer|exists:media_items,id',
             'link' => 'nullable|string',
             'title' => 'nullable|string',
             'sort_order' => 'nullable|integer|min:0',
@@ -45,16 +50,16 @@ class PromoBannerController extends Controller
         $image = $request->file('image');
         if ($image) {
             $uploadDir = public_path('uploads/promo-banner/');
-            if (!file_exists($uploadDir)) {
+            if (! file_exists($uploadDir)) {
                 mkdir($uploadDir, 0755, true);
             }
 
-            $name = time() . '-' . $image->getClientOriginalName();
+            $name = time().'-'.$image->getClientOriginalName();
             $name = preg_replace('/[^a-zA-Z0-9\-\.]/', '', $name);
             $name = preg_replace('/\.(jpg|jpeg|png|gif|webp)$/i', '.webp', $name);
             $name = strtolower($name);
 
-            $relativePath = 'uploads/promo-banner/' . $name;
+            $relativePath = 'uploads/promo-banner/'.$name;
             $fullPath = public_path($relativePath);
 
             $img = Image::make($image->getRealPath());
@@ -63,17 +68,20 @@ class PromoBannerController extends Controller
 
             $input['image'] = $relativePath;
         } else {
-            $input['image'] = \App\Support\MediaPath::fallbackPath();
+            $input['image'] = MediaStoreService::pathForId($request->input('image_media'))
+                ?: MediaPath::fallbackPath();
         }
 
         PromoBanner::create($input);
         Toastr::success('Success', 'Data insert successfully');
+
         return redirect()->route('promo_banners.index');
     }
 
     public function edit($id)
     {
         $edit_data = PromoBanner::findOrFail($id);
+
         return view('backEnd.promo-banner.edit', compact('edit_data'));
     }
 
@@ -85,6 +93,7 @@ class PromoBannerController extends Controller
             'title' => 'nullable|string',
             'sort_order' => 'nullable|integer|min:0',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'image_media' => 'nullable|integer|exists:media_items,id',
         ]);
 
         $update_data = PromoBanner::findOrFail($request->id);
@@ -94,16 +103,16 @@ class PromoBannerController extends Controller
         $image = $request->file('image');
         if ($image) {
             $uploadDir = public_path('uploads/promo-banner/');
-            if (!file_exists($uploadDir)) {
+            if (! file_exists($uploadDir)) {
                 mkdir($uploadDir, 0755, true);
             }
 
-            $name = time() . '-' . $image->getClientOriginalName();
+            $name = time().'-'.$image->getClientOriginalName();
             $name = preg_replace('/[^a-zA-Z0-9\-\.]/', '', $name);
             $name = preg_replace('/\.(jpg|jpeg|png|gif|webp)$/i', '.webp', $name);
             $name = strtolower($name);
 
-            $relativePath = 'uploads/promo-banner/' . $name;
+            $relativePath = 'uploads/promo-banner/'.$name;
             $fullPath = public_path($relativePath);
 
             $img = Image::make($image->getRealPath());
@@ -112,14 +121,18 @@ class PromoBannerController extends Controller
 
             $input['image'] = $relativePath;
 
-            if (!empty($update_data->image)) {
+            if (! empty($update_data->image)
+                && ! MediaItem::idForPath($update_data->image)) {
                 File::delete(public_path($update_data->image));
             }
+        } elseif ($libraryImage = MediaStoreService::pathForId($request->input('image_media'))) {
+            $input['image'] = $libraryImage;
         }
 
         $update_data->update($input);
 
         Toastr::success('Success', 'Data update successfully');
+
         return redirect()->route('promo_banners.index');
     }
 
@@ -129,6 +142,7 @@ class PromoBannerController extends Controller
         $inactive->status = 0;
         $inactive->save();
         Toastr::success('Success', 'Data inactive successfully');
+
         return redirect()->back();
     }
 
@@ -138,17 +152,19 @@ class PromoBannerController extends Controller
         $active->status = 1;
         $active->save();
         Toastr::success('Success', 'Data active successfully');
+
         return redirect()->back();
     }
 
     public function destroy(Request $request)
     {
         $delete_data = PromoBanner::findOrFail($request->hidden_id);
-        if (!empty($delete_data->image)) {
+        if (! empty($delete_data->image)) {
             File::delete($delete_data->image);
         }
         $delete_data->delete();
         Toastr::success('Success', 'Data delete successfully');
+
         return redirect()->back();
     }
 }

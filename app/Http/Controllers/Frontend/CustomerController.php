@@ -2,47 +2,43 @@
 
 namespace App\Http\Controllers\Frontend;
 
-use App\Services\SmsGatewayService;
-
+use App\Events\CustomerRegistered;
 use App\Http\Controllers\Controller;
 use App\Mail\ForgotPasswordOtpMail;
-use Illuminate\Http\Request;
-use Brian2694\Toastr\Facades\Toastr;
-use Intervention\Image\Facades\Image;
+use App\Models\Coupon;
+use App\Models\CouponUsage;
+use App\Models\CourierShipment;
 use App\Models\Customer;
 use App\Models\District;
-use App\Models\Order;
-use App\Models\ShippingCharge;
-use App\Models\OrderDetails;
-use App\Models\Payment;
-use App\Models\Shipping;
-use App\Models\Review;
-use App\Models\Product;
-use App\Models\PaymentGateway;
-use App\Models\SmsGateway;
 use App\Models\GeneralSetting;
-use App\Services\Analytics\EventRecorder;
-use App\Support\EventId;
+use App\Models\Order;
+use App\Models\Payment;
+use App\Models\PaymentGateway;
+use App\Models\Product;
+use App\Models\Review;
+use App\Models\Shipping;
+use App\Models\ShippingCharge;
 use App\Services\CampaignCartRevalidator;
-use App\Services\CourierFraudService;
+use App\Services\FacebookTrackingService;
 use App\Services\GuestCheckoutAccountService;
 use App\Services\OrderPlacementService;
-use App\Services\FacebookTrackingService;
-use App\Services\Ga4TrackingService;
+use App\Services\SmsGatewayService;
 use App\Services\TikTokTrackingService;
-use App\Models\CourierShipment;
-use Illuminate\Support\Facades\Log;
-use Session;
-use Hash;
+use App\Support\EventId;
 use Auth;
+use Brian2694\Toastr\Facades\Toastr;
 use Cart;
+use Hash;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Intervention\Image\Facades\Image;
 use Mail;
+use Session;
 use Str;
-use DB;
 
 class CustomerController extends Controller
 {
-    function __construct()
+    public function __construct()
     {
         $this->middleware('customer', ['except' => ['register', 'store', 'verify', 'resendotp', 'account_verify', 'login', 'signin', 'logout', 'checkout', 'forgot_password', 'forgot_verify', 'forgot_reset', 'forgot_store', 'forgot_resend', 'order_save', 'order_success', 'order_track', 'order_track_result']]);
     }
@@ -55,17 +51,18 @@ class CustomerController extends Controller
         ]);
 
         // data save
-        $review              =   new Review();
-        $review->name        =   Auth::guard('customer')->user()->name ? Auth::guard('customer')->user()->name : 'N / A';
-        $review->email       =   Auth::guard('customer')->user()->email ? Auth::guard('customer')->user()->email : 'N / A';
-        $review->product_id  =   $request->product_id;
-        $review->review      =   $request->review;
-        $review->ratting     =   $request->ratting;
-        $review->customer_id =   Auth::guard('customer')->user()->id;
-        $review->status      =   'pending';
+        $review = new Review;
+        $review->name = Auth::guard('customer')->user()->name ? Auth::guard('customer')->user()->name : 'N / A';
+        $review->email = Auth::guard('customer')->user()->email ? Auth::guard('customer')->user()->email : 'N / A';
+        $review->product_id = $request->product_id;
+        $review->review = $request->review;
+        $review->ratting = $request->ratting;
+        $review->customer_id = Auth::guard('customer')->user()->id;
+        $review->status = 'pending';
         $review->save();
 
         Toastr::success('Thanks, Your review send successfully', 'Success!');
+
         return redirect()->back();
     }
 
@@ -83,12 +80,15 @@ class CustomerController extends Controller
                 if (Cart::instance('shopping')->count() > 0) {
                     return redirect()->route('customer.checkout');
                 }
+
                 return redirect()->intended('customer/account');
             }
             Toastr::error('Your phone or password is wrong.');
+
             return redirect()->back();
         } else {
             Toastr::error('No account found for this phone number.');
+
             return redirect()->back();
         }
     }
@@ -101,37 +101,40 @@ class CustomerController extends Controller
     public function store(Request $request)
     {
         $this->validate($request, [
-            'name'    => 'required',
-            'phone'    => 'required|unique:customers',
-            'password' => 'required|min:6'
+            'name' => 'required',
+            'phone' => 'required|unique:customers',
+            'password' => 'required|min:6',
         ]);
 
         $last_id = Customer::orderBy('id', 'desc')->first();
         $last_id = $last_id ? $last_id->id + 1 : 1;
-        $store              = new Customer();
-        $store->name        = $request->name;
-        $store->slug        = strtolower(Str::slug($request->name . '-' . $last_id));
-        $store->phone       = $request->phone;
-        $store->email       = $request->email;
-        $store->password    = bcrypt($request->password);
-        $store->verify      = 1;
-        $store->status      = 'active';
+        $store = new Customer;
+        $store->name = $request->name;
+        $store->slug = strtolower(Str::slug($request->name.'-'.$last_id));
+        $store->phone = $request->phone;
+        $store->email = $request->email;
+        $store->password = bcrypt($request->password);
+        $store->verify = 1;
+        $store->status = 'active';
         $store->save();
 
         // The listener sends the customer welcome and the admin copy from the
         // event-keyed templates; a notification failure never blocks signup.
-        event(new \App\Events\CustomerRegistered($store));
+        event(new CustomerRegistered($store));
 
         Toastr::success('Success', 'Account Create Successfully');
+
         return redirect()->route('customer.login');
     }
+
     public function verify()
     {
         return view('frontend.layouts.customer.verify');
     }
+
     public function resendotp(Request $request)
     {
-        $customer_info = Customer::where('phone', session::get('verify_phone'))->first();
+        $customer_info = Customer::where('phone', Session::get('verify_phone'))->first();
         $customer_info->verify = rand(1111, 9999);
         $customer_info->save();
         $site_setting = GeneralSetting::where('status', 1)->first();
@@ -148,20 +151,22 @@ class CustomerController extends Controller
         } else {
             // Never claim success when the gateway refused or was unreachable:
             // that silence is what made a missing SMS impossible to diagnose.
-            Toastr::error('Code could not be sent: ' . $sms['reason']);
+            Toastr::error('Code could not be sent: '.$sms['reason']);
             Log::warning('OTP resend failed', $sms);
         }
 
         return redirect()->back();
     }
+
     public function account_verify(Request $request)
     {
         $this->validate($request, [
             'otp' => 'required',
         ]);
-        $customer_info = Customer::where('phone', session::get('verify_phone'))->first();
+        $customer_info = Customer::where('phone', Session::get('verify_phone'))->first();
         if ($customer_info->verify != $request->otp) {
             Toastr::error('Success', 'Your OTP not match');
+
             return redirect()->back();
         }
 
@@ -169,8 +174,10 @@ class CustomerController extends Controller
         $customer_info->status = 'active';
         $customer_info->save();
         Auth::guard('customer')->loginUsingId($customer_info->id);
+
         return redirect()->route('customer.account');
     }
+
     public function forgot_password()
     {
         return view('frontend.layouts.customer.forgot_password');
@@ -185,6 +192,7 @@ class CustomerController extends Controller
         $customer_info = Customer::where('email', $request->email)->first();
         if (! $customer_info) {
             Toastr::error('Your email address not found');
+
             return back()->withInput();
         }
 
@@ -203,13 +211,14 @@ class CustomerController extends Controller
             $customer_info->save();
 
             Log::warning('Forgot-password OTP email failed', $mail + ['customer_id' => $customer_info->id]);
-            Toastr::error('Code could not be sent: ' . $mail['reason']);
+            Toastr::error('Code could not be sent: '.$mail['reason']);
 
             return back()->withInput();
         }
 
         Session::put('verify_email', $customer_info->email);
         Toastr::success('A verification code has been sent to your email address');
+
         return redirect()->route('customer.forgot.reset');
     }
 
@@ -245,6 +254,7 @@ class CustomerController extends Controller
         if (! $customer_info) {
             // A missing customer used to hit ->forgot on null and 500.
             Toastr::error('Your session expired, please start again');
+
             return redirect()->route('customer.forgot.password');
         }
 
@@ -261,20 +271,24 @@ class CustomerController extends Controller
         } else {
             // Never claim success when delivery failed: that silence is what
             // made a missing code impossible to diagnose.
-            Toastr::error('Code could not be sent: ' . $mail['reason']);
+            Toastr::error('Code could not be sent: '.$mail['reason']);
             Log::warning('OTP resend email failed', $mail);
         }
 
         return redirect()->back();
     }
+
     public function forgot_reset()
     {
-        if (!Session::get('verify_email')) {
+        if (! Session::get('verify_email')) {
             Toastr::error('Something wrong please try again');
+
             return redirect()->route('customer.forgot.password');
-        };
+        }
+
         return view('frontend.layouts.customer.forgot_reset');
     }
+
     public function forgot_store(Request $request)
     {
         $request->validate([
@@ -288,11 +302,13 @@ class CustomerController extends Controller
         if (! $customer_info || $customer_info->forgot === null) {
             // No session or no live OTP: the old code crashed on null here.
             Toastr::error('Something wrong please try again');
+
             return redirect()->route('customer.forgot.password');
         }
 
         if ((string) $customer_info->forgot !== (string) $request->otp) {
             Toastr::error('Success', 'Your OTP not match');
+
             return redirect()->back();
         }
 
@@ -311,16 +327,20 @@ class CustomerController extends Controller
 
         if (Auth::guard('customer')->attempt(['email' => $customer_info->email, 'password' => $request->password])) {
             Toastr::success('You are login successfully', 'success!');
+
             return redirect()->intended('customer/account');
         }
 
         Toastr::error('Password updated, but automatic sign-in failed. Please log in.');
+
         return redirect()->route('customer.login');
     }
+
     public function account()
     {
         return view('frontend.layouts.customer.account');
     }
+
     public function logout(Request $request)
     {
         Auth::guard('customer')->logout();
@@ -331,8 +351,10 @@ class CustomerController extends Controller
         app(GuestCheckoutAccountService::class)->clearTemporaryPassword();
 
         Toastr::success('You are logout successfully', 'success!');
+
         return redirect()->route('customer.login');
     }
+
     public function checkout()
     {
         $shippingcharge = ShippingCharge::where('status', 1)->get();
@@ -401,6 +423,7 @@ class CustomerController extends Controller
         //  return redirect()->back();
         return view('frontend.layouts.customer.checkout', compact('shippingcharge', 'districts', 'bkash_gateway', 'shurjopay_gateway', 'checkoutEventId'));
     }
+
     public function order_save(Request $request)
     {
         // dd($request);
@@ -419,6 +442,7 @@ class CustomerController extends Controller
         ]);
         if (Cart::instance('shopping')->count() <= 0) {
             Toastr::error('Your shopping empty', 'Failed!');
+
             return redirect()->back();
         }
 
@@ -430,11 +454,12 @@ class CustomerController extends Controller
          * customer sees the new total before anything is charged.
          */
         $changedCampaignLines = app(CampaignCartRevalidator::class)->revalidate();
-        if (!empty($changedCampaignLines)) {
+        if (! empty($changedCampaignLines)) {
             Toastr::warning(
                 'An offer in your cart has changed, so the item price was refreshed. Review the new total and place the order again.',
                 'Cart updated'
             );
+
             return redirect()->route('customer.checkout');
         }
 
@@ -448,15 +473,17 @@ class CustomerController extends Controller
             $subtotal += ((float) $cart->price) * ((int) $cart->qty);
         }
 
-        $shipping_area  = ShippingCharge::where('id', $request->area)->first();
-        if (!$shipping_area) {
+        $shipping_area = ShippingCharge::where('id', $request->area)->first();
+        if (! $shipping_area) {
             Toastr::error('Invalid shipping area selected', 'Failed!');
+
             return redirect()->back();
         }
 
         $district = District::query()->find((int) $request->input('district_id'));
-        if (!$district) {
+        if (! $district) {
             Toastr::error('Invalid district selected', 'Failed!');
+
             return redirect()->back();
         }
         $shippingfee = (float) $shipping_area->amount;
@@ -474,8 +501,8 @@ class CustomerController extends Controller
          */
         $discount = 0.0;
         $couponId = (int) Session::get('coupon_id');
-        $coupon   = $couponId
-            ? \App\Models\Coupon::where('id', $couponId)->running()->first()
+        $coupon = $couponId
+            ? Coupon::where('id', $couponId)->running()->first()
             : null;
 
         if ($coupon && $coupon->isUsageAvailable()) {
@@ -485,7 +512,7 @@ class CustomerController extends Controller
             $discount = (float) $coupon->calculateDiscountForItems($cartItems);
         }
 
-        if (!$coupon || $discount <= 0) {
+        if (! $coupon || $discount <= 0) {
             // Gone, expired, limit reached, or no eligible line in this cart.
             $coupon = null;
             Session::forget('coupon_id');
@@ -519,6 +546,7 @@ class CustomerController extends Controller
             ]);
 
             Toastr::error('We could not start your account. Please try again.', 'Failed!');
+
             return redirect()->back();
         }
 
@@ -566,7 +594,7 @@ class CustomerController extends Controller
         // Only records when the coupon survived the revalidation above
         // (running + limit available).
         if ($coupon && $discount > 0) {
-            \App\Models\CouponUsage::record($coupon, $order->id, $discount, 'checkout');
+            CouponUsage::record($coupon, $order->id, $discount, 'checkout');
         }
         Session::forget('coupon_id');
         Session::forget('coupon_code');
@@ -603,17 +631,19 @@ class CustomerController extends Controller
         );
 
         if ($request->payment_method == 'bkash') {
-            return redirect('/bkash/checkout-url/create?order_id=' . $order->id);
+            return redirect('/bkash/checkout-url/create?order_id='.$order->id);
         } else {
-            return redirect('customer/order-success/' . $order->id);
+            return redirect('customer/order-success/'.$order->id);
         }
     }
 
     public function orders()
     {
         $orders = Order::where('customer_id', Auth::guard('customer')->user()->id)->with('status')->withCount('orderdetails')->latest()->get();
+
         return view('frontend.layouts.customer.orders', compact('orders'));
     }
+
     public function order_success($id)
     {
         $order = Order::where('id', $id)
@@ -624,41 +654,48 @@ class CustomerController extends Controller
         // Conversions API event share one value. It is handed to the view only
         // for the visit that actually follows the order, never for a shared or
         // refreshed URL.
-        $purchaseEventId = Session::pull('recent_order_' . $order->id)
+        $purchaseEventId = Session::pull('recent_order_'.$order->id)
             ? EventId::purchase($order)
             : null;
 
         return view('frontend.layouts.customer.order_success', compact('order', 'purchaseEventId'));
     }
+
     public function invoice(Request $request)
     {
         $order = Order::where(['id' => $request->id, 'customer_id' => Auth::guard('customer')->user()->id])->with('orderdetails', 'payment', 'shipping', 'customer')->firstOrFail();
+
         return view('frontend.layouts.customer.invoice', compact('order'));
     }
+
     public function order_note(Request $request)
     {
         $order = Order::where(['id' => $request->id, 'customer_id' => Auth::guard('customer')->user()->id])->firstOrFail();
+
         return view('frontend.layouts.customer.order_note', compact('order'));
     }
+
     public function profile_edit(Request $request)
     {
         $profile_edit = Customer::where(['id' => Auth::guard('customer')->user()->id])->firstOrFail();
         $districts = District::distinct()->select('district')->get();
         $areas = District::where(['district' => $profile_edit->district])->select('area_name', 'id')->get();
+
         return view('frontend.layouts.customer.profile_edit', compact('profile_edit', 'districts', 'areas'));
     }
+
     public function profile_update(Request $request)
     {
         $update_data = Customer::where(['id' => Auth::guard('customer')->user()->id])->firstOrFail();
 
         $image = $request->file('image');
         if ($image) {
-            // image with intervention 
-            $name =  time() . '-' . $image->getClientOriginalName();
+            // image with intervention
+            $name = time().'-'.$image->getClientOriginalName();
             $name = preg_replace('"\.(jpg|jpeg|png|webp)$"', '.webp', $name);
             $name = strtolower(Str::slug($name));
             $uploadpath = 'public/uploads/customer/';
-            $imageUrl = $uploadpath . $name;
+            $imageUrl = $uploadpath.$name;
             $img = Image::make($image->getRealPath());
             $img->encode('webp', 90);
             $width = 120;
@@ -669,16 +706,17 @@ class CustomerController extends Controller
             $imageUrl = $update_data->image;
         }
 
-        $update_data->name        =   $request->name;
-        $update_data->phone       =   $request->phone;
-        $update_data->email       =   $request->email;
-        $update_data->address     =   $request->address;
-        $update_data->district    =   $request->district;
-        $update_data->area        =   $request->area;
-        $update_data->image       =   $imageUrl;
+        $update_data->name = $request->name;
+        $update_data->phone = $request->phone;
+        $update_data->email = $request->email;
+        $update_data->address = $request->address;
+        $update_data->district = $request->district;
+        $update_data->area = $request->area;
+        $update_data->image = $imageUrl;
         $update_data->save();
 
         Toastr::success('Your profile update successfully', 'Success!');
+
         return redirect()->route('customer.account');
     }
 
@@ -694,14 +732,15 @@ class CustomerController extends Controller
 
         if ($phone === '' && $invoiceId === '') {
             Toastr::error('Error', 'Please provide phone or invoice number');
+
             return redirect()->back();
         }
 
-        $ordersQuery = \App\Models\Order::query()
+        $ordersQuery = Order::query()
             ->with(['shipping', 'status', 'orderdetails'])
-            ->when($invoiceId !== '', fn($q) => $q->where('invoice_id', $invoiceId))
+            ->when($invoiceId !== '', fn ($q) => $q->where('invoice_id', $invoiceId))
             ->when($phone !== '', function ($q) use ($phone) {
-                return $q->whereHas('shipping', fn($sq) => $sq->where('phone', $phone));
+                return $q->whereHas('shipping', fn ($sq) => $sq->where('phone', $phone));
             })
             ->latest();
 
@@ -709,6 +748,7 @@ class CustomerController extends Controller
 
         if ($orders->count() === 0) {
             Toastr::error('Error', 'Order not found');
+
             return redirect()->back();
         }
 
@@ -726,7 +766,6 @@ class CustomerController extends Controller
         return view('frontend.layouts.customer.tracking_result', ['orders' => $orders]);
     }
 
-
     public function change_pass()
     {
         return view('frontend.layouts.customer.change_password');
@@ -737,7 +776,7 @@ class CustomerController extends Controller
         $this->validate($request, [
             'old_password' => 'required',
             'new_password' => 'required',
-            'confirm_password' => 'required_with:new_password|same:new_password|'
+            'confirm_password' => 'required_with:new_password|same:new_password|',
         ]);
 
         $customer = Customer::find(Auth::guard('customer')->user()->id);
@@ -746,7 +785,7 @@ class CustomerController extends Controller
         if (Hash::check($request->old_password, $hashPass)) {
 
             $customer->fill([
-                'password' => Hash::make($request->new_password)
+                'password' => Hash::make($request->new_password),
             ])->save();
 
             // The temporary password a guest was shown after their first order
@@ -757,9 +796,11 @@ class CustomerController extends Controller
             app(GuestCheckoutAccountService::class)->clearTemporaryPassword();
 
             Toastr::success('Success', 'Password changed successfully!');
+
             return redirect()->route('customer.account');
         } else {
             Toastr::error('Failed', 'Old password not match!');
+
             // The form renders @error('old_password'), so the mismatch must land
             // in the error bag under that key - a bare back() showed no error.
             return redirect()->back()->withErrors(['old_password' => 'Old password not match!']);

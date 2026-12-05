@@ -3,14 +3,15 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Events\RefundCompleted;
-use App\Http\Controllers\Controller;
 use App\Http\Controllers\Admin\Concerns\InteractsWithDataTable;
+use App\Http\Controllers\Controller;
+use App\Models\InventoryMovement;
 use App\Models\Order;
 use App\Models\OrderStatus;
+use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Toastr;
-use App\Models\InventoryMovement;
 
 class ReturnsRefundsController extends Controller
 {
@@ -40,7 +41,7 @@ class ReturnsRefundsController extends Controller
         }
 
         $productCode = DB::table('products')->where('id', $productId)->value('product_code');
-        $defaultSku = ($productCode ? (string) $productCode : ('P' . $productId)) . '-DEFAULT';
+        $defaultSku = ($productCode ? (string) $productCode : ('P'.$productId)).'-DEFAULT';
 
         $variantId = DB::table('product_variants')->where('sku', $defaultSku)->value('id');
         if ($variantId) {
@@ -112,15 +113,15 @@ class ReturnsRefundsController extends Controller
 
         // The audit trail: a return approval restocks and may promise money,
         // so it is recorded once the decision is taken.
-        app(\App\Services\AuditLogger::class)->record('return.approved', [
+        app(AuditLogger::class)->record('return.approved', [
             'subject_type' => 'order',
-            'subject_id'   => $order->id,
-            'description'  => 'Return approved for invoice ' . $order->invoice_id,
-            'after'        => [
-                'return_mode'       => $request->input('return_mode', 'customer_return'),
+            'subject_id' => $order->id,
+            'description' => 'Return approved for invoice '.$order->invoice_id,
+            'after' => [
+                'return_mode' => $request->input('return_mode', 'customer_return'),
                 'restock_condition' => $request->input('restock_condition', 'sellable'),
-                'refund_required'   => $request->boolean('refund_required'),
-                'refund_amount'     => $request->input('refund_amount'),
+                'refund_required' => $request->boolean('refund_required'),
+                'refund_amount' => $request->input('refund_amount'),
             ],
         ]);
 
@@ -133,7 +134,7 @@ class ReturnsRefundsController extends Controller
             $refundAmount = $request->input('refund_amount');
             $refundNote = $request->input('refund_note');
 
-            if (!$row) {
+            if (! $row) {
                 DB::table('order_returns')->insert([
                     'order_id' => $order->id,
                     'status' => 'approved',
@@ -177,7 +178,7 @@ class ReturnsRefundsController extends Controller
                 }
 
                 $variantId = null;
-                if (!empty($detail->variant_id)) {
+                if (! empty($detail->variant_id)) {
                     $candidateId = (int) $detail->variant_id;
                     $exists = DB::table('product_variants')
                         ->where('id', $candidateId)
@@ -187,10 +188,10 @@ class ReturnsRefundsController extends Controller
                         $variantId = $candidateId;
                     }
                 }
-                if (!$variantId) {
+                if (! $variantId) {
                     $variantId = $this->resolveVariantIdFromOrderDetail((int) $detail->product_id, $detail->product_size ?? null);
                 }
-                if (!$variantId) {
+                if (! $variantId) {
                     continue;
                 }
 
@@ -250,6 +251,7 @@ class ReturnsRefundsController extends Controller
         });
 
         Toastr::success('Success', 'Return approved and stock restocked');
+
         return redirect()->back();
     }
 
@@ -280,7 +282,7 @@ class ReturnsRefundsController extends Controller
 
         DB::transaction(function () use ($orderId, $request, &$changed) {
             $row = DB::table('order_returns')->where('order_id', $orderId)->lockForUpdate()->first();
-            if (!$row) {
+            if (! $row) {
                 return;
             }
 
@@ -299,15 +301,15 @@ class ReturnsRefundsController extends Controller
             $changed = true;
 
             // The audit trail: money leaving the shop is worth a line.
-            app(\App\Services\AuditLogger::class)->record('return.refunded', [
+            app(AuditLogger::class)->record('return.refunded', [
                 'subject_type' => 'order',
-                'subject_id'   => $orderId,
-                'description'  => 'Refund marked for order #' . $orderId,
-                'before'       => ['status' => $row->status ?? null, 'refunded' => (int) ($row->refunded ?? 0)],
-                'after'        => [
-                    'status'        => 'refunded',
+                'subject_id' => $orderId,
+                'description' => 'Refund marked for order #'.$orderId,
+                'before' => ['status' => $row->status ?? null, 'refunded' => (int) ($row->refunded ?? 0)],
+                'after' => [
+                    'status' => 'refunded',
                     'refund_amount' => $request->input('refund_amount'),
-                    'refund_note'   => $request->input('refund_note'),
+                    'refund_note' => $request->input('refund_note'),
                 ],
             ]);
         });
@@ -324,6 +326,7 @@ class ReturnsRefundsController extends Controller
         }
 
         Toastr::success('Success', 'Refund marked successfully');
+
         return redirect()->back();
     }
 
@@ -348,7 +351,7 @@ class ReturnsRefundsController extends Controller
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('invoice_id', 'LIKE', "%{$search}%")
-                  ->orWhereHas('shipping', fn ($sub) => $sub->where('phone', 'LIKE', "%{$search}%"));
+                    ->orWhereHas('shipping', fn ($sub) => $sub->where('phone', 'LIKE', "%{$search}%"));
             });
         }
         // How many survive the search; the pager counts these.
@@ -366,8 +369,8 @@ class ReturnsRefundsController extends Controller
         $rows = [];
         foreach ($page as $i => $order) {
             $html = trim(view('backEnd.returns._row', [
-                'value'      => $order,
-                'index'      => $start + $i + 1,
+                'value' => $order,
+                'index' => $start + $i + 1,
                 'returnRows' => $returnRows,
             ])->render());
             $rows[] = $this->dtCells($html, 7, 'returns/_row.blade.php');

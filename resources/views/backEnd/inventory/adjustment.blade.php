@@ -70,8 +70,8 @@
 
                     <div class="col-md-4">
                         <div class="form-floating form-floating-outline mt-md-4 mt-0">
-                            <input type="text" name="note" id="note" class="form-control rounded-0 @error('note') is-invalid @enderror" value="{{ old('note') }}" placeholder="Note (Optional)" />
-                            <label for="note">Note (Optional)</label>
+                            <input type="text" name="note" id="note" class="form-control rounded-0 @error('note') is-invalid @enderror" value="{{ old('note') }}" placeholder="Note" />
+                            <label for="note">Note</label>
                         </div>
                         @error('note')
                             <span class="invalid-feedback d-block fw-semibold">{{ $message }}</span>

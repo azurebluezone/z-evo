@@ -15,9 +15,11 @@
   @php($r = $returnRows[$value->id] ?? null)
   <td>#{{ $value->id }}</td>
   <td>{{ $value->invoice_id }}</td>
-  <td>{{ optional($value->customer)->name }}</td>
-  <td>{{ optional($value->shipping)->phone }}</td>
-  <td class="text-end">{{ $value->amount }}</td>
+  {{-- The DataTables cell builder drops the <td> wrapper, so the width has to
+       live on an element inside the cell or it never reaches the browser. --}}
+  <td><span class="d-inline-block" style="min-width:160px">{{ optional($value->customer)->name }}</span></td>
+  <td><span class="d-inline-block" style="min-width:120px">{{ optional($value->shipping)->phone }}</span></td>
+  <td class="text-end"><span class="d-inline-block" style="min-width:90px">{{ $value->amount }}</span></td>
   <td>
     @if($r)
       <span class="badge bg-label-warning">{{ $r->status }}</span>
@@ -33,7 +35,7 @@
       <form method="POST" action="{{ route('admin.returns.approve', $value->id) }}" class="d-inline">
         @csrf
         <input type="hidden" name="reason" value="Admin approved" />
-        <div class="d-flex flex-wrap justify-content-end gap-2">
+        <div class="d-flex flex-wrap justify-content-end align-items-center gap-1">
           <select name="return_mode" class="form-select form-select-sm" style="max-width: 150px;">
             <option value="customer_return" selected>Customer Return</option>
             <option value="rto">RTO</option>
@@ -53,7 +55,7 @@
 
           <input type="text" name="refund_note" value="" class="form-control form-control-sm" style="max-width: 160px;" placeholder="Refund note" />
 
-          <x-admin.button variant="primary" size="sm" ripple="true" type="submit">Approve Return</x-admin.button>
+          <x-admin.button variant="primary" size="sm" shape="square" ripple="true" type="submit">Approve Return</x-admin.button>
         </div>
       </form>
     @else

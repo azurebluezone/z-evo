@@ -4,9 +4,9 @@ namespace App\Services\Analytics;
 
 use App\Models\EventLog;
 use App\Models\VisitorMaster;
+use App\Support\AnalyticsCache;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
 /**
  * Central event ingestion used by BOTH tracking paths:
@@ -26,22 +26,27 @@ use Illuminate\Support\Facades\Log;
 class EventRecorder
 {
     public const METHOD_BROWSER = 'browser';
+
     public const METHOD_SERVER = 'server';
 
     public const STATUS_PRIMARY = 'primary';
+
     public const STATUS_DUPLICATE = 'duplicate';
+
     public const STATUS_BROWSER_ONLY = 'browser_only';
+
     public const STATUS_SERVER_ONLY = 'server_only';
 
     /** Dedup-key states returned by resolveEventId(). */
     private const EVENT_ID_OK = 'ok';
+
     private const EVENT_ID_ABSENT = 'absent';
+
     private const EVENT_ID_INVALID = 'invalid';
 
     /**
      * Record a batch of events.
      *
-     * @param  string  $visitorId
      * @param  array<int, array<string, mixed>>  $events
      * @param  string  $trackingMethod  self::METHOD_BROWSER|METHOD_SERVER
      * @return array{stored:int, duplicates:int, rejected:array<int,string>}
@@ -63,8 +68,9 @@ class EventRecorder
         $lastPageUrl = null;
 
         foreach ($events as $index => $event) {
-            if (!is_array($event)) {
+            if (! is_array($event)) {
                 $rejected[] = "Event at index {$index} is not an object";
+
                 continue;
             }
 
@@ -72,6 +78,7 @@ class EventRecorder
 
             if ($name === null) {
                 $rejected[] = "Event at index {$index}: missing event name";
+
                 continue;
             }
 
@@ -85,6 +92,7 @@ class EventRecorder
 
             if ($eventIdState === self::EVENT_ID_INVALID) {
                 $rejected[] = "Event at index {$index}: invalid event_id";
+
                 continue;
             }
 
@@ -152,7 +160,7 @@ class EventRecorder
         // five-minute-old snapshot; the TTL is only the backstop for writes
         // that bypass this class.
         if ($eventCount > 0 || $duplicates > 0) {
-            \App\Support\AnalyticsCache::invalidate();
+            AnalyticsCache::invalidate();
         }
 
         $this->touchVisitor($visitorId, [
@@ -206,10 +214,10 @@ class EventRecorder
 
         VisitorMaster::where('visitor_id', $visitorId)->update([
             // Increments are done in SQL so concurrent batches cannot lose counts.
-            'event_count' => DB::raw('COALESCE(event_count, 0) + ' . (int) $payload['event_delta']),
-            'pageview_count' => DB::raw('COALESCE(pageview_count, 0) + ' . (int) $payload['pageview_delta']),
-            'browser_event_count' => DB::raw('COALESCE(browser_event_count, 0) + ' . (int) $payload['browser_delta']),
-            'server_event_count' => DB::raw('COALESCE(server_event_count, 0) + ' . (int) $payload['server_delta']),
+            'event_count' => DB::raw('COALESCE(event_count, 0) + '.(int) $payload['event_delta']),
+            'pageview_count' => DB::raw('COALESCE(pageview_count, 0) + '.(int) $payload['pageview_delta']),
+            'browser_event_count' => DB::raw('COALESCE(browser_event_count, 0) + '.(int) $payload['browser_delta']),
+            'server_event_count' => DB::raw('COALESCE(server_event_count, 0) + '.(int) $payload['server_delta']),
             'last_event_name' => $payload['last_event_name'],
             'last_page_url' => $payload['last_page_url'],
             'last_seen_at' => $payload['last_seen_at'],
@@ -222,7 +230,7 @@ class EventRecorder
      */
     public function canonicalName($name): ?string
     {
-        if (!is_string($name)) {
+        if (! is_string($name)) {
             return null;
         }
 
@@ -239,7 +247,7 @@ class EventRecorder
             return $name;
         }
 
-        if (!preg_match('/^[A-Za-z][A-Za-z0-9_]{1,49}$/', $name)) {
+        if (! preg_match('/^[A-Za-z][A-Za-z0-9_]{1,49}$/', $name)) {
             return null;
         }
 
@@ -258,7 +266,7 @@ class EventRecorder
             return [null, self::EVENT_ID_ABSENT];
         }
 
-        if (!is_string($eventId)) {
+        if (! is_string($eventId)) {
             return [null, self::EVENT_ID_INVALID];
         }
 
@@ -268,7 +276,7 @@ class EventRecorder
             return [null, self::EVENT_ID_INVALID];
         }
 
-        if (!preg_match('/^[A-Za-z0-9_\-]+$/', $eventId)) {
+        if (! preg_match('/^[A-Za-z0-9_\-]+$/', $eventId)) {
             return [null, self::EVENT_ID_INVALID];
         }
 
@@ -281,7 +289,7 @@ class EventRecorder
     private function pickUrl(array $event): ?string
     {
         foreach (['url', 'page_url', 'event_source_url'] as $key) {
-            if (!empty($event[$key]) && is_string($event[$key])) {
+            if (! empty($event[$key]) && is_string($event[$key])) {
                 return $this->clamp($event[$key], 1000);
             }
         }
@@ -296,7 +304,7 @@ class EventRecorder
     {
         $raw = $event['ts'] ?? $event['event_time'] ?? null;
 
-        if (!empty($raw)) {
+        if (! empty($raw)) {
             if (is_numeric($raw)) {
                 $seconds = (int) $raw;
 
@@ -326,7 +334,7 @@ class EventRecorder
      */
     private function pickPagePath(array $event, ?string $url): ?string
     {
-        if (!empty($event['page_path']) && is_string($event['page_path'])) {
+        if (! empty($event['page_path']) && is_string($event['page_path'])) {
             return $this->clamp($event['page_path'], 500);
         }
 
@@ -344,7 +352,7 @@ class EventRecorder
 
         $path = parse_url($url, PHP_URL_PATH);
 
-        if (!is_string($path) || $path === '') {
+        if (! is_string($path) || $path === '') {
             return null;
         }
 
@@ -364,7 +372,7 @@ class EventRecorder
 
         $url = $event['url'] ?? null;
 
-        if (!is_string($url) || $url === '') {
+        if (! is_string($url) || $url === '') {
             return null;
         }
 
@@ -378,7 +386,7 @@ class EventRecorder
      */
     private function clampScrollDepth($value): ?int
     {
-        if (!is_numeric($value)) {
+        if (! is_numeric($value)) {
             return null;
         }
 
@@ -409,7 +417,7 @@ class EventRecorder
             $details = $event;
         }
 
-        if (!is_array($details) || $details === []) {
+        if (! is_array($details) || $details === []) {
             return null;
         }
 
@@ -436,7 +444,7 @@ class EventRecorder
             $raw = $event['event_data']['campaign_id'] ?? null;
         }
 
-        if (!is_numeric($raw)) {
+        if (! is_numeric($raw)) {
             return null;
         }
 
@@ -447,7 +455,7 @@ class EventRecorder
 
     private function clamp(?string $value, int $max = 190): ?string
     {
-        if (!is_string($value)) {
+        if (! is_string($value)) {
             return null;
         }
 

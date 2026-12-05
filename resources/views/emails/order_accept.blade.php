@@ -70,7 +70,7 @@
             @endforeach
        </tbody>
     </table>
-    
+
     <table style="width:100%;border: 0px ;padding:0 30px">
        <tbody>
             <tr>
@@ -88,7 +88,7 @@
                 <td style="border:1px solid #ddd;padding:10px;width:33.33%;border-top: 0px solid #fff;border-left: 0px solid #fff;"></td>
                 <td style="border:1px solid #ddd;padding:10px;width:33.33%;border-top: 0px solid #fff;">{{$order->payment?$order->payment->payment_method:''}}</td>
             </tr>
-            
+
             <tr>
                 <td style="border:1px solid #ddd;padding:10px;width:33.33%;border-top: 0px solid #fff;border-right: 0px solid #fff;font-weight:800">Total</td>
                 <td style="border:1px solid #ddd;padding:10px;width:33.33%;border-top: 0px solid #fff;border-left: 0px solid #fff;"></td>
@@ -111,9 +111,9 @@
         <tbody>
             <tr>
                 <td>
-                    <ul style="padding:0 !important">                       
+                    <ul style="padding:0 !important">
         				<li style="list-style: none; margin: 0 5px; height: 40px; width: 40px; text-align: center; line-height: 40px; background: #4551F7; border-radius: 50px;float:left !important"><a href="https://www.facebook.com/websolutionitcom"><img src="https://giftshopbd.websolutionit.com/public/frontEnd/images/facebook-f-brands.png"  style="margin-top: 8px;height: 25px;" /></a></li>
-        				                    
+
         				<li style="list-style: none; margin: 0 5px; height: 40px; width: 40px; text-align: center; line-height: 40px; background: #4DBC60; border-radius: 50px;float:left !important"></li>
         			</ul>
     			</td>
@@ -129,7 +129,7 @@
             </tr>
         </tbody>
     </table>
-    
+
 </div>
 </div>
 </body>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Models\LandingPage;
 use App\Models\Template;
+use App\Support\LandingTemplateVars;
 
 class LandingPageController extends Controller
 {
@@ -16,14 +17,14 @@ class LandingPageController extends Controller
             ->firstOrFail();
 
         // Get template view name
-        $templateView = 'templates.' . $landingPage->template->view_name;
-        
+        $templateView = 'templates.'.$landingPage->template->view_name;
+
         // Check if template view exists, otherwise stop with a 404.
-        if (!view()->exists($templateView)) {
-            abort(404, 'Template view not found: ' . $templateView);
+        if (! view()->exists($templateView)) {
+            abort(404, 'Template view not found: '.$templateView);
         }
 
-        $tpl = \App\Support\LandingTemplateVars::make($landingPage, $landingPage->template, null);
+        $tpl = LandingTemplateVars::make($landingPage, $landingPage->template, null);
 
         // Direct landing pages previously passed no campaign context, so the
         // event layer skipped ViewContent and Lead entirely. The page's own
@@ -43,7 +44,9 @@ class LandingPageController extends Controller
             'currency' => 'BDT',
         ];
 
-        return view($templateView, compact('landingPage', 'tpl', 'campaignTracking'));
+        $seoModel = $landingPage;
+
+        return view($templateView, compact('landingPage', 'tpl', 'campaignTracking', 'seoModel'));
     }
 
     public function index()

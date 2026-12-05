@@ -85,7 +85,7 @@ class AdminReviewTest extends TestCase
         $review->status = 'active';
         $review->save();
 
-        $response = $this->actingAs($this->admin())->get('/admin/review/' . $review->id . '/edit');
+        $response = $this->actingAs($this->admin())->get('/admin/review/'.$review->id.'/edit');
 
         $response->assertOk();
         $response->assertSee('name="status" checked', false);
@@ -179,7 +179,7 @@ class AdminReviewTest extends TestCase
         $review = $this->pendingReview();
 
         $response = $this->actingAs($this->admin())
-            ->get('/admin/review/' . $review->id . '/show');
+            ->get('/admin/review/'.$review->id.'/show');
 
         $response->assertOk();
         $response->assertSee('Review Detail');

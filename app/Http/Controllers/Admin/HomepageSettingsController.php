@@ -6,15 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Models\GeneralSetting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 use Toastr;
 
 class HomepageSettingsController extends Controller
 {
-    public function edit(): \Illuminate\View\View|RedirectResponse
+    public function edit(): View|RedirectResponse
     {
         $settings = GeneralSetting::first();
-        if (!$settings) {
+        if (! $settings) {
             Toastr::error('Error', 'General settings not found. Please create General Settings first.');
+
             return redirect()->back();
         }
 
@@ -24,8 +26,9 @@ class HomepageSettingsController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $settings = GeneralSetting::first();
-        if (!$settings) {
+        if (! $settings) {
             Toastr::error('Error', 'General settings not found. Please create General Settings first.');
+
             return redirect()->back();
         }
 
@@ -83,6 +86,7 @@ class HomepageSettingsController extends Controller
         ]);
 
         Toastr::success('Success', 'Home settings updated successfully');
+
         return redirect()->back();
     }
 }

@@ -241,7 +241,7 @@
 
               @if($provider !== 'pathao')
                 <div class="mb-3">
-                  <label class="form-label" for="courierNote">Note for the rider (optional)</label>
+                  <label class="form-label" for="courierNote">Note for the rider</label>
                   <input type="text"
                          id="courierNote"
                          name="note"

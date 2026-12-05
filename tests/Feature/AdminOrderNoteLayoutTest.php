@@ -45,8 +45,8 @@ class AdminOrderNoteLayoutTest extends TestCase
     private function xpath(string $html): DOMXPath
     {
         $previous = libxml_use_internal_errors(true);
-        $document = new DOMDocument();
-        $document->loadHTML('<?xml encoding="utf-8" ?>' . $html);
+        $document = new DOMDocument;
+        $document->loadHTML('<?xml encoding="utf-8" ?>'.$html);
         libxml_clear_errors();
         libxml_use_internal_errors($previous);
 
@@ -78,7 +78,7 @@ class AdminOrderNoteLayoutTest extends TestCase
         $this->assertNotNull($cartClear, "{$label}: the Cart Clear form needs its own id cartClearForm");
         $this->assertStringContainsString('cart-clear', $cartClear->getAttribute('action'), "{$label}: cartClearForm must post to cart-clear");
 
-        $buttons = $xpath->query("//button[@form]");
+        $buttons = $xpath->query('//button[@form]');
         $this->assertGreaterThan(0, $buttons->length, "{$label}: header submit button lost its form attribute");
         foreach ($buttons as $button) {
             $this->assertSame(
@@ -142,7 +142,7 @@ class AdminOrderNoteLayoutTest extends TestCase
         // The note is not just markup: the update route must persist it.
         $this->actingAs($admin)->get(route('admin.order.edit', ['invoice_id' => $order->invoice_id]))->assertOk();
 
-        $note = 'ZC admin note ' . now()->format('His') . '-' . random_int(1000, 9999);
+        $note = 'ZC admin note '.now()->format('His').'-'.random_int(1000, 9999);
 
         DB::beginTransaction();
         try {
@@ -164,6 +164,6 @@ class AdminOrderNoteLayoutTest extends TestCase
         $this->assertGreaterThanOrEqual(2, substr_count($source, '$order->admin_note = $request->admin_note;'), 'create and edit must both assign admin_note');
         $this->assertGreaterThanOrEqual(2, substr_count($source, "'admin_note' => 'nullable|string|max:5000'"), 'create and edit must both validate admin_note');
 
-        fwrite(STDOUT, PHP_EOL . 'ORDER_ADMIN_NOTE_LAYOUT_OK' . PHP_EOL);
+        fwrite(STDOUT, PHP_EOL.'ORDER_ADMIN_NOTE_LAYOUT_OK'.PHP_EOL);
     }
 }

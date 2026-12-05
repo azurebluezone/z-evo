@@ -101,11 +101,11 @@ class AdminAuditPages extends Command
                 }
 
                 foreach ($this->sampleParams[$name] as $key => $value) {
-                    $uri = str_replace('{' . $key . '}', $value, $uri);
+                    $uri = str_replace('{'.$key.'}', $value, $uri);
                 }
             }
 
-            $request = Request::create('/' . $uri, 'GET');
+            $request = Request::create('/'.$uri, 'GET');
             $request->headers->set('Accept', 'text/html');
 
             try {
@@ -114,7 +114,7 @@ class AdminAuditPages extends Command
                 $body = (string) $response->getContent();
                 $type = (string) $response->headers->get('Content-Type');
             } catch (Throwable $e) {
-                $rows[] = $this->row($name, '/' . $uri, 'EXCEPTION', 0, class_basename($e) . ': ' . $e->getMessage());
+                $rows[] = $this->row($name, '/'.$uri, 'EXCEPTION', 0, class_basename($e).': '.$e->getMessage());
 
                 continue;
             } finally {
@@ -133,7 +133,7 @@ class AdminAuditPages extends Command
                 $note = 'excluded by config (own KPI band)';
             } elseif (! str_contains($type, 'text/html')) {
                 $result = 'SKIP';
-                $note = 'not a page: ' . $type;
+                $note = 'not a page: '.$type;
             } elseif ($status === 200 && trim($body) === '') {
                 $result = 'SKIP';
                 $note = 'empty 200 (fragment endpoint)';
@@ -145,15 +145,15 @@ class AdminAuditPages extends Command
                 $note = match (true) {
                     $status === 403 => 'forbidden: missing role/permission',
                     $status === 404 => 'not found',
-                    $status !== 200 => 'HTTP ' . $status,
+                    $status !== 200 => 'HTTP '.$status,
                     $grid === 0 => 'header missing',
-                    $grid > 1 => 'header rendered ' . $grid . 'x',
+                    $grid > 1 => 'header rendered '.$grid.'x',
                     ! $cardCheck['ok'] => $cardCheck['note'],
                     default => '',
                 };
             }
 
-            $rows[] = $this->row($name, '/' . $uri, $result, $grid, $note, $cardCheck['cards']);
+            $rows[] = $this->row($name, '/'.$uri, $result, $grid, $note, $cardCheck['cards']);
         }
 
         $this->table(
@@ -260,11 +260,11 @@ class AdminAuditPages extends Command
         try {
             $expected = $this->expectedCards($name, $segment);
         } catch (Throwable $e) {
-            return ['ok' => false, 'note' => 'card oracle failed: ' . class_basename($e) . ': ' . $e->getMessage(), 'cards' => $rendered];
+            return ['ok' => false, 'note' => 'card oracle failed: '.class_basename($e).': '.$e->getMessage(), 'cards' => $rendered];
         }
 
         if (count($rendered) !== 4) {
-            return ['ok' => false, 'note' => 'expected 4 cards, rendered ' . count($rendered), 'cards' => $rendered];
+            return ['ok' => false, 'note' => 'expected 4 cards, rendered '.count($rendered), 'cards' => $rendered];
         }
 
         foreach ($expected as $index => $card) {
@@ -305,7 +305,7 @@ class AdminAuditPages extends Command
 
         if ($definition === null) {
             foreach (config('admin_stats.overview', []) as $metric) {
-                $cards[] = ['label' => 'Total ' . $metric['label'], 'value' => $format((int) DB::table($metric['table'])->count())];
+                $cards[] = ['label' => 'Total '.$metric['label'], 'value' => $format((int) DB::table($metric['table'])->count())];
             }
 
             $cards[] = ['label' => 'Showing This Page', 'value' => '—'];
@@ -324,7 +324,7 @@ class AdminAuditPages extends Command
         };
 
         $total = (int) $apply(DB::table($table))->count();
-        $cards[] = ['label' => 'Total ' . $definition['label'], 'value' => $format($total)];
+        $cards[] = ['label' => 'Total '.$definition['label'], 'value' => $format($total)];
 
         if (! empty($definition['metrics'])) {
             foreach (array_slice($definition['metrics'], 0, 2) as $metric) {
@@ -363,8 +363,8 @@ class AdminAuditPages extends Command
                     ->whereIn($statusColumn, config('admin_stats.active_values', ['1', 'active']))
                     ->count();
 
-                $cards[] = ['label' => 'Active ' . $definition['label'], 'value' => $format($active)];
-                $cards[] = ['label' => 'Inactive ' . $definition['label'], 'value' => $format(max(0, $total - $active))];
+                $cards[] = ['label' => 'Active '.$definition['label'], 'value' => $format($active)];
+                $cards[] = ['label' => 'Inactive '.$definition['label'], 'value' => $format(max(0, $total - $active))];
             } else {
                 $cards[] = ['label' => 'Added Today', 'value' => $format((int) $apply(DB::table($table))->where('created_at', '>=', Carbon::today())->count())];
                 $cards[] = ['label' => 'Added This Month', 'value' => $format((int) $apply(DB::table($table))->where('created_at', '>=', Carbon::now()->startOfMonth())->count())];

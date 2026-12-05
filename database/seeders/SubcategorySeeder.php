@@ -2,9 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use App\Models\Subcategory;
+use Illuminate\Database\Seeder;
 
 class SubcategorySeeder extends Seeder
 {
@@ -32,7 +31,7 @@ class SubcategorySeeder extends Seeder
             ['subcategoryName' => 'Subcategory 4', 'slug' => 'subcategory-4', 'category_id' => $home_gadgets, 'status' => 1],
             ['subcategoryName' => 'Subcategory 5', 'slug' => 'subcategory-5', 'category_id' => $home_gadgets, 'status' => 1],
             ['subcategoryName' => 'Subcategory 6', 'slug' => 'subcategory-6', 'category_id' => $home_gadgets, 'status' => 1],
-            ['subcategoryName' => 'Subcategory 7', 'slug' => 'subcategory-7', 'category_id' => $home_gadgets, 'status' => 1],            
+            ['subcategoryName' => 'Subcategory 7', 'slug' => 'subcategory-7', 'category_id' => $home_gadgets, 'status' => 1],
         ];
         $health_beauty_subs = [
             ['subcategoryName' => 'Subcategory 1', 'slug' => 'subcategory-1', 'category_id' => $health_beauty, 'status' => 1],
@@ -41,7 +40,7 @@ class SubcategorySeeder extends Seeder
             ['subcategoryName' => 'Subcategory 4', 'slug' => 'subcategory-4', 'category_id' => $health_beauty, 'status' => 1],
             ['subcategoryName' => 'Subcategory 5', 'slug' => 'subcategory-5', 'category_id' => $health_beauty, 'status' => 1],
             ['subcategoryName' => 'Subcategory 6', 'slug' => 'subcategory-6', 'category_id' => $health_beauty, 'status' => 1],
-            ['subcategoryName' => 'Subcategory 7', 'slug' => 'subcategory-7', 'category_id' => $health_beauty, 'status' => 1],            
+            ['subcategoryName' => 'Subcategory 7', 'slug' => 'subcategory-7', 'category_id' => $health_beauty, 'status' => 1],
         ];
         $hot_offer_subs = [
             ['subcategoryName' => 'Subcategory 1', 'slug' => 'subcategory-1', 'category_id' => $hot_offer, 'status' => 1],
@@ -50,7 +49,7 @@ class SubcategorySeeder extends Seeder
             ['subcategoryName' => 'Subcategory 4', 'slug' => 'subcategory-4', 'category_id' => $hot_offer, 'status' => 1],
             ['subcategoryName' => 'Subcategory 5', 'slug' => 'subcategory-5', 'category_id' => $hot_offer, 'status' => 1],
             ['subcategoryName' => 'Subcategory 6', 'slug' => 'subcategory-6', 'category_id' => $hot_offer, 'status' => 1],
-            ['subcategoryName' => 'Subcategory 7', 'slug' => 'subcategory-7', 'category_id' => $hot_offer, 'status' => 1],            
+            ['subcategoryName' => 'Subcategory 7', 'slug' => 'subcategory-7', 'category_id' => $hot_offer, 'status' => 1],
         ];
         $kitchen_gadgets_subs = [
             ['subcategoryName' => 'Subcategory 1', 'slug' => 'subcategory-1', 'category_id' => $kitchen_gadgets, 'status' => 1],
@@ -59,7 +58,7 @@ class SubcategorySeeder extends Seeder
             ['subcategoryName' => 'Subcategory 4', 'slug' => 'subcategory-4', 'category_id' => $kitchen_gadgets, 'status' => 1],
             ['subcategoryName' => 'Subcategory 5', 'slug' => 'subcategory-5', 'category_id' => $kitchen_gadgets, 'status' => 1],
             ['subcategoryName' => 'Subcategory 6', 'slug' => 'subcategory-6', 'category_id' => $kitchen_gadgets, 'status' => 1],
-            ['subcategoryName' => 'Subcategory 7', 'slug' => 'subcategory-7', 'category_id' => $kitchen_gadgets, 'status' => 1],            
+            ['subcategoryName' => 'Subcategory 7', 'slug' => 'subcategory-7', 'category_id' => $kitchen_gadgets, 'status' => 1],
         ];
         $security_subs = [
             ['subcategoryName' => 'Subcategory 1', 'slug' => 'subcategory-1', 'category_id' => $security, 'status' => 1],
@@ -68,7 +67,7 @@ class SubcategorySeeder extends Seeder
             ['subcategoryName' => 'Subcategory 4', 'slug' => 'subcategory-4', 'category_id' => $security, 'status' => 1],
             ['subcategoryName' => 'Subcategory 5', 'slug' => 'subcategory-5', 'category_id' => $security, 'status' => 1],
             ['subcategoryName' => 'Subcategory 6', 'slug' => 'subcategory-6', 'category_id' => $security, 'status' => 1],
-            ['subcategoryName' => 'Subcategory 7', 'slug' => 'subcategory-7', 'category_id' => $security, 'status' => 1],            
+            ['subcategoryName' => 'Subcategory 7', 'slug' => 'subcategory-7', 'category_id' => $security, 'status' => 1],
         ];
         $all_kinds_of_rack_subs = [
             ['subcategoryName' => 'Subcategory 1', 'slug' => 'subcategory-1', 'category_id' => $all_kinds_of_rack, 'status' => 1],
@@ -77,7 +76,7 @@ class SubcategorySeeder extends Seeder
             ['subcategoryName' => 'Subcategory 4', 'slug' => 'subcategory-4', 'category_id' => $all_kinds_of_rack, 'status' => 1],
             ['subcategoryName' => 'Subcategory 5', 'slug' => 'subcategory-5', 'category_id' => $all_kinds_of_rack, 'status' => 1],
             ['subcategoryName' => 'Subcategory 6', 'slug' => 'subcategory-6', 'category_id' => $all_kinds_of_rack, 'status' => 1],
-            ['subcategoryName' => 'Subcategory 7', 'slug' => 'subcategory-7', 'category_id' => $all_kinds_of_rack, 'status' => 1],            
+            ['subcategoryName' => 'Subcategory 7', 'slug' => 'subcategory-7', 'category_id' => $all_kinds_of_rack, 'status' => 1],
         ];
         $footware_subs = [
             ['subcategoryName' => 'Subcategory 1', 'slug' => 'subcategory-1', 'category_id' => $footware, 'status' => 1],
@@ -86,7 +85,7 @@ class SubcategorySeeder extends Seeder
             ['subcategoryName' => 'Subcategory 4', 'slug' => 'subcategory-4', 'category_id' => $footware, 'status' => 1],
             ['subcategoryName' => 'Subcategory 5', 'slug' => 'subcategory-5', 'category_id' => $footware, 'status' => 1],
             ['subcategoryName' => 'Subcategory 6', 'slug' => 'subcategory-6', 'category_id' => $footware, 'status' => 1],
-            ['subcategoryName' => 'Subcategory 7', 'slug' => 'subcategory-7', 'category_id' => $footware, 'status' => 1],            
+            ['subcategoryName' => 'Subcategory 7', 'slug' => 'subcategory-7', 'category_id' => $footware, 'status' => 1],
         ];
         $cream_subs = [
             ['subcategoryName' => 'Subcategory 1', 'slug' => 'subcategory-1', 'category_id' => $cream, 'status' => 1],
@@ -95,7 +94,7 @@ class SubcategorySeeder extends Seeder
             ['subcategoryName' => 'Subcategory 4', 'slug' => 'subcategory-4', 'category_id' => $cream, 'status' => 1],
             ['subcategoryName' => 'Subcategory 5', 'slug' => 'subcategory-5', 'category_id' => $cream, 'status' => 1],
             ['subcategoryName' => 'Subcategory 6', 'slug' => 'subcategory-6', 'category_id' => $cream, 'status' => 1],
-            ['subcategoryName' => 'Subcategory 7', 'slug' => 'subcategory-7', 'category_id' => $cream, 'status' => 1],            
+            ['subcategoryName' => 'Subcategory 7', 'slug' => 'subcategory-7', 'category_id' => $cream, 'status' => 1],
         ];
 
         Subcategory::insert($home_gadgets_subs);

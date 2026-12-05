@@ -21,19 +21,15 @@
 @endif
 <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
     <div>
-        <h4 class="fw-bold mb-1"><i class="icon-base ri ri-shield-user-line me-2"></i>Phone Blocks</h4>
-        <p class="text-muted mb-0">
-            Search a phone number, see the customers and orders behind it, and block it from every
-            frontend order form.
-        </p>
+        <h4 class="fw-bold mb-0"><i class="icon-base ri ri-shield-user-line me-2"></i>Phone Blocks</h4>
     </div>
     <div class="d-flex gap-2 flex-wrap">
-        <a href="{{ route('admin.visitors.list') }}" class="btn btn-outline-secondary">
+        <x-admin.button variant="outline-secondary" href="{{ route('admin.visitors.list') }}">
             <i class="icon-base ri ri-team-line me-1"></i>Visitor List
-        </a>
-        <a href="{{ route('admin.visitors.index') }}" class="btn btn-outline-primary">
+        </x-admin.button>
+        <x-admin.button variant="outline-primary" href="{{ route('admin.visitors.index') }}">
             <i class="icon-base ri ri-bar-chart-box-line me-1"></i>Analytics
-        </a>
+        </x-admin.button>
     </div>
 </div>
 
@@ -46,14 +42,14 @@
             <div class="col-12 col-md-6 col-lg-4">
                 <label class="form-label" for="phone-search">Phone</label>
                 <input type="text" name="phone" id="phone-search" class="form-control"
-                       value="{{ $search }}" placeholder="01XXXXXXXXX or +8801XXXXXXXXX" autocomplete="off">
+                       value="{{ $search }}" autocomplete="off">
             </div>
             <div class="col-12 col-md-3">
-                <button type="submit" class="btn btn-primary">
+                <x-admin.button variant="primary" type="submit">
                     <i class="icon-base ri ri-search-line me-1"></i>Search
-                </button>
+                </x-admin.button>
                 @if($search !== '')
-                    <a href="{{ route('admin.visitors.phone-blocks') }}" class="btn btn-outline-secondary">Reset</a>
+                    <x-admin.button variant="outline-secondary" href="{{ route('admin.visitors.phone-blocks') }}">Reset</x-admin.button>
                 @endif
             </div>
         </form>
@@ -125,20 +121,20 @@
                     @csrf
                     <input type="hidden" name="phone" value="{{ $normalized }}">
                     <div class="col-12 col-md-5">
-                        <label class="form-label" for="block-reason">Reason (optional)</label>
+                        <label class="form-label" for="block-reason">Reason</label>
                         <input type="text" name="reason" id="block-reason" class="form-control"
-                               placeholder="Fake order / abusive / chargeback" maxlength="255"
+                               maxlength="255"
                                value="{{ $currentBlock->reason ?? '' }}">
                     </div>
                     <div class="col-12 col-md-4">
                         @if($currentBlock && $currentBlock->is_active)
-                            <button type="submit" class="btn btn-outline-danger" disabled>
+                            <x-admin.button variant="outline-danger" type="submit" disabled>
                                 <i class="icon-base ri ri-shield-cross-line me-1"></i>Already blocked
-                            </button>
+                            </x-admin.button>
                         @else
-                            <button type="submit" class="btn btn-danger">
+                            <x-admin.button variant="danger" type="submit">
                                 <i class="icon-base ri ri-shield-cross-line me-1"></i>Block {{ $normalized }}
-                            </button>
+                            </x-admin.button>
                         @endif
                     </div>
                 </form>
@@ -191,19 +187,21 @@
                                     <form method="POST" action="{{ route('admin.visitors.phone-blocks.destroy') }}" class="d-inline">
                                         @csrf
                                         <input type="hidden" name="phone" value="{{ $block->phone }}">
-                                        <button type="submit" class="btn btn-sm btn-outline-success"
-                                                onclick="return confirm('Unblock {{ $block->phone }}?')">
+                                        <x-admin.button variant="outline-success" size="sm" type="submit" class="delete-confirm"
+                                                data-confirm-title="Unblock {{ $block->phone }}?"
+                                                data-confirm-text="This number can place orders again."
+                                                data-confirm-ok="Yes, unblock">
                                             <i class="icon-base ri ri-shield-check-line me-1"></i>Unblock
-                                        </button>
+                                        </x-admin.button>
                                     </form>
                                 @else
                                     <form method="POST" action="{{ route('admin.visitors.phone-blocks.store') }}" class="d-inline">
                                         @csrf
                                         <input type="hidden" name="phone" value="{{ $block->phone }}">
                                         <input type="hidden" name="reason" value="{{ $block->reason }}">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <x-admin.button variant="outline-danger" size="sm" type="submit">
                                             <i class="icon-base ri ri-shield-cross-line me-1"></i>Re-block
-                                        </button>
+                                        </x-admin.button>
                                     </form>
                                 @endif
                             </td>

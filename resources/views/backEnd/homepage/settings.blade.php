@@ -2,15 +2,16 @@
 @section('title','Home Settings')
 
 @section('content')
-<div class="row">
-    <div class="col-12">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-3 gap-2">
-            <h4 class="mb-0">Home Settings</h4>
-        </div>
+<x-admin.page-header title="Home Settings">
+    <x-admin.button variant="primary" shape="square" ripple="true" type="submit" form="homeSettingsForm">
+        <i class="ri ri-save-line me-1"></i> Submit
+    </x-admin.button>
+</x-admin.page-header>
 
-        <div class="card">
-            <div class="card-body">
-                <form method="post" action="{{ route('admin.homepage.settings.update') }}" class="row g-3">
+<div class="card rounded-0">
+
+    <div class="card-body">
+        <form id="homeSettingsForm" method="post" action="{{ route('admin.homepage.settings.update') }}" class="row g-3">
                     @csrf
 
                     <div class="col-12">
@@ -285,15 +286,7 @@
                         <input type="text" class="form-control" name="home_footer_title" value="{{ old('home_footer_title', $settings->home_footer_title) }}" placeholder="Footer">
                     </div>
 
-                    <div class="col-12">
-                        <div class="d-flex justify-content-end">
-                            <x-admin.button variant="primary" type="submit">Save Changes</x-admin.button>
-                        </div>
-                    </div>
-
-                </form>
-            </div>
-        </div>
+        </form>
     </div>
 </div>
 @endsection

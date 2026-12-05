@@ -60,7 +60,7 @@
                 </tbody>
             </table>
         </div>
-        
+
         @if(method_exists($variants, 'links') && $variants->hasPages())
         <div class="card-footer border-top bg-white py-3">
             <div class="d-flex justify-content-end pagination-rounded pagination-outline-primary mb-0">

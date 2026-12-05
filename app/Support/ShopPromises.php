@@ -28,24 +28,24 @@ class ShopPromises
     {
         return [
             (object) [
-                'icon'  => 'bi-truck',
+                'icon' => 'bi-truck',
                 'title' => 'Delivery',
-                'text'  => 'Delivery charge is shown at checkout',
+                'text' => 'Delivery charge is shown at checkout',
             ],
             (object) [
-                'icon'  => 'bi-shield-check',
+                'icon' => 'bi-shield-check',
                 'title' => 'Cash on delivery',
-                'text'  => 'Pay when your order reaches you',
+                'text' => 'Pay when your order reaches you',
             ],
             (object) [
-                'icon'  => 'bi-arrow-counterclockwise',
+                'icon' => 'bi-arrow-counterclockwise',
                 'title' => 'Returns',
-                'text'  => 'Contact support before sending an item back',
+                'text' => 'Contact support before sending an item back',
             ],
             (object) [
-                'icon'  => 'bi-headset',
+                'icon' => 'bi-headset',
                 'title' => 'Support',
-                'text'  => 'Reach us through the contact page',
+                'text' => 'Reach us through the contact page',
             ],
         ];
     }

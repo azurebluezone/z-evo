@@ -160,7 +160,7 @@
                 </ol>
             </nav>
 
-          
+
         </div>
 
         {{-- Title & subtitle --}}
@@ -168,7 +168,7 @@
             <h1 class="text-2xl sm:text-3xl font-extrabold text-[#132116] tracking-tight m-0">
                 {{ $fmPageHeading }}
             </h1>
-       
+
         </div>
 
         {{-- Active filter chips: one link per filter, each drops itself --}}

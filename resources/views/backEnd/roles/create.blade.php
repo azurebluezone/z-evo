@@ -22,10 +22,6 @@
 <div class="w-100">
    <div class="row">
     <div class="col-12">
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-            <h4 class="mb-0">Roles Create</h4>
-            <a href="{{route('roles.index')}}" class="btn btn-primary btn-sm">Manage</a>
-        </div>
 
         <div class="card">
             <div class="card-body">
@@ -75,4 +71,3 @@
   </div>
 </div>
 @endsection
-

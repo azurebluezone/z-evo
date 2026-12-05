@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\Campaign;
 use App\Models\LandingPage;
 use App\Models\Template;
+use App\Services\MediaStoreService;
+use App\Services\SeoMetaService;
+use App\Support\LandingTemplateVars;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Toastr;
 
@@ -42,12 +45,12 @@ class LandingPageController extends Controller
         $template = Template::findOrFail($id);
         $registry = (array) config('landing_templates', []);
         $groups = (array) ($registry['groups'] ?? []);
-        $templateKey = \App\Support\LandingTemplateVars::templateKeyFor($template);
-        $displayName = (string) (config('landing_templates.templates.' . $templateKey . '.name') ?: $template->name);
-        $enabled = \App\Support\LandingTemplateVars::enabledVariablesFor($template);
-        $config = \App\Support\LandingTemplateVars::configArray($template);
+        $templateKey = LandingTemplateVars::templateKeyFor($template);
+        $displayName = (string) (config('landing_templates.templates.'.$templateKey.'.name') ?: $template->name);
+        $enabled = LandingTemplateVars::enabledVariablesFor($template);
+        $config = LandingTemplateVars::configArray($template);
         $customised = array_key_exists('enabled_variables', $config);
-        $contentFields = \App\Support\LandingTemplateVars::contentFieldsFor($template);
+        $contentFields = LandingTemplateVars::contentFieldsFor($template);
 
         $totalVariables = 0;
         foreach ($groups as $group) {
@@ -84,12 +87,12 @@ class LandingPageController extends Controller
             array_map('strval', (array) $request->input('enabled_variables', []))
         ));
 
-        $config = \App\Support\LandingTemplateVars::configArray($template);
+        $config = LandingTemplateVars::configArray($template);
         $config['enabled_variables'] = $enabled;
         $template->config = $config;
         $template->save();
 
-        Toastr::success('Success', count($enabled) . ' template variables enabled');
+        Toastr::success('Success', count($enabled).' template variables enabled');
 
         return redirect()->route('landing-pages.template-variables', $template->id);
     }
@@ -100,8 +103,8 @@ class LandingPageController extends Controller
         // keeps the campaign's current template selectable after deactivation.
         $template = Template::findOrFail($id);
 
-        $landingPage = new LandingPage();
-        $landingPage->title = (string) (config('landing_templates.templates.' . $template->view_name . '.name') ?: $template->name);
+        $landingPage = new LandingPage;
+        $landingPage->title = (string) (config('landing_templates.templates.'.$template->view_name.'.name') ?: $template->name);
         $landingPage->subtitle = $template->description;
         $landingPage->description = null;
         $landingPage->cta_text = 'Order Now';
@@ -117,12 +120,12 @@ class LandingPageController extends Controller
             'product_id' => null,
         ];
 
-        $templateView = 'templates.' . $template->view_name;
-        if (!view()->exists($templateView)) {
-            abort(404, 'Template view not found: ' . $templateView);
+        $templateView = 'templates.'.$template->view_name;
+        if (! view()->exists($templateView)) {
+            abort(404, 'Template view not found: '.$templateView);
         }
 
-        $tpl = \App\Support\LandingTemplateVars::make($landingPage, $template, null);
+        $tpl = LandingTemplateVars::make($landingPage, $template, null);
 
         return view($templateView, compact('landingPage', 'tpl'));
     }
@@ -130,6 +133,7 @@ class LandingPageController extends Controller
     public function create()
     {
         $templates = Template::active()->get();
+
         return view('backEnd.landing-pages.create', compact('templates'));
     }
 
@@ -146,24 +150,24 @@ class LandingPageController extends Controller
         ]);
 
         $input = $request->only(['title', 'subtitle', 'description', 'cta_text', 'cta_link', 'template_id']);
-        
+
         // Handle extra_fields JSON
         if ($request->has('extra_fields')) {
             $input['extra_fields'] = $request->extra_fields;
         }
-        
+
         // Handle image upload
         if ($request->hasFile('image')) {
             try {
                 $uploadPath = 'public/uploads/landing-pages/';
-                if (!file_exists($uploadPath)) {
+                if (! file_exists($uploadPath)) {
                     mkdir($uploadPath, 0755, true);
                 }
-                
+
                 $image = $request->file('image');
-                $name = time() . '-' . Str::slug($image->getClientOriginalName()) . '.webp';
-                $imageUrl = $uploadPath . $name;
-                
+                $name = time().'-'.Str::slug($image->getClientOriginalName()).'.webp';
+                $imageUrl = $uploadPath.$name;
+
                 // Process image
                 $img = \Image::make($image->getRealPath());
                 $img->resize(800, 600, function ($constraint) {
@@ -172,29 +176,41 @@ class LandingPageController extends Controller
                 });
                 $img->encode('webp', 85);
                 $img->save($imageUrl);
-                
+
                 $input['image_url'] = $imageUrl;
             } catch (\Exception $e) {
-                Toastr::error('Error', 'Image upload failed: ' . $e->getMessage());
+                Toastr::error('Error', 'Image upload failed: '.$e->getMessage());
+
                 return redirect()->back()->withInput();
             }
         }
 
+        // Library pick: the picker posts a media row id, never a path.
+        if (! $request->hasFile('image')
+            && ($libraryImage = MediaStoreService::pathForId($request->input('image_media')))) {
+            $input['image_url'] = $libraryImage;
+        }
+
         // Generate slug
         $input['slug'] = Str::slug($request->title);
-        
+
         // Set status
         $input['status'] = $request->has('status') ? 1 : 0;
 
-        LandingPage::create($input);
-        
+        $landingPage = LandingPage::create($input);
+
+        app(SeoMetaService::class)->persist($landingPage, $request);
+        MediaStoreService::importModelImages($landingPage, 'landing_pages.image_url');
+
         Toastr::success('Success', 'Landing page created successfully');
+
         return redirect()->route('landing-pages.index');
     }
 
     public function show($id)
     {
         $landingPage = LandingPage::with('template')->findOrFail($id);
+
         return view('backEnd.landing-pages.show', compact('landingPage'));
     }
 
@@ -202,6 +218,7 @@ class LandingPageController extends Controller
     {
         $landingPage = LandingPage::findOrFail($id);
         $templates = Template::active()->get();
+
         return view('backEnd.landing-pages.edit', compact('landingPage', 'templates'));
     }
 
@@ -219,12 +236,12 @@ class LandingPageController extends Controller
 
         $landingPage = LandingPage::findOrFail($id);
         $input = $request->only(['title', 'subtitle', 'description', 'cta_text', 'cta_link', 'template_id']);
-        
+
         // Handle extra_fields JSON
         if ($request->has('extra_fields')) {
             $input['extra_fields'] = $request->extra_fields;
         }
-        
+
         // Handle image upload
         if ($request->hasFile('image')) {
             try {
@@ -232,16 +249,16 @@ class LandingPageController extends Controller
                 if ($landingPage->image_url && file_exists($landingPage->image_url)) {
                     unlink($landingPage->image_url);
                 }
-                
+
                 $uploadPath = 'public/uploads/landing-pages/';
-                if (!file_exists($uploadPath)) {
+                if (! file_exists($uploadPath)) {
                     mkdir($uploadPath, 0755, true);
                 }
-                
+
                 $image = $request->file('image');
-                $name = time() . '-' . Str::slug($image->getClientOriginalName()) . '.webp';
-                $imageUrl = $uploadPath . $name;
-                
+                $name = time().'-'.Str::slug($image->getClientOriginalName()).'.webp';
+                $imageUrl = $uploadPath.$name;
+
                 // Process image
                 $img = \Image::make($image->getRealPath());
                 $img->resize(800, 600, function ($constraint) {
@@ -250,25 +267,36 @@ class LandingPageController extends Controller
                 });
                 $img->encode('webp', 85);
                 $img->save($imageUrl);
-                
+
                 $input['image_url'] = $imageUrl;
             } catch (\Exception $e) {
-                Toastr::error('Error', 'Image upload failed: ' . $e->getMessage());
+                Toastr::error('Error', 'Image upload failed: '.$e->getMessage());
+
                 return redirect()->back()->withInput();
             }
+        }
+
+        // Library pick: the picker posts a media row id, never a path.
+        if (! $request->hasFile('image')
+            && ($libraryImage = MediaStoreService::pathForId($request->input('image_media')))) {
+            $input['image_url'] = $libraryImage;
         }
 
         // Update slug if title changed
         if ($landingPage->title !== $request->title) {
             $input['slug'] = Str::slug($request->title);
         }
-        
+
         // Set status
         $input['status'] = $request->has('status') ? 1 : 0;
 
         $landingPage->update($input);
-        
+
+        app(SeoMetaService::class)->persist($landingPage, $request);
+        MediaStoreService::importModelImages($landingPage, 'landing_pages.image_url');
+
         Toastr::success('Success', 'Landing page updated successfully');
+
         return redirect()->route('landing-pages.index');
     }
 
@@ -276,15 +304,16 @@ class LandingPageController extends Controller
     {
         $id = $request->input('id', $request->input('hidden_id'));
         $landingPage = LandingPage::findOrFail($id);
-        
+
         // Delete image
         if ($landingPage->image_url && file_exists($landingPage->image_url)) {
             unlink($landingPage->image_url);
         }
-        
+
         $landingPage->delete();
-        
+
         Toastr::success('Success', 'Landing page deleted successfully');
+
         return redirect()->route('landing-pages.index');
     }
 
@@ -302,6 +331,7 @@ class LandingPageController extends Controller
         $template->save();
 
         Toastr::success('Success', 'Design set to inactive');
+
         return redirect()->back();
     }
 
@@ -312,6 +342,7 @@ class LandingPageController extends Controller
         $template->save();
 
         Toastr::success('Success', 'Design set to active');
+
         return redirect()->back();
     }
 

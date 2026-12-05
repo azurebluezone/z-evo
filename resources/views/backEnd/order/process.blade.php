@@ -4,20 +4,7 @@
 <div class="container-fluid">
     <div class="row">
         <div class="col-12">
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-2">
-                <div class="d-flex flex-column justify-content-center">
-                    <div class="d-flex align-items-center mb-1 flex-wrap">
-                        <h5 class="mb-0">Order #{{ $data->invoice_id }}</h5>
-                        <span class="badge bg-soft-primary text-primary ms-2">{{ $data->payment ? ($data->payment->payment_status ?? '') : '' }}</span>
-                        <span class="badge bg-soft-info text-info ms-2">{{ $data->status ? $data->status->name : '' }}</span>
-                    </div>
-                    <p class="mb-0">{{ $data->created_at ? $data->created_at->format('d M, Y, h:i a') : '' }}</p>
-                </div>
-                <div class="d-flex align-content-center flex-wrap gap-2">
-                    <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.orders', ['slug' => 'all']) }}">Back</a>
-                    <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.order.invoice', ['invoice_id' => $data->invoice_id]) }}">Invoice</a>
-                </div>
-            </div>
+
         </div>
     </div>
 

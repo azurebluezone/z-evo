@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Admin\Concerns\BuildsReportQueries;
 use App\Http\Controllers\Admin\Concerns\WritesXlsxFiles;
 use App\Http\Controllers\Controller;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 /**
@@ -37,7 +38,7 @@ class ReportExportController extends Controller
                 : $this->orderLineSheet($request);
         }
 
-        $filename .= '-' . now()->format('Y-m-d') . '.' . $format;
+        $filename .= '-'.now()->format('Y-m-d').'.'.$format;
 
         if ($format === 'csv') {
             return $this->csvResponse($filename, $headers, $rows);
@@ -142,7 +143,7 @@ class ReportExportController extends Controller
             $order = $entry->row;
             $data[] = [
                 (string) $order->invoice_id,
-                \Carbon\Carbon::parse($order->created_at)->format('Y-m-d'),
+                Carbon::parse($order->created_at)->format('Y-m-d'),
                 (string) ($entry->shipping->name ?? '-'),
                 (int) $entry->line_count,
                 (int) $entry->qty,
@@ -196,7 +197,7 @@ class ReportExportController extends Controller
 
         return response($csv, 200, [
             'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
         ]);
     }
 
@@ -206,7 +207,7 @@ class ReportExportController extends Controller
 
         return response($bytes, 200, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
             'Content-Length' => (string) strlen($bytes),
         ]);
     }

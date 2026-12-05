@@ -17,7 +17,7 @@
             <div class="card-body">
                 <form method="POST" action="{{ route('admin.attributes.values.store', $attribute->id) }}" class="row g-4">
                     @csrf
-                    
+
                     <div class="col-md-4">
                         <div class="form-floating form-floating-outline">
                             <input type="text" name="value" id="value" class="form-control rounded-0 @error('value') is-invalid @enderror" value="{{ old('value') }}" placeholder="Value" />
@@ -27,37 +27,37 @@
                             <span class="invalid-feedback d-block fw-semibold">{{ $message }}</span>
                         @enderror
                     </div>
-                    
+
                     <div class="col-md-2">
                         <div class="form-floating form-floating-outline">
-                            <input type="text" name="code" id="code" class="form-control rounded-0 @error('code') is-invalid @enderror" value="{{ old('code') }}" placeholder="Code (Optional)" />
-                            <label for="code">Code (Optional)</label>
+                            <input type="text" name="code" id="code" class="form-control rounded-0 @error('code') is-invalid @enderror" value="{{ old('code') }}" placeholder="Code" />
+                            <label for="code">Code</label>
                         </div>
                         @error('code')
                             <span class="invalid-feedback d-block fw-semibold">{{ $message }}</span>
                         @enderror
                     </div>
-                    
+
                     <div class="col-md-2">
                         <div class="form-floating form-floating-outline">
-                            <input type="number" name="multiplier" id="multiplier" class="form-control rounded-0 @error('multiplier') is-invalid @enderror" value="{{ old('multiplier') }}" min="1" placeholder="Multiplier (Optional)" />
+                            <input type="number" name="multiplier" id="multiplier" class="form-control rounded-0 @error('multiplier') is-invalid @enderror" value="{{ old('multiplier') }}" min="1" placeholder="Multiplier" />
                             <label for="multiplier">Multiplier</label>
                         </div>
                         @error('multiplier')
                             <span class="invalid-feedback d-block fw-semibold">{{ $message }}</span>
                         @enderror
                     </div>
-                    
+
                     <div class="col-md-2">
                         <div class="form-floating form-floating-outline">
-                            <input type="text" name="base_unit" id="base_unit" class="form-control rounded-0 @error('base_unit') is-invalid @enderror" value="{{ old('base_unit') }}" placeholder="Base Unit (Optional)" />
+                            <input type="text" name="base_unit" id="base_unit" class="form-control rounded-0 @error('base_unit') is-invalid @enderror" value="{{ old('base_unit') }}" placeholder="Base Unit" />
                             <label for="base_unit">Base Unit</label>
                         </div>
                         @error('base_unit')
                             <span class="invalid-feedback d-block fw-semibold">{{ $message }}</span>
                         @enderror
                     </div>
-                    
+
                     <div class="col-md-2">
                         <div class="form-floating form-floating-outline">
                             <input type="number" name="sort_order" id="sort_order" class="form-control rounded-0 @error('sort_order') is-invalid @enderror" value="{{ old('sort_order','0') }}" min="0" placeholder="Sort" />

@@ -43,6 +43,11 @@
         pageLength int    rows per page, default 20
         order    array   [[columnIndex, 'asc'|'desc']], default first sortable desc
         inlineEdit bool   load admin-product-inline.js for click-to-edit cells
+        search   bool    default true. Set false when the page already owns the
+                         one canonical search box in its card header; the grid
+                         then renders no second search field.
+        class    string  extra classes for the <table>. The ui-demo kit passes
+                         "ui-table" so its mobile stacked view keeps working.
 
     The ENDPOINT CONTRACT
     ---------------------
@@ -62,6 +67,8 @@
     $pageLength = $pageLength ?? 20;
     $emptyMessage = $empty ?: ('No ' . strtolower($title ?? 'records') . ' yet.');
     $defaultOrder = $order ?? [[1, 'desc']];
+    $showSearch = $search ?? true;
+    $tableClass = trim((string) ($class ?? ''));
 
     /*
      * The grid's configuration is serialised HERE rather than inside the
@@ -100,9 +107,10 @@
         instead of a different script on every list page.
     --}}
     <table id="{{ $id }}"
-           class="table table-hover align-middle mb-0"
+           class="table table-hover align-middle mb-0 w-100{{ $tableClass !== '' ? ' ' . $tableClass : '' }}"
            data-fm-dt
            data-fm-dt-url="{{ $url }}"
+           data-fm-dt-search="{{ $showSearch ? '1' : '0' }}"
            data-fm-dt-empty="{{ $emptyMessage }}"
            data-fm-dt-params='{!! $paramsJson !!}'
            data-fm-dt-columns='{!! $columnsJson !!}'

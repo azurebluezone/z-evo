@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Campaign;
 use App\Models\GeneralSetting;
 use App\Models\User;
+use Illuminate\Support\Collection;
 use Tests\TestCase;
 
 /**
@@ -49,7 +50,7 @@ class LandingBrandLogoTest extends TestCase
         $logoSrc = $this->configuredLogoUrl();
 
         foreach ($this->campaignsByDesign() as $view => $campaign) {
-            $response = $this->get('/campaign/' . $campaign->slug);
+            $response = $this->get('/campaign/'.$campaign->slug);
 
             $response->assertOk();
             $html = $response->getContent();
@@ -57,17 +58,17 @@ class LandingBrandLogoTest extends TestCase
             $this->assertStringContainsString(
                 'class="zlt-brand-logo"',
                 $html,
-                $view . ' must show the application logo in the header.'
+                $view.' must show the application logo in the header.'
             );
             $this->assertStringContainsString(
-                'src="' . $logoSrc . '"',
+                'src="'.$logoSrc.'"',
                 $html,
-                $view . ' must point the header logo at the configured logo file.'
+                $view.' must point the header logo at the configured logo file.'
             );
 
             // The typed-out brand name block and its letter tile are gone.
-            $this->assertStringNotContainsString('zlt-brand-mark', $html, $view . ' still renders the letter tile.');
-            $this->assertStringNotContainsString('zlt-brand-sub', $html, $view . ' still renders the static name block.');
+            $this->assertStringNotContainsString('zlt-brand-mark', $html, $view.' still renders the letter tile.');
+            $this->assertStringNotContainsString('zlt-brand-sub', $html, $view.' still renders the static name block.');
         }
     }
 
@@ -76,7 +77,7 @@ class LandingBrandLogoTest extends TestCase
         $logoSrc = $this->configuredLogoUrl();
 
         foreach ($this->campaignsByDesign() as $view => $campaign) {
-            $response = $this->get('/campaign/' . $campaign->slug);
+            $response = $this->get('/campaign/'.$campaign->slug);
 
             $response->assertOk();
             $html = $response->getContent();
@@ -84,18 +85,18 @@ class LandingBrandLogoTest extends TestCase
             $this->assertStringContainsString(
                 'class="zlt-order-logo"',
                 $html,
-                $view . ' order card must carry the application logo.'
+                $view.' order card must carry the application logo.'
             );
-            $this->assertStringContainsString('src="' . $logoSrc . '"', $html);
+            $this->assertStringContainsString('src="'.$logoSrc.'"', $html);
 
             $this->assertSame(
                 1,
                 preg_match_all('~action="[^"]*/landing-order"~', $html),
-                $view . ' must contain exactly one landing order form.'
+                $view.' must contain exactly one landing order form.'
             );
             $this->assertSame(1, substr_count($html, 'id="landing-order"'));
-            $this->assertStringContainsString('name="product_id" value="' . $campaign->product_id . '"', $html);
-            $this->assertStringContainsString('name="campaign_id" value="' . $campaign->id . '"', $html);
+            $this->assertStringContainsString('name="product_id" value="'.$campaign->product_id.'"', $html);
+            $this->assertStringContainsString('name="campaign_id" value="'.$campaign->id.'"', $html);
             $this->assertStringContainsString('name="quantity"', $html);
             $this->assertStringContainsString('name="_token"', $html);
 
@@ -115,7 +116,7 @@ class LandingBrandLogoTest extends TestCase
     }
 
     /**
-     * @return \Illuminate\Support\Collection<string, Campaign>
+     * @return Collection<string, Campaign>
      */
     private function campaignsByDesign()
     {

@@ -6,8 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderStatus;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Toastr;
 
 /**
  * OrderBoardController
@@ -68,9 +66,9 @@ class OrderBoardController extends Controller
 
         return $statuses->map(function (OrderStatus $status) use ($orders) {
             return [
-                'id'    => (string) $status->id,
+                'id' => (string) $status->id,
                 'title' => (string) $status->name,
-                'item'  => $orders->where('order_status', $status->id)
+                'item' => $orders->where('order_status', $status->id)
                     ->map(fn (Order $order) => $this->cardPayload($order, $status->id))
                     ->values()
                     ->all(),
@@ -98,12 +96,12 @@ class OrderBoardController extends Controller
 
         $title = sprintf(
             '<div class="d-flex justify-content-between align-items-start gap-2">'
-            . '<strong class="board-invoice">%s</strong>'
-            . '<span class="text-primary fw-semibold">৳%s</span></div>'
-            . '<div class="board-customer">%s</div>'
-            . '<div class="d-flex justify-content-between align-items-center mt-2">'
-            . '<small class="text-muted">%s</small>'
-            . '<small class="text-muted">%d item(s)</small></div>',
+            .'<strong class="board-invoice">%s</strong>'
+            .'<span class="text-primary fw-semibold">৳%s</span></div>'
+            .'<div class="board-customer">%s</div>'
+            .'<div class="d-flex justify-content-between align-items-center mt-2">'
+            .'<small class="text-muted">%s</small>'
+            .'<small class="text-muted">%d item(s)</small></div>',
             e($invoice),
             e(number_format($amount, 0)),
             e($customer),
@@ -112,10 +110,10 @@ class OrderBoardController extends Controller
         );
 
         return [
-            'id'    => (string) $order->id,
+            'id' => (string) $order->id,
             'title' => $title,
-            'meta'  => json_encode([
-                'status'  => (int) $statusId,
+            'meta' => json_encode([
+                'status' => (int) $statusId,
                 'invoice' => $invoice,
             ], JSON_UNESCAPED_UNICODE),
         ];
@@ -158,9 +156,9 @@ class OrderBoardController extends Controller
         // re-run the stock routine either.
         if ((int) $order->order_status === (int) $data['status_id']) {
             return response()->json([
-                'status'  => 'success',
+                'status' => 'success',
                 'message' => 'No change',
-                'column'  => (int) $order->order_status,
+                'column' => (int) $order->order_status,
             ]);
         }
 
@@ -175,17 +173,16 @@ class OrderBoardController extends Controller
             // Report the column the order is really in, so the card snaps back
             // instead of sitting in a column the database rejected.
             return response()->json([
-                'status'  => 'failed',
+                'status' => 'failed',
                 'message' => $failures[0]['message'],
-                'column'  => (int) $order->order_status,
+                'column' => (int) $order->order_status,
             ]);
         }
 
         return response()->json([
-            'status'  => 'success',
+            'status' => 'success',
             'message' => 'Moved',
-            'column'  => (int) $data['status_id'],
+            'column' => (int) $data['status_id'],
         ]);
     }
-
 }

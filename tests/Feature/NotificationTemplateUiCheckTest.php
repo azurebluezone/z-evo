@@ -37,8 +37,8 @@ class NotificationTemplateUiCheckTest extends TestCase
     private function xpath(string $html): DOMXPath
     {
         $previous = libxml_use_internal_errors(true);
-        $document = new DOMDocument();
-        $document->loadHTML('<?xml encoding="utf-8" ?>' . $html);
+        $document = new DOMDocument;
+        $document->loadHTML('<?xml encoding="utf-8" ?>'.$html);
         libxml_clear_errors();
         libxml_use_internal_errors($previous);
 
@@ -75,7 +75,7 @@ class NotificationTemplateUiCheckTest extends TestCase
         $userSubmissions = $createXpath->query(".//a[contains(normalize-space(.), 'User Submissions')]", $aside)->item(0);
         $this->assertNotNull($userSubmissions, 'the User Submissions menu entry is missing');
         $menuItem = $userSubmissions;
-        while ($menuItem && !($menuItem instanceof DOMElement && strtolower($menuItem->nodeName) === 'li')) {
+        while ($menuItem && ! ($menuItem instanceof DOMElement && strtolower($menuItem->nodeName) === 'li')) {
             $menuItem = $menuItem->parentNode;
         }
         $this->assertNotNull($menuItem, 'User Submissions is not inside a menu item');
@@ -124,6 +124,6 @@ class NotificationTemplateUiCheckTest extends TestCase
             $this->assertSame(0, $helpers->length, "form {$formId} still has form-text helper lines");
         }
 
-        fwrite(STDOUT, PHP_EOL . 'NOTIFICATION_TEMPLATE_UI_OK' . PHP_EOL);
+        fwrite(STDOUT, PHP_EOL.'NOTIFICATION_TEMPLATE_UI_OK'.PHP_EOL);
     }
 }

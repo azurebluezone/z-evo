@@ -47,8 +47,8 @@
                             $fallbackImg = preg_replace('~^public/~', '', $fallbackImg);
                             $fallbackImg = ltrim($fallbackImg, '/');
                         @endphp
-                        <x-admin.input name="image" label="Brand Image" type="file" class="js-dropify"
-                                       data-default-file="{{ asset(\App\Support\MediaPath::imageOrFallback($brandImg)) }}" />
+                        <x-admin.media-picker name="image_media" label="Brand Image"
+                            :value="\App\Models\MediaItem::idForPath($brandImg)" />
                     </div>
 
                     <div class="col-12">

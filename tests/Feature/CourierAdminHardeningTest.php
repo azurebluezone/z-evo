@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Courierapi;
 use App\Models\CourierFraudCheck;
 use App\Models\CourierShipment;
-use App\Models\Courierapi;
 use App\Models\User;
 use Tests\TestCase;
 
@@ -38,25 +38,25 @@ class CourierAdminHardeningTest extends TestCase
     public function test_shipments_page_renders_status_data_and_filters_by_it(): void
     {
         $pending = CourierShipment::query()->create([
-            'order_id'          => 0,
-            'provider'          => 'pathao',
+            'order_id' => 0,
+            'provider' => 'pathao',
             'merchant_order_id' => 'M-HARDEN-PENDING',
-            'consignment_id'    => 'C-HARDEN-PENDING',
-            'tracking_code'     => 'T-HARDEN-PENDING',
-            'current_status'    => 'Pending',
-            'raw_payload'       => ['consignment_id' => 'C-HARDEN-PENDING'],
-            'last_synced_at'    => now(),
+            'consignment_id' => 'C-HARDEN-PENDING',
+            'tracking_code' => 'T-HARDEN-PENDING',
+            'current_status' => 'Pending',
+            'raw_payload' => ['consignment_id' => 'C-HARDEN-PENDING'],
+            'last_synced_at' => now(),
         ]);
 
         $delivered = CourierShipment::query()->create([
-            'order_id'          => 0,
-            'provider'          => 'pathao',
+            'order_id' => 0,
+            'provider' => 'pathao',
             'merchant_order_id' => 'M-HARDEN-DELIVERED',
-            'consignment_id'    => 'C-HARDEN-DELIVERED',
-            'tracking_code'     => 'T-HARDEN-DELIVERED',
-            'current_status'    => 'Delivered',
-            'raw_payload'       => ['consignment_id' => 'C-HARDEN-DELIVERED'],
-            'last_synced_at'    => now(),
+            'consignment_id' => 'C-HARDEN-DELIVERED',
+            'tracking_code' => 'T-HARDEN-DELIVERED',
+            'current_status' => 'Delivered',
+            'raw_payload' => ['consignment_id' => 'C-HARDEN-DELIVERED'],
+            'last_synced_at' => now(),
         ]);
 
         try {
@@ -102,7 +102,7 @@ class CourierAdminHardeningTest extends TestCase
         $this->assertNotNull($courier, 'No courier row, so the settings form has nothing to mask.');
 
         $original = (string) $courier->api_key;
-        $courier->api_key = 'stored_secret_' . bin2hex(random_bytes(8));
+        $courier->api_key = 'stored_secret_'.bin2hex(random_bytes(8));
 
         try {
             $courier->save();
@@ -121,7 +121,7 @@ class CourierAdminHardeningTest extends TestCase
                     }
 
                     $this->assertStringNotContainsString(
-                        'value="' . $value . '"',
+                        'value="'.$value.'"',
                         $html,
                         "Stored {$row->type}.{$field} was printed back into the form."
                     );
@@ -148,21 +148,21 @@ class CourierAdminHardeningTest extends TestCase
         CourierFraudCheck::query()->where('phone', $phone)->delete();
 
         $older = CourierFraudCheck::query()->create([
-            'phone'                => $phone,
-            'provider'             => 'manual',
+            'phone' => $phone,
+            'provider' => 'manual',
             'success_rate_percent' => 40,
-            'risk_label'           => 'high_risk',
-            'raw_payload'          => ['source' => 'test'],
-            'checked_at'           => now()->subDay(),
+            'risk_label' => 'high_risk',
+            'raw_payload' => ['source' => 'test'],
+            'checked_at' => now()->subDay(),
         ]);
 
         $latest = CourierFraudCheck::query()->create([
-            'phone'                => $phone,
-            'provider'             => 'manual',
+            'phone' => $phone,
+            'provider' => 'manual',
             'success_rate_percent' => 92,
-            'risk_label'           => 'normal',
-            'raw_payload'          => ['source' => 'test'],
-            'checked_at'           => now(),
+            'risk_label' => 'normal',
+            'raw_payload' => ['source' => 'test'],
+            'checked_at' => now(),
         ]);
 
         try {
@@ -192,7 +192,7 @@ class CourierAdminHardeningTest extends TestCase
             // The search button reads saved rows only; the live check is a
             // separate button.
             $this->assertStringContainsString(
-                'formaction="' . route('admin.courier.fraud-checker') . '"',
+                'formaction="'.route('admin.courier.fraud-checker').'"',
                 $html
             );
         } finally {
@@ -231,7 +231,7 @@ class CourierAdminHardeningTest extends TestCase
      * 25 saved checks must paginate 20 + 5 with the phone filter preserved -
      * not a limit(50) wall - and the newest-result summary must stay on page 2.
      */
-    public function test_CourierFraudUxTest_paginates_saved_checks_and_keeps_the_phone_filter(): void
+    public function test_courier_fraud_ux_test_paginates_saved_checks_and_keeps_the_phone_filter(): void
     {
         $phone = '01700000002';
 
@@ -240,14 +240,14 @@ class CourierAdminHardeningTest extends TestCase
         $rows = [];
         for ($i = 1; $i <= 25; $i++) {
             $rows[] = [
-                'phone'                => $phone,
-                'provider'             => 'manual',
+                'phone' => $phone,
+                'provider' => 'manual',
                 'success_rate_percent' => 26 - $i,
-                'risk_label'           => 'normal',
-                'raw_payload'          => json_encode(['source' => 'test']),
-                'checked_at'           => now()->subMinutes($i),
-                'created_at'           => now(),
-                'updated_at'           => now(),
+                'risk_label' => 'normal',
+                'raw_payload' => json_encode(['source' => 'test']),
+                'checked_at' => now()->subMinutes($i),
+                'created_at' => now(),
+                'updated_at' => now(),
             ];
         }
         CourierFraudCheck::query()->insert($rows);
@@ -261,7 +261,7 @@ class CourierAdminHardeningTest extends TestCase
 
             $html1 = (string) $page1->getContent();
             $this->assertStringContainsString('page=2', $html1);
-            $this->assertStringContainsString('phone=' . $phone, $html1);
+            $this->assertStringContainsString('phone='.$phone, $html1);
 
             $page2 = $this->actingAs($this->admin())
                 ->get(route('admin.courier.fraud-checker', ['phone' => $phone, 'page' => 2]));
@@ -281,7 +281,7 @@ class CourierAdminHardeningTest extends TestCase
      * A masked credential must say whether a value is stored. The star-only
      * placeholder left the admin guessing; "Saved" and "Not set" are explicit.
      */
-    public function test_CourierFraudUxTest_marks_each_credential_saved_or_not_set(): void
+    public function test_courier_fraud_ux_test_marks_each_credential_saved_or_not_set(): void
     {
         config(['debugbar.enabled' => false]);
 
@@ -297,7 +297,7 @@ class CourierAdminHardeningTest extends TestCase
         $steadfast->save();
 
         if ($pathao) {
-            $pathao->client_secret = 'stored_client_secret_' . bin2hex(random_bytes(6));
+            $pathao->client_secret = 'stored_client_secret_'.bin2hex(random_bytes(6));
             $pathao->save();
         }
 
@@ -339,7 +339,7 @@ class CourierAdminHardeningTest extends TestCase
      * success rate?" - POST the override, land back on the same number, and see
      * the saved values in the summary and the form.
      */
-    public function test_CourierFraudWriteTest_saves_success_rate_and_returns_to_the_number(): void
+    public function test_courier_fraud_write_test_saves_success_rate_and_returns_to_the_number(): void
     {
         config(['debugbar.enabled' => false]);
 
@@ -352,8 +352,8 @@ class CourierAdminHardeningTest extends TestCase
             $saved = $this->actingAs($admin)->post(
                 route('admin.courier.fraud-checker.override'),
                 [
-                    'phone'                => $phone,
-                    'risk_label'           => 'risky',
+                    'phone' => $phone,
+                    'risk_label' => 'risky',
                     'success_rate_percent' => 88,
                 ]
             );
@@ -363,11 +363,11 @@ class CourierAdminHardeningTest extends TestCase
             );
 
             $this->assertDatabaseHas('courier_fraud_checks', [
-                'phone'                => $phone,
-                'provider'             => 'manual',
-                'risk_label'           => 'risky',
+                'phone' => $phone,
+                'provider' => 'manual',
+                'risk_label' => 'risky',
                 'success_rate_percent' => 88,
-                'checked_by'           => $admin->id,
+                'checked_by' => $admin->id,
             ]);
 
             // What the admin sees right after saving: the number stays

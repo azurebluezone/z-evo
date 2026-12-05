@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\VerifyCsrfToken;
 use App\Mail\ForgotPasswordOtpMail;
 use App\Models\Customer;
 use App\Notifications\GenericDbNotification;
@@ -37,7 +38,7 @@ class ForgotPasswordFlowTest extends TestCase
     {
         parent::setUp();
 
-        $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
+        $this->withoutMiddleware(VerifyCsrfToken::class);
     }
 
     protected function tearDown(): void
@@ -56,11 +57,11 @@ class ForgotPasswordFlowTest extends TestCase
 
     private function customer(?string $email = null): Customer
     {
-        $customer = new Customer();
+        $customer = new Customer;
         $customer->name = 'Forgot Test Customer';
-        $customer->slug = 'forgot-test-' . uniqid();
-        $customer->phone = '0179' . random_int(10000000, 99999999);
-        $customer->email = $email ?? 'forgot-' . uniqid() . '@example.com';
+        $customer->slug = 'forgot-test-'.uniqid();
+        $customer->phone = '0179'.random_int(10000000, 99999999);
+        $customer->email = $email ?? 'forgot-'.uniqid().'@example.com';
         $customer->password = bcrypt('OldPassword1');
         $customer->status = 'active';
         $customer->verify = 1;
@@ -116,7 +117,7 @@ class ForgotPasswordFlowTest extends TestCase
 
         $this->from(route('customer.forgot.password'))
             ->post(route('customer.forgot.verify'), [
-                'email' => 'nobody-' . uniqid() . '@example.com',
+                'email' => 'nobody-'.uniqid().'@example.com',
             ])
             ->assertRedirect(route('customer.forgot.password'));
 
@@ -212,7 +213,7 @@ class ForgotPasswordFlowTest extends TestCase
     {
         config(['mail.default' => 'log']);
 
-        $customer = $this->customer('forgot-mail-' . uniqid() . '@example.com');
+        $customer = $this->customer('forgot-mail-'.uniqid().'@example.com');
 
         $customer->notify(new GenericDbNotification(
             'Mail probe',

@@ -5,7 +5,6 @@ namespace App\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Str;
 
 class NormalizeMediaPathsCommand extends Command
 {
@@ -34,8 +33,9 @@ class NormalizeMediaPathsCommand extends Command
         ];
 
         foreach ($tables as $table => $columns) {
-            if (!DB::getSchemaBuilder()->hasTable($table)) {
+            if (! DB::getSchemaBuilder()->hasTable($table)) {
                 $this->warn("Skipping missing table: {$table}");
+
                 continue;
             }
 
@@ -48,6 +48,7 @@ class NormalizeMediaPathsCommand extends Command
 
             if (empty($existingColumns)) {
                 $this->warn("Skipping table with no matching columns: {$table}");
+
                 continue;
             }
 
@@ -55,25 +56,26 @@ class NormalizeMediaPathsCommand extends Command
             $backup['tables'][$table] = $rows;
         }
 
-        $backupPath = $backupDir . DIRECTORY_SEPARATOR . "media_paths_backup_{$timestamp}.json";
+        $backupPath = $backupDir.DIRECTORY_SEPARATOR."media_paths_backup_{$timestamp}.json";
         File::put($backupPath, json_encode($backup, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
 
         $this->info("Backup written: {$backupPath}");
 
-        if ((bool)$this->option('backup-only')) {
+        if ((bool) $this->option('backup-only')) {
             $this->info('Backup-only mode: no DB updates performed.');
+
             return self::SUCCESS;
         }
 
         $updatedTotal = 0;
 
         foreach ($tables as $table => $columns) {
-            if (!DB::getSchemaBuilder()->hasTable($table)) {
+            if (! DB::getSchemaBuilder()->hasTable($table)) {
                 continue;
             }
 
             foreach ($columns as $col) {
-                if (!DB::getSchemaBuilder()->hasColumn($table, $col)) {
+                if (! DB::getSchemaBuilder()->hasColumn($table, $col)) {
                     continue;
                 }
 
@@ -92,6 +94,7 @@ class NormalizeMediaPathsCommand extends Command
         }
 
         $this->info("Normalized paths updated: {$updatedTotal}");
+
         return self::SUCCESS;
     }
 

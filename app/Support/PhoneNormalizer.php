@@ -21,7 +21,7 @@ final class PhoneNormalizer
 
         $digits = preg_replace('/\D+/', '', $phone);
 
-        if (!is_string($digits) || $digits === '') {
+        if (! is_string($digits) || $digits === '') {
             return '';
         }
 
@@ -33,12 +33,12 @@ final class PhoneNormalizer
         if ($defaultCountryCode === '880') {
             // 01XXXXXXXXX -> 8801XXXXXXXXX
             if (strlen($digits) === 11 && str_starts_with($digits, '0')) {
-                return '880' . substr($digits, 1);
+                return '880'.substr($digits, 1);
             }
 
             // 1XXXXXXXXX -> 8801XXXXXXXXX
             if (strlen($digits) === 10 && str_starts_with($digits, '1')) {
-                return '880' . $digits;
+                return '880'.$digits;
             }
         }
 

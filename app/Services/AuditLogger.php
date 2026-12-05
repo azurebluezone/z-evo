@@ -29,8 +29,11 @@ use Illuminate\Support\Facades\Log;
 class AuditLogger
 {
     public const SOURCE_WEB = 'web';
+
     public const SOURCE_API = 'api';
+
     public const SOURCE_SYSTEM = 'system';
+
     public const SOURCE_COURIER = 'courier';
 
     /**
@@ -53,24 +56,24 @@ class AuditLogger
     {
         try {
             return AuditLog::query()->create([
-                'user_id'      => $attributes['user_id'] ?? (Auth::check() ? (int) Auth::id() : null),
-                'actor_name'   => $attributes['actor_name'] ?? (Auth::check() ? (string) Auth::user()->name : null),
-                'action'       => $action,
+                'user_id' => $attributes['user_id'] ?? (Auth::check() ? (int) Auth::id() : null),
+                'actor_name' => $attributes['actor_name'] ?? (Auth::check() ? (string) Auth::user()->name : null),
+                'action' => $action,
                 'subject_type' => $attributes['subject_type'] ?? null,
-                'subject_id'   => $attributes['subject_id'] === null ? null : (string) $attributes['subject_id'],
-                'description'  => $attributes['description'] ?? null,
-                'note'         => isset($attributes['note']) && trim((string) $attributes['note']) !== ''
+                'subject_id' => $attributes['subject_id'] === null ? null : (string) $attributes['subject_id'],
+                'description' => $attributes['description'] ?? null,
+                'note' => isset($attributes['note']) && trim((string) $attributes['note']) !== ''
                     ? (string) $attributes['note']
                     : null,
-                'before'       => $attributes['before'] ?? null,
-                'after'        => $attributes['after'] ?? null,
-                'source'       => $attributes['source'] ?? self::SOURCE_WEB,
-                'ip'           => $attributes['ip'] ?? (function_exists('request') && request() ? request()->ip() : null),
+                'before' => $attributes['before'] ?? null,
+                'after' => $attributes['after'] ?? null,
+                'source' => $attributes['source'] ?? self::SOURCE_WEB,
+                'ip' => $attributes['ip'] ?? (function_exists('request') && request() ? request()->ip() : null),
             ]);
         } catch (\Throwable $e) {
             Log::warning('Audit log write failed', [
                 'action' => $action,
-                'error'  => $e->getMessage(),
+                'error' => $e->getMessage(),
             ]);
 
             return null;
@@ -91,10 +94,10 @@ class AuditLogger
 
         return $this->record('order.note.updated', [
             'subject_type' => 'order',
-            'subject_id'   => $order->id,
-            'description'  => 'Order note updated for invoice ' . $order->invoice_id,
-            'before'       => ['admin_note' => $before],
-            'after'        => ['admin_note' => $after],
+            'subject_id' => $order->id,
+            'description' => 'Order note updated for invoice '.$order->invoice_id,
+            'before' => ['admin_note' => $before],
+            'after' => ['admin_note' => $after],
         ]);
     }
 
@@ -107,11 +110,11 @@ class AuditLogger
 
         return $this->record('order.status.changed', [
             'subject_type' => 'order',
-            'subject_id'   => $order->id,
-            'description'  => 'Order status changed for invoice ' . $order->invoice_id
-                . ($beforeName || $afterName ? ' (' . ($beforeName ?: 'none') . ' -> ' . ($afterName ?: 'none') . ')' : ''),
-            'before'       => ['order_status' => $before, 'name' => $beforeName],
-            'after'        => ['order_status' => $after, 'name' => $afterName],
+            'subject_id' => $order->id,
+            'description' => 'Order status changed for invoice '.$order->invoice_id
+                .($beforeName || $afterName ? ' ('.($beforeName ?: 'none').' -> '.($afterName ?: 'none').')' : ''),
+            'before' => ['order_status' => $before, 'name' => $beforeName],
+            'after' => ['order_status' => $after, 'name' => $afterName],
         ]);
     }
 
@@ -120,14 +123,14 @@ class AuditLogger
     {
         return $this->record('order.created', [
             'subject_type' => 'order',
-            'subject_id'   => $order->id,
-            'description'  => 'Order ' . $order->invoice_id . ' created for ' . number_format((float) $order->amount, 0),
-            'after'        => [
+            'subject_id' => $order->id,
+            'description' => 'Order '.$order->invoice_id.' created for '.number_format((float) $order->amount, 0),
+            'after' => [
                 'invoice_id' => $order->invoice_id,
-                'amount'     => (float) $order->amount,
-                'status'     => $order->order_status,
+                'amount' => (float) $order->amount,
+                'status' => $order->order_status,
             ],
-            'source'       => $source,
+            'source' => $source,
         ]);
     }
 
@@ -144,19 +147,19 @@ class AuditLogger
         return $this->record('inventory.movement.recorded', [
             // A movement written by a background sync has no session, so the
             // ledger's own created_by is the best name we have.
-            'user_id'      => ! empty($movement['created_by']) ? (int) $movement['created_by'] : null,
+            'user_id' => ! empty($movement['created_by']) ? (int) $movement['created_by'] : null,
             'subject_type' => 'inventory',
-            'subject_id'   => $movement['variant_id'] ?? null,
-            'description'  => trim($type . ' ' . (string) ($movement['qty_delta'] ?? '')
-                . ($note !== '' ? ' - ' . $note : '')),
-            'after'        => [
+            'subject_id' => $movement['variant_id'] ?? null,
+            'description' => trim($type.' '.(string) ($movement['qty_delta'] ?? '')
+                .($note !== '' ? ' - '.$note : '')),
+            'after' => [
                 'variant_id' => $movement['variant_id'] ?? null,
-                'type'       => $type,
-                'bucket'     => $movement['bucket'] ?? null,
-                'qty_delta'  => $movement['qty_delta'] ?? null,
-                'ref_type'   => $movement['ref_type'] ?? null,
-                'ref_id'     => $movement['ref_id'] ?? null,
-                'note'       => $movement['note'] ?? null,
+                'type' => $type,
+                'bucket' => $movement['bucket'] ?? null,
+                'qty_delta' => $movement['qty_delta'] ?? null,
+                'ref_type' => $movement['ref_type'] ?? null,
+                'ref_id' => $movement['ref_id'] ?? null,
+                'note' => $movement['note'] ?? null,
             ],
         ]);
     }
@@ -166,9 +169,9 @@ class AuditLogger
     {
         return $this->record($action, [
             'subject_type' => 'courier',
-            'subject_id'   => $type,
-            'description'  => $description !== '' ? $description : $action . ' on ' . $type,
-            'after'        => $after ?: null,
+            'subject_id' => $type,
+            'description' => $description !== '' ? $description : $action.' on '.$type,
+            'after' => $after ?: null,
         ]);
     }
 }

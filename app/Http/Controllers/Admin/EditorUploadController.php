@@ -14,16 +14,16 @@ class EditorUploadController extends Controller
         ]);
 
         $file = $request->file('image');
-        $fileName = time() . '-' . uniqid() . '.' . $file->getClientOriginalExtension();
+        $fileName = time().'-'.uniqid().'.'.$file->getClientOriginalExtension();
 
         $dir = public_path('uploads/editor');
-        if (!is_dir($dir)) {
+        if (! is_dir($dir)) {
             mkdir($dir, 0777, true);
         }
 
         $file->move($dir, $fileName);
 
-        $url = asset('uploads/editor/' . $fileName);
+        $url = asset('uploads/editor/'.$fileName);
 
         return response()->json([
             'url' => $url,

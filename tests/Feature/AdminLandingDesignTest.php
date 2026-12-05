@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\VerifyCsrfToken;
 use App\Models\Template;
 use App\Models\User;
 use Tests\TestCase;
@@ -24,7 +25,7 @@ class AdminLandingDesignTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
+        $this->withoutMiddleware(VerifyCsrfToken::class);
     }
 
     protected function tearDown(): void
@@ -63,13 +64,13 @@ class AdminLandingDesignTest extends TestCase
     public function test_only_the_nine_design_views_remain(): void
     {
         foreach (['default', 'herbal-health', 'sample-template', 'template-1', 'template-2', 'template-3'] as $legacy) {
-            $this->assertFileDoesNotExist(resource_path('views/templates/' . $legacy . '.blade.php'));
+            $this->assertFileDoesNotExist(resource_path('views/templates/'.$legacy.'.blade.php'));
         }
 
         $this->assertSame([], glob(resource_path('views/templates/*.html')), 'Legacy HTML files are still in the templates directory.');
 
         foreach (['ht2', 't1', 'th3', 'th4', 'th5', 'th6', 'th7', 'th8', 'th9'] as $view) {
-            $this->assertFileExists(resource_path('views/templates/' . $view . '.blade.php'));
+            $this->assertFileExists(resource_path('views/templates/'.$view.'.blade.php'));
         }
     }
 
@@ -94,9 +95,9 @@ class AdminLandingDesignTest extends TestCase
         // The nine real previews from work/zevo/lpage, served from the stable
         // public designs path instead of the old generated placeholder heroes.
         foreach (['ht2', 't1', 'th3', 'th4', 'th5', 'th6', 'th7', 'th8', 'th9'] as $view) {
-            $relative = 'frontend/landing/pictures/designs/' . $view . '.png';
-            $this->assertFileExists(public_path($relative), $relative . ' is not published.');
-            $this->assertStringContainsString($relative, $html, $view . ' card image is not the published design preview.');
+            $relative = 'frontend/landing/pictures/designs/'.$view.'.png';
+            $this->assertFileExists(public_path($relative), $relative.' is not published.');
+            $this->assertStringContainsString($relative, $html, $view.' card image is not the published design preview.');
         }
         $this->assertStringNotContainsString('generated/ht2-hero.jpg', $html);
         $this->assertStringNotContainsString('generated/th9-hero.jpg', $html);
@@ -144,7 +145,7 @@ class AdminLandingDesignTest extends TestCase
         $template = Template::query()->where('view_name', 'th6')->firstOrFail();
 
         $response = $this->actingAs($this->admin())
-            ->get('/admin/landing-pages/' . $template->id . '/template-variables');
+            ->get('/admin/landing-pages/'.$template->id.'/template-variables');
 
         $response->assertOk();
         $response->assertSee('Rose Editorial Abaya');
@@ -183,7 +184,7 @@ class AdminLandingDesignTest extends TestCase
                 ->assertRedirect(route('landing-pages.template-variables', $template->id));
 
             $saved = $template->fresh()->config['enabled_variables'] ?? null;
-            $this->assertSame($valid, $saved, $template->view_name . ' did not persist every enabled variable.');
+            $this->assertSame($valid, $saved, $template->view_name.' did not persist every enabled variable.');
 
             $this->actingAs($admin)
                 ->post(route('landing-pages.template-variables.update', $template->id), [
@@ -191,7 +192,7 @@ class AdminLandingDesignTest extends TestCase
                 ])
                 ->assertRedirect(route('landing-pages.template-variables', $template->id));
 
-            $this->assertSame([], $template->fresh()->config['enabled_variables'] ?? null, $template->view_name . ' did not persist an empty toggle set.');
+            $this->assertSame([], $template->fresh()->config['enabled_variables'] ?? null, $template->view_name.' did not persist an empty toggle set.');
         }
     }
 
@@ -251,7 +252,7 @@ class AdminLandingDesignTest extends TestCase
             }
         }
 
-        $this->assertSame([], $offenders, 'Page views still nest the layout container: ' . implode(', ', $offenders));
+        $this->assertSame([], $offenders, 'Page views still nest the layout container: '.implode(', ', $offenders));
     }
 
     public function test_campaign_content_panel_has_no_legacy_hints_or_feature_fields(): void
@@ -259,11 +260,11 @@ class AdminLandingDesignTest extends TestCase
         $partial = file_get_contents(resource_path('views/backEnd/campaign/partials/content-fields.blade.php'));
 
         $this->assertStringContainsString('Landing Content', $partial);
-        $this->assertStringContainsString("contentFieldsFor", $partial);
+        $this->assertStringContainsString('contentFieldsFor', $partial);
         $this->assertStringNotContainsString('One row per item', $partial);
-        $this->assertStringNotContainsString("Fields follow the selected template", $partial);
+        $this->assertStringNotContainsString('Fields follow the selected template', $partial);
         $this->assertStringNotContainsString("'label' => 'Features'", $partial);
         $this->assertStringNotContainsString("'label' => 'Image URL'", $partial);
-        $this->assertStringNotContainsString("Template 1 and 2 use the title", $partial);
+        $this->assertStringNotContainsString('Template 1 and 2 use the title', $partial);
     }
 }

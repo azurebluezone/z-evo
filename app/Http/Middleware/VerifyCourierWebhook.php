@@ -132,6 +132,7 @@ class VerifyCourierWebhook
             // Fall back to a query/body credential for couriers whose webhook
             // configurator cannot set custom headers.
             $fallback = (string) $request->input('webhook_token', '');
+
             return trim($fallback);
         }
 
@@ -144,7 +145,7 @@ class VerifyCourierWebhook
 
     private function rateLimitAllows(Request $request, string $courier): bool
     {
-        $key = 'courier-webhook:' . $courier . ':' . ($request->ip() ?? 'unknown');
+        $key = 'courier-webhook:'.$courier.':'.($request->ip() ?? 'unknown');
 
         try {
             $hits = (int) Cache::get($key, 0);

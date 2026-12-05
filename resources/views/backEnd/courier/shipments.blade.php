@@ -47,8 +47,7 @@
                     <x-admin.button variant="info" shape="square" type="submit">
                         <i class="ri ri-filter-3-line me-1"></i>Filter
                     </x-admin.button>
-                    <a href="{{ route('admin.courier.shipments') }}"
-                       class="btn btn-outline-secondary btn-square waves-effect">Reset</a>
+                    <x-admin.button variant="outline-secondary" shape="square" ripple="true" href="{{ route('admin.courier.shipments') }}">Reset</x-admin.button>
                 </form>
             </div>
 
@@ -84,7 +83,7 @@
                             <tr>
                                 <td>
                                     @if($shipment->order)
-                                        {{ $shipment->order->invoice_id }}
+                                        <a href="{{ route('admin.order.edit', $shipment->order->invoice_id) }}" class="fw-medium text-body">{{ $shipment->order->invoice_id }}</a>
                                     @else
                                         <span class="text-muted">order #{{ $shipment->order_id }} (missing)</span>
                                     @endif

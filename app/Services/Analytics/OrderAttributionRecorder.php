@@ -71,7 +71,7 @@ class OrderAttributionRecorder
      */
     private function clip(mixed $value, int $max): ?string
     {
-        if (!is_string($value)) {
+        if (! is_string($value)) {
             return null;
         }
 

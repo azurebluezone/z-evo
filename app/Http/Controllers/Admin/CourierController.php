@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Courierapi;
 use App\Models\CourierShipment;
+use App\Services\AuditLogger;
 use App\Services\CourierConnectionTester;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -54,7 +55,7 @@ class CourierController extends Controller
     {
         $type = $this->guardType($type);
 
-        return redirect()->to(route('admin.courier.settings') . '#courier-' . $type);
+        return redirect()->to(route('admin.courier.settings').'#courier-'.$type);
     }
 
     /**
@@ -76,10 +77,10 @@ class CourierController extends Controller
          * every edit that does not retype the password.
          */
         $keepIfBlank = [
-            'api_key'       => $courier->api_key,
-            'secret_key'    => $courier->secret_key,
+            'api_key' => $courier->api_key,
+            'secret_key' => $courier->secret_key,
             'client_secret' => $courier->client_secret,
-            'password'      => $courier->password,
+            'password' => $courier->password,
         ];
 
         $secretRule = static fn (?string $current): string => filled($current)
@@ -87,19 +88,19 @@ class CourierController extends Controller
             : 'required|string|max:255';
 
         $rules = [
-            'title'  => 'nullable|string|max:155',
-            'url'    => 'required|url|max:255',
+            'title' => 'nullable|string|max:155',
+            'url' => 'required|url|max:255',
             'status' => 'nullable|boolean',
         ];
 
         if ($type === 'steadfast') {
-            $rules['api_key']    = $secretRule($courier->api_key);
+            $rules['api_key'] = $secretRule($courier->api_key);
             $rules['secret_key'] = $secretRule($courier->secret_key);
         } else {
-            $rules['client_id']     = 'required|string|max:255';
+            $rules['client_id'] = 'required|string|max:255';
             $rules['client_secret'] = $secretRule($courier->client_secret);
-            $rules['username']      = 'required|email|max:255';
-            $rules['password']      = $secretRule($courier->password);
+            $rules['username'] = 'required|email|max:255';
+            $rules['password'] = $secretRule($courier->password);
         }
 
         $validated = $request->validate($rules);
@@ -127,22 +128,22 @@ class CourierController extends Controller
         $courier->save();
 
         // The audit trail: credentials and the switch state are worth a line.
-        app(\App\Services\AuditLogger::class)->courier(
+        app(AuditLogger::class)->courier(
             'courier.credentials.saved',
             $type,
             [
-                'status'    => (int) $courier->status,
-                'url'       => (string) $courier->url,
+                'status' => (int) $courier->status,
+                'url' => (string) $courier->url,
                 'configured' => (bool) $courier->isConfigured(),
             ],
-            'Courier settings saved for ' . ucfirst($type)
+            'Courier settings saved for '.ucfirst($type)
         );
 
         $result = $tester->test($courier);
 
         return redirect()
-            ->to(route('admin.courier.settings') . '#courier-' . $type)
-            ->with('success', 'Settings saved for ' . ucfirst($type) . '.')
+            ->to(route('admin.courier.settings').'#courier-'.$type)
+            ->with('success', 'Settings saved for '.ucfirst($type).'.')
             ->with('connection_test', $result);
     }
 
@@ -157,27 +158,27 @@ class CourierController extends Controller
 
         if (! $courier) {
             return redirect()->route('admin.courier.index')
-                ->with('error', 'No ' . ucfirst($type) . ' account exists yet.');
+                ->with('error', 'No '.ucfirst($type).' account exists yet.');
         }
 
         if (! $courier->status && ! $courier->isConfigured()) {
             return redirect()->route('admin.courier.index')
-                ->with('error', 'Fill in the credentials for ' . ucfirst($type) . ' before enabling it.');
+                ->with('error', 'Fill in the credentials for '.ucfirst($type).' before enabling it.');
         }
 
         $courier->status = $courier->status ? 0 : 1;
         $courier->save();
 
-        app(\App\Services\AuditLogger::class)->courier(
+        app(AuditLogger::class)->courier(
             'courier.toggled',
             $type,
             ['status' => (int) $courier->status],
-            ucfirst($type) . ' is now ' . ($courier->status ? 'enabled' : 'disabled')
+            ucfirst($type).' is now '.($courier->status ? 'enabled' : 'disabled')
         );
 
         return redirect()->route('admin.courier.index')->with(
             'success',
-            ucfirst($type) . ' is now ' . ($courier->status ? 'enabled' : 'disabled') . '.'
+            ucfirst($type).' is now '.($courier->status ? 'enabled' : 'disabled').'.'
         );
     }
 
@@ -217,19 +218,19 @@ class CourierController extends Controller
         Log::info('Courier webhook token rotated', ['type' => $type]);
 
         // The audit trail: the old token stops working the moment this lands.
-        app(\App\Services\AuditLogger::class)->courier(
+        app(AuditLogger::class)->courier(
             'courier.webhook_token.rotated',
             $type,
             ['rotated_at' => now()->toDateTimeString()],
-            'Webhook token rotated for ' . ucfirst($type)
+            'Webhook token rotated for '.ucfirst($type)
         );
 
         return redirect()
-            ->to(route('admin.courier.settings') . '#courier-' . $type)
+            ->to(route('admin.courier.settings').'#courier-'.$type)
             ->with(
                 'success',
-                'A new webhook token was generated for ' . ucfirst($type)
-                    . '. Copy it to the courier portal now - the old token stops working immediately.'
+                'A new webhook token was generated for '.ucfirst($type)
+                    .'. Copy it to the courier portal now - the old token stops working immediately.'
             );
     }
 
@@ -263,8 +264,8 @@ class CourierController extends Controller
     public function shipments(Request $request)
     {
         $provider = trim((string) $request->query('provider', ''));
-        $status   = trim((string) $request->query('status', ''));
-        $search   = trim((string) $request->query('q', ''));
+        $status = trim((string) $request->query('status', ''));
+        $search = trim((string) $request->query('q', ''));
 
         $shipments = CourierShipment::query()
             ->with('order')
@@ -272,9 +273,9 @@ class CourierController extends Controller
             ->when($status !== '', fn ($q) => $q->where('current_status', $status))
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($inner) use ($search) {
-                    $inner->where('consignment_id', 'like', '%' . $search . '%')
-                        ->orWhere('tracking_code', 'like', '%' . $search . '%')
-                        ->orWhere('merchant_order_id', 'like', '%' . $search . '%');
+                    $inner->where('consignment_id', 'like', '%'.$search.'%')
+                        ->orWhere('tracking_code', 'like', '%'.$search.'%')
+                        ->orWhere('merchant_order_id', 'like', '%'.$search.'%');
                 });
             })
             ->orderByDesc('id')

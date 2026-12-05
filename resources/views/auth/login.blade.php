@@ -460,7 +460,7 @@
                 flex-direction: column;
                 position: relative;
             }
-            
+
             /* Mobile: Login form comes first and takes priority */
             .left-panel {
                 order: 1;
@@ -470,28 +470,28 @@
                 align-items: center;
                 justify-content: center;
             }
-            
+
             .right-panel {
                 order: 2;
                 min-height: auto;
                 padding: 1.5rem;
                 position: relative;
             }
-            
+
             .auth-form {
                 padding: 2rem;
                 margin: 0;
             }
-            
+
             .prayer-grid {
                 grid-template-columns: repeat(5, 1fr);
             }
-            
+
             /* Show mobile toggle button */
             .mobile-toggle {
                 display: block;
             }
-            
+
             /* Initially hide right panel content on mobile */
             .right-panel {
                 display: none;
@@ -503,11 +503,11 @@
                 z-index: 999;
                 overflow-y: auto;
             }
-            
+
             .right-panel.show {
                 display: flex;
             }
-            
+
             /* Close button for mobile overlay */
             .mobile-close {
                 position: absolute;
@@ -528,19 +528,19 @@
             .prayer-grid {
                 grid-template-columns: repeat(3, 1fr);
             }
-            
+
             .company-logo {
                 font-size: 1.8rem;
             }
-            
+
             .auth-title {
                 font-size: 1.75rem;
             }
-            
+
             .current-time {
                 font-size: 1.5rem;
             }
-            
+
             .left-panel {
                 min-height: 70vh;
             }
@@ -550,31 +550,31 @@
             .left-panel, .right-panel {
                 padding: 1rem;
             }
-            
+
             .auth-form {
                 padding: 1.5rem;
             }
-            
+
             .prayer-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
-            
+
             .company-logo {
                 font-size: 1.5rem;
             }
-            
+
             .tasbih-counter {
                 font-size: 2rem;
             }
-            
+
             .left-panel {
                 min-height: 80vh;
             }
-            
+
             .current-time {
                 font-size: 1.3rem;
             }
-            
+
             .auth-title {
                 font-size: 1.5rem;
             }
@@ -601,7 +601,7 @@
             50% { transform: scale(1.1); }
             100% { transform: scale(1); }
         }
-        
+
         .pulse {
             animation: pulse 0.3s ease-in-out;
         }
@@ -620,7 +620,7 @@
             <button class="mobile-close" onclick="toggleMobilePanel()" style="display: none;">
                 <i class="fas fa-times"></i>
             </button>
-            
+
             <div class="right-content">
                 <div class="company-header">
                     <h1 class="company-logo">{{ ($generalsetting->name ?? config('app.name', 'Admin')) }}</h1>
@@ -714,9 +714,9 @@
 
             <div class="form-group">
                 <label for="email" class="form-label">Email Address</label>
-                <input id="email" type="email" 
+                <input id="email" type="email"
                        class="form-control @error('email') is-invalid @enderror"
-                       name="email" value="{{ old('email') }}" 
+                       name="email" value="{{ old('email') }}"
                        required autocomplete="email" autofocus
                        placeholder="Enter your email address">
                 @error('email')
@@ -728,8 +728,8 @@
 
             <div class="form-group password-field">
                 <label for="password" class="form-label">Password</label>
-                <input id="password" type="password" 
-                       class="form-control @error('password') is-invalid @enderror" 
+                <input id="password" type="password"
+                       class="form-control @error('password') is-invalid @enderror"
                        name="password" required autocomplete="current-password"
                        placeholder="Enter your password">
                 <button type="button" class="password-toggle" onclick="togglePassword('password')">
@@ -743,7 +743,7 @@
             </div>
 
             <div class="form-check mb-3">
-                <input class="form-check-input" type="checkbox" name="remember" id="remember" 
+                <input class="form-check-input" type="checkbox" name="remember" id="remember"
                     {{ old('remember') ? 'checked' : '' }}>
                 <label class="form-check-label" for="remember" style="color: var(--text-light); font-size: 0.9rem;">
                     Remember Me
@@ -830,7 +830,7 @@
         function toggleMobilePanel() {
             const rightPanel = document.getElementById('rightPanel');
             const closeBtn = rightPanel.querySelector('.mobile-close');
-            
+
             if (window.innerWidth <= 992) {
                 rightPanel.classList.toggle('show');
                 closeBtn.style.display = rightPanel.classList.contains('show') ? 'block' : 'none';
@@ -1004,33 +1004,33 @@
             const tasbihCount = document.getElementById('tasbihCount');
             const tasbihIncrement = document.getElementById('tasbihIncrement');
             const tasbihReset = document.getElementById('tasbihReset');
-            
+
             // Load saved count from localStorage
             let count = localStorage.getItem('tasbihCount') || 0;
             tasbihCount.textContent = count;
-            
+
             // Update initial dhikr display
             updateCurrentDhikr(count);
-            
+
             // Increment count
             tasbihIncrement.addEventListener('click', function() {
                 count++;
                 tasbihCount.textContent = count;
                 localStorage.setItem('tasbihCount', count);
-                
+
                 // Add visual feedback
                 tasbihCount.classList.add('pulse');
                 setTimeout(() => {
                     tasbihCount.classList.remove('pulse');
                 }, 300);
-                
+
                 // Play TTS based on count
                 playTasbihTTS(count);
-                
+
                 // Update current dhikr display
                 updateCurrentDhikr(count);
             });
-            
+
             // Reset count
             tasbihReset.addEventListener('click', function() {
                 Swal.fire({
@@ -1047,13 +1047,13 @@
                         count = 0;
                         tasbihCount.textContent = count;
                         localStorage.setItem('tasbihCount', count);
-                        
+
                         // Update dhikr display
                         updateCurrentDhikr(count);
-                        
+
                         // Play reset sound with authentic Bengali
                         speakText('তসবি রিসেট হয়েছে');
-                        
+
                         Swal.fire({
                             icon: 'success',
                             title: 'Tasbih Reset!',
@@ -1070,10 +1070,10 @@
         function updateCurrentDhikr(count) {
             const currentDhikr = document.getElementById('currentDhikr');
             if (!currentDhikr) return;
-            
+
             let dhikrText = '';
             let dhikrRange = '';
-            
+
             if (count <= 33) {
                 dhikrText = 'সুবহানাল্লাহ';
                 dhikrRange = '(১-৩৩)';
@@ -1088,7 +1088,7 @@
                 dhikrText = 'সুবহানাল্লাহ';
                 dhikrRange = '(১-৩৩)';
             }
-            
+
             currentDhikr.innerHTML = `
                 <span class="dhikr-text">${dhikrText}</span>
                 <span class="dhikr-range">${dhikrRange}</span>
@@ -1098,7 +1098,7 @@
         // TTS Function for Tasbih - Authentic Bengali Pronunciation
         function playTasbihTTS(count) {
             let textToSpeak = '';
-            
+
             if (count <= 33) {
                 textToSpeak = 'সুবহানাল্লাহ'; // Subhanallah - Glory to Allah
             } else if (count <= 66) {
@@ -1109,44 +1109,44 @@
                 // Reset cycle
                 textToSpeak = 'সুবহানাল্লাহ';
             }
-            
+
             // Use enhanced Bengali TTS
             speakText(textToSpeak);
         }
-        
+
         // Enhanced Bengali TTS Function - Authentic Pronunciation
         function speakText(text) {
             // Check if browser supports speech synthesis
             if ('speechSynthesis' in window) {
                 // Cancel any ongoing speech
                 speechSynthesis.cancel();
-                
+
                 // Create speech synthesis utterance
                 const utterance = new SpeechSynthesisUtterance(text);
-                
+
                 // Configure voice settings for authentic Bengali pronunciation
                 utterance.lang = 'bn-BD'; // Bangladesh Bengali
                 utterance.rate = 0.7;   // Slower for better clarity and reverence
                 utterance.pitch = 0.9;  // Slightly lower pitch for solemn tone
                 utterance.volume = 0.9; // Higher volume for clear hearing
-                
+
                 // Enhanced voice selection for Bengali
                 const voices = speechSynthesis.getVoices();
                 let selectedVoice = null;
-                
+
                 // Priority order for Bengali voices
                 const voicePriorities = [
                     'bn-BD', 'bn-IN', 'bn', 'Bengali', 'Bangla', 'Bangladeshi'
                 ];
-                
+
                 for (const priority of voicePriorities) {
-                    selectedVoice = voices.find(voice => 
-                        voice.lang.includes(priority) || 
+                    selectedVoice = voices.find(voice =>
+                        voice.lang.includes(priority) ||
                         voice.name.toLowerCase().includes(priority.toLowerCase())
                     );
                     if (selectedVoice) break;
                 }
-                
+
                 if (selectedVoice) {
                     utterance.voice = selectedVoice;
                     console.log('Using Bengali voice:', selectedVoice.name, 'Language:', selectedVoice.lang);
@@ -1155,33 +1155,33 @@
                     utterance.voice = voices[0] || null;
                     console.log('Bengali voice not found, using default voice');
                 }
-                
+
                 // Add event listeners for better control
                 utterance.onstart = function() {
                     console.log('Started speaking:', text);
                 };
-                
+
                 utterance.onend = function() {
                     console.log('Finished speaking:', text);
                 };
-                
+
                 utterance.onerror = function(event) {
                     console.error('Speech synthesis error:', event.error);
                 };
-                
+
                 // Speak the text
                 speechSynthesis.speak(utterance);
-                
+
                 // Log for debugging
                 console.log('Speaking:', text, 'with voice:', utterance.voice ? utterance.voice.name : 'default');
-                
+
             } else {
                 console.log('Text to Speech not supported in this browser');
                 // Fallback: Show alert for unsupported browsers
                 alert('আপনার ব্রাউজারে Text-to-Speech সাপোর্ট নেই। Chrome বা Edge ব্যবহার করুন।');
             }
         }
-        
+
         // Load voices when they become available
         if ('speechSynthesis' in window) {
             speechSynthesis.onvoiceschanged = function() {
@@ -1193,7 +1193,7 @@
         window.addEventListener('resize', function() {
             const rightPanel = document.getElementById('rightPanel');
             const closeBtn = rightPanel.querySelector('.mobile-close');
-            
+
             if (window.innerWidth > 992) {
                 rightPanel.classList.remove('show');
                 closeBtn.style.display = 'none';

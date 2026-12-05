@@ -24,12 +24,12 @@ class TikTokTestController extends Controller
         try {
             $tiktokTracking = app(TikTokTrackingService::class);
             $result = $tiktokTracking->testConnection();
-            
+
             return response()->json($result);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Error: ' . $e->getMessage()
+                'message' => 'Error: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -45,11 +45,11 @@ class TikTokTestController extends Controller
 
         try {
             $tiktokTracking = app(TikTokTrackingService::class);
-            
+
             $testEventData = [
                 'PageView' => [
                     'url' => url('/'),
-                    'title' => 'Test Page View'
+                    'title' => 'Test Page View',
                 ],
                 'ViewContent' => [
                     'currency' => 'BDT',
@@ -73,12 +73,12 @@ class TikTokTestController extends Controller
                     'currency' => 'BDT',
                     'value' => 5000,
                     'content_type' => 'product',
-                    'order_id' => 'TEST_' . time(),
+                    'order_id' => 'TEST_'.time(),
                 ],
             ];
 
             $eventData = $testEventData[$request->event_name] ?? [];
-            
+
             $result = $tiktokTracking->sendEvent($request->event_name, $eventData);
 
             if ($result) {
@@ -96,7 +96,7 @@ class TikTokTestController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Error: ' . $e->getMessage(),
+                'message' => 'Error: '.$e->getMessage(),
             ], 500);
         }
     }

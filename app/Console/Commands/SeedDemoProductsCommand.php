@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -31,6 +32,7 @@ class SeedDemoProductsCommand extends Command
 
     /** The single grocery attribute every product shares. */
     private const PACK_ATTRIBUTE_SLUG = 'pack-size';
+
     private const PACK_ATTRIBUTE_NAME = 'Pack Size';
 
     /**
@@ -81,6 +83,7 @@ class SeedDemoProductsCommand extends Command
      * gets its own clearly named brand instead of borrowing one.
      */
     private const BRAND_SLUG = 'zevo-fresh';
+
     private const BRAND_NAME = 'Zevo Fresh';
 
     /**
@@ -132,7 +135,7 @@ class SeedDemoProductsCommand extends Command
         $this->line(sprintf('  product images on disk    : %d', count($this->existingImages())));
 
         foreach (self::CATALOGUE as $item) {
-            $image = 'uploads/product/' . $item['slug'] . '.jpg';
+            $image = 'uploads/product/'.$item['slug'].'.jpg';
             $state = $rows->contains($item['slug']) ? 'update' : 'insert';
             $file = in_array($image, $this->existingImages(), true) ? 'image ok' : 'IMAGE MISSING';
             $this->line(sprintf(
@@ -206,15 +209,15 @@ class SeedDemoProductsCommand extends Command
 
         $missing = [];
         foreach (self::CATALOGUE as $item) {
-            if (! in_array('uploads/product/' . $item['slug'] . '.jpg', $images, true)) {
-                $missing[] = $item['slug'] . '.jpg';
+            if (! in_array('uploads/product/'.$item['slug'].'.jpg', $images, true)) {
+                $missing[] = $item['slug'].'.jpg';
             }
         }
 
         if ($missing) {
             $this->error('Image files are missing, run the generator first:');
             foreach ($missing as $file) {
-                $this->line('  - ' . $file);
+                $this->line('  - '.$file);
             }
             $this->error('  python3 tools/make_demo_product_images.py --out public/uploads/product');
 
@@ -234,7 +237,7 @@ class SeedDemoProductsCommand extends Command
                 $slug = $item['slug'];
                 $existing = DB::table('products')->where('slug', $slug)->first();
 
-                $productCode = 'ZEVO-' . str_pad((string) ($position + 1), 4, '0', STR_PAD_LEFT);
+                $productCode = 'ZEVO-'.str_pad((string) ($position + 1), 4, '0', STR_PAD_LEFT);
                 $description = $this->descriptionFor($item);
 
                 $payload = [
@@ -248,7 +251,7 @@ class SeedDemoProductsCommand extends Command
                     'new_price' => $item['new'],
                     'pro_unit' => $item['unit'],
                     'description' => $description,
-                    'meta_description' => self::DEMO_TAG . ' | ' . $item['badge'] . ' ' . $item['name'],
+                    'meta_description' => self::DEMO_TAG.' | '.$item['badge'].' '.$item['name'],
                     // A spread of flags so the home page sections that filter
                     // on them all have something to show.
                     'feature_product' => $position % 3 === 0 ? 1 : 0,
@@ -278,7 +281,7 @@ class SeedDemoProductsCommand extends Command
 
         $this->line(sprintf('Catalogue seeded: %d inserted, %d updated.', $inserted, $updated));
         $this->line(sprintf('Brand: %s (#%d)', self::BRAND_NAME, $brandId));
-        $this->line('Categories: ' . implode(', ', array_keys($categoryIds)));
+        $this->line('Categories: '.implode(', ', array_keys($categoryIds)));
         $this->line(sprintf('Products total in database: %d', DB::table('products')->count()));
 
         return self::SUCCESS;
@@ -354,7 +357,7 @@ class SeedDemoProductsCommand extends Command
 
     private function ensureImage(int $productId, string $slug, string $name, string $badge, $now): void
     {
-        $image = 'uploads/product/' . $slug . '.jpg';
+        $image = 'uploads/product/'.$slug.'.jpg';
         $existing = DB::table('productimages')->where('product_id', $productId)->first();
 
         if ($existing) {
@@ -370,7 +373,7 @@ class SeedDemoProductsCommand extends Command
         DB::table('productimages')->insert([
             'product_id' => $productId,
             'image' => $image,
-            'title' => $name . ' - ' . $badge,
+            'title' => $name.' - '.$badge,
             'created_at' => $now,
             'updated_at' => $now,
         ]);
@@ -442,7 +445,7 @@ class SeedDemoProductsCommand extends Command
      */
     private function ensureVariants(int $productId, string $productCode, string $slug, array $item, array $packAttribute, $now): void
     {
-        $image = 'uploads/product/' . $slug . '.jpg';
+        $image = 'uploads/product/'.$slug.'.jpg';
         $basePrice = (int) $item['new'];
         $stock = (int) $item['stock'];
         $baseWeight = $this->unitWeightGram((string) ($item['unit'] ?? ''));
@@ -467,7 +470,7 @@ class SeedDemoProductsCommand extends Command
         // DEFAULT variant: empty attributes, exact sku the cart falls back to.
         $variantRows[] = [
             'product_id' => $productId,
-            'sku' => $productCode . '-DEFAULT',
+            'sku' => $productCode.'-DEFAULT',
             'title' => 'Default',
             'image' => $image,
             'purchase_price' => (int) round($basePrice * 0.72),
@@ -492,7 +495,7 @@ class SeedDemoProductsCommand extends Command
 
             $variantRows[] = [
                 'product_id' => $productId,
-                'sku' => $productCode . $pack['sku_suffix'],
+                'sku' => $productCode.$pack['sku_suffix'],
                 'title' => $label,
                 'image' => $image,
                 'purchase_price' => (int) round($basePrice * 0.72 * $multiplier),
@@ -534,7 +537,7 @@ class SeedDemoProductsCommand extends Command
     private function unitWeightGram(string $unit): ?int
     {
         $unit = trim($unit);
-        if (!preg_match('/^(\d+(?:\.\d+)?)\s*(g|kg|ml|l|L)$/', $unit, $m)) {
+        if (! preg_match('/^(\d+(?:\.\d+)?)\s*(g|kg|ml|l|L)$/', $unit, $m)) {
             return null;
         }
 
@@ -614,7 +617,7 @@ class SeedDemoProductsCommand extends Command
 
         foreach (array_values(self::PROMO_SLUGS) as $position => $slug) {
             $exists = DB::table('promo_banners')
-                ->where('image', 'uploads/product/' . $slug . '.jpg')
+                ->where('image', 'uploads/product/'.$slug.'.jpg')
                 ->exists();
 
             if ($exists) {
@@ -623,7 +626,7 @@ class SeedDemoProductsCommand extends Command
 
             DB::table('promo_banners')->insert([
                 'title' => $titles[$slug] ?? 'Fresh from Zevo Fresh',
-                'image' => 'uploads/product/' . $slug . '.jpg',
+                'image' => 'uploads/product/'.$slug.'.jpg',
                 'link' => route('category', 'fresh-vegetables'),
                 'sort_order' => $position,
                 'status' => 1,
@@ -636,7 +639,7 @@ class SeedDemoProductsCommand extends Command
     /** @return array<int, string> */
     private function catalogImages(): array
     {
-        return array_map(fn (array $item) => 'uploads/product/' . $item['slug'] . '.jpg', self::CATALOGUE);
+        return array_map(fn (array $item) => 'uploads/product/'.$item['slug'].'.jpg', self::CATALOGUE);
     }
 
     /** A short factual description. No invented awards or certifications. */
@@ -644,10 +647,10 @@ class SeedDemoProductsCommand extends Command
     {
         return sprintf(
             '<p><strong>%s</strong> is part of the Zevo Fresh demo range, labelled %s and packed as %s. '
-            . 'The image on this card was generated for the demo catalogue rather than photographed, '
-            . 'so the packaging you receive may differ.</p>'
-            . '<p>Sold at Tk %d, reduced from Tk %d. Stock on hand: %d units.</p>'
-            . '<p>Delivery is available inside Dhaka and across Bangladesh. Cash on delivery is accepted.</p>',
+            .'The image on this card was generated for the demo catalogue rather than photographed, '
+            .'so the packaging you receive may differ.</p>'
+            .'<p>Sold at Tk %d, reduced from Tk %d. Stock on hand: %d units.</p>'
+            .'<p>Delivery is available inside Dhaka and across Bangladesh. Cash on delivery is accepted.</p>',
             e($item['name']),
             e($item['badge']),
             e($item['unit']),
@@ -674,16 +677,16 @@ class SeedDemoProductsCommand extends Command
             return [];
         }
 
-        $files = array_map('basename', glob($directory . '/*.jpg') ?: []);
+        $files = array_map('basename', glob($directory.'/*.jpg') ?: []);
 
-        return array_map(fn ($file) => 'uploads/product/' . $file, $files);
+        return array_map(fn ($file) => 'uploads/product/'.$file, $files);
     }
 
-    /** @return \Illuminate\Support\Collection<int, object> */
+    /** @return Collection<int, object> */
     private function demoProductIds()
     {
         return DB::table('products')
-            ->where('meta_description', 'like', self::DEMO_TAG . '%')
+            ->where('meta_description', 'like', self::DEMO_TAG.'%')
             ->get(['id', 'slug']);
     }
 }

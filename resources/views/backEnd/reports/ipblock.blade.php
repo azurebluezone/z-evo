@@ -15,9 +15,9 @@
         references were removed instead of being repointed.
       - `data-parsley-validate` and `enctype="multipart/form-data"` on a
         form with no file input and no parsley
-      - `fe-edit-1` and `mdi mdi-close` icons, neither of which is loaded in
-        the admin (it uses iconify / ri-*)
-      - the legacy page-title-box header, the nested container-fluid and the
+      - the old feather edit icon and `mdi mdi-close`, neither of which is
+        loaded in the admin (it uses iconify / ri-*)
+      - the legacy page title header, the nested container-fluid and the
         form-group class (Bootstrap 4, not defined in this theme)
 --}}
 

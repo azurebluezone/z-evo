@@ -29,7 +29,7 @@ final class AnalyticsCache
      */
     public static function key(array $filters): string
     {
-        return 'admin.analytics.summary.v' . self::version() . '.' . md5(json_encode($filters));
+        return 'admin.analytics.summary.v'.self::version().'.'.md5(json_encode($filters));
     }
 
     public static function version(): int

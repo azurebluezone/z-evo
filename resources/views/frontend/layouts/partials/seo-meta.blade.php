@@ -1,42 +1,36 @@
 @php
-    $seo = $generalsetting->seoMeta ?? null;
+    /*
+     * One <title> and one set of meta tags for every public page.
+     *
+     * The values come from App\Services\SeoResolver. A page passes its model
+     * through the `seoModel` view variable; pages without a model still get the
+     * site SEO and their yielded sections. Both frontend layouts include this
+     * partial and neither prints its own <title>, so the document can never
+     * carry two titles that disagree.
+     */
+    $generalsetting = $generalsetting ?? \App\Models\GeneralSetting::first();
+    $seoModel = $seoModel ?? null;
 
     /*
-     * MetaText::plain() on every value a page yielded, because @section escapes
-     * what it stores (ManagesLayouts::startSection calls e()) and the {{ }} below
-     * escapes again. Without it a page title such as "All products & groceries"
-     * is published as "All products &amp;amp; groceries", and shop text taken
-     * from the database is published with its tags spelled out letter by letter.
+     * A layout may pass its own page title/description (landing templates keep
+     * them in template fields); otherwise the page's yielded sections are used.
+     * The model's own seo_meta_tags row still wins inside the resolver.
      */
-    $pageTitle = \App\Support\MetaText::plain($__env->yieldContent('title', $generalsetting->name ?? config('app.name')));
-    $metaTitle = \App\Support\MetaText::plain($seo->meta_title ?? '') ?: $pageTitle;
-    $pageDescription = \App\Support\MetaText::plain($__env->yieldContent('meta_description', ''));
-    $pageKeywords = \App\Support\MetaText::plain($__env->yieldContent('meta_keywords', ''));
-    $pageCanonical = \App\Support\MetaText::plain($__env->yieldContent('canonical', ''));
+    $seoPageTitle = isset($pageTitle)
+        ? \App\Support\MetaText::plain($pageTitle)
+        : \App\Support\MetaText::plain($__env->yieldContent('title', ''));
+    $seoPageDescription = isset($pageDescription)
+        ? \App\Support\MetaText::plain($pageDescription)
+        : \App\Support\MetaText::plain($__env->yieldContent('meta_description', ''));
 
-    /*
-     * Description to fall back to when the page yields none and the admin has
-     * not written one in SEO Meta. The modern layout passes its own generic
-     * sentence; the classic layout passes nothing and keeps its historic
-     * behaviour of emitting no description at all in that case.
-     */
-    $fallbackDescription = $fallbackDescription ?? '';
-
-    $metaDescription = $pageDescription !== '' ? $pageDescription : ($seo->meta_description ?? $fallbackDescription);
-    $metaKeywords = $pageKeywords !== '' ? $pageKeywords : \App\Support\MetaText::plain($seo->meta_keywords ?? '');
-    $robots = $seo->robots ?? 'index,follow';
-    $canonicalUrl = $pageCanonical !== '' ? $pageCanonical : ($seo->canonical_url ?? url()->current());
-
-    $metaImage = $seo->meta_image ?? null;
-    $ogTitle = \App\Support\MetaText::plain($seo->og_title ?? '') ?: $metaTitle;
-    $ogDescription = \App\Support\MetaText::plain($seo->og_description ?? '') ?: $metaDescription;
-    $ogImage = $seo->og_image ?? $metaImage;
-
-    $twitterTitle = \App\Support\MetaText::plain($seo->twitter_title ?? '') ?: $metaTitle;
-    $twitterDescription = \App\Support\MetaText::plain($seo->twitter_description ?? '') ?: $metaDescription;
-    $twitterImage = $seo->twitter_image ?? $ogImage;
-
-    $fallbackImage = $generalsetting->white_logo ?? $generalsetting->dark_logo ?? $generalsetting->favicon ?? 'assets/images/logo_icon/logo.png';
+    $seoData = app(\App\Services\SeoResolver::class)->forModel(
+        $seoModel,
+        $seoPageTitle,
+        $seoPageDescription,
+        $fallbackDescription ?? null,
+        \App\Support\MetaText::plain($__env->yieldContent('meta_keywords', '')),
+        \App\Support\MetaText::plain($__env->yieldContent('canonical', ''))
+    );
 
     /*
      * Media paths are stored with their "public/" prefix ("public/uploads/
@@ -62,38 +56,45 @@
 
         $path = ltrim((string) preg_replace('~^public/~', '', $path), '/');
 
+        if (str_contains($path, '/') === false && ! \Illuminate\Support\Facades\File::exists(public_path($path))) {
+            $path = 'uploads/product/' . $path;
+        }
+
         return \Illuminate\Support\Facades\File::exists(public_path($path)) ? $path : null;
     };
 
-    $finalMetaImage = $resolveImage($metaImage) ?: $resolveImage($fallbackImage);
-    $finalOgImage = $resolveImage($ogImage) ?: $resolveImage($fallbackImage);
-    $finalTwitterImage = $resolveImage($twitterImage) ?: $finalOgImage;
+    $fallbackImage = $generalsetting->white_logo ?? $generalsetting->dark_logo ?? $generalsetting->favicon ?? 'assets/images/logo_icon/logo.png';
+
+    $finalOgImage = $resolveImage($seoData['og_image']) ?: $resolveImage($fallbackImage);
+    $finalTwitterImage = $resolveImage($seoData['twitter_image']) ?: $finalOgImage;
 @endphp
 
-<meta name="title" content="{{ $metaTitle }}" />
-@if($metaDescription)
-<meta name="description" content="{{ $metaDescription }}" />
+<title>{{ $seoData['title'] }}</title>
+<meta name="title" content="{{ $seoData['title'] }}" />
+@if($seoData['description'] !== '')
+<meta name="description" content="{{ $seoData['description'] }}" />
 @endif
-@if($metaKeywords)
-<meta name="keywords" content="{{ $metaKeywords }}" />
+@if($seoData['keywords'] !== '')
+<meta name="keywords" content="{{ $seoData['keywords'] }}" />
 @endif
-<meta name="robots" content="{{ $robots }}" />
-<link rel="canonical" href="{{ $canonicalUrl }}" />
+<meta name="robots" content="{{ $seoData['robots'] }}" />
+<link rel="canonical" href="{{ $seoData['canonical'] }}" />
+<link rel="icon" href="{{ \App\Support\Favicon::url() }}" />
 
 <meta property="og:type" content="website" />
-<meta property="og:title" content="{{ $ogTitle }}" />
-@if($ogDescription)
-<meta property="og:description" content="{{ $ogDescription }}" />
+<meta property="og:title" content="{{ $seoData['og_title'] }}" />
+@if($seoData['og_description'] !== '')
+<meta property="og:description" content="{{ $seoData['og_description'] }}" />
 @endif
-<meta property="og:url" content="{{ url()->current() }}" />
+<meta property="og:url" content="{{ $seoData['canonical'] }}" />
 @if($finalOgImage)
 <meta property="og:image" content="{{ asset($finalOgImage) }}" />
 @endif
 
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="{{ $twitterTitle }}" />
-@if($twitterDescription)
-<meta name="twitter:description" content="{{ $twitterDescription }}" />
+<meta name="twitter:title" content="{{ $seoData['twitter_title'] }}" />
+@if($seoData['twitter_description'] !== '')
+<meta name="twitter:description" content="{{ $seoData['twitter_description'] }}" />
 @endif
 @if($finalTwitterImage)
 <meta name="twitter:image" content="{{ asset($finalTwitterImage) }}" />

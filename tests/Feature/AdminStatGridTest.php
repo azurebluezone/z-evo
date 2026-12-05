@@ -47,12 +47,12 @@ class AdminStatGridTest extends TestCase
     private function value(string $html, string $slug): string
     {
         $this->assertMatchesRegularExpression(
-            '/data-stat="' . preg_quote($slug, '/') . '"[^>]*>\s*([^<]*)</',
+            '/data-stat="'.preg_quote($slug, '/').'"[^>]*>\s*([^<]*)</',
             $html,
             "Card [{$slug}] is missing from the header."
         );
 
-        preg_match('/data-stat="' . preg_quote($slug, '/') . '"[^>]*>\s*([^<]*)</', $html, $m);
+        preg_match('/data-stat="'.preg_quote($slug, '/').'"[^>]*>\s*([^<]*)</', $html, $m);
 
         return trim($m[1]);
     }
@@ -263,7 +263,7 @@ class AdminStatGridTest extends TestCase
 
             $this->assertTrue(
                 Schema::hasTable($table),
-                'config/admin_stats.php points at a missing table: ' . $table
+                'config/admin_stats.php points at a missing table: '.$table
             );
         }
     }

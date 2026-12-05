@@ -49,17 +49,17 @@ class SeedStock
         if ($variantId <= 0) {
             $base = trim((string) DB::table('products')->where('id', $productId)->value('product_code'));
             if ($base === '') {
-                $base = 'P' . $productId;
+                $base = 'P'.$productId;
             }
 
-            $sku = $base . '-DEFAULT';
+            $sku = $base.'-DEFAULT';
             if (strlen($sku) > 80) {
                 $sku = substr($sku, 0, 80);
             }
 
             $suffix = 2;
             while (DB::table('product_variants')->where('sku', $sku)->exists()) {
-                $sku = substr($base, 0, 70) . '-DEFAULT-' . $suffix;
+                $sku = substr($base, 0, 70).'-DEFAULT-'.$suffix;
                 $suffix++;
                 if ($suffix > 50) {
                     return null;

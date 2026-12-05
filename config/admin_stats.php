@@ -2,7 +2,7 @@
 
 // The Landing Page Designs screen lists these registry designs, not the six
 // legacy landing_pages rows. Read the registry instead of repeating the list.
-$landingDesignViews = array_keys((array) ((require __DIR__ . '/landing_templates.php')['templates'] ?? []));
+$landingDesignViews = array_keys((array) ((require __DIR__.'/landing_templates.php')['templates'] ?? []));
 
 return [
 

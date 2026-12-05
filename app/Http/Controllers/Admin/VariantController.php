@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\VariantStock;
+use App\Services\MediaStoreService;
 use App\Services\VariantAttributes;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -45,7 +46,7 @@ class VariantController extends Controller
 
         return view('backEnd.variants.create', compact('products') + [
             'attributes' => app(VariantAttributes::class)->selectableAttributes(),
-            'selected'   => [],
+            'selected' => [],
         ]);
     }
 
@@ -76,6 +77,7 @@ class VariantController extends Controller
              * the product was created.
              */
             'image' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:2048',
+            'image_media' => 'nullable|integer|exists:media_items,id',
             'purchase_price' => 'nullable|integer|min:0',
             'sale_price' => 'nullable|integer|min:0',
             'discount_price' => 'nullable|integer|min:0',
@@ -84,14 +86,15 @@ class VariantController extends Controller
         ]);
 
         $productExists = DB::table('products')->where('id', (int) $request->product_id)->exists();
-        if (!$productExists) {
+        if (! $productExists) {
             return back()->withInput()->with('error', 'Invalid product selected');
         }
 
         $attributes = app(VariantAttributes::class);
 
         $variantId = DB::table('product_variants')->insertGetId([
-            'image' => $this->storeVariantImage($request),
+            'image' => $this->storeVariantImage($request)
+                ?: MediaStoreService::pathForId($request->input('image_media')),
             'product_id' => (int) $request->product_id,
             'sku' => $request->sku,
             'title' => $request->title,
@@ -124,7 +127,7 @@ class VariantController extends Controller
     public function edit(Request $request, $id)
     {
         $variant = DB::table('product_variants')->where('id', (int) $id)->first();
-        if (!$variant) {
+        if (! $variant) {
             abort(404);
         }
 
@@ -137,7 +140,7 @@ class VariantController extends Controller
 
         return view('backEnd.variants.edit', compact('variant', 'products') + [
             'attributes' => app(VariantAttributes::class)->selectableAttributes(),
-            'selected'   => app(VariantAttributes::class)->selectionOf($variant->attributes_json ?? null),
+            'selected' => app(VariantAttributes::class)->selectionOf($variant->attributes_json ?? null),
         ]);
     }
 
@@ -146,18 +149,19 @@ class VariantController extends Controller
         $variantId = (int) $id;
 
         $variant = DB::table('product_variants')->where('id', $variantId)->first();
-        if (!$variant) {
+        if (! $variant) {
             abort(404);
         }
 
         $request->validate([
             'product_id' => 'required|integer',
-            'sku' => 'required|string|max:80|unique:product_variants,sku,' . $variantId,
+            'sku' => 'required|string|max:80|unique:product_variants,sku,'.$variantId,
             'title' => 'nullable|string|max:190',
             'price_override' => 'nullable|integer|min:0',
             'weight_gram' => 'nullable|integer|min:0',
             'status' => 'nullable|in:0,1',
             'image' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:2048',
+            'image_media' => 'nullable|integer|exists:media_items,id',
             'purchase_price' => 'nullable|integer|min:0',
             'sale_price' => 'nullable|integer|min:0',
             'discount_price' => 'nullable|integer|min:0',
@@ -166,7 +170,7 @@ class VariantController extends Controller
         ]);
 
         $productExists = DB::table('products')->where('id', (int) $request->product_id)->exists();
-        if (!$productExists) {
+        if (! $productExists) {
             return back()->withInput()->with('error', 'Invalid product selected');
         }
 
@@ -184,17 +188,19 @@ class VariantController extends Controller
             'updated_at' => now(),
         ]);
 
-        // Only overwrite the stored picture when a NEW file was actually
-        // uploaded. Assigning null when the field is simply left empty would
-        // silently wipe a picture the admin had already set.
-        if ($request->hasFile('image')) {
-            $newImage = $this->storeVariantImage($request);
+        // Only overwrite the stored picture when a NEW file or a library pick
+        // was actually provided. Assigning null when the field is simply left
+        // empty would silently wipe a picture the admin had already set.
+        $newImage = $this->storeVariantImage($request);
 
-            if ($newImage !== null) {
-                DB::table('product_variants')
-                    ->where('id', $variantId)
-                    ->update(['image' => $newImage, 'updated_at' => now()]);
-            }
+        if ($newImage === null) {
+            $newImage = MediaStoreService::pathForId($request->input('image_media'));
+        }
+
+        if ($newImage !== null) {
+            DB::table('product_variants')
+                ->where('id', $variantId)
+                ->update(['image' => $newImage, 'updated_at' => now()]);
         }
 
         return redirect()->route('admin.variants.index')->with('success', 'Variant updated successfully');
@@ -223,11 +229,11 @@ class VariantController extends Controller
 
         // Unique name: the original may collide between two variants of the
         // same product, and two same-named files would overwrite each other.
-        $filename = uniqid('variant-', true) . '.' . $file->getClientOriginalExtension();
+        $filename = uniqid('variant-', true).'.'.$file->getClientOriginalExtension();
 
         $file->move($directory, $filename);
 
-        return 'uploads/variant/' . $filename;
+        return 'uploads/variant/'.$filename;
     }
 
     /**

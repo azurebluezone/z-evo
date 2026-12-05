@@ -38,7 +38,7 @@ class AdminFooterContentTest extends TestCase
     {
         $response = $this->actingAs($this->admin())->post(route('admin.website-setup.footer.update'), [
             'footer_about_text' => '<p><strong>Fresh</strong> copy</p><script>alert(1)</script>'
-                . '<a href="javascript:alert(1)">x</a>',
+                .'<a href="javascript:alert(1)">x</a>',
             'copyright' => '© QA Footer',
             'contact_address' => 'QA Road 1',
             'contact_phone' => '+8801000000000',
@@ -114,7 +114,7 @@ class AdminFooterContentTest extends TestCase
         $before = (string) $settings->footer_about_text;
 
         $response = $this->actingAs($this->admin())->post(route('admin.website-setup.footer.update'), [
-            'footer_about_text' => '<p>' . str_repeat('a', 401) . '</p>',
+            'footer_about_text' => '<p>'.str_repeat('a', 401).'</p>',
         ]);
 
         $response->assertSessionHasErrors('footer_about_text');

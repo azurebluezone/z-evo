@@ -2,15 +2,21 @@
 
 namespace App\Services;
 
+use App\Models\GeneralSetting;
+use App\Services\Analytics\EventRecorder;
+use App\Support\Consent;
+use App\Support\PhoneNormalizer;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use App\Models\GeneralSetting;
 
 class FacebookTrackingService
 {
     protected $pixelId;
+
     protected $accessToken;
+
     protected $apiVersion;
+
     protected $enabled;
 
     public function __construct()
@@ -40,16 +46,18 @@ class FacebookTrackingService
      */
     public function sendEvent($eventName, $eventData = [], $userData = [], ?string $eventId = null)
     {
-        if (!$this->enabled || !$this->pixelId || !$this->accessToken) {
+        if (! $this->enabled || ! $this->pixelId || ! $this->accessToken) {
             Log::info('Facebook Server-Side Tracking disabled or not configured');
+
             return false;
         }
 
         // Consent gate: no marketing permission, no fan-out. The event itself is
         // already stored first-party with consent_state=denied by the caller, so
         // the funnel stays honest instead of silently empty.
-        if (!\App\Support\Consent::marketing()) {
+        if (! Consent::marketing()) {
             Log::info('Facebook CAPI skipped: marketing consent not granted', ['event' => $eventName]);
+
             return false;
         }
 
@@ -65,10 +73,10 @@ class FacebookTrackingService
                         'action_source' => 'website',
                         'event_source_url' => request()->headers->get('referer') ?: request()->url(),
                         'user_data' => $this->prepareUserData($userData),
-                        'custom_data' => $eventData
-                    ]
+                        'custom_data' => $eventData,
+                    ],
                 ],
-                'access_token' => $this->accessToken
+                'access_token' => $this->accessToken,
             ];
 
             // Bounded: an unreachable Graph API must not hold a checkout request
@@ -81,7 +89,7 @@ class FacebookTrackingService
                 Log::info('Facebook event sent successfully', [
                     'event' => $eventName,
                     'event_id' => $eventId,
-                    'response' => $response->json()
+                    'response' => $response->json(),
                 ]);
 
                 $this->recordLocally($eventName, $eventId, $eventData);
@@ -91,16 +99,18 @@ class FacebookTrackingService
                 Log::error('Facebook event failed', [
                     'event' => $eventName,
                     'event_id' => $eventId,
-                    'response' => $response->json()
+                    'response' => $response->json(),
                 ]);
+
                 return false;
             }
         } catch (\Exception $e) {
             Log::error('Facebook tracking error', [
                 'event' => $eventName,
                 'event_id' => $eventId ?? 'unknown',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
+
             return false;
         }
     }
@@ -116,23 +126,23 @@ class FacebookTrackingService
         try {
             $visitorId = request()->cookie('visitor_id') ?: request()->input('visitor_id');
 
-            if (!is_string($visitorId) || $visitorId === '') {
+            if (! is_string($visitorId) || $visitorId === '') {
                 return;
             }
 
-            app(\App\Services\Analytics\EventRecorder::class)->recordBatch(
+            app(EventRecorder::class)->recordBatch(
                 $visitorId,
                 [[
                     'name' => $eventName,
                     'event_id' => $eventId,
                     'url' => request()->fullUrl(),
-                    'page_path' => '/' . ltrim(request()->path(), '/'),
+                    'page_path' => '/'.ltrim(request()->path(), '/'),
                     'session_id' => request()->cookie('session_id'),
                     'ts' => time(),
                     'event_data' => $eventData,
                     'channel' => 'facebook',
                 ]],
-                \App\Services\Analytics\EventRecorder::METHOD_SERVER
+                EventRecorder::METHOD_SERVER
             );
         } catch (\Throwable $e) {
             // Analytics bookkeeping must never break the actual CAPI call.
@@ -148,7 +158,7 @@ class FacebookTrackingService
      */
     private function normaliseEventId(?string $eventId): ?string
     {
-        if (!is_string($eventId)) {
+        if (! is_string($eventId)) {
             return null;
         }
 
@@ -172,7 +182,7 @@ class FacebookTrackingService
             'content_ids' => $orderData['product_ids'] ?? [],
             'content_type' => 'product',
             'order_id' => $orderData['order_id'] ?? null,
-            'num_items' => $orderData['num_items'] ?? 1
+            'num_items' => $orderData['num_items'] ?? 1,
         ];
 
         return $this->sendEvent('Purchase', $eventData, $userData, $eventId);
@@ -190,7 +200,7 @@ class FacebookTrackingService
             'content_ids' => [$productData['product_id'] ?? ''],
             'content_type' => 'product',
             'content_name' => $productData['name'] ?? '',
-            'quantity' => $quantity
+            'quantity' => $quantity,
         ];
 
         return $this->sendEvent('AddToCart', $eventData, $userData, $eventId);
@@ -207,7 +217,7 @@ class FacebookTrackingService
             'content_ids' => [$productData['product_id'] ?? ''],
             'content_type' => 'product',
             'content_name' => $productData['name'] ?? '',
-            'content_category' => $productData['category'] ?? ''
+            'content_category' => $productData['category'] ?? '',
         ];
 
         return $this->sendEvent('ViewContent', $eventData, $userData);
@@ -223,7 +233,7 @@ class FacebookTrackingService
             'value' => $cartData['total'] ?? 0,
             'content_ids' => $cartData['product_ids'] ?? [],
             'content_type' => 'product',
-            'num_items' => $cartData['num_items'] ?? 0
+            'num_items' => $cartData['num_items'] ?? 0,
         ];
 
         return $this->sendEvent('InitiateCheckout', $eventData, $userData, $eventId);
@@ -240,7 +250,7 @@ class FacebookTrackingService
             'content_ids' => [$productData['product_id'] ?? ''],
             'content_type' => 'product',
             'content_name' => $productData['name'] ?? '',
-            'quantity' => $productData['quantity'] ?? 1
+            'quantity' => $productData['quantity'] ?? 1,
         ];
 
         return $this->sendEvent('AddToWishlist', $eventData, $userData);
@@ -271,7 +281,7 @@ class FacebookTrackingService
             'content_ids' => $searchData['content_ids'] ?? [],
             'content_type' => 'product',
             'currency' => 'BDT',
-            'value' => $searchData['value'] ?? 0
+            'value' => $searchData['value'] ?? 0,
         ];
 
         return $this->sendEvent('Search', $eventData, $userData);
@@ -327,7 +337,7 @@ class FacebookTrackingService
             'content_name' => $customizeData['name'] ?? '',
             'currency' => 'BDT',
             'value' => $customizeData['price'] ?? 0,
-            'customization' => $customizeData['options'] ?? []
+            'customization' => $customizeData['options'] ?? [],
         ];
 
         return $this->sendEvent('CustomizeProduct', $eventData, $userData);
@@ -340,45 +350,45 @@ class FacebookTrackingService
     {
         $prepared = [];
 
-        if (!empty($userData['email'])) {
+        if (! empty($userData['email'])) {
             $prepared['em'] = hash('sha256', strtolower(trim($userData['email'])));
         }
 
-        if (!empty($userData['phone'])) {
+        if (! empty($userData['phone'])) {
             // Meta expects E.164 digits before hashing; a local 01XXXXXXXXX
             // value hashes to a different string and never matches.
-            $phone = \App\Support\PhoneNormalizer::e164((string) $userData['phone']);
+            $phone = PhoneNormalizer::e164((string) $userData['phone']);
 
             if ($phone !== '') {
                 $prepared['ph'] = hash('sha256', $phone);
             }
         }
 
-        if (!empty($userData['external_id'])) {
+        if (! empty($userData['external_id'])) {
             $prepared['external_id'] = hash('sha256', trim((string) $userData['external_id']));
         }
 
-        if (!empty($userData['first_name'])) {
+        if (! empty($userData['first_name'])) {
             $prepared['fn'] = hash('sha256', strtolower(trim($userData['first_name'])));
         }
 
-        if (!empty($userData['last_name'])) {
+        if (! empty($userData['last_name'])) {
             $prepared['ln'] = hash('sha256', strtolower(trim($userData['last_name'])));
         }
 
-        if (!empty($userData['city'])) {
+        if (! empty($userData['city'])) {
             $prepared['ct'] = hash('sha256', strtolower(trim($userData['city'])));
         }
 
-        if (!empty($userData['state'])) {
+        if (! empty($userData['state'])) {
             $prepared['st'] = hash('sha256', strtolower(trim($userData['state'])));
         }
 
-        if (!empty($userData['zip'])) {
+        if (! empty($userData['zip'])) {
             $prepared['zp'] = hash('sha256', trim($userData['zip']));
         }
 
-        if (!empty($userData['country'])) {
+        if (! empty($userData['country'])) {
             $prepared['country'] = hash('sha256', strtolower(trim($userData['country'])));
         }
 
@@ -420,7 +430,7 @@ class FacebookTrackingService
         return [
             'pixel_id' => $this->pixelId,
             'api_version' => $this->apiVersion,
-            'enabled' => $this->enabled
+            'enabled' => $this->enabled,
         ];
     }
 }

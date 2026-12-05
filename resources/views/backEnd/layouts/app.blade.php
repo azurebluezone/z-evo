@@ -19,10 +19,8 @@
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="{{ asset('admin/assets/img/favicon/favicon.ico') }}" />
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com/" />
-    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet" />
+    <!-- Fonts: the theme stack starts with Inter and falls back to the
+         platform UI fonts, so no runtime download is needed. -->
 
     @include('backEnd.layouts.partials.styles')
 
@@ -212,7 +210,7 @@
     </div>
 
     <!-- ========== END GLOBAL MODALS ========== -->
-    
+
     <script src="{{ asset('admin/assets/js/admin-app-alerts.js') }}"></script>
 
     {{--

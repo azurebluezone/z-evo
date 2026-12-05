@@ -61,8 +61,9 @@ class BackfillOrderRiskLevelsCommand extends Command
                 }
 
                 foreach ($orders as $order) {
-                    if (!empty($order->risk_label)) {
+                    if (! empty($order->risk_label)) {
                         $skippedHasRisk++;
+
                         continue;
                     }
 
@@ -76,6 +77,7 @@ class BackfillOrderRiskLevelsCommand extends Command
 
                         $setUnknown++;
                         $skippedNoPhone++;
+
                         continue;
                     }
 
@@ -88,6 +90,7 @@ class BackfillOrderRiskLevelsCommand extends Command
                         $order->save();
 
                         $updated++;
+
                         continue;
                     }
 
@@ -102,10 +105,10 @@ class BackfillOrderRiskLevelsCommand extends Command
             });
 
         $this->info('Backfill completed.');
-        $this->line('Updated from checks: ' . $updated);
-        $this->line('Set to unknown: ' . $setUnknown);
-        $this->line('Skipped (already had risk): ' . $skippedHasRisk);
-        $this->line('Skipped (no phone): ' . $skippedNoPhone);
+        $this->line('Updated from checks: '.$updated);
+        $this->line('Set to unknown: '.$setUnknown);
+        $this->line('Skipped (already had risk): '.$skippedHasRisk);
+        $this->line('Skipped (no phone): '.$skippedNoPhone);
 
         return self::SUCCESS;
     }

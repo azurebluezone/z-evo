@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\VerifyCsrfToken;
 use App\Models\Campaign;
 use App\Models\Template;
 use App\Models\User;
@@ -23,7 +24,7 @@ class Ht2CampaignContentTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
+        $this->withoutMiddleware(VerifyCsrfToken::class);
     }
 
     private function admin(): User
@@ -48,7 +49,7 @@ class Ht2CampaignContentTest extends TestCase
 
         foreach (Template::query()->whereIn('view_name', ['ht2', 't1', 'th3', 'th4', 'th5', 'th6', 'th7', 'th8', 'th9'])->get() as $design) {
             $label = LandingTemplateVars::displayName($design);
-            $this->assertStringNotContainsString(' - ', $label, 'Legacy code prefix leaked into the label: ' . $label);
+            $this->assertStringNotContainsString(' - ', $label, 'Legacy code prefix leaked into the label: '.$label);
             $this->assertStringNotContainsString('New landing design.', $label);
         }
 
@@ -90,8 +91,8 @@ class Ht2CampaignContentTest extends TestCase
             $this->assertFileExists($absolute);
             $size = getimagesize($absolute);
             $this->assertNotFalse($size);
-            $this->assertSame(1000, $size[0], $path . ' is not a 1000px square.');
-            $this->assertSame(1000, $size[1], $path . ' is not a 1000px square.');
+            $this->assertSame(1000, $size[0], $path.' is not a 1000px square.');
+            $this->assertSame(1000, $size[1], $path.' is not a 1000px square.');
         }
 
         // 5. The public page renders the embed and the new gallery, not wallets.
@@ -118,7 +119,7 @@ class Ht2CampaignContentTest extends TestCase
         $create->assertSee('fa-solid fa-shield-halved', false);
         $create->assertSee('assets/global/css/all.min.css', false);
 
-        $edit = $this->get('/admin/campaign/' . $campaign->id . '/edit');
+        $edit = $this->get('/admin/campaign/'.$campaign->id.'/edit');
         $edit->assertOk();
         $edit->assertSee('name="extra_fields[video_url]"', false);
         $edit->assertSee('https://www.youtube.com/watch?v=VIDEO_ID', false);

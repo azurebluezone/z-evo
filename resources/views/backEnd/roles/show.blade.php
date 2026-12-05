@@ -2,19 +2,18 @@
 @section('title','Roles Show')
 @section('content')
 <div class="container-fluid">
-    
-    <!-- start page title -->
-    <div class="row">
-        <div class="col-12">
-            <div class="page-title-box">
-                <div class="page-title-right">
-                    <a href="{{route('users.index')}}" class="btn btn-primary rounded-pill">Manage</a>
-                </div>
-                <h4 class="page-title">Roles Show</h4>
+
+    <div class="card rounded-0 mb-4">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 bg-white border-bottom py-3">
+            <div>
+                <h5 class="mb-0 text-uppercase fw-bold">Roles Show</h5>
+                <div class="text-muted small mt-1" data-admin-subtitle>What this role can do, grouped by permission.</div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+<a href="{{route('users.index')}}" class="btn btn-outline-secondary btn-square">Manage</a>
             </div>
         </div>
-    </div>       
-    <!-- end page title --> 
+    </div>
    <div class="row">
     <div class="col-lg-12">
         <div class="card">
@@ -31,7 +30,7 @@
                             <strong>Permissions:</strong>
                             @if(!empty($rolePermissions))
                                 @foreach($rolePermissions as $v)
-                                    <x-admin.button variant="" size="sm" class="btn-blue rounded-pill">{{ $v->name }}</x-admin.button>
+                                    <x-admin.button variant="outline-secondary" size="sm" shape="square">{{ $v->name }}</x-admin.button>
                                 @endforeach
                             @endif
                         </div>

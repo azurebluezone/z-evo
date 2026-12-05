@@ -5,7 +5,6 @@
 <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
     <div>
         <h4 class="mb-0">Report Health</h4>
-        <p class="text-muted mb-0 small">Data-quality and access audit for the report suite. Every number and every PASS below is computed at request time from the database, the route table or the report source files.</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
         <a href="{{ route('admin.reports.overview') }}" class="btn btn-sm btn-outline-secondary">Sales &amp; Profit</a>

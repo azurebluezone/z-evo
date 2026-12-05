@@ -50,14 +50,14 @@ class ZevoBrandSeeder extends Seeder
     }
 
     /**
-     * @param array<string, mixed> $manifest
+     * @param  array<string, mixed>  $manifest
      */
     private function applySettings(array $manifest): void
     {
         $settings = GeneralSetting::query()->orderBy('id')->first();
 
         if (! $settings) {
-            $settings = new GeneralSetting();
+            $settings = new GeneralSetting;
         }
 
         $settings->fill([
@@ -69,7 +69,7 @@ class ZevoBrandSeeder extends Seeder
             'secondary_color' => (string) ($manifest['secondary_color'] ?? '#00a3e0'),
             'footer_about_text' => (string) ($manifest['footer_about'] ?? ''),
             'home_hero_title' => (string) ($manifest['hero_title'] ?? 'Z EVO'),
-            'copyright' => '© ' . date('Y') . ' Z EVO. All rights reserved.',
+            'copyright' => '© '.date('Y').' Z EVO. All rights reserved.',
             'status' => 1,
         ]);
 
@@ -79,7 +79,7 @@ class ZevoBrandSeeder extends Seeder
     /**
      * Replace the Homepage hero slider with the Z EVO set.
      *
-     * @param array<string, mixed> $manifest
+     * @param  array<string, mixed>  $manifest
      */
     private function seedHeroBanners(array $manifest): void
     {
@@ -122,8 +122,7 @@ class ZevoBrandSeeder extends Seeder
     /**
      * One image slide plus every supplied video clip, in manifest order.
      *
-     * @param array<string, mixed> $manifest
-     *
+     * @param  array<string, mixed>  $manifest
      * @return array<int, array{title: string, image: string, video: string|null, media_type: string}>
      */
     private function heroRows(array $manifest): array

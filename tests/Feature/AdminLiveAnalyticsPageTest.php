@@ -43,6 +43,7 @@ class AdminLiveAnalyticsPageTest extends TestCase
 
     /**
      * The page's <script> must land inside the document: a block placed after
+     *
      * @endsection is compiled and then silently dropped, which is exactly how
      * the courier buttons died before.
      */

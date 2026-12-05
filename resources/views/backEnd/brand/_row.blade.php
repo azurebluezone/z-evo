@@ -30,9 +30,9 @@
     </td>
     <td>
         @if(($value->status ?? 0) == 1)
-        <form method="post" action="{{route('brands.inactive')}}" class="d-inline"> 
+        <form method="post" action="{{route('brands.inactive')}}" class="d-inline">
         @csrf
-        <input type="hidden" value="{{$value->id}}" name="hidden_id">       
+        <input type="hidden" value="{{$value->id}}" name="hidden_id">
         <div class="form-check form-switch custom-switch-sharp m-0">
             <input type="checkbox" class="form-check-input rounded-0 cursor-pointer js-auto-submit" checked title="Active">
         </div>
@@ -40,7 +40,7 @@
         @else
         <form method="post" action="{{route('brands.active')}}" class="d-inline">
             @csrf
-        <input type="hidden" value="{{$value->id}}" name="hidden_id">        
+        <input type="hidden" value="{{$value->id}}" name="hidden_id">
         <div class="form-check form-switch custom-switch-sharp m-0">
             <input type="checkbox" class="form-check-input rounded-0 cursor-pointer js-auto-submit" title="Inactive">
         </div>
@@ -49,14 +49,14 @@
     </td>
     <td class="text-end">
         <div class="d-inline-flex justify-content-end align-items-center gap-1">
-            <a href="{{route('brands.edit',$value->id)}}" class="btn btn-icon btn-text-secondary btn-sm btn-square waves-effect" title="Edit">
+            <x-admin.button variant="text-secondary" size="sm" shape="icon square" ripple="true" href="{{route('brands.edit',$value->id)}}" title="Edit">
                 <i class="icon-base ri ri-edit-box-line"></i>
-            </a>
+            </x-admin.button>
 
-            <form method="post" action="{{route('brands.destroy')}}" class="d-inline" id="deleteForm-{{ $value->id }}">        
+            <form method="post" action="{{route('brands.destroy')}}" class="d-inline" id="deleteForm-{{ $value->id }}">
                 @csrf
                 <input type="hidden" value="{{$value->id}}" name="hidden_id">
-                <x-admin.button variant="text-danger" size="sm" shape="icon square" ripple="true" type="button" title="Delete" onclick="triggerDeleteModal('deleteForm-{{ $value->id }}')">
+                <x-admin.button variant="text-danger" size="sm" shape="icon square" ripple="true" type="submit" class="delete-confirm" title="Delete">
                     <i class="icon-base ri ri-delete-bin-7-line"></i>
                 </x-admin.button>
             </form>

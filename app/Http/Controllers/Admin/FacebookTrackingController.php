@@ -3,9 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\GeneralSetting;
+use App\Services\FacebookTrackingService;
 use Brian2694\Toastr\Facades\Toastr;
+use Illuminate\Http\Request;
 
 class FacebookTrackingController extends Controller
 {
@@ -15,6 +16,7 @@ class FacebookTrackingController extends Controller
     public function index()
     {
         $settings = GeneralSetting::first();
+
         return view('backEnd.facebook-tracking.index', compact('settings'));
     }
 
@@ -35,15 +37,16 @@ class FacebookTrackingController extends Controller
 
         $settings = GeneralSetting::first();
 
-        if (!$settings) {
+        if (! $settings) {
             Toastr::error('Settings not found', 'Error');
+
             return redirect()->back();
         }
 
         $input = $request->only([
             'facebook_pixel_id',
             'facebook_conversion_api_version',
-            'facebook_custom_events'
+            'facebook_custom_events',
         ]);
 
         // A blank token field means "keep the stored one". The page no longer
@@ -60,6 +63,7 @@ class FacebookTrackingController extends Controller
         $settings->update($input);
 
         Toastr::success('Facebook tracking configuration updated successfully', 'Success');
+
         return redirect()->route('facebook-tracking.index');
     }
 
@@ -69,12 +73,12 @@ class FacebookTrackingController extends Controller
     public function test(Request $request)
     {
         try {
-            $facebookTracking = app(\App\Services\FacebookTrackingService::class);
-            
-            if (!$facebookTracking->isEnabled()) {
+            $facebookTracking = app(FacebookTrackingService::class);
+
+            if (! $facebookTracking->isEnabled()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Facebook tracking is not enabled or properly configured'
+                    'message' => 'Facebook tracking is not enabled or properly configured',
                 ]);
             }
 
@@ -82,27 +86,27 @@ class FacebookTrackingController extends Controller
             $result = $facebookTracking->sendEvent('TestEvent', [
                 'test_parameter' => 'test_value',
                 'currency' => 'BDT',
-                'value' => 100
+                'value' => 100,
             ], [
                 'email' => 'test@example.com',
-                'phone' => '1234567890'
+                'phone' => '1234567890',
             ]);
 
             if ($result) {
                 return response()->json([
                     'success' => true,
-                    'message' => 'Test event sent successfully'
+                    'message' => 'Test event sent successfully',
                 ]);
             } else {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Failed to send test event'
+                    'message' => 'Failed to send test event',
                 ]);
             }
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Error: ' . $e->getMessage()
+                'message' => 'Error: '.$e->getMessage(),
             ]);
         }
     }
@@ -113,14 +117,14 @@ class FacebookTrackingController extends Controller
     public function status()
     {
         $settings = GeneralSetting::first();
-        $facebookTracking = app(\App\Services\FacebookTrackingService::class);
-        
+        $facebookTracking = app(FacebookTrackingService::class);
+
         return response()->json([
             'enabled' => $facebookTracking->isEnabled(),
             'pixel_id' => $settings->facebook_pixel_id,
             'api_version' => $settings->facebook_conversion_api_version,
             'server_side_tracking' => $settings->facebook_server_side_tracking,
-            'enhanced_ecommerce' => $settings->facebook_enhanced_ecommerce
+            'enhanced_ecommerce' => $settings->facebook_enhanced_ecommerce,
         ]);
     }
 }

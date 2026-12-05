@@ -22,7 +22,7 @@ return new class extends Migration
         $table = 'notification_templates';
 
         if (! Schema::hasColumn($table, 'event_key')) {
-            Schema::table($table, function (Blueprint $blueprint) use ($table) {
+            Schema::table($table, function (Blueprint $blueprint) {
                 $blueprint->string('event_key', 100)->nullable()->unique()->after('name');
             });
         }

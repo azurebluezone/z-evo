@@ -20,12 +20,11 @@ class ForgotPasswordOtpMail extends Mailable
         public string $customerName,
         public string $otp,
         public string $siteName
-    ) {
-    }
+    ) {}
 
     public function build()
     {
-        return $this->subject('Your ' . $this->siteName . ' password reset code')
+        return $this->subject('Your '.$this->siteName.' password reset code')
             ->view('emails.forgot_password_otp');
     }
 }

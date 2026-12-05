@@ -67,8 +67,8 @@
 
                     <div class="col-md-6">
                         <div class="form-floating form-floating-outline">
-                            <input type="text" name="title" id="title" class="form-control rounded-0 @error('title') is-invalid @enderror" value="{{ old('title', $variant->title ?? '') }}" placeholder="Title (Optional)" />
-                            <label for="title">Title (Optional)</label>
+                            <input type="text" name="title" id="title" class="form-control rounded-0 @error('title') is-invalid @enderror" value="{{ old('title', $variant->title ?? '') }}" placeholder="Title" />
+                            <label for="title">Title</label>
                         </div>
                         @error('title')
                             <span class="invalid-feedback d-block fw-semibold">{{ $message }}</span>
@@ -77,8 +77,8 @@
 
                     <div class="col-md-6">
                         <div class="form-floating form-floating-outline">
-                            <input type="number" name="price_override" id="price_override" class="form-control rounded-0 @error('price_override') is-invalid @enderror" value="{{ old('price_override', $variant->price_override ?? '') }}" min="0" placeholder="Price Override (Optional)" />
-                            <label for="price_override">Price Override (Optional)</label>
+                            <input type="number" name="price_override" id="price_override" class="form-control rounded-0 @error('price_override') is-invalid @enderror" value="{{ old('price_override', $variant->price_override ?? '') }}" min="0" placeholder="Price Override" />
+                            <label for="price_override">Price Override</label>
                         </div>
                         @error('price_override')
                             <span class="invalid-feedback d-block fw-semibold">{{ $message }}</span>
@@ -87,8 +87,8 @@
 
                     <div class="col-md-6">
                         <div class="form-floating form-floating-outline">
-                            <input type="number" name="weight_gram" id="weight_gram" class="form-control rounded-0 @error('weight_gram') is-invalid @enderror" value="{{ old('weight_gram', $variant->weight_gram ?? '') }}" min="0" placeholder="Weight (gram) (Optional)" />
-                            <label for="weight_gram">Weight (gram) (Optional)</label>
+                            <input type="number" name="weight_gram" id="weight_gram" class="form-control rounded-0 @error('weight_gram') is-invalid @enderror" value="{{ old('weight_gram', $variant->weight_gram ?? '') }}" min="0" placeholder="Weight (gram)" />
+                            <label for="weight_gram">Weight (gram)</label>
                         </div>
                         @error('weight_gram')
                             <span class="invalid-feedback d-block fw-semibold">{{ $message }}</span>
@@ -110,22 +110,14 @@
                         The <form> carries enctype for the file input.
                     --}}
                     <div class="col-md-6">
-                        <label class="form-label d-block fw-semibold">Variant photo</label>
                         @if(!empty($variant->image))
                             <img src="{{ \App\Support\MediaPath::url($variant->image, 'product') }}"
                                  alt="Current variant photo"
                                  class="rounded-0 mb-2"
                                  style="max-height:120px;max-width:100%;object-fit:contain;border:1px solid #e5e9e0;">
-                            <p class="text-muted small">Upload a new file to replace it. Leave empty to keep the current photo.</p>
                         @endif
-                        <input type="file"
-                               name="image"
-                               id="image"
-                               class="form-control rounded-0 @error('image') is-invalid @enderror"
-                               accept="image/jpeg,image/png,image/webp">
-                        @error('image')
-                            <span class="invalid-feedback d-block fw-semibold">{{ $message }}</span>
-                        @enderror
+                        <x-admin.media-picker name="image_media" label="Variant photo"
+                            :value="\App\Models\MediaItem::idForPath($variant->image)" />
                     </div>
 
                     <div class="col-md-6">

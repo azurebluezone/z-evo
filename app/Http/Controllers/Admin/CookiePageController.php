@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\CookiePage;
-use App\Support\Consent;
 use Illuminate\Http\Request;
 use Toastr;
 
@@ -27,9 +26,29 @@ class CookiePageController extends Controller
     public function edit()
     {
         $cookiePage = CookiePage::forEditing();
-        $retentionNotice = Consent::RETENTION_NOTICE;
 
-        return view('backEnd.cookie-page.edit', compact('cookiePage', 'retentionNotice'));
+        return view('backEnd.cookie-page.edit', compact('cookiePage'));
+    }
+
+    /**
+     * Flip the storefront consent UI on or off.
+     *
+     * The Bengali warning copy is part of the admin Blade, never a column:
+     * this method only stores the boolean state the public page reads.
+     */
+    public function toggleConsent(Request $request)
+    {
+        $cookiePage = CookiePage::forEditing();
+        $cookiePage->consent_enabled = ! $cookiePage->consent_enabled;
+        $cookiePage->updated_by = $request->user()?->id;
+        $cookiePage->save();
+
+        Toastr::success(
+            $cookiePage->consent_enabled ? 'Cookie consent enabled' : 'Cookie consent disabled',
+            'Success'
+        );
+
+        return redirect()->route('cookie-page.edit');
     }
 
     public function update(Request $request)

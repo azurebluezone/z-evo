@@ -72,7 +72,9 @@ class Coupon extends Model
 
     public function calculateDiscount(float $subtotal): float
     {
-        if ($subtotal <= 0) return 0.0;
+        if ($subtotal <= 0) {
+            return 0.0;
+        }
 
         if ($this->min_amount !== null && $subtotal < (float) $this->min_amount) {
             return 0.0;
@@ -116,7 +118,7 @@ class Coupon extends Model
      */
     public function eligibleSubtotalForItems(iterable $items): float
     {
-        if (!is_array($items)) {
+        if (! is_array($items)) {
             $items = iterator_to_array($items);
         }
 
@@ -135,7 +137,7 @@ class Coupon extends Model
         }
 
         $couponCampaigns = [];
-        if (!empty($campaignIds)) {
+        if (! empty($campaignIds)) {
             $couponCampaigns = DB::table('campaigns')
                 ->whereIn('id', array_keys($campaignIds))
                 ->where('allow_coupon', 1)
@@ -147,12 +149,12 @@ class Coupon extends Model
         $subtotal = 0.0;
 
         foreach ($items as $item) {
-            if ($allowedIds !== null && !in_array((int) $item->id, $allowedIds, true)) {
+            if ($allowedIds !== null && ! in_array((int) $item->id, $allowedIds, true)) {
                 continue;
             }
 
             $campaignId = (int) data_get($item->options, 'campaign_id');
-            if ($campaignId > 0 && !in_array($campaignId, $couponCampaigns, true)) {
+            if ($campaignId > 0 && ! in_array($campaignId, $couponCampaigns, true)) {
                 continue;
             }
 

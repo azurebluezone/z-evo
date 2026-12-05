@@ -28,7 +28,7 @@ function checkTrackingStatus() {
 function updateStatusIndicator(elementId, condition, successText, failureText) {
     const element = document.getElementById(elementId);
     const textElement = document.getElementById(elementId.replace('-status', '-text'));
-    
+
     if (condition) {
         element.innerHTML = '<i class="fas fa-circle text-success"></i>';
         textElement.textContent = successText;
@@ -42,11 +42,11 @@ function updateStatusIndicator(elementId, condition, successText, failureText) {
 function testTracking() {
     const button = event.target;
     const originalText = button.innerHTML;
-    
+
     // Show loading state
     button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Testing...';
     button.disabled = true;
-    
+
     fetch(document.querySelector('[data-test-url]').getAttribute('data-test-url'), {
         method: 'POST',
         headers: {
@@ -59,7 +59,7 @@ function testTracking() {
         // Show result in modal
         const modal = new bootstrap.Modal(document.getElementById('testResultModal'));
         const modalBody = document.getElementById('testResultBody');
-        
+
         if (data.success) {
             modalBody.innerHTML = `
                 <div class="alert alert-success">
@@ -75,23 +75,23 @@ function testTracking() {
                 </div>
             `;
         }
-        
+
         modal.show();
     })
     .catch(error => {
         console.error('Error testing tracking:', error);
-        
+
         // Show error in modal
         const modal = new bootstrap.Modal(document.getElementById('testResultModal'));
         const modalBody = document.getElementById('testResultBody');
-        
+
         modalBody.innerHTML = `
             <div class="alert alert-danger">
                 <i class="fas fa-exclamation-circle me-2"></i>
                 <strong>Error!</strong> Failed to test tracking configuration. Please try again.
             </div>
         `;
-        
+
         modal.show();
     })
     .finally(() => {

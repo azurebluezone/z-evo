@@ -33,7 +33,7 @@ class WebhookTokenMaskTest extends TestCase
         $courier = Courierapi::query()->where('type', 'pathao')->firstOrFail();
         $original = $courier->webhook_token;
 
-        $courier->webhook_token = 'whsec_test_' . bin2hex(random_bytes(12));
+        $courier->webhook_token = 'whsec_test_'.bin2hex(random_bytes(12));
         $courier->save();
 
         try {
@@ -55,7 +55,7 @@ class WebhookTokenMaskTest extends TestCase
             $response->assertDontSee($token, false);
             $response->assertSee('••••••••••••', false);
             $response->assertSee(
-                'data-copy-url="' . route('admin.courier.webhook-token', 'pathao') . '"',
+                'data-copy-url="'.route('admin.courier.webhook-token', 'pathao').'"',
                 false
             );
 

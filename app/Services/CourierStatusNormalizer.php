@@ -17,9 +17,13 @@ namespace App\Services;
 class CourierStatusNormalizer
 {
     public const DELIVERED = 'delivered';
+
     public const RETURNED = 'returned';
+
     public const CANCELLED = 'cancelled';
+
     public const IN_TRANSIT = 'in_transit';
+
     public const PENDING = 'pending';
 
     private const MAP = [

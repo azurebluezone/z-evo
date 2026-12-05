@@ -5,7 +5,7 @@
             <div class="section-header left-style d-flex justify-content-between align-items-center">
                 <h5 class="title">{{ $sections['featured']['title'] ?? 'Featured Products' }}</h5>
                 <div class="section-nav" style="display:flex;gap:6px;align-items:center;">
-                    <a href="{{ route('products.page') }}?type=featured" 
+                    <a href="{{ route('products.page') }}?type=featured"
                        class="btn btn-sm btn-outline-secondary"
                        style="padding:6px 16px;border:1px solid #ef0000;background:#ef0000;color:#fff;border-radius:4px;font-size:14px;font-weight:500;text-decoration:none;transition:all 0.3s ease;">
                         See More

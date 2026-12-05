@@ -9,10 +9,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('general_settings', function (Blueprint $table) {
-            if (!Schema::hasColumn('general_settings', 'home_flash_sale_section')) {
+            if (! Schema::hasColumn('general_settings', 'home_flash_sale_section')) {
                 $table->tinyInteger('home_flash_sale_section')->default(1);
             }
-            if (!Schema::hasColumn('general_settings', 'home_flash_sale_title')) {
+            if (! Schema::hasColumn('general_settings', 'home_flash_sale_title')) {
                 $table->string('home_flash_sale_title')->nullable();
             }
         });

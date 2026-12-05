@@ -2,15 +2,16 @@
 
 namespace App\Models;
 
+use App\Traits\HasSeoMeta;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Traits\HasSeoMeta;
 
 class Banner extends Model
 {
     use HasFactory;
     use HasSeoMeta;
-        /**
+
+    /**
      * Allow-list instead of `$guarded = []`.
      * The controller fed a request-derived array into create()/update();
      * with an open guard any posted key - including `id` - reached a column.
@@ -29,9 +30,9 @@ class Banner extends Model
         'media_type',
         'status',
     ];
-    
+
     public function category()
     {
-        return $this->hasOne(BannerCategory::class,'id','category_id')->select('id','name');
+        return $this->hasOne(BannerCategory::class, 'id', 'category_id')->select('id', 'name');
     }
 }

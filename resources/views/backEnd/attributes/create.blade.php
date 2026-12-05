@@ -45,8 +45,8 @@
 
                     <div class="col-md-6">
                         <div class="form-floating form-floating-outline mb-1">
-                            <input type="text" name="slug" id="slug" class="form-control rounded-0 @error('slug') is-invalid @enderror" value="{{ old('slug') }}" placeholder="Attribute Slug (Optional)" />
-                            <label for="slug">Slug (Optional)</label>
+                            <input type="text" name="slug" id="slug" class="form-control rounded-0 @error('slug') is-invalid @enderror" value="{{ old('slug') }}" placeholder="Attribute Slug" />
+                            <label for="slug">Slug</label>
                         </div>
                         <div class="form-text text-muted"></div>
                         @error('slug')

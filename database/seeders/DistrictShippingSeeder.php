@@ -139,7 +139,7 @@ class DistrictShippingSeeder extends Seeder
             return;
         }
 
-        $zoneCount     = $this->seedZones();
+        $zoneCount = $this->seedZones();
 
         $this->command?->info(sprintf(
             'Districts: %d district/area rows · Shipping zones: %d',
@@ -171,8 +171,8 @@ class DistrictShippingSeeder extends Seeder
      */
     private function seedDistricts(array $hierarchy): int
     {
-        $now   = now();
-        $rows  = [];
+        $now = now();
+        $rows = [];
         $count = 0;
 
         // Deterministic because the vendored dataset is fixed and iterated in
@@ -201,16 +201,17 @@ class DistrictShippingSeeder extends Seeder
 
                 if ($upazilas === []) {
                     $rows[] = [
-                        'area_name'     => $districtName,
-                        'district'      => $districtName,
-                        'division'      => $divisionName !== '' ? $divisionName : null,
-                        'area_id'       => $districtOrdinal,
-                        'shippingfee'   => 0,
+                        'area_name' => $districtName,
+                        'district' => $districtName,
+                        'division' => $divisionName !== '' ? $divisionName : null,
+                        'area_id' => $districtOrdinal,
+                        'shippingfee' => 0,
                         'partialpayment' => 0,
-                        'created_at'    => $now,
-                        'updated_at'    => $now,
+                        'created_at' => $now,
+                        'updated_at' => $now,
                     ];
                     $count++;
+
                     continue;
                 }
 
@@ -222,14 +223,14 @@ class DistrictShippingSeeder extends Seeder
                     }
 
                     $rows[] = [
-                        'area_name'     => $areaName,
-                        'district'      => $districtName,
-                        'division'      => $divisionName !== '' ? $divisionName : null,
-                        'area_id'       => $districtOrdinal,
-                        'shippingfee'   => 0,
+                        'area_name' => $areaName,
+                        'district' => $districtName,
+                        'division' => $divisionName !== '' ? $divisionName : null,
+                        'area_id' => $districtOrdinal,
+                        'shippingfee' => 0,
                         'partialpayment' => 0,
-                        'created_at'    => $now,
-                        'updated_at'    => $now,
+                        'created_at' => $now,
+                        'updated_at' => $now,
                     ];
                     $count++;
                 }
@@ -264,19 +265,20 @@ class DistrictShippingSeeder extends Seeder
             if ($existing) {
                 // Leave an admin's fee alone; only make sure it is usable.
                 DB::table('shipping_charges')->where('id', $existing->id)->update([
-                    'status'   => 1,
+                    'status' => 1,
                     'updated_at' => $now,
                 ]);
                 $made++;
+
                 continue;
             }
 
             DB::table('shipping_charges')->insert([
-                'name'       => $zone['name'],
+                'name' => $zone['name'],
                 // amount is the live column: order_save reads
                 // ShippingCharge::where('id',$area)->first()->amount.
-                'amount'     => (int) $zone['fee'],
-                'status'     => 1,
+                'amount' => (int) $zone['fee'],
+                'status' => 1,
                 'created_at' => $now,
                 'updated_at' => $now,
             ]);

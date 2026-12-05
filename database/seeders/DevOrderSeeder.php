@@ -401,7 +401,7 @@ class DevOrderSeeder extends Seeder
 
             $id = (int) DB::table('customers')->insertGetId([
                 'name' => $customer['name'],
-                'slug' => 'dev-customer-' . str_pad((string) ($offset + 1), 2, '0', STR_PAD_LEFT),
+                'slug' => 'dev-customer-'.str_pad((string) ($offset + 1), 2, '0', STR_PAD_LEFT),
                 'phone' => $customer['phone'],
                 'email' => sprintf('dev.customer%02d@example.test', $offset + 1),
                 'balance' => 0,
@@ -446,7 +446,7 @@ class DevOrderSeeder extends Seeder
 
     private function invoice(int $index): string
     {
-        return self::INVOICE_PREFIX . str_pad((string) ($index + 1), 4, '0', STR_PAD_LEFT);
+        return self::INVOICE_PREFIX.str_pad((string) ($index + 1), 4, '0', STR_PAD_LEFT);
     }
 
     /**
@@ -456,16 +456,16 @@ class DevOrderSeeder extends Seeder
     private function assertCounts(): void
     {
         $invoices = DB::table('orders')
-            ->where('invoice_id', 'like', self::INVOICE_PREFIX . '%')
+            ->where('invoice_id', 'like', self::INVOICE_PREFIX.'%')
             ->count();
 
         if ($invoices !== self::ORDER_COUNT) {
-            throw new RuntimeException("Expected " . self::ORDER_COUNT . " dev orders, found {$invoices}.");
+            throw new RuntimeException('Expected '.self::ORDER_COUNT." dev orders, found {$invoices}.");
         }
 
         $orphanLines = DB::table('order_details')
             ->whereIn('order_id', function ($query) {
-                $query->select('id')->from('orders')->where('invoice_id', 'like', self::INVOICE_PREFIX . '%');
+                $query->select('id')->from('orders')->where('invoice_id', 'like', self::INVOICE_PREFIX.'%');
             })
             ->whereNull('variant_id')
             ->count();
@@ -484,7 +484,7 @@ class DevOrderSeeder extends Seeder
             }
 
             $actual = DB::table('orders')
-                ->where('invoice_id', 'like', self::INVOICE_PREFIX . '%')
+                ->where('invoice_id', 'like', self::INVOICE_PREFIX.'%')
                 ->where('order_status', (string) $statusId)
                 ->count();
 

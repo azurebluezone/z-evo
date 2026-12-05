@@ -20,13 +20,6 @@
       </div>
 
 <div class="app-ecommerce">
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
-    <h4 class="fw-bold mb-1">Shipping Charge Create</h4>
-    <a href="{{route('shippingcharges.index')}}" class="btn btn-outline-secondary btn-sm waves-effect">
-        <i class="icon-base ri ri-arrow-left-line me-2"></i>Manage
-    </a>
-</div>
-
 <div class="row">
     <div class="col-lg-12">
         <div class="card mb-6">

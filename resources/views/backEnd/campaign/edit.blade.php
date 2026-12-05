@@ -47,23 +47,6 @@
                     </div>
                   </div>
 
-                  <div class="col-sm-12 mb-3">
-                    <div class="form-group">
-                      <label for="banner" class="form-label"><i class="ri ri-upload-2-line me-1"></i> Image</label>
-                      <input type="file" class="form-control rounded-0 @error('banner') is-invalid @enderror" name="banner" id="banner">
-                      @php
-                        $bannerPath = preg_replace('~^public/~', '', (string) ($edit_data->banner ?? ''));
-                        $bannerPath = ltrim($bannerPath, '/');
-                      @endphp
-                      @if($bannerPath)
-                      <img src="{{ asset($bannerPath) }}" alt="" class="edit-image mt-2" onerror="this.style.display='none'">
-                      @endif
-                      @error('banner')
-                      <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
-                      @enderror
-                    </div>
-                  </div>
-
                   <div class="col-sm-12">
                     <div class="form-group mb-3">
                       <label for="name" class="form-label">Landing Page Title *</label>
@@ -175,21 +158,19 @@
 
                   @include('backEnd.campaign.partials.content-fields', ['edit_data' => $edit_data, 'templates' => $templates])
 
-                  <div class="col-sm-6 mb-3">
-                    <div class="form-group">
-                      <label for="image_one" class="form-label"><i class="ri ri-upload-2-line me-1"></i> Image One</label>
-                      <input type="file" class="form-control rounded-0 @error('image_one') is-invalid @enderror" name="image_one" id="image_one">
-                      @php
-                        $imageOnePath = preg_replace('~^public/~', '', (string) ($edit_data->image_one ?? ''));
-                        $imageOnePath = ltrim($imageOnePath, '/');
-                      @endphp
-                      @if($imageOnePath)
-                      <img src="{{ asset($imageOnePath) }}" alt="" class="edit-image mt-2" onerror="this.style.display='none'">
-                      @endif
-                      @error('image_one')
-                      <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
-                      @enderror
-                    </div>
+                  <div class="col-sm-4 mb-3">
+                    <x-admin.media-picker name="image_one_media" label="Image One"
+                        :value="\App\Models\MediaItem::idForPath($edit_data->image_one ?? null)" />
+                  </div>
+
+                  <div class="col-sm-4 mb-3">
+                    <x-admin.media-picker name="image_two_media" label="Image Two"
+                        :value="\App\Models\MediaItem::idForPath($edit_data->image_two ?? null)" />
+                  </div>
+
+                  <div class="col-sm-4 mb-3">
+                    <x-admin.media-picker name="image_three_media" label="Image Three"
+                        :value="\App\Models\MediaItem::idForPath($edit_data->image_three ?? null)" />
                   </div>
 
                   <div class="col-sm-6">
@@ -203,20 +184,7 @@
                   </div>
 
                   <div class="col-sm-6 mb-3">
-                    <label class="form-label"><i class="ri ri-image-add-line me-1"></i> Review Image *</label>
-                    <div class="input-group">
-                      <input type="file" name="image[]" class="form-control rounded-0 @error('image') is-invalid @enderror" />
-                      <x-admin.button variant="outline-success" class="btn-increment" type="button"><i class="ri ri-add-line"></i></x-admin.button>
-                      @error('image')
-                      <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
-                      @enderror
-                    </div>
-                    <div class="clone hide" style="display: none;">
-                      <div class="input-group mt-2">
-                        <input type="file" name="image[]" class="form-control rounded-0" />
-                        <x-admin.button variant="outline-danger" type="button"><i class="ri ri-delete-bin-line"></i></x-admin.button>
-                      </div>
-                    </div>
+                    <x-admin.media-picker name="media_ids" label="Review Images" :multiple="true" />
                     <div class="product_img mt-3">
                       @foreach($edit_data->images as $image)
                       @php

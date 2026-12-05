@@ -1,10 +1,9 @@
-@extends('frontend.layouts.app') 
-@section('title','Hot Deals') 
+@extends('frontend.layouts.app')
+@section('title','Hot Deals')
 @push('css')
 <link rel="stylesheet" href="{{asset('frontEnd/css/jquery-ui.css')}}" />
-@endpush 
+@endpush
 @section('content')
-
 
 
 @endsection

@@ -5,10 +5,6 @@
 <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3" data-expense-entry>
     <div>
         <h4 class="mb-0">Expenses</h4>
-        <p class="text-muted mb-0 small">
-            Every taka that leaves the business is entered once and reported on the day it happened.
-            A saved expense changes the dashboard Expense and Estimated Net Profit on the next load.
-        </p>
     </div>
     <div class="d-flex flex-wrap gap-2">
         <a href="{{ route('admin.reports.dashboard') }}" class="btn btn-sm btn-outline-secondary">Report Dashboard</a>

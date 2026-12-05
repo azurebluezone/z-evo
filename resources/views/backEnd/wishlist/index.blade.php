@@ -2,19 +2,6 @@
 @section('title', 'Wishlists')
 @section('content')
 <!-- Page Header -->
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h4 class="fw-bold mb-1">Wishlists</h4>
-    </div>
-    <div class="d-flex gap-2">
-        <form method="get" action="{{ route('admin.wishlist.index') }}" class="d-flex gap-2 align-items-center">
-            <input type="text" name="search" value="{{ $search ?? '' }}" class="form-control" placeholder="Search product or customer...">
-            <button type="submit" class="btn btn-primary btn-square waves-effect">
-                <i class="icon-base ri ri-search-line me-1"></i>Search
-            </button>
-        </form>
-    </div>
-</div>
 
 <div class="card rounded-0">
     <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3">

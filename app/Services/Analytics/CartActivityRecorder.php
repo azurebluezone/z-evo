@@ -80,11 +80,11 @@ class CartActivityRecorder
             $updates['customer_id'] = $customerId;
         }
 
-        if (!empty($contact['email'])) {
+        if (! empty($contact['email'])) {
             $updates['email'] = $contact['email'];
         }
 
-        if (!empty($contact['phone'])) {
+        if (! empty($contact['phone'])) {
             $updates['phone'] = $contact['phone'];
         }
 
@@ -161,7 +161,7 @@ class CartActivityRecorder
 
     public function currentCartKey(): ?string
     {
-        if (!app()->bound('session')) {
+        if (! app()->bound('session')) {
             return null;
         }
 
@@ -190,7 +190,7 @@ class CartActivityRecorder
      */
     private function contactFor(?int $customerId): array
     {
-        if (!$customerId) {
+        if (! $customerId) {
             return [];
         }
 

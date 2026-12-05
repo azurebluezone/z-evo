@@ -21,7 +21,7 @@ class AdminFooterSocialTest extends TestCase
 
     protected function tearDown(): void
     {
-        SocialMedia::where('title', 'like', self::TITLE_PREFIX . '%')->delete();
+        SocialMedia::where('title', 'like', self::TITLE_PREFIX.'%')->delete();
 
         parent::tearDown();
     }
@@ -62,7 +62,7 @@ class AdminFooterSocialTest extends TestCase
     public function test_creating_an_icon_stores_link_and_colour(): void
     {
         $response = $this->actingAs($this->admin())->post(route('socialmedias.store'), [
-            'title' => self::TITLE_PREFIX . ' Create',
+            'title' => self::TITLE_PREFIX.' Create',
             'icon' => 'fab fa-facebook',
             'link' => 'https://facebook.com/qa-footer-create',
             'color' => '#123456',
@@ -74,7 +74,7 @@ class AdminFooterSocialTest extends TestCase
         $response->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('social_media', [
-            'title' => self::TITLE_PREFIX . ' Create',
+            'title' => self::TITLE_PREFIX.' Create',
             'link' => 'https://facebook.com/qa-footer-create',
             'color' => '#123456',
             'status' => 1,
@@ -84,7 +84,7 @@ class AdminFooterSocialTest extends TestCase
     public function test_an_unchecked_status_saves_as_inactive(): void
     {
         $response = $this->actingAs($this->admin())->post(route('socialmedias.store'), [
-            'title' => self::TITLE_PREFIX . ' Inactive',
+            'title' => self::TITLE_PREFIX.' Inactive',
             'icon' => 'fab fa-x-twitter',
             'link' => 'https://x.com/qa-footer-inactive',
             'color' => '#000000',
@@ -94,7 +94,7 @@ class AdminFooterSocialTest extends TestCase
         $response->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('social_media', [
-            'title' => self::TITLE_PREFIX . ' Inactive',
+            'title' => self::TITLE_PREFIX.' Inactive',
             'status' => 0,
         ]);
     }
@@ -102,7 +102,7 @@ class AdminFooterSocialTest extends TestCase
     public function test_updating_an_icon_persists_the_new_link_and_colour(): void
     {
         $social = SocialMedia::create([
-            'title' => self::TITLE_PREFIX . ' Update',
+            'title' => self::TITLE_PREFIX.' Update',
             'icon' => 'fab fa-facebook',
             'link' => 'https://facebook.com/qa-before',
             'color' => '#111111',
@@ -111,7 +111,7 @@ class AdminFooterSocialTest extends TestCase
 
         $response = $this->actingAs($this->admin())->post(route('socialmedias.update'), [
             'id' => $social->id,
-            'title' => self::TITLE_PREFIX . ' Updated',
+            'title' => self::TITLE_PREFIX.' Updated',
             'icon' => 'fab fa-instagram',
             'link' => 'https://instagram.com/qa-after',
             'color' => '#654321',
@@ -123,7 +123,7 @@ class AdminFooterSocialTest extends TestCase
 
         $this->assertDatabaseHas('social_media', [
             'id' => $social->id,
-            'title' => self::TITLE_PREFIX . ' Updated',
+            'title' => self::TITLE_PREFIX.' Updated',
             'link' => 'https://instagram.com/qa-after',
             'color' => '#654321',
             'status' => 1,
@@ -136,7 +136,7 @@ class AdminFooterSocialTest extends TestCase
     public function test_the_storefront_footer_links_to_the_saved_url(): void
     {
         SocialMedia::create([
-            'title' => self::TITLE_PREFIX . ' Storefront',
+            'title' => self::TITLE_PREFIX.' Storefront',
             'icon' => 'fab fa-facebook',
             'link' => 'https://facebook.com/qa-footer-storefront',
             'color' => '#1877f2',
@@ -144,7 +144,7 @@ class AdminFooterSocialTest extends TestCase
         ]);
 
         $this->assertDatabaseHas('social_media', [
-            'title' => self::TITLE_PREFIX . ' Storefront',
+            'title' => self::TITLE_PREFIX.' Storefront',
             'link' => 'https://facebook.com/qa-footer-storefront',
             'status' => 1,
         ]);

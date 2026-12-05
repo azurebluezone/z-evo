@@ -17,10 +17,10 @@ return new class extends Migration
             $table->increments('id');
             $table->integer('order_id');
             $table->integer('customer_id');
-            $table->string('name')->length('155');         
-            $table->string('phone')->length('55');    
-            $table->string('address')->length('256');       
-            $table->string('area')->length('100');         
+            $table->string('name')->length('155');
+            $table->string('phone')->length('55');
+            $table->string('address')->length('256');
+            $table->string('area')->length('100');
             $table->timestamps();
         });
     }

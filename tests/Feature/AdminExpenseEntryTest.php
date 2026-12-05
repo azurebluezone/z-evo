@@ -206,6 +206,7 @@ class AdminExpenseEntryTest extends TestCase
         $response->assertSee('data-kpi-delta="total">+25.0% vs previous period', false);
         $response->assertSee('data-kpi-delta="entries">0.0% vs previous period', false);
     }
+
     public function test_expense_delete_removes_the_row(): void
     {
         $admin = $this->userWithRole('Admin');

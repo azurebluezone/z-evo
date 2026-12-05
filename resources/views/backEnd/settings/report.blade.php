@@ -2,16 +2,10 @@
 @section('title', 'Report Settings')
 
 @section('content')
-<div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
-    <div>
-        <h4 class="mb-0">Report &amp; Stock Settings</h4>
-        <p class="text-muted mb-0 small">Stock thresholds, the report email and the daily auto-send schedule.</p>
-    </div>
-    <div class="d-flex flex-wrap gap-2">
-        <a href="{{ route('admin.reports.dashboard') }}" class="btn btn-sm btn-outline-secondary">Dashboard</a>
-        <a href="{{ route('admin.reports.stock-alerts') }}" class="btn btn-sm btn-outline-secondary">Stock Alerts</a>
-    </div>
-</div>
+<x-admin.page-header title="Report & Stock Settings">
+    <x-admin.button variant="outline-secondary" size="sm" href="{{ route('admin.reports.dashboard') }}">Dashboard</x-admin.button>
+    <x-admin.button variant="outline-secondary" size="sm" href="{{ route('admin.reports.stock-alerts') }}">Stock Alerts</x-admin.button>
+</x-admin.page-header>
 
 <div class="row g-4">
     <div class="col-12 col-xl-7">
@@ -39,7 +33,7 @@
                         <div class="col-12 col-md-6">
                             <label for="report_email" class="form-label">Report email</label>
                             <input type="email" id="report_email" name="report_email"
-                                   value="{{ old('report_email', $settings->report_email) }}" class="form-control" placeholder="admin@example.com">
+                                   value="{{ old('report_email', $settings->report_email) }}" class="form-control">
                             <div class="form-text">The A-to-Z report is sent to this address.</div>
                         </div>
                         <div class="col-12 col-md-6">
@@ -56,7 +50,7 @@
                             </div>
                         </div>
                         <div class="col-12">
-                            <button type="submit" class="btn btn-primary">Save settings</button>
+                            <x-admin.button variant="primary" type="submit">Save settings</x-admin.button>
                         </div>
                     </div>
                 </form>
@@ -68,7 +62,6 @@
         <div class="card mb-4">
             <div class="card-header border-bottom">
                 <h5 class="card-title mb-0">Mail transport</h5>
-                <p class="text-muted small mb-0">Read from config/mail.php, the same connection the app already uses.</p>
             </div>
             <div class="card-body">
                 <div class="d-flex justify-content-between border-bottom py-2">
@@ -89,7 +82,7 @@
                     <div class="input-group">
                         <input type="email" id="test_email" name="report_email"
                                value="{{ old('report_email', $settings->report_email) }}" class="form-control" required>
-                        <button type="submit" class="btn btn-outline-primary">Send test</button>
+                        <x-admin.button variant="outline-primary" type="submit">Send test</x-admin.button>
                     </div>
                 </form>
             </div>

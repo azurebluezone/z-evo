@@ -48,21 +48,28 @@ use Tests\TestCase;
 class PathaoCourierFlowTest extends TestCase
 {
     private const SANDBOX = 'https://courier-api-sandbox.pathao.com';
+
     private const STEADFAST = 'https://portal.packzy.com/api/v1';
 
     private const PHONE_PATH = '01890258555';
+
     private const PHONE_STEADFAST = '01711112233';
+
     private const PHONE_UNKNOWN = '01799990077';
 
     /** Order ids created by this test, deleted again in tearDown. */
     private array $orderIds = [];
 
     private ?int $pathaoId = null;
+
     private bool $pathaoExisted = false;
+
     private array $pathaoSnapshot = [];
 
     private ?int $steadfastId = null;
+
     private bool $steadfastExisted = false;
+
     private array $steadfastSnapshot = [];
 
     protected function setUp(): void
@@ -97,10 +104,10 @@ class PathaoCourierFlowTest extends TestCase
     public function test_pathao_urls_go_under_aladdin_for_every_base_shape(): void
     {
         $this->assertSame(
-            self::SANDBOX . '/aladdin/api/v1/issue-token',
+            self::SANDBOX.'/aladdin/api/v1/issue-token',
             PathaoClient::buildUrl(self::SANDBOX, 'api/v1/issue-token'),
             'The sandbox host serves the merchant API under /aladdin; '
-                . 'measured live, /api/v1/issue-token answers 404.'
+                .'measured live, /api/v1/issue-token answers 404.'
         );
 
         $this->assertSame(
@@ -137,10 +144,10 @@ class PathaoCourierFlowTest extends TestCase
         $this->configurePathao();
 
         Http::fake([
-            self::SANDBOX . '/aladdin/api/v1/issue-token' => Http::response([
+            self::SANDBOX.'/aladdin/api/v1/issue-token' => Http::response([
                 'access_token' => 'tok-live-shape',
-                'expires_in'   => 7776000,
-                'token_type'   => 'Bearer',
+                'expires_in' => 7776000,
+                'token_type' => 'Bearer',
             ], 200),
         ]);
 
@@ -156,14 +163,14 @@ class PathaoCourierFlowTest extends TestCase
         $this->assertTrue(Cache::has('admin.courier.pathao.token.fresh'));
 
         Http::assertSent(function ($request) {
-            return $request->url() === self::SANDBOX . '/aladdin/api/v1/issue-token'
+            return $request->url() === self::SANDBOX.'/aladdin/api/v1/issue-token'
                 && $request->method() === 'POST'
                 && $request->data() === [
-                    'client_id'     => 'test-client-id',
+                    'client_id' => 'test-client-id',
                     'client_secret' => 'test-client-secret',
-                    'grant_type'    => 'password',
-                    'username'      => 'merchant@example.com',
-                    'password'      => 'secret',
+                    'grant_type' => 'password',
+                    'username' => 'merchant@example.com',
+                    'password' => 'secret',
                 ];
         });
 
@@ -196,7 +203,7 @@ class PathaoCourierFlowTest extends TestCase
         $this->configurePathao();
 
         Http::fake([
-            self::SANDBOX . '/aladdin/api/v1/issue-token' => function () {
+            self::SANDBOX.'/aladdin/api/v1/issue-token' => function () {
                 throw new ConnectionException('cURL error 28: Operation timed out after 30001 milliseconds');
             },
         ]);
@@ -225,7 +232,7 @@ class PathaoCourierFlowTest extends TestCase
         $this->configurePathao();
 
         Http::fake([
-            self::SANDBOX . '/aladdin/api/v1/issue-token' => Http::response('', 401),
+            self::SANDBOX.'/aladdin/api/v1/issue-token' => Http::response('', 401),
         ]);
 
         $client = new PathaoClient($this->pathaoConfig());
@@ -254,11 +261,11 @@ class PathaoCourierFlowTest extends TestCase
         $order = $this->makeOrder(self::PHONE_PATH, 'House 12, Road 4, Block C, Section 10, Mirpur');
 
         Http::fake([
-            self::SANDBOX . '/aladdin/api/v1/issue-token' => Http::response([
+            self::SANDBOX.'/aladdin/api/v1/issue-token' => Http::response([
                 'access_token' => 'tok-test',
-                'expires_in'   => 7776000,
+                'expires_in' => 7776000,
             ], 200),
-            self::SANDBOX . '/aladdin/api/v1/stores' => Http::response([
+            self::SANDBOX.'/aladdin/api/v1/stores' => Http::response([
                 'data' => [
                     'data' => [
                         ['store_id' => 11, 'store_name' => 'Some Other Store', 'is_active' => 1],
@@ -268,14 +275,14 @@ class PathaoCourierFlowTest extends TestCase
                     ],
                 ],
             ], 200),
-            self::SANDBOX . '/aladdin/api/v1/orders' => Http::response([
+            self::SANDBOX.'/aladdin/api/v1/orders' => Http::response([
                 'message' => 'Order has been placed successfully.',
-                'type'    => 'success',
-                'code'    => 200,
-                'data'    => [
+                'type' => 'success',
+                'code' => 200,
+                'data' => [
                     'consignment_id' => 'DS14112673TEST',
-                    'order_status'   => 'Pending',
-                    'delivery_fee'   => 60,
+                    'order_status' => 'Pending',
+                    'delivery_fee' => 60,
                 ],
             ], 200),
         ]);
@@ -303,7 +310,7 @@ class PathaoCourierFlowTest extends TestCase
         $this->assertArrayNotHasKey('recipient_area', $payload);
 
         Http::assertSent(function ($request) {
-            return $request->url() === self::SANDBOX . '/aladdin/api/v1/orders'
+            return $request->url() === self::SANDBOX.'/aladdin/api/v1/orders'
                 && $request->hasHeader('Authorization', 'Bearer tok-test')
                 && ! array_key_exists('recipient_city', $request->data());
         });
@@ -337,13 +344,13 @@ class PathaoCourierFlowTest extends TestCase
 
         $mock = new MockHandler([
             new GuzzleResponse(200, ['Content-Type' => 'application/json'], (string) json_encode([
-                'status'      => 200,
-                'message'     => 'Consignment has been created successfully.',
+                'status' => 200,
+                'message' => 'Consignment has been created successfully.',
                 'consignment' => [
                     'consignment_id' => 1424107,
-                    'invoice'        => $order->invoice_id,
-                    'tracking_code'  => '15BAEB8A',
-                    'status'         => 'in_review',
+                    'invoice' => $order->invoice_id,
+                    'tracking_code' => '15BAEB8A',
+                    'status' => 'in_review',
                 ],
             ])),
         ]);
@@ -359,7 +366,7 @@ class PathaoCourierFlowTest extends TestCase
 
         $this->assertNotNull($request);
         $this->assertSame('POST', $request->getMethod());
-        $this->assertSame(self::STEADFAST . '/create_order', (string) $request->getUri());
+        $this->assertSame(self::STEADFAST.'/create_order', (string) $request->getUri());
         $this->assertSame('test-api-key', $request->getHeaderLine('Api-Key'));
         $this->assertSame('test-secret-key', $request->getHeaderLine('Secret-Key'));
 
@@ -406,8 +413,8 @@ class PathaoCourierFlowTest extends TestCase
          * local history instead of silently keeping a blank or a fake score.
          */
         Http::fake([
-            self::STEADFAST . '/fraud_check/score/*' => Http::response([
-                'status'  => 403,
+            self::STEADFAST.'/fraud_check/score/*' => Http::response([
+                'status' => 403,
                 'message' => 'Your account is inactive. Please contact support.',
             ], 403),
             'https://merchant.pathao.com/api/v1/login' => Http::response([
@@ -441,13 +448,13 @@ class PathaoCourierFlowTest extends TestCase
         $row = Courierapi::query()->updateOrCreate(
             ['type' => 'pathao'],
             [
-                'title'         => 'Pathao',
-                'url'           => self::SANDBOX,
-                'client_id'     => 'test-client-id',
+                'title' => 'Pathao',
+                'url' => self::SANDBOX,
+                'client_id' => 'test-client-id',
                 'client_secret' => 'test-client-secret',
-                'username'      => 'merchant@example.com',
-                'password'      => 'secret',
-                'status'        => 1,
+                'username' => 'merchant@example.com',
+                'password' => 'secret',
+                'status' => 1,
             ]
         );
 
@@ -463,11 +470,11 @@ class PathaoCourierFlowTest extends TestCase
         $row = Courierapi::query()->updateOrCreate(
             ['type' => 'steadfast'],
             [
-                'title'      => 'SteadFast',
-                'url'        => self::STEADFAST,
-                'api_key'    => 'test-api-key',
+                'title' => 'SteadFast',
+                'url' => self::STEADFAST,
+                'api_key' => 'test-api-key',
                 'secret_key' => 'test-secret-key',
-                'status'     => 1,
+                'status' => 1,
             ]
         );
 
@@ -481,33 +488,33 @@ class PathaoCourierFlowTest extends TestCase
 
     private function makeOrder(string $phone, string $address): Order
     {
-        $order = new Order();
-        $order->invoice_id      = 'PTEST-' . strtoupper(substr(uniqid(), -7));
-        $order->amount          = 450;
-        $order->discount        = 0;
+        $order = new Order;
+        $order->invoice_id = 'PTEST-'.strtoupper(substr(uniqid(), -7));
+        $order->amount = 450;
+        $order->discount = 0;
         $order->shipping_charge = 60;
-        $order->customer_id     = 1;
-        $order->order_status    = 1;
+        $order->customer_id = 1;
+        $order->order_status = 1;
         $order->save();
 
         $this->orderIds[] = (int) $order->id;
 
-        $shipping = new Shipping();
-        $shipping->order_id    = $order->id;
+        $shipping = new Shipping;
+        $shipping->order_id = $order->id;
         $shipping->customer_id = 1;
-        $shipping->name        = 'Test Buyer';
-        $shipping->phone       = $phone;
-        $shipping->address     = $address;
-        $shipping->area        = 'Mirpur';
+        $shipping->name = 'Test Buyer';
+        $shipping->phone = $phone;
+        $shipping->address = $address;
+        $shipping->area = 'Mirpur';
         $shipping->save();
 
-        $detail = new OrderDetails();
-        $detail->order_id       = $order->id;
-        $detail->product_id     = 1;
-        $detail->product_name   = 'Test Product';
+        $detail = new OrderDetails;
+        $detail->order_id = $order->id;
+        $detail->product_id = 1;
+        $detail->product_name = 'Test Product';
         $detail->purchase_price = 300;
-        $detail->sale_price     = 450;
-        $detail->qty            = 2;
+        $detail->sale_price = 450;
+        $detail->qty = 2;
         $detail->save();
 
         return $order->fresh(['shipping', 'orderdetails']);
@@ -540,11 +547,11 @@ class PathaoCourierFlowTest extends TestCase
         ]);
 
         if ($type === 'pathao') {
-            $this->pathaoId      = $row->id;
+            $this->pathaoId = $row->id;
             $this->pathaoExisted = true;
             $this->pathaoSnapshot = $data;
         } else {
-            $this->steadfastId      = $row->id;
+            $this->steadfastId = $row->id;
             $this->steadfastExisted = true;
             $this->steadfastSnapshot = $data;
         }
@@ -585,7 +592,7 @@ class PathaoCourierFlowTest extends TestCase
         Cache::forget('admin.courier.pathao.token.fresh');
 
         if ($this->pathaoId !== null) {
-            Cache::forget('courier.pathao.merchant_token.' . $this->pathaoId);
+            Cache::forget('courier.pathao.merchant_token.'.$this->pathaoId);
         }
     }
 }

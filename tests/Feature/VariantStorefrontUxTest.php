@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\VerifyCsrfToken;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
@@ -28,29 +29,35 @@ class VariantStorefrontUxTest extends TestCase
     use DatabaseTransactions;
 
     private int $productId;
+
     private int $variantId;
+
     private int $valueA;
+
     private int $valueB;
+
     private string $slug;
+
     private string $imagePath;
+
     private User $admin;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
+        $this->withoutMiddleware(VerifyCsrfToken::class);
 
         $categoryId = (int) DB::table('categories')->orderBy('id')->value('id');
         $this->assertGreaterThan(0, $categoryId, 'The variant UX test needs at least one category.');
 
-        $this->slug = 'zc-variant-ux-' . Str::lower(Str::random(8));
+        $this->slug = 'zc-variant-ux-'.Str::lower(Str::random(8));
 
         $this->productId = (int) DB::table('products')->insertGetId([
             'name' => 'ZC Variant UX Tee',
             'slug' => $this->slug,
             'category_id' => $categoryId,
-            'product_code' => 'ZCV-' . Str::upper(Str::random(8)),
+            'product_code' => 'ZCV-'.Str::upper(Str::random(8)),
             'purchase_price' => 300,
             'old_price' => 900,
             'new_price' => 800,
@@ -62,7 +69,7 @@ class VariantStorefrontUxTest extends TestCase
 
         $attributeId = (int) DB::table('attributes')->insertGetId([
             'name' => 'ZC UX Size',
-            'slug' => 'zc-ux-size-' . Str::lower(Str::random(6)),
+            'slug' => 'zc-ux-size-'.Str::lower(Str::random(6)),
             'kind' => 'custom',
             'status' => 1,
             'created_at' => now(),
@@ -93,13 +100,13 @@ class VariantStorefrontUxTest extends TestCase
 
         // A real file, so MediaPath resolves the variant photo instead of the
         // configured placeholder. It is removed in tearDown.
-        $this->imagePath = 'uploads/product/zc-variant-' . Str::lower(Str::random(8)) . '.jpg';
+        $this->imagePath = 'uploads/product/zc-variant-'.Str::lower(Str::random(8)).'.jpg';
         @mkdir(public_path('uploads/product'), 0775, true);
         file_put_contents(public_path($this->imagePath), 'zc-variant-image-fixture');
 
         $this->variantId = (int) DB::table('product_variants')->insertGetId([
             'product_id' => $this->productId,
-            'sku' => 'ZCV-' . Str::upper(Str::random(10)),
+            'sku' => 'ZCV-'.Str::upper(Str::random(10)),
             'title' => 'Red / Medium',
             'price_override' => 750,
             'discount_price' => 700,
@@ -211,7 +218,7 @@ class VariantStorefrontUxTest extends TestCase
 
     public function test_creating_a_variant_from_admin_creates_its_stock_row(): void
     {
-        $sku = 'ZCV-' . Str::upper(Str::random(8));
+        $sku = 'ZCV-'.Str::upper(Str::random(8));
 
         $this->actingAs($this->admin)->post(route('admin.variants.store'), [
             'product_id' => $this->productId,
@@ -238,7 +245,7 @@ class VariantStorefrontUxTest extends TestCase
 
     public function test_creating_a_variant_without_stock_still_creates_a_zero_row(): void
     {
-        $sku = 'ZCV-' . Str::upper(Str::random(8));
+        $sku = 'ZCV-'.Str::upper(Str::random(8));
 
         $this->actingAs($this->admin)->post(route('admin.variants.store'), [
             'product_id' => $this->productId,

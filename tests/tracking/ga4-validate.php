@@ -14,15 +14,16 @@
  * Exit: 0 = every check passed, 1 = at least one check failed.
  */
 
-require __DIR__ . '/../../vendor/autoload.php';
+require __DIR__.'/../../vendor/autoload.php';
 
-$app = require __DIR__ . '/../../bootstrap/app.php';
-$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+$app = require __DIR__.'/../../bootstrap/app.php';
+$app->make(Kernel::class)->bootstrap();
 
 use App\Support\Ga4;
+use Illuminate\Contracts\Console\Kernel;
 
 $endpoint = 'https://www.google-analytics.com/debug/mp/collect'
-    . '?measurement_id=G-XXXXXXXXXX&api_secret=shape_test_only';
+    .'?measurement_id=G-XXXXXXXXXX&api_secret=shape_test_only';
 
 $failures = 0;
 
@@ -30,11 +31,11 @@ function check(string $label, bool $ok, string $detail = ''): void
 {
     global $failures;
 
-    if (!$ok) {
+    if (! $ok) {
         $failures++;
     }
 
-    echo ($ok ? 'PASS' : 'FAIL') . '  ' . $label . ($detail !== '' ? ' :: ' . $detail : '') . PHP_EOL;
+    echo ($ok ? 'PASS' : 'FAIL').'  '.$label.($detail !== '' ? ' :: '.$detail : '').PHP_EOL;
 }
 
 /**
@@ -90,7 +91,7 @@ $items = [
 $payload = Ga4::purchasePayload($order, $items, '1234567890.1700000000', 1700000000);
 
 check('payload has a client_id in GA4 shape', (bool) preg_match('/^\d+\.\d+$/', (string) $payload['client_id']), (string) $payload['client_id']);
-check('payload has exactly one event', count($payload['events']) === 1, 'count=' . count($payload['events']));
+check('payload has exactly one event', count($payload['events']) === 1, 'count='.count($payload['events']));
 
 $params = $payload['events'][0]['params'] ?? [];
 
@@ -99,7 +100,7 @@ check('transaction_id is the invoice number', ($params['transaction_id'] ?? '') 
 check('value is numeric', is_float($params['value'] ?? null) || is_int($params['value'] ?? null), var_export($params['value'] ?? null, true));
 check('currency is BDT', ($params['currency'] ?? '') === 'BDT');
 check('session_id is a positive integer', is_int($params['session_id'] ?? null) && $params['session_id'] > 0, var_export($params['session_id'] ?? null, true));
-check('two line items', count($params['items'] ?? []) === 2, 'count=' . count($params['items'] ?? []));
+check('two line items', count($params['items'] ?? []) === 2, 'count='.count($params['items'] ?? []));
 check('shipping included', ($params['shipping'] ?? null) === 80.0, var_export($params['shipping'] ?? null, true));
 check('discount included', ($params['discount'] ?? null) === 100.0, var_export($params['discount'] ?? null, true));
 
@@ -110,7 +111,7 @@ check('discount included', ($params['discount'] ?? null) === 100.0, var_export($
 $response = postJson($endpoint, $payload);
 $messages = $response['json']['validationMessages'] ?? null;
 
-check('validation server answered 2xx', $response['status'] >= 200 && $response['status'] < 300, 'status=' . $response['status']);
+check('validation server answered 2xx', $response['status'] >= 200 && $response['status'] < 300, 'status='.$response['status']);
 check('no validation messages for our payload', is_array($messages) && $messages === [], $response['raw'] !== '' ? substr($response['raw'], 0, 200) : 'empty body');
 
 // ---------------------------------------------------------------------------
@@ -120,14 +121,14 @@ check('no validation messages for our payload', is_array($messages) && $messages
 
 $badName = postJson($endpoint, [
     'client_id' => '1234567890.1700000000',
-    'events' => [['name' => '_badEventName', 'params' => new stdClass()]],
+    'events' => [['name' => '_badEventName', 'params' => new stdClass]],
 ]);
 $badNameCodes = array_column($badName['json']['validationMessages'] ?? [], 'validationCode');
 
 check('negative control: invalid event name is rejected', in_array('NAME_INVALID', $badNameCodes, true), implode(',', $badNameCodes));
 
 $noClient = postJson($endpoint, [
-    'events' => [['name' => 'page_view', 'params' => new stdClass()]],
+    'events' => [['name' => 'page_view', 'params' => new stdClass]],
 ]);
 $noClientCodes = array_column($noClient['json']['validationMessages'] ?? [], 'validationCode');
 
@@ -145,6 +146,6 @@ config(['tracking.ga4.region' => 'eu']);
 check('region=eu switches to region1', str_starts_with(Ga4::endpoint(), 'https://region1.google-analytics.com/'), Ga4::endpoint());
 config(['tracking.ga4.region' => 'global']);
 
-echo PHP_EOL . ($failures === 0 ? 'RESULT: PASS (0 failures)' : 'RESULT: FAIL (' . $failures . ' failures)') . PHP_EOL;
+echo PHP_EOL.($failures === 0 ? 'RESULT: PASS (0 failures)' : 'RESULT: FAIL ('.$failures.' failures)').PHP_EOL;
 
 exit($failures === 0 ? 0 : 1);

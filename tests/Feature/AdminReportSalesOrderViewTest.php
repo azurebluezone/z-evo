@@ -53,7 +53,7 @@ class AdminReportSalesOrderViewTest extends TestCase
      */
     private function summary(string $html, string $key): string
     {
-        $pattern = '/data-report-summary="' . preg_quote($key, '/') . '">([^<]*)</';
+        $pattern = '/data-report-summary="'.preg_quote($key, '/').'">([^<]*)</';
         $this->assertMatchesRegularExpression(
             $pattern,
             $html,
@@ -74,8 +74,8 @@ class AdminReportSalesOrderViewTest extends TestCase
     private function deliveredIds(?string $start = null, ?string $end = null): array
     {
         $sql = 'SELECT DISTINCT d.order_id AS id FROM order_details d '
-            . 'JOIN orders o ON o.id = d.order_id '
-            . "WHERE o.order_status IN ('delivered','4')";
+            .'JOIN orders o ON o.id = d.order_id '
+            ."WHERE o.order_status IN ('delivered','4')";
         $bindings = [];
 
         if ($start !== null) {
@@ -101,7 +101,7 @@ class AdminReportSalesOrderViewTest extends TestCase
         return DB::table('orders')->whereIn('id', $ids)
             ->selectRaw(
                 'COUNT(*) AS c, COALESCE(SUM(discount),0) AS d, '
-                . 'COALESCE(SUM(shipping_charge),0) AS s, COALESCE(SUM(amount),0) AS a'
+                .'COALESCE(SUM(shipping_charge),0) AS s, COALESCE(SUM(amount),0) AS a'
             )
             ->first();
     }
@@ -112,9 +112,9 @@ class AdminReportSalesOrderViewTest extends TestCase
     private function orderRows(string $html): array
     {
         $pattern = '/data-report-view="order"\s+data-order-id="(\d+)"\s+'
-            . 'data-order-total="([^"]+)"\s+data-order-discount="([^"]+)"\s+'
-            . 'data-order-shipping="([^"]+)"\s+data-order-lines="(\d+)"\s+'
-            . 'data-order-qty="(\d+)"/';
+            .'data-order-total="([^"]+)"\s+data-order-discount="([^"]+)"\s+'
+            .'data-order-shipping="([^"]+)"\s+data-order-lines="(\d+)"\s+'
+            .'data-order-qty="(\d+)"/';
 
         preg_match_all($pattern, $html, $matches, PREG_SET_ORDER);
 
@@ -152,7 +152,7 @@ class AdminReportSalesOrderViewTest extends TestCase
                 $value,
                 $this->summary($html, $key),
                 "SALES_ORDER_VIEW_OK: summary card [{$key}] disagrees with independent SQL "
-                . 'over ' . count($ids) . ' distinct delivered orders.'
+                .'over '.count($ids).' distinct delivered orders.'
             );
         }
 
@@ -177,8 +177,8 @@ class AdminReportSalesOrderViewTest extends TestCase
         // The controller prints orders created_at desc, id desc, 10 per page.
         $pageOne = DB::select(
             'SELECT id, amount, discount, shipping_charge FROM orders WHERE id IN ('
-            . implode(',', array_fill(0, count($ids), '?'))
-            . ') ORDER BY created_at DESC, id DESC LIMIT 10',
+            .implode(',', array_fill(0, count($ids), '?'))
+            .') ORDER BY created_at DESC, id DESC LIMIT 10',
             $ids
         );
 
@@ -191,9 +191,9 @@ class AdminReportSalesOrderViewTest extends TestCase
         $pageOneIds = array_map(fn ($row) => (int) $row->id, $pageOne);
         $lineStats = DB::select(
             'SELECT order_id, COUNT(*) AS line_count, COALESCE(SUM(qty),0) AS qty '
-            . 'FROM order_details WHERE order_id IN ('
-            . implode(',', array_fill(0, count($pageOneIds), '?'))
-            . ') GROUP BY order_id',
+            .'FROM order_details WHERE order_id IN ('
+            .implode(',', array_fill(0, count($pageOneIds), '?'))
+            .') GROUP BY order_id',
             $pageOneIds
         );
         $linesByOrder = [];
@@ -237,8 +237,8 @@ class AdminReportSalesOrderViewTest extends TestCase
     {
         $ids = $this->deliveredIds();
         $lineCount = (int) DB::select(
-            "SELECT COUNT(*) AS c FROM order_details d JOIN orders o ON o.id = d.order_id "
-            . "WHERE o.order_status IN ('delivered','4')"
+            'SELECT COUNT(*) AS c FROM order_details d JOIN orders o ON o.id = d.order_id '
+            ."WHERE o.order_status IN ('delivered','4')"
         )[0]->c;
 
         $lineHtml = $this->html(route('admin.order_report'));

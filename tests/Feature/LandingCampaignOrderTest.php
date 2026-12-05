@@ -2,9 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\VerifyCsrfToken;
+use App\Models\ShippingCharge;
 use App\Services\FacebookTrackingService;
 use App\Services\TikTokTrackingService;
-use App\Models\ShippingCharge;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -29,14 +30,17 @@ class LandingCampaignOrderTest extends TestCase
     use GrantsVariantStock;
 
     protected array $createdProductIds = [];
+
     protected array $createdCampaignIds = [];
+
     protected array $createdOrderIds = [];
+
     protected array $createdPhones = [];
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
+        $this->withoutMiddleware(VerifyCsrfToken::class);
 
         $this->mock(FacebookTrackingService::class, function ($mock) {
             $mock->shouldReceive('isEnabled')->andReturn(false);
@@ -56,15 +60,15 @@ class LandingCampaignOrderTest extends TestCase
             DB::table('orders')->where('id', $orderId)->delete();
         }
 
-        if (!empty($this->createdPhones)) {
+        if (! empty($this->createdPhones)) {
             DB::table('customers')->whereIn('phone', $this->createdPhones)->delete();
         }
 
-        if (!empty($this->createdCampaignIds)) {
+        if (! empty($this->createdCampaignIds)) {
             DB::table('campaigns')->whereIn('id', $this->createdCampaignIds)->delete();
         }
 
-        if (!empty($this->createdProductIds)) {
+        if (! empty($this->createdProductIds)) {
             DB::table('productimages')->whereIn('product_id', $this->createdProductIds)->delete();
 
             // GrantsVariantStock inserted a variant_stocks row per variant, so
@@ -82,7 +86,7 @@ class LandingCampaignOrderTest extends TestCase
             DB::table('variant_stocks')->whereIn('variant_id', $variantIds)->delete();
             DB::table('inventory_movements')->whereIn('variant_id', $variantIds)->delete();
 
-            if (!empty($this->createdOrderIds)) {
+            if (! empty($this->createdOrderIds)) {
                 DB::table('inventory_movements')
                     ->where('ref_type', 'order')
                     ->whereIn('ref_id', $this->createdOrderIds)
@@ -120,7 +124,7 @@ class LandingCampaignOrderTest extends TestCase
             'image_one' => '',
         ]);
 
-        $response = $this->get('/campaign/' . $campaign->slug);
+        $response = $this->get('/campaign/'.$campaign->slug);
 
         $response->assertOk();
         $response->assertViewHas('landingPage', function ($landingPage) use ($campaign) {
@@ -136,7 +140,7 @@ class LandingCampaignOrderTest extends TestCase
         });
 
         $response->assertSee('name="campaign_id"', false);
-        $response->assertSee('value="' . $campaign->id . '"', false);
+        $response->assertSee('value="'.$campaign->id.'"', false);
     }
 
     public function test_a_landing_order_without_a_campaign_uses_the_product_price(): void
@@ -216,7 +220,7 @@ class LandingCampaignOrderTest extends TestCase
     private function orderPayload(object $product, ?object $campaign): array
     {
         $area = ShippingCharge::where('status', 1)->orderBy('id')->first();
-        $phone = '017' . str_pad((string) random_int(0, 99999999), 8, '0', STR_PAD_LEFT);
+        $phone = '017'.str_pad((string) random_int(0, 99999999), 8, '0', STR_PAD_LEFT);
         $this->createdPhones[] = $phone;
 
         return [
@@ -234,11 +238,11 @@ class LandingCampaignOrderTest extends TestCase
     private function createProduct(int $newPrice): object
     {
         $id = DB::table('products')->insertGetId([
-            'name' => 'Campaign Test Product ' . Str::random(6),
-            'slug' => 'campaign-test-product-' . Str::random(8),
+            'name' => 'Campaign Test Product '.Str::random(6),
+            'slug' => 'campaign-test-product-'.Str::random(8),
             'category_id' => 1,
             'brand_id' => null,
-            'product_code' => 'CT-' . strtoupper(Str::random(8)),
+            'product_code' => 'CT-'.strtoupper(Str::random(8)),
             'purchase_price' => (int) round($newPrice / 2),
             'old_price' => $newPrice + 300,
             'new_price' => $newPrice,
@@ -266,8 +270,8 @@ class LandingCampaignOrderTest extends TestCase
     private function createCampaign(int $productId, float $price, bool $enabled, array $overrides = []): object
     {
         $id = DB::table('campaigns')->insertGetId(array_merge([
-            'name' => 'Campaign Test ' . Str::random(6),
-            'slug' => 'campaign-test-' . Str::random(8),
+            'name' => 'Campaign Test '.Str::random(6),
+            'slug' => 'campaign-test-'.Str::random(8),
             'date' => now()->toDateString(),
             'short_description' => 'Test campaign',
             'review' => 'Test review',

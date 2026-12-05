@@ -37,10 +37,12 @@ class FrontendThemeController extends Controller
 
         if (! FrontendTheme::save($key)) {
             Toastr::error('Error', 'Choose one of the listed templates.');
+
             return redirect()->back();
         }
 
         Toastr::success('Success', 'Front-end template updated.');
+
         return redirect()->back();
     }
 

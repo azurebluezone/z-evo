@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use App\Traits\HasSeoMeta;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Traits\HasSeoMeta;
 
 class ShippingCharge extends Model
 {
@@ -12,23 +12,16 @@ class ShippingCharge extends Model
     use HasSeoMeta;
 
     /**
-     * The delivery rates the business has fixed.
+     * The deterministic Dhaka delivery keys.
      *
-     * These three rows are policy, not catalog data: checkout totals, the profit
-     * report and the free-shipping value all assume them. Letting an admin edit
-     * or delete one silently changes every historical comparison, so the admin
-     * screens refuse to touch them. New zones can still be added freely.
-     *
-     * `ঢাকার বাইরে` / `ঢাকার বাইরে।` are the legacy spellings of the canonical
-     * `ঢাকার বাহিরে` row; they stay locked too so a duplicate cannot be created
-     * through the admin form.
+     * The label is free text an admin may rename; the key is what checkout and
+     * the reports resolve against, so it never changes when the label does.
      */
-    public const READ_ONLY_NAMES = [
-        'Standard delivery',
-        'ঢাকার ভিতরে',
-        'ঢাকার বাহিরে',
-        'ঢাকার বাইরে',
-    ];
+    public const ZONE_INSIDE = 'inside_dhaka';
+
+    public const ZONE_OUTSIDE = 'outside_dhaka';
+
+    public const ZONE_KEYS = [self::ZONE_INSIDE, self::ZONE_OUTSIDE];
 
     /** Trim, drop the Bengali full stop, collapse whitespace, lower-case. */
     public static function normalizeName(?string $name): string
@@ -40,29 +33,52 @@ class ShippingCharge extends Model
         return mb_strtolower($name);
     }
 
-    public static function isReadOnlyName(?string $name): bool
+    /**
+     * Map a label to its stable Dhaka key, or null for a custom zone.
+     */
+    public static function zoneKeyForName(?string $name): ?string
     {
         $needle = static::normalizeName($name);
 
         if ($needle === '') {
-            return false;
+            return null;
         }
 
-        foreach (self::READ_ONLY_NAMES as $locked) {
-            if (static::normalizeName($locked) === $needle) {
-                return true;
-            }
+        if (str_contains($needle, 'ভিতরে') || str_contains($needle, 'inside')) {
+            return self::ZONE_INSIDE;
         }
 
-        return false;
+        if (
+            str_contains($needle, 'বাহিরে')
+            || str_contains($needle, 'বাইরে')
+            || str_contains($needle, 'outside')
+        ) {
+            return self::ZONE_OUTSIDE;
+        }
+
+        return null;
+    }
+
+    /**
+     * A policy row: rename and reprice are allowed, delete is not.
+     */
+    public function isPolicyRow(): bool
+    {
+        return $this->zone_key !== null;
+    }
+
+    /** Kept for call sites that only know a name. */
+    public static function isReadOnlyName(?string $name): bool
+    {
+        return static::zoneKeyForName($name) !== null;
     }
 
     public function isReadOnly(): bool
     {
-        return static::isReadOnlyName($this->name);
+        return $this->isPolicyRow();
     }
 
-        /**
+    /**
      * Allow-list instead of `$guarded = []`.
      * This controller fed a request-derived array into create()/update();
      * with an open guard any posted key - including `id` - reached a column.
@@ -74,5 +90,6 @@ class ShippingCharge extends Model
         'name',
         'amount',
         'status',
+        'zone_key',
     ];
 }

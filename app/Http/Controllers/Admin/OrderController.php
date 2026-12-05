@@ -1,57 +1,67 @@
 <?php
 
 namespace App\Http\Controllers\Admin;
-use Illuminate\Support\Facades\Http;
-use GuzzleHttp\Client;
-use App\Http\Controllers\Controller;
-use App\Http\Controllers\Admin\Concerns\InteractsWithDataTable;
+
 use App\Http\Controllers\Admin\Concerns\BuildsReportQueries;
-use Illuminate\Http\Request;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Admin\Concerns\InteractsWithDataTable;
+use App\Http\Controllers\Controller;
+use App\Models\Category;
+use App\Models\CouponUsage;
+use App\Models\Courierapi;
+use App\Models\CourierEvent;
+use App\Models\CourierFraudCheck;
+use App\Models\CourierShipment;
 use App\Models\Customer;
+use App\Models\InventoryMovement;
 use App\Models\Invoice;
 use App\Models\Order;
 use App\Models\OrderDetails;
 use App\Models\OrderStatus;
 use App\Models\Payment;
 use App\Models\Product;
-use App\Models\ProductImage;
 use App\Models\Shipping;
 use App\Models\ShippingCharge;
-use App\Models\Category;
 use App\Models\User;
-use App\Models\Courierapi;
+use App\Services\AuditLogger;
 use App\Services\CourierFraudService;
-use App\Services\PathaoClient;
-use App\Models\CourierFraudCheck;
-use App\Models\CourierShipment;
 use App\Services\CourierOrderSender;
+use App\Services\OrderLifecycle;
+use App\Services\PathaoClient;
 use App\Services\PathaoOrderSender;
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Log;
 use Brian2694\Toastr\Facades\Toastr;
-use Session;
 use Cart;
 use Gloudemans\Shoppingcart\Exceptions\InvalidRowIDException;
-use Mail;
-use App\Models\InventoryMovement;
+use GuzzleHttp\Client;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Session;
 
 class OrderController extends Controller
 {
-    use InteractsWithDataTable;
     use BuildsReportQueries;
+    use InteractsWithDataTable;
+
     private function posExtraDiscountTotal(): float
     {
         $manual = (float) (Session::get('pos_manual_discount') ?? 0);
         $coupon = (float) (Session::get('pos_coupon_discount') ?? 0);
+
         return max(0.0, $manual + $coupon);
     }
 
     private function posTotalDiscount(): float
     {
         $product = (float) (Session::get('product_discount') ?? 0);
+
         return max(0.0, $this->posExtraDiscountTotal() + $product);
     }
 
@@ -76,8 +86,9 @@ class OrderController extends Controller
     private function joinUrl(string $base, string $path): string
     {
         $base = rtrim($base, '/');
-        $path = '/' . ltrim($path, '/');
-        return $base . $path;
+        $path = '/'.ltrim($path, '/');
+
+        return $base.$path;
     }
 
     /*
@@ -116,6 +127,7 @@ class OrderController extends Controller
         if (str_starts_with($phone, '+88')) {
             $phone = substr($phone, 3);
         }
+
         return $phone;
     }
 
@@ -126,7 +138,7 @@ class OrderController extends Controller
      * Collection, as the DataTables endpoint passes - both arrive at the same
      * fraud-check query and the same per-order mutation.
      *
-     * @param  \Illuminate\Contracts\Pagination\LengthAwarePaginator|\Illuminate\Support\Collection  $orders
+     * @param  \Illuminate\Contracts\Pagination\LengthAwarePaginator|Collection  $orders
      */
     private function attachRiskFallbackToOrders($orders): void
     {
@@ -158,15 +170,15 @@ class OrderController extends Controller
         $fraudService = app(CourierFraudService::class);
 
         foreach ($orders as $order) {
-            if (!empty($order->risk_label)) {
+            if (! empty($order->risk_label)) {
                 continue;
             }
             $phone = $order->shipping ? $this->normalizePhone((string) $order->shipping->phone) : null;
-            if (!$phone) {
+            if (! $phone) {
                 continue;
             }
             $check = $latestChecks->get($phone);
-            if (!$check) {
+            if (! $check) {
                 continue;
             }
             $order->risk_label = $check->risk_label;
@@ -201,7 +213,7 @@ class OrderController extends Controller
      * things the old ?keyword= form searched, plus the customer name it never
      * did.
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     /** Columns of the orders table, in <thead> order. */
     private const ORDER_TABLE_COLUMNS = 9;
@@ -230,7 +242,7 @@ class OrderController extends Controller
         if (count($cells) !== $expected) {
             throw new \RuntimeException(sprintf(
                 'order/_row.blade.php rendered %d cells but the orders table has %d columns. '
-                . 'Either update self::ORDER_TABLE_COLUMNS or the row partial.',
+                .'Either update self::ORDER_TABLE_COLUMNS or the row partial.',
                 count($cells),
                 $expected
             ));
@@ -241,13 +253,13 @@ class OrderController extends Controller
 
     public function datatable(Request $request, $slug)
     {
-        $draw    = (int) $request->input('draw', 1);
-        $start   = max(0, (int) $request->input('start', 0));
-        $length  = (int) $request->input('length', 20);
-        $length  = $length > 0 ? min($length, 200) : 20;
+        $draw = (int) $request->input('draw', 1);
+        $start = max(0, (int) $request->input('start', 0));
+        $length = (int) $request->input('length', 20);
+        $length = $length > 0 ? min($length, 200) : 20;
 
-        $search  = $this->dtSearch($request);
-        $status  = $request->input('status') ?: $request->input('keyword');
+        $search = $this->dtSearch($request);
+        $status = $request->input('status') ?: $request->input('keyword');
 
         // courierShipments is eager loaded because backEnd/order/_row.blade.php
         // checks it to decide whether the "Send to courier" button belongs on
@@ -265,7 +277,7 @@ class OrderController extends Controller
         if ($slug !== 'all') {
             $resolved = $this->resolveOrderStatusBySlug($slug);
             $query->when($resolved, fn ($q) => $q->where('order_status', $resolved->id),
-                          fn ($q) => $q->whereRaw('1 = 0'));
+                fn ($q) => $q->whereRaw('1 = 0'));
         }
 
         if ($status !== null && $status !== '') {
@@ -275,14 +287,14 @@ class OrderController extends Controller
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('invoice_id', 'LIKE', "%{$search}%")
-                  ->orWhereHas('shipping', function ($sub) use ($search) {
-                      $sub->where('name', 'LIKE', "%{$search}%")
-                         ->orWhere('phone', 'LIKE', "%{$search}%");
-                  })
-                  ->orWhereHas('customer', function ($sub) use ($search) {
-                      $sub->where('name', 'LIKE', "%{$search}%")
-                         ->orWhere('phone', 'LIKE', "%{$search}%");
-                  });
+                    ->orWhereHas('shipping', function ($sub) use ($search) {
+                        $sub->where('name', 'LIKE', "%{$search}%")
+                            ->orWhere('phone', 'LIKE', "%{$search}%");
+                    })
+                    ->orWhereHas('customer', function ($sub) use ($search) {
+                        $sub->where('name', 'LIKE', "%{$search}%")
+                            ->orWhere('phone', 'LIKE', "%{$search}%");
+                    });
             });
         }
 
@@ -326,7 +338,7 @@ class OrderController extends Controller
         $rows = [];
         foreach ($orders as $order) {
             $html = trim(view('backEnd.order._row', [
-                'value'       => $order,
+                'value' => $order,
                 'orderstatus' => $orderstatus,
             ])->render());
 
@@ -344,62 +356,64 @@ class OrderController extends Controller
              */
             $rows[] = array_map(static function (string $cell): string {
                 $inner = preg_replace('#^<td[^>]*>|</td>$#i', '', trim($cell));
+
                 return trim((string) $inner);
             }, $cells);
         }
 
         return response()->json([
-            'draw'            => $draw,
-            'recordsTotal'    => $total,
+            'draw' => $draw,
+            'recordsTotal' => $total,
             'recordsFiltered' => $filtered,
-            'data'            => $rows,
+            'data' => $rows,
         ]);
     }
 
-    public function index($slug,Request $request){
-        if($slug == 'all'){
+    public function index($slug, Request $request)
+    {
+        if ($slug == 'all') {
             $order_status = (object) [
                 'name' => 'All',
-                'orders_count'=> Order::count(),
+                'orders_count' => Order::count(),
             ];
-            $show_data = Order::latest()->with('shipping','status','customer');
-            if($request->status){
+            $show_data = Order::latest()->with('shipping', 'status', 'customer');
+            if ($request->status) {
                 $show_data = $show_data->where('order_status', (int) $request->status);
             }
-            if($request->keyword){
+            if ($request->keyword) {
                 $show_data = $show_data->where(function ($query) use ($request) {
-                    $query->orWhere('invoice_id', 'LIKE', '%' . $request->keyword . '%')
-                          ->orWhereHas('shipping', function ($subQuery) use ($request) {
-                              $subQuery->where('phone', 'LIKE', '%' . $request->keyword . '%')
-                                       ->orWhere('name', 'LIKE', '%' . $request->keyword . '%');
-                          })
-                          ->orWhereHas('customer', function ($subQuery) use ($request) {
-                              $subQuery->where('phone', 'LIKE', '%' . $request->keyword . '%')
-                                       ->orWhere('name', 'LIKE', '%' . $request->keyword . '%');
-                          });
+                    $query->orWhere('invoice_id', 'LIKE', '%'.$request->keyword.'%')
+                        ->orWhereHas('shipping', function ($subQuery) use ($request) {
+                            $subQuery->where('phone', 'LIKE', '%'.$request->keyword.'%')
+                                ->orWhere('name', 'LIKE', '%'.$request->keyword.'%');
+                        })
+                        ->orWhereHas('customer', function ($subQuery) use ($request) {
+                            $subQuery->where('phone', 'LIKE', '%'.$request->keyword.'%')
+                                ->orWhere('name', 'LIKE', '%'.$request->keyword.'%');
+                        });
                 });
             }
-           $show_data = $show_data->paginate(20);
-           $this->attachRiskFallbackToOrders($show_data);
-        }else{
+            $show_data = $show_data->paginate(20);
+            $this->attachRiskFallbackToOrders($show_data);
+        } else {
             $resolved = $this->resolveOrderStatusBySlug($slug);
             if ($resolved) {
                 $order_status = OrderStatus::where('id', $resolved->id)->withCount('orders')->first();
-                $show_data = Order::where(['order_status'=>$order_status->id])->latest()->with('shipping','status','customer');
-                if($request->status){
+                $show_data = Order::where(['order_status' => $order_status->id])->latest()->with('shipping', 'status', 'customer');
+                if ($request->status) {
                     $show_data = $show_data->where('order_status', (int) $request->status);
                 }
-                if($request->keyword){
+                if ($request->keyword) {
                     $show_data = $show_data->where(function ($query) use ($request) {
-                        $query->orWhere('invoice_id', 'LIKE', '%' . $request->keyword . '%')
-                              ->orWhereHas('shipping', function ($subQuery) use ($request) {
-                                  $subQuery->where('phone', 'LIKE', '%' . $request->keyword . '%')
-                                           ->orWhere('name', 'LIKE', '%' . $request->keyword . '%');
-                              })
-                              ->orWhereHas('customer', function ($subQuery) use ($request) {
-                                  $subQuery->where('phone', 'LIKE', '%' . $request->keyword . '%')
-                                           ->orWhere('name', 'LIKE', '%' . $request->keyword . '%');
-                              });
+                        $query->orWhere('invoice_id', 'LIKE', '%'.$request->keyword.'%')
+                            ->orWhereHas('shipping', function ($subQuery) use ($request) {
+                                $subQuery->where('phone', 'LIKE', '%'.$request->keyword.'%')
+                                    ->orWhere('name', 'LIKE', '%'.$request->keyword.'%');
+                            })
+                            ->orWhereHas('customer', function ($subQuery) use ($request) {
+                                $subQuery->where('phone', 'LIKE', '%'.$request->keyword.'%')
+                                    ->orWhere('name', 'LIKE', '%'.$request->keyword.'%');
+                            });
                     });
                 }
                 $show_data = $show_data->paginate(20);
@@ -409,7 +423,7 @@ class OrderController extends Controller
                     'name' => Str::headline($slug),
                     'orders_count' => 0,
                 ];
-                $show_data = Order::whereRaw('1 = 0')->latest()->with('shipping','status')->paginate(20);
+                $show_data = Order::whereRaw('1 = 0')->latest()->with('shipping', 'status')->paginate(20);
             }
         }
 
@@ -441,9 +455,9 @@ class OrderController extends Controller
         // hid the button whenever that (always failing) call came back empty.
         $pathaoReady = PathaoClient::enabled() !== null;
 
-        return view('backEnd.order.index',compact('show_data','order_status','orderstatus','order_kpis','users', 'steadfast','pathaoReady'));
-    } 
-    
+        return view('backEnd.order.index', compact('show_data', 'order_status', 'orderstatus', 'order_kpis', 'users', 'steadfast', 'pathaoReady'));
+    }
+
     /**
      * Zones of a Pathao city, for the cascading city -> zone -> area pickers.
      *
@@ -468,11 +482,11 @@ class OrderController extends Controller
         if ($cityId === '') {
             return response()->json([
                 'configured' => true,
-                'message'    => 'Missing city_id.',
+                'message' => 'Missing city_id.',
             ], 422);
         }
 
-        return $this->pathaoLookup('api/v1/cities/' . rawurlencode($cityId) . '/zone-list');
+        return $this->pathaoLookup('api/v1/cities/'.rawurlencode($cityId).'/zone-list');
     }
 
     /**
@@ -485,11 +499,11 @@ class OrderController extends Controller
         if ($zoneId === '') {
             return response()->json([
                 'configured' => true,
-                'message'    => 'Missing zone_id.',
+                'message' => 'Missing zone_id.',
             ], 422);
         }
 
-        return $this->pathaoLookup('api/v1/zones/' . rawurlencode($zoneId) . '/area-list');
+        return $this->pathaoLookup('api/v1/zones/'.rawurlencode($zoneId).'/area-list');
     }
 
     /**
@@ -499,7 +513,7 @@ class OrderController extends Controller
      * two copies of the same four blocks, which is how both ended up without an
      * Authorization header and without a timeout.
      */
-    private function pathaoLookup(string $path): \Illuminate\Http\JsonResponse
+    private function pathaoLookup(string $path): JsonResponse
     {
         $client = PathaoClient::enabled();
 
@@ -518,7 +532,7 @@ class OrderController extends Controller
 
             return response()->json([
                 'configured' => false,
-                'message'    => $reason . ' Enable it in Admin > Courier Settings before choosing zones and areas.',
+                'message' => $reason.' Enable it in Admin > Courier Settings before choosing zones and areas.',
             ], 424);
         }
 
@@ -526,13 +540,13 @@ class OrderController extends Controller
 
         if (! $result['ok']) {
             Log::warning('Pathao lookup failed', [
-                'path'   => $path,
+                'path' => $path,
                 'status' => $result['status'],
             ]);
 
             return response()->json([
-                'configured'       => true,
-                'message'          => $result['message'] ?? 'Pathao lookup failed.',
+                'configured' => true,
+                'message' => $result['message'] ?? 'Pathao lookup failed.',
                 'courier_response' => $result['body'],
             ], 502);
         }
@@ -556,9 +570,9 @@ class OrderController extends Controller
         // disagree about what a valid Pathao payload is.
         $shop = [
             'store_id' => $request->pathaostore,
-            'city_id'  => $request->pathaocity,
-            'zone_id'  => $request->pathaozone,
-            'area_id'  => $request->pathaoarea,
+            'city_id' => $request->pathaocity,
+            'zone_id' => $request->pathaozone,
+            'area_id' => $request->pathaoarea,
         ];
 
         foreach ($orders_id as $order_id) {
@@ -579,18 +593,20 @@ class OrderController extends Controller
             Toastr::success($result['consignment_id'], 'Courier Tracking ID');
 
             return response()->json([
-                'status'         => 'success',
-                'message'        => $result['consignment_id'],
+                'status' => 'success',
+                'message' => $result['consignment_id'],
                 'consignment_id' => $result['consignment_id'],
             ]);
         }
 
         return response()->json(['status' => 'failed', 'message' => 'No orders selected'], 422);
     }
-    
-    public function invoice($invoice_id){
-        $order = Order::where(['invoice_id'=>$invoice_id])->with('orderdetails','payment','shipping','customer')->firstOrFail();
-        return view('backEnd.order.invoice',compact('order'));
+
+    public function invoice($invoice_id)
+    {
+        $order = Order::where(['invoice_id' => $invoice_id])->with('orderdetails', 'payment', 'shipping', 'customer')->firstOrFail();
+
+        return view('backEnd.order.invoice', compact('order'));
     }
 
     public function invoicesIndex(Request $request)
@@ -600,11 +616,11 @@ class OrderController extends Controller
         if ($request->keyword) {
             $kw = trim((string) $request->keyword);
             $query->where(function ($q) use ($kw) {
-                $q->where('invoice_id', 'LIKE', '%' . $kw . '%')
-                  ->orWhereHas('shipping', function ($sq) use ($kw) {
-                      $sq->where('phone', 'LIKE', '%' . $kw . '%')
-                         ->orWhere('name', 'LIKE', '%' . $kw . '%');
-                  });
+                $q->where('invoice_id', 'LIKE', '%'.$kw.'%')
+                    ->orWhereHas('shipping', function ($sq) use ($kw) {
+                        $sq->where('phone', 'LIKE', '%'.$kw.'%')
+                            ->orWhere('name', 'LIKE', '%'.$kw.'%');
+                    });
             });
         }
 
@@ -624,8 +640,9 @@ class OrderController extends Controller
 
         return view('backEnd.order.invoices', compact('invoices', 'invoice_kpis'));
     }
-    
-    public function process($invoice_id){
+
+    public function process($invoice_id)
+    {
         $order = Order::query()
             ->where(['invoice_id' => $invoice_id])
             ->with([
@@ -642,12 +659,12 @@ class OrderController extends Controller
         $shippingcharge = ShippingCharge::where('status', 1)->get();
 
         $previousCourierShipments = collect();
-        if (!empty($order->customer_id) && Schema::hasTable('courier_shipments')) {
+        if (! empty($order->customer_id) && Schema::hasTable('courier_shipments')) {
             $previousCourierShipments = CourierShipment::query()
                 ->with(['order:id,invoice_id,customer_id,created_at'])
                 ->whereHas('order', function ($q) use ($order) {
                     $q->where('customer_id', $order->customer_id)
-                      ->where('id', '!=', $order->id);
+                        ->where('id', '!=', $order->id);
                 })
                 ->orderByDesc('id')
                 ->limit(10)
@@ -664,7 +681,7 @@ class OrderController extends Controller
          */
         $courierEvents = collect();
         if (Schema::hasTable('courier_events')) {
-            $courierEvents = \App\Models\CourierEvent::query()
+            $courierEvents = CourierEvent::query()
                 ->where('order_id', $order->id)
                 ->orderBy('id')
                 ->get();
@@ -673,7 +690,7 @@ class OrderController extends Controller
 
         return view('backEnd.order.process', compact('order', 'data', 'shippingcharge', 'orderstatus', 'previousCourierShipments', 'hasCourierHistory', 'courierEvents', 'hasCourierEvents'));
     }
-    
+
     public function order_process(Request $request)
     {
 
@@ -691,7 +708,7 @@ class OrderController extends Controller
          * NULL over the note typed on the order edit screen. That is why the
          * admin note kept disappearing.
          */
-        $audit = app(\App\Services\AuditLogger::class);
+        $audit = app(AuditLogger::class);
         if ($request->has('admin_note')) {
             $order->admin_note = $request->admin_note;
             $order->save();
@@ -709,7 +726,7 @@ class OrderController extends Controller
          */
         if ((string) $courier !== (string) $statusRow->id) {
             try {
-                app(\App\Services\OrderLifecycle::class)->transition(
+                app(OrderLifecycle::class)->transition(
                     $order,
                     (string) $statusRow->slug,
                     null,
@@ -723,9 +740,9 @@ class OrderController extends Controller
                     'error' => $e->getMessage(),
                 ]);
 
-                Toastr::error('Status was not changed: ' . $e->getMessage(), 'Stock');
+                Toastr::error('Status was not changed: '.$e->getMessage(), 'Stock');
 
-                return redirect('admin/order/' . $link);
+                return redirect('admin/order/'.$link);
             }
         }
 
@@ -764,7 +781,7 @@ class OrderController extends Controller
         // Admin Approve Trigger: Pending -> On The Way
         if ($statusRow && (string) $statusRow->slug === 'on-the-way' && (int) $courier !== (int) $order->order_status) {
             DB::transaction(function () use ($order) {
-                $orders_details = OrderDetails::select('id','order_id','product_id','variant_id','qty','product_size')
+                $orders_details = OrderDetails::select('id', 'order_id', 'product_id', 'variant_id', 'qty', 'product_size')
                     ->where('order_id', $order->id)
                     ->get();
 
@@ -774,14 +791,14 @@ class OrderController extends Controller
                         continue;
                     }
 
-                    $product = Product::select('id','product_code','name')->find($order_details->product_id);
-                    if (!$product) {
+                    $product = Product::select('id', 'product_code', 'name')->find($order_details->product_id);
+                    if (! $product) {
                         continue;
                     }
 
                     $variantId = null;
 
-                    if (!empty($order_details->variant_id)) {
+                    if (! empty($order_details->variant_id)) {
                         $candidateId = (int) $order_details->variant_id;
                         $exists = DB::table('product_variants')
                             ->where('id', $candidateId)
@@ -793,7 +810,7 @@ class OrderController extends Controller
                     }
 
                     $sizeMarker = (string) ($order_details->product_size ?? '');
-                    if (!$variantId && $sizeMarker !== '' && preg_match('/\bvariant_id\s*:\s*(\d+)\b/i', $sizeMarker, $m)) {
+                    if (! $variantId && $sizeMarker !== '' && preg_match('/\bvariant_id\s*:\s*(\d+)\b/i', $sizeMarker, $m)) {
                         $candidateId = (int) $m[1];
                         $exists = DB::table('product_variants')
                             ->where('id', $candidateId)
@@ -805,13 +822,13 @@ class OrderController extends Controller
                     }
 
                     // Fallback: Ensure a default variant exists for ledger tracking
-                    if (!$variantId) {
-                        $defaultSku = ($product->product_code ? $product->product_code : ('P'.$product->id)) . '-DEFAULT';
+                    if (! $variantId) {
+                        $defaultSku = ($product->product_code ? $product->product_code : ('P'.$product->id)).'-DEFAULT';
                         $variantId = DB::table('product_variants')
                             ->where('sku', $defaultSku)
                             ->value('id');
 
-                        if (!$variantId) {
+                        if (! $variantId) {
                             $variantId = DB::table('product_variants')->insertGetId([
                                 'product_id' => $product->id,
                                 'sku' => $defaultSku,
@@ -830,8 +847,8 @@ class OrderController extends Controller
                     $stockRowExists = DB::table('variant_stocks')
                         ->where('variant_id', $variantId)
                         ->exists();
-                    if (!$stockRowExists) {
-                            $initial = 0;
+                    if (! $stockRowExists) {
+                        $initial = 0;
                         DB::table('variant_stocks')->insert([
                             'variant_id' => $variantId,
                             'on_hand' => $initial,
@@ -874,8 +891,8 @@ class OrderController extends Controller
                     DB::table('variant_stocks')
                         ->where('variant_id', $variantId)
                         ->update([
-                            'on_hand' => DB::raw('on_hand - ' . (int) $qty),
-                            'available' => DB::raw('available - ' . (int) $qty),
+                            'on_hand' => DB::raw('on_hand - '.(int) $qty),
+                            'available' => DB::raw('available - '.(int) $qty),
                             'updated_at' => now(),
                         ]);
 
@@ -931,7 +948,7 @@ class OrderController extends Controller
                 if (! $processResult['ok']) {
                     Log::warning('SteadFast send failed on status change', [
                         'order_id' => $order->id,
-                        'reason'   => $processResult['message'],
+                        'reason' => $processResult['message'],
                     ]);
 
                     Toastr::error($processResult['message'], 'Courier');
@@ -943,12 +960,13 @@ class OrderController extends Controller
                 // admin saw a bare "ok" body and no parcel was booked. Say so.
                 Toastr::warning(
                     'Order marked Shipped, but SteadFast is not switched on. '
-                    . 'Enable it in Courier API Settings, or send this order from its courier screen.',
+                    .'Enable it in Courier API Settings, or send this order from its courier screen.',
                     'Courier not configured'
                 );
             }
             Toastr::success('Success', 'Order status change successfully');
-            return redirect('admin/order/' . $link);
+
+            return redirect('admin/order/'.$link);
         }
 
         /*
@@ -959,51 +977,56 @@ class OrderController extends Controller
          * admin got an HTTP 500 error page instead of a redirect.
          */
         Toastr::success('Success', 'Order status change successfully');
-        return redirect('admin/order/' . $link);
+
+        return redirect('admin/order/'.$link);
     }
-    
-    public function destroy(Request $request){
-        $order = Order::where('id',$request->id)->delete();
-        $order_details = OrderDetails::where('order_id',$request->id)->delete();
-        $shipping = Shipping::where('order_id',$request->id)->delete();
-        $payment = Payment::where('order_id',$request->id)->delete();
-        Toastr::success('Success','Order delete success successfully');
+
+    public function destroy(Request $request)
+    {
+        $order = Order::where('id', $request->id)->delete();
+        $order_details = OrderDetails::where('order_id', $request->id)->delete();
+        $shipping = Shipping::where('order_id', $request->id)->delete();
+        $payment = Payment::where('order_id', $request->id)->delete();
+        Toastr::success('Success', 'Order delete success successfully');
+
         return redirect()->back();
     }
-    
-    public function order_assign(Request $request){
-        $products = Order::whereIn('id', $request->input('order_ids'))->update(['user_id' => $request->user_id]);
-        return response()->json(['status'=>'success','message'=>'Order user id assign']);
-    }
-    
-    /**
- * Move orders to a status, applying the stock side-effects that status implies.
- *
- * Both stock blocks below - the On-The-Way deduct and the Delivered deduct -
- * used to live inline in order_status(), 250 lines of it. The Kanban board
- * moves an order with a drag and must run exactly the same stock arithmetic
- * as the list view's status dropdown, so the arithmetic is now a named
- * method and both callers go through it. One implementation of the stock
- * rule is the point: two copies is how a product ends up with stock
- * decremented twice, or not at all.
- *
- * @deprecated 2026-11-16 — no caller remains. changeOrderStatus() now delegates
- *             every transition to App\Services\OrderLifecycle, whose
- *             InventoryLedger writes RESERVE/SALE/RELEASE. This method is kept
- *             only until the DROP-LEGACY-STOCK step removes the old
- *             ON_THE_WAY_DEDUCT movement types with it; do not call it.
- *
- * @param  array<int,int>  $orderIds
- */
-private function applyOrderStatusStock(array $orderIds, $statusId): void
-{
-    $newStatus = OrderStatus::find((int) $statusId);
 
-    if ($newStatus && (string) $newStatus->slug === 'on-the-way') {
-        $orders = Order::whereIn('id', $orderIds)->get();
+    public function order_assign(Request $request)
+    {
+        $products = Order::whereIn('id', $request->input('order_ids'))->update(['user_id' => $request->user_id]);
+
+        return response()->json(['status' => 'success', 'message' => 'Order user id assign']);
+    }
+
+    /**
+     * Move orders to a status, applying the stock side-effects that status implies.
+     *
+     * Both stock blocks below - the On-The-Way deduct and the Delivered deduct -
+     * used to live inline in order_status(), 250 lines of it. The Kanban board
+     * moves an order with a drag and must run exactly the same stock arithmetic
+     * as the list view's status dropdown, so the arithmetic is now a named
+     * method and both callers go through it. One implementation of the stock
+     * rule is the point: two copies is how a product ends up with stock
+     * decremented twice, or not at all.
+     *
+     * @deprecated 2026-11-16 — no caller remains. changeOrderStatus() now delegates
+     *             every transition to App\Services\OrderLifecycle, whose
+     *             InventoryLedger writes RESERVE/SALE/RELEASE. This method is kept
+     *             only until the DROP-LEGACY-STOCK step removes the old
+     *             ON_THE_WAY_DEDUCT movement types with it; do not call it.
+     *
+     * @param  array<int,int>  $orderIds
+     */
+    private function applyOrderStatusStock(array $orderIds, $statusId): void
+    {
+        $newStatus = OrderStatus::find((int) $statusId);
+
+        if ($newStatus && (string) $newStatus->slug === 'on-the-way') {
+            $orders = Order::whereIn('id', $orderIds)->get();
             foreach ($orders as $order) {
                 DB::transaction(function () use ($order) {
-                    $orders_details = OrderDetails::select('id','order_id','product_id','variant_id','qty','product_size')
+                    $orders_details = OrderDetails::select('id', 'order_id', 'product_id', 'variant_id', 'qty', 'product_size')
                         ->where('order_id', $order->id)
                         ->get();
 
@@ -1013,14 +1036,14 @@ private function applyOrderStatusStock(array $orderIds, $statusId): void
                             continue;
                         }
 
-                        $product = Product::select('id','product_code','name')->find($order_details->product_id);
-                        if (!$product) {
+                        $product = Product::select('id', 'product_code', 'name')->find($order_details->product_id);
+                        if (! $product) {
                             continue;
                         }
 
                         $variantId = null;
 
-                        if (!empty($order_details->variant_id)) {
+                        if (! empty($order_details->variant_id)) {
                             $candidateId = (int) $order_details->variant_id;
                             $exists = DB::table('product_variants')
                                 ->where('id', $candidateId)
@@ -1032,7 +1055,7 @@ private function applyOrderStatusStock(array $orderIds, $statusId): void
                         }
 
                         $sizeMarker = (string) ($order_details->product_size ?? '');
-                        if (!$variantId && $sizeMarker !== '' && preg_match('/\bvariant_id\s*:\s*(\d+)\b/i', $sizeMarker, $m)) {
+                        if (! $variantId && $sizeMarker !== '' && preg_match('/\bvariant_id\s*:\s*(\d+)\b/i', $sizeMarker, $m)) {
                             $candidateId = (int) $m[1];
                             $exists = DB::table('product_variants')
                                 ->where('id', $candidateId)
@@ -1043,13 +1066,13 @@ private function applyOrderStatusStock(array $orderIds, $statusId): void
                             }
                         }
 
-                        if (!$variantId) {
-                            $defaultSku = ($product->product_code ? $product->product_code : ('P'.$product->id)) . '-DEFAULT';
+                        if (! $variantId) {
+                            $defaultSku = ($product->product_code ? $product->product_code : ('P'.$product->id)).'-DEFAULT';
                             $variantId = DB::table('product_variants')
                                 ->where('sku', $defaultSku)
                                 ->value('id');
 
-                            if (!$variantId) {
+                            if (! $variantId) {
                                 $variantId = DB::table('product_variants')->insertGetId([
                                     'product_id' => $product->id,
                                     'sku' => $defaultSku,
@@ -1067,7 +1090,7 @@ private function applyOrderStatusStock(array $orderIds, $statusId): void
                         $stockRowExists = DB::table('variant_stocks')
                             ->where('variant_id', $variantId)
                             ->exists();
-                        if (!$stockRowExists) {
+                        if (! $stockRowExists) {
                             $initial = 0;
                             DB::table('variant_stocks')->insert([
                                 'variant_id' => $variantId,
@@ -1110,8 +1133,8 @@ private function applyOrderStatusStock(array $orderIds, $statusId): void
                         DB::table('variant_stocks')
                             ->where('variant_id', $variantId)
                             ->update([
-                                'on_hand' => DB::raw('on_hand - ' . (int) $qty),
-                                'available' => DB::raw('available - ' . (int) $qty),
+                                'on_hand' => DB::raw('on_hand - '.(int) $qty),
+                                'available' => DB::raw('available - '.(int) $qty),
                                 'updated_at' => now(),
                             ]);
 
@@ -1124,28 +1147,28 @@ private function applyOrderStatusStock(array $orderIds, $statusId): void
             }
         }
 
-    if ((int) $statusId === 5) {
+        if ((int) $statusId === 5) {
             $orders = Order::whereIn('id', $orderIds)->get();
-            foreach($orders as $order){
+            foreach ($orders as $order) {
                 DB::transaction(function () use ($order) {
-                    $orders_details = OrderDetails::select('id','order_id','product_id','variant_id','qty','product_size')
+                    $orders_details = OrderDetails::select('id', 'order_id', 'product_id', 'variant_id', 'qty', 'product_size')
                         ->where('order_id', $order->id)
                         ->get();
 
-                    foreach($orders_details as $order_details){
+                    foreach ($orders_details as $order_details) {
                         $qty = (int) ($order_details->qty ?? 0);
                         if ($qty <= 0) {
                             continue;
                         }
 
-                        $product = Product::select('id','product_code','name')->find($order_details->product_id);
-                        if (!$product) {
+                        $product = Product::select('id', 'product_code', 'name')->find($order_details->product_id);
+                        if (! $product) {
                             continue;
                         }
 
                         $variantId = null;
 
-                        if (!empty($order_details->variant_id)) {
+                        if (! empty($order_details->variant_id)) {
                             $candidateId = (int) $order_details->variant_id;
                             $exists = DB::table('product_variants')
                                 ->where('id', $candidateId)
@@ -1157,7 +1180,7 @@ private function applyOrderStatusStock(array $orderIds, $statusId): void
                         }
 
                         $sizeMarker = (string) ($order_details->product_size ?? '');
-                        if (!$variantId && $sizeMarker !== '' && preg_match('/\bvariant_id\s*:\s*(\d+)\b/i', $sizeMarker, $m)) {
+                        if (! $variantId && $sizeMarker !== '' && preg_match('/\bvariant_id\s*:\s*(\d+)\b/i', $sizeMarker, $m)) {
                             $candidateId = (int) $m[1];
                             $exists = DB::table('product_variants')
                                 ->where('id', $candidateId)
@@ -1169,13 +1192,13 @@ private function applyOrderStatusStock(array $orderIds, $statusId): void
                         }
 
                         // Fallback: Ensure a default variant exists for ledger tracking
-                        if (!$variantId) {
-                            $defaultSku = ($product->product_code ? $product->product_code : ('P'.$product->id)) . '-DEFAULT';
+                        if (! $variantId) {
+                            $defaultSku = ($product->product_code ? $product->product_code : ('P'.$product->id)).'-DEFAULT';
                             $variantId = DB::table('product_variants')
                                 ->where('sku', $defaultSku)
                                 ->value('id');
 
-                            if (!$variantId) {
+                            if (! $variantId) {
                                 $variantId = DB::table('product_variants')->insertGetId([
                                     'product_id' => $product->id,
                                     'sku' => $defaultSku,
@@ -1194,7 +1217,7 @@ private function applyOrderStatusStock(array $orderIds, $statusId): void
                         $stockRowExists = DB::table('variant_stocks')
                             ->where('variant_id', $variantId)
                             ->exists();
-                        if (!$stockRowExists) {
+                        if (! $stockRowExists) {
                             $initial = 0;
                             DB::table('variant_stocks')->insert([
                                 'variant_id' => $variantId,
@@ -1234,28 +1257,28 @@ private function applyOrderStatusStock(array $orderIds, $statusId): void
                         DB::table('variant_stocks')
                             ->where('variant_id', $variantId)
                             ->update([
-                                'on_hand' => DB::raw('on_hand - ' . (int) $qty),
-                                'available' => DB::raw('available - ' . (int) $qty),
+                                'on_hand' => DB::raw('on_hand - '.(int) $qty),
+                                'available' => DB::raw('available - '.(int) $qty),
                                 'updated_at' => now(),
                             ]);
                     }
                 });
             }
         }
-}
+    }
 
-/**
- * Change the status of the selected orders from the list view.
- *
- * A thin caller: it validates and hands every order to changeOrderStatus(),
- * which delegates the stock side-effects to App\Services\OrderLifecycle. The
- * Kanban board calls the same routine, so both paths share one implementation.
- */
-public function order_status(Request $request)
+    /**
+     * Change the status of the selected orders from the list view.
+     *
+     * A thin caller: it validates and hands every order to changeOrderStatus(),
+     * which delegates the stock side-effects to App\Services\OrderLifecycle. The
+     * Kanban board calls the same routine, so both paths share one implementation.
+     */
+    public function order_status(Request $request)
     {
         $data = $request->validate([
-            'order_ids'    => ['required', 'array', 'min:1'],
-            'order_ids.*'  => ['integer', 'exists:orders,id'],
+            'order_ids' => ['required', 'array', 'min:1'],
+            'order_ids.*' => ['integer', 'exists:orders,id'],
             'order_status' => ['required', 'integer', 'exists:order_statuses,id'],
         ]);
 
@@ -1264,7 +1287,7 @@ public function order_status(Request $request)
         $failures = $this->changeOrderStatus($ids, (int) $data['order_status']);
 
         if ($failures !== []) {
-            $message = count($failures) . ' order(s) could not change status: ' . $failures[0]['message'];
+            $message = count($failures).' order(s) could not change status: '.$failures[0]['message'];
 
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json(['status' => 'failed', 'message' => $message, 'failures' => $failures]);
@@ -1322,7 +1345,7 @@ public function order_status(Request $request)
         $status = OrderStatus::find($statusId);
 
         if (! $status || trim((string) $status->slug) === '') {
-            return [['order_id' => 0, 'message' => 'Unknown order status #' . $statusId]];
+            return [['order_id' => 0, 'message' => 'Unknown order status #'.$statusId]];
         }
 
         $failures = [];
@@ -1333,7 +1356,7 @@ public function order_status(Request $request)
             }
 
             try {
-                app(\App\Services\OrderLifecycle::class)->transition(
+                app(OrderLifecycle::class)->transition(
                     $order,
                     (string) $status->slug
                 );
@@ -1354,17 +1377,21 @@ public function order_status(Request $request)
         return $failures;
     }
 
-    public function bulk_destroy(Request $request){
+    public function bulk_destroy(Request $request)
+    {
         $orders_id = $request->order_ids;
-        foreach($orders_id as $order_id){
-            $order = Order::where('id',$order_id)->delete();
-            $order_details = OrderDetails::where('order_id',$order_id)->delete();
-            $shipping = Shipping::where('order_id',$order_id)->delete();
-            $payment = Payment::where('order_id',$order_id)->delete();
+        foreach ($orders_id as $order_id) {
+            $order = Order::where('id', $order_id)->delete();
+            $order_details = OrderDetails::where('order_id', $order_id)->delete();
+            $shipping = Shipping::where('order_id', $order_id)->delete();
+            $payment = Payment::where('order_id', $order_id)->delete();
         }
-        return response()->json(['status'=>'success','message'=>'Order delete successfully']);
+
+        return response()->json(['status' => 'success', 'message' => 'Order delete successfully']);
     }
-    public function order_print(Request $request){
+
+    public function order_print(Request $request)
+    {
         // whereIn() with a null list reaches count(null) and throws a TypeError,
         // so a bare GET on this URL was a 500 instead of a message. The order
         // grid's JS already refuses to call it with nothing ticked (order/
@@ -1376,10 +1403,12 @@ public function order_status(Request $request)
             return response()->json(['status' => 'failed', 'message' => 'No orders selected']);
         }
 
-        $orders = Order::whereIn('id', $orderIds)->with('orderdetails','payment','shipping','customer')->get();
+        $orders = Order::whereIn('id', $orderIds)->with('orderdetails', 'payment', 'shipping', 'customer')->get();
         $view = view('backEnd.order.print', ['orders' => $orders])->render();
+
         return response()->json(['status' => 'success', 'view' => $view]);
     }
+
     public function bulk_courier($slug, Request $request)
     {
         // Delegate to pathao auto method for pathao courier
@@ -1393,7 +1422,7 @@ public function order_status(Request $request)
             $courierQuery->where('status', 1);
         }
         $courier_info = $courierQuery->first();
-        if (!$courier_info) {
+        if (! $courier_info) {
             return response()->json(['status' => 'failed', 'message' => 'Courier is not configured']);
         }
 
@@ -1402,8 +1431,9 @@ public function order_status(Request $request)
 
         foreach ($orders_id as $order_id) {
             $order = Order::with('shipping')->find($order_id);
-            if (!$order) {
+            if (! $order) {
                 $results[] = ['order_id' => $order_id, 'status' => 'failed', 'message' => 'Order not found'];
+
                 continue;
             }
 
@@ -1417,7 +1447,8 @@ public function order_status(Request $request)
                 // delivered one was not skipped at all.
                 if (in_array($statusId, [4, 5, 6], true)) {
                     $label = [4 => 'delivered', 5 => 'cancelled', 6 => 'returned'][$statusId];
-                    $results[] = ['order_id' => $order_id, 'status' => 'skipped', 'message' => 'Order is already ' . $label];
+                    $results[] = ['order_id' => $order_id, 'status' => 'skipped', 'message' => 'Order is already '.$label];
+
                     continue;
                 }
 
@@ -1444,9 +1475,10 @@ public function order_status(Request $request)
                     if (! $steadiResult['ok']) {
                         $results[] = [
                             'order_id' => $order_id,
-                            'status'   => 'failed',
-                            'message'  => $steadiResult['message'],
+                            'status' => 'failed',
+                            'message' => $steadiResult['message'],
                         ];
+
                         continue;
                     }
 
@@ -1467,8 +1499,8 @@ public function order_status(Request $request)
                      */
                     $results[] = [
                         'order_id' => $order_id,
-                        'status'   => 'success',
-                        'message'  => $steadiResult['message'],
+                        'status' => 'success',
+                        'message' => $steadiResult['message'],
                     ];
 
                     continue;
@@ -1488,22 +1520,29 @@ public function order_status(Request $request)
                  * SteadFast create_order shape - so the guard is written out
                  * here instead: same rule, no invented address.
                  */
-                $recipientName    = trim((string) ($order->shipping->name ?? ''));
-                $recipientPhone   = trim((string) ($order->shipping->phone ?? ''));
+                $recipientName = trim((string) ($order->shipping->name ?? ''));
+                $recipientPhone = trim((string) ($order->shipping->phone ?? ''));
                 $recipientAddress = trim((string) ($order->shipping->address ?? ''));
 
                 if ($recipientName === '' || $recipientPhone === '' || $recipientAddress === '') {
                     $missing = [];
-                    if ($recipientName === '')    { $missing[] = 'name'; }
-                    if ($recipientPhone === '')   { $missing[] = 'phone'; }
-                    if ($recipientAddress === '') { $missing[] = 'address'; }
+                    if ($recipientName === '') {
+                        $missing[] = 'name';
+                    }
+                    if ($recipientPhone === '') {
+                        $missing[] = 'phone';
+                    }
+                    if ($recipientAddress === '') {
+                        $missing[] = 'address';
+                    }
 
                     $results[] = [
                         'order_id' => $order_id,
-                        'status'   => 'failed',
-                        'message'  => 'Not sent - missing recipient ' . implode(', ', $missing)
-                            . '. Fill it in on the order first.',
+                        'status' => 'failed',
+                        'message' => 'Not sent - missing recipient '.implode(', ', $missing)
+                            .'. Fill it in on the order first.',
                     ];
+
                     continue;
                 }
 
@@ -1512,13 +1551,13 @@ public function order_status(Request $request)
                     'recipient_name' => $recipientName,
                     'recipient_phone' => $recipientPhone,
                     'recipient_address' => $recipientAddress,
-                    'cod_amount' => $order->amount
+                    'cod_amount' => $order->amount,
                 ];
 
-                $client = new Client();
+                $client = new Client;
 
                 $courierUrl = (string) $courier_info->url;
-                if ((string) $slug === 'steadfast' && $courierUrl !== '' && !str_contains($courierUrl, '/create_order')) {
+                if ((string) $slug === 'steadfast' && $courierUrl !== '' && ! str_contains($courierUrl, '/create_order')) {
                     $courierUrl = $this->joinUrl($courierUrl, 'create_order');
                 }
 
@@ -1541,7 +1580,7 @@ public function order_status(Request $request)
                 } catch (\Throwable $e) {
                     $responseData = null;
                 }
-                if (!is_array($responseData)) {
+                if (! is_array($responseData)) {
                     $responseData = ['raw_body' => $body, 'http_status' => $httpStatus];
                 }
 
@@ -1591,7 +1630,7 @@ public function order_status(Request $request)
                 } else {
                     $message = (string) data_get($responseData, 'message', 'Your order place to courier failed');
                     if ($httpStatus >= 400 && $message === 'Your order place to courier failed') {
-                        $message = 'Courier API HTTP ' . $httpStatus;
+                        $message = 'Courier API HTTP '.$httpStatus;
                     }
                     $results[] = ['order_id' => $order_id, 'status' => 'failed', 'message' => $message, 'raw' => $responseData, 'http_status' => $httpStatus];
                 }
@@ -1605,6 +1644,7 @@ public function order_status(Request $request)
             'results' => $results,
         ]);
     }
+
     /*
      * Inventory is a projection: product_variants + variant_stocks hold the
      * SSOT and inventory_movements is the append-only ledger. The legacy
@@ -1616,7 +1656,8 @@ public function order_status(Request $request)
      * uses the variant's own price/cost when it sets one, falling back to the
      * product, because a variant override is what the shopper actually pays.
      */
-    public function stock_report(Request $request){
+    public function stock_report(Request $request)
+    {
         $totals = $this->reportStockTotals($request);
         $total_stock = $totals['units'];
         $total_price = $totals['stock_value'];
@@ -1633,14 +1674,17 @@ public function order_status(Request $request)
 
         $this->castReportStockRows($products->getCollection());
 
-        $categories = Category::where('status',1)->get();
-        return view('backEnd.reports.stock',compact(
+        $categories = Category::where('status', 1)->get();
+
+        return view('backEnd.reports.stock', compact(
             'products', 'categories', 'total_purchase', 'total_stock', 'total_price',
             'total_units_sold', 'total_revenue', 'total_cogs'
         ));
     }
-    public function order_report(Request $request){
-        $users = User::where('status',1)->get();
+
+    public function order_report(Request $request)
+    {
+        $users = User::where('status', 1)->get();
 
         /*
          * The report counts DELIVERED sales.
@@ -1688,13 +1732,13 @@ public function order_status(Request $request)
             // Both grains paginate the same way - 10 rows a page, filters kept
             // on the links - so switching views never drops the user onto an
             // unpaginated list.
-            $orderPage = \Illuminate\Pagination\Paginator::resolveCurrentPage('page');
-            $orderViewRows = new \Illuminate\Pagination\LengthAwarePaginator(
+            $orderPage = Paginator::resolveCurrentPage('page');
+            $orderViewRows = new LengthAwarePaginator(
                 $allOrderRows->forPage($orderPage, 10)->values()->all(),
                 $allOrderRows->count(),
                 10,
                 $orderPage,
-                ['path' => \Illuminate\Pagination\Paginator::resolveCurrentPath()]
+                ['path' => Paginator::resolveCurrentPath()]
             );
             $orderViewRows->appends($request->query());
         }
@@ -1708,20 +1752,23 @@ public function order_status(Request $request)
         ));
     }
 
-    public function order_create(){
-        $products = Product::select('id','name','new_price','product_code')->where(['status'=>1])->get();
-        $cartinfo  = Cart::instance('pos_shopping')->content();
-        $shippingcharge = ShippingCharge::where('status',1)->get();
-        return view('backEnd.order.create',compact('products','cartinfo','shippingcharge'));
+    public function order_create()
+    {
+        $products = Product::select('id', 'name', 'new_price', 'product_code')->where(['status' => 1])->get();
+        $cartinfo = Cart::instance('pos_shopping')->content();
+        $shippingcharge = ShippingCharge::where('status', 1)->get();
+
+        return view('backEnd.order.create', compact('products', 'cartinfo', 'shippingcharge'));
     }
-    
-    public function order_store(Request $request){
+
+    public function order_store(Request $request)
+    {
         // Validate request with custom messages
-        $validated = $this->validate($request,[
-            'name'=>'required',
-            'phone'=>'required',
-            'address'=>'required',
-            'area'=>'required',
+        $validated = $this->validate($request, [
+            'name' => 'required',
+            'phone' => 'required',
+            'address' => 'required',
+            'area' => 'required',
             'admin_note' => 'nullable|string|max:5000',
         ], [
             'name.required' => 'Customer name is required',
@@ -1731,52 +1778,54 @@ public function order_status(Request $request)
         ]);
 
         // Check if cart has items
-        if(Cart::instance('pos_shopping')->count() <= 0) {
+        if (Cart::instance('pos_shopping')->count() <= 0) {
             Toastr::error('Please add products to cart first', 'Failed!');
+
             return redirect()->back();
         }
 
         try {
             // Calculate totals
             $subtotal = Cart::instance('pos_shopping')->subtotal();
-            $subtotal = str_replace(',','',$subtotal);
-            $subtotal = str_replace('.00', '',$subtotal);
+            $subtotal = str_replace(',', '', $subtotal);
+            $subtotal = str_replace('.00', '', $subtotal);
             $discount = $this->posTotalDiscount();
-            $shippingfee  = ShippingCharge::find($request->area);
-            
-            if (!$shippingfee) {
+            $shippingfee = ShippingCharge::find($request->area);
+
+            if (! $shippingfee) {
                 Toastr::error('Invalid shipping area selected', 'Error!');
+
                 return redirect()->back();
             }
-            
+
             // Find or create customer
-            $exits_customer = Customer::where('phone',$request->phone)->select('phone','id')->first();
-            if($exits_customer){
+            $exits_customer = Customer::where('phone', $request->phone)->select('phone', 'id')->first();
+            if ($exits_customer) {
                 $customer_id = $exits_customer->id;
-            }else{
-                $password = rand(111111,999999);
-                $store              = new Customer();
-                $store->name        = $request->name;
-                $store->slug        = $request->name;
-                $store->phone       = $request->phone;
-                $store->password    = bcrypt($password);
-                $store->verify      = 1;
-                $store->status      = 'active';
+            } else {
+                $password = rand(111111, 999999);
+                $store = new Customer;
+                $store->name = $request->name;
+                $store->slug = $request->name;
+                $store->phone = $request->phone;
+                $store->password = bcrypt($password);
+                $store->verify = 1;
+                $store->status = 'active';
                 $store->save();
                 $customer_id = $store->id;
             }
-     
+
             // Save order data
-            $order                   = new Order();
-            $order->invoice_id       = rand(11111,99999);
-            $order->amount           = ($subtotal + $shippingfee->amount) - $discount;
-            $order->discount         = $discount ? $discount : 0;
-            $order->shipping_charge  = $shippingfee->amount;
-            $order->customer_id      =  $customer_id;
-            $order->order_status     = 1;
+            $order = new Order;
+            $order->invoice_id = rand(11111, 99999);
+            $order->amount = ($subtotal + $shippingfee->amount) - $discount;
+            $order->discount = $discount ? $discount : 0;
+            $order->shipping_charge = $shippingfee->amount;
+            $order->customer_id = $customer_id;
+            $order->order_status = 1;
             // The POS form always had a visible "Admin Note" after this fix;
             // the column has existed since 2026_03_03_124223.
-            $order->admin_note       = $request->admin_note;
+            $order->admin_note = $request->admin_note;
 
             /*
              * No `note` here.
@@ -1793,51 +1842,51 @@ public function order_status(Request $request)
             $order->save();
 
             // The audit trail: a new order is the first thing that happened.
-            app(\App\Services\AuditLogger::class)->orderCreated($order);
+            app(AuditLogger::class)->orderCreated($order);
 
             // POS coupon usage log: the till session carries pos_coupon_code
             // (set by cart_apply_coupon). Record it against this order so the
             // admin coupon details page counts till sales too.
             if ($posCouponCode = trim((string) Session::get('pos_coupon_code'))) {
                 if ($posCoupon = \App\Models\Coupon::where('code', $posCouponCode)->first()) {
-                    \App\Models\CouponUsage::record($posCoupon, $order->id, (float) (Session::get('pos_coupon_discount') ?: 0), 'pos');
+                    CouponUsage::record($posCoupon, $order->id, (float) (Session::get('pos_coupon_discount') ?: 0), 'pos');
                 }
                 Session::forget('pos_coupon_code');
                 Session::forget('pos_coupon_discount');
             }
 
             // Save shipping data
-            $shipping              =   new Shipping();
-            $shipping->order_id    =   $order->id;
-            $shipping->customer_id =   $customer_id;
-            $shipping->name        =   $request->name;
-            $shipping->phone       =   $request->phone;
-            $shipping->address     =   $request->address;
-            $shipping->area        =   $shippingfee->name;
+            $shipping = new Shipping;
+            $shipping->order_id = $order->id;
+            $shipping->customer_id = $customer_id;
+            $shipping->name = $request->name;
+            $shipping->phone = $request->phone;
+            $shipping->address = $request->address;
+            $shipping->area = $shippingfee->name;
             $shipping->save();
 
             // Save payment data
-            $payment                 = new Payment();
-            $payment->order_id       = $order->id;
-            $payment->customer_id    = $customer_id;
+            $payment = new Payment;
+            $payment->order_id = $order->id;
+            $payment->customer_id = $customer_id;
             $payment->payment_method = 'Cash On Delivery';
-            $payment->amount         = $order->amount;
+            $payment->amount = $order->amount;
             $payment->payment_status = 'pending';
             $payment->save();
 
             // Save order details
-            foreach(Cart::instance('pos_shopping')->content() as $cart){
-                $order_details                   =   new OrderDetails();
-                $order_details->order_id         =   $order->id;
-                $order_details->product_id       =   $cart->id;
-                $order_details->product_name     =   $cart->name;
-                $order_details->purchase_price   =   $cart->options->purchase_price;
-                $order_details->product_discount =   $cart->options->product_discount;
-                $order_details->sale_price       =   $cart->price;
-                $order_details->qty              =   $cart->qty;
+            foreach (Cart::instance('pos_shopping')->content() as $cart) {
+                $order_details = new OrderDetails;
+                $order_details->order_id = $order->id;
+                $order_details->product_id = $cart->id;
+                $order_details->product_name = $cart->name;
+                $order_details->purchase_price = $cart->options->purchase_price;
+                $order_details->product_discount = $cart->options->product_discount;
+                $order_details->sale_price = $cart->price;
+                $order_details->qty = $cart->qty;
                 $order_details->save();
             }
-            
+
             // Clear cart and sessions
             Cart::instance('pos_shopping')->destroy();
             Session::forget('pos_shipping');
@@ -1845,16 +1894,18 @@ public function order_status(Request $request)
             Session::forget('pos_coupon_discount');
             Session::forget('pos_coupon_code');
             Session::forget('product_discount');
-            
+
             // Show success message
-            Toastr::success('Thanks, Your order place successfully. Invoice ID: ' . $order->invoice_id, 'Success!');
+            Toastr::success('Thanks, Your order place successfully. Invoice ID: '.$order->invoice_id, 'Success!');
+
             return redirect()->route('admin.order.edit', ['invoice_id' => $order->invoice_id]);
         } catch (\Exception $e) {
             // Log the error
-            \Log::error('Order creation failed: ' . $e->getMessage());
-            
+            \Log::error('Order creation failed: '.$e->getMessage());
+
             // Show error message
-            Toastr::error('Order creation failed: ' . $e->getMessage(), 'Error!');
+            Toastr::error('Order creation failed: '.$e->getMessage(), 'Error!');
+
             return redirect()->back()->withInput();
         }
     }
@@ -1864,6 +1915,7 @@ public function order_status(Request $request)
         $discount = (float) $request->input('discount', 0);
         $discount = max(0.0, $discount);
         Session::put('pos_manual_discount', $discount);
+
         return response()->json([
             'manual_discount' => $discount,
             'total_extra_discount' => $this->posExtraDiscountTotal(),
@@ -1877,6 +1929,7 @@ public function order_status(Request $request)
         if ($code === '') {
             Session::forget('pos_coupon_discount');
             Session::forget('pos_coupon_code');
+
             return response()->json([
                 'status' => 'success',
                 'message' => 'Coupon cleared',
@@ -1886,9 +1939,10 @@ public function order_status(Request $request)
         }
 
         $coupon = Coupon::where('code', $code)->running()->first();
-        if (!$coupon || !$coupon->isUsageAvailable()) {
+        if (! $coupon || ! $coupon->isUsageAvailable()) {
             Session::forget('pos_coupon_discount');
             Session::forget('pos_coupon_code');
+
             return response()->json([
                 'status' => 'error',
                 'message' => 'Invalid or expired coupon',
@@ -1911,6 +1965,7 @@ public function order_status(Request $request)
         if ($discount <= 0) {
             Session::forget('pos_coupon_discount');
             Session::forget('pos_coupon_code');
+
             return response()->json([
                 'status' => 'error',
                 'message' => 'Coupon is not applicable for this cart',
@@ -1938,19 +1993,21 @@ public function order_status(Request $request)
             'message' => 'Coupon removed',
         ]);
     }
-    public function cart_add(Request $request){
+
+    public function cart_add(Request $request)
+    {
         $product = Product::with('image')
-            ->select('id','name','new_price','old_price','purchase_price','slug')
+            ->select('id', 'name', 'new_price', 'old_price', 'purchase_price', 'slug')
             ->where(['id' => $request->id])
             ->first();
-        
-        if (!$product) {
+
+        if (! $product) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Product not found'
+                'message' => 'Product not found',
             ], 404);
         }
-        
+
         $qty = 1;
         Cart::instance('pos_shopping')->add([
             'id' => $product->id,
@@ -1965,30 +2022,38 @@ public function order_status(Request $request)
                 'product_discount' => 0,
             ],
         ]);
-        
+
         $cartinfo = Cart::instance('pos_shopping')->content();
-        
+
         return response()->json([
             'status' => 'success',
             'message' => 'Product added to cart successfully',
             'cartinfo' => $cartinfo,
-            'count' => Cart::instance('pos_shopping')->count()
+            'count' => Cart::instance('pos_shopping')->count(),
         ]);
     }
-    public function cart_content(){
+
+    public function cart_content()
+    {
         $cartinfo = Cart::instance('pos_shopping')->content();
-        return view('backEnd.order.cart_content',compact('cartinfo'));
+
+        return view('backEnd.order.cart_content', compact('cartinfo'));
     }
-    public function cart_details(){
+
+    public function cart_details()
+    {
         $cartinfo = Cart::instance('pos_shopping')->content();
         $discount = 0;
-        foreach($cartinfo as $cart){
+        foreach ($cartinfo as $cart) {
             $discount += ($cart->options->product_discount ?? 0) * $cart->qty;
         }
-        Session::put('product_discount',$discount);
-        return view('backEnd.order.cart_details',compact('cartinfo'));
+        Session::put('product_discount', $discount);
+
+        return view('backEnd.order.cart_details', compact('cartinfo'));
     }
-    public function cart_increment(Request $request){
+
+    public function cart_increment(Request $request)
+    {
         $data = $request->validate([
             'id' => 'required|string',
             'qty' => 'required|integer|min:1',
@@ -2003,7 +2068,8 @@ public function order_status(Request $request)
         return response()->json($cartinfo);
     }
 
-    public function cart_decrement(Request $request){
+    public function cart_decrement(Request $request)
+    {
         $data = $request->validate([
             'id' => 'required|string',
             'qty' => 'required|integer|min:1',
@@ -2026,7 +2092,8 @@ public function order_status(Request $request)
         return response()->json($cartinfo);
     }
 
-    public function cart_remove(Request $request){
+    public function cart_remove(Request $request)
+    {
         $data = $request->validate(['id' => 'required|string']);
 
         try {
@@ -2038,7 +2105,8 @@ public function order_status(Request $request)
         return response()->json(Cart::instance('pos_shopping')->content());
     }
 
-    public function product_discount(Request $request){
+    public function product_discount(Request $request)
+    {
         $data = $request->validate([
             'id' => 'required|string',
             'discount' => 'required|numeric|min:0',
@@ -2063,7 +2131,8 @@ public function order_status(Request $request)
         return response()->json($cartinfo);
     }
 
-    public function cart_shipping(Request $request){
+    public function cart_shipping(Request $request)
+    {
         $data = $request->validate(['id' => 'required|integer']);
 
         $shipping = ShippingCharge::where(['status' => 1, 'id' => $data['id']])->value('amount');
@@ -2077,102 +2146,107 @@ public function order_status(Request $request)
         return response()->json($shipping);
     }
 
-    public function cart_clear(Request $request){
+    public function cart_clear(Request $request)
+    {
         Cart::instance('pos_shopping')->destroy();
         Session::forget('pos_shipping');
         Session::forget('pos_manual_discount');
         Session::forget('pos_coupon_discount');
         Session::forget('pos_coupon_code');
         Session::forget('product_discount');
-        
+
         return response()->json([
             'status' => 'success',
             'message' => 'Cart cleared successfully',
-            'count' => 0
+            'count' => 0,
         ]);
     }
-    public function order_edit($invoice_id){
-        $products = Product::select('id','name','new_price','product_code','slug')->where(['status'=>1])->get();
-        $shippingcharge = ShippingCharge::where('status',1)->get();
-        $orderstatus = OrderStatus::select('id', 'name', 'slug')->get();
-        $order = Order::where('invoice_id',$invoice_id)->first();
-        $cartinfo  = Cart::instance('pos_shopping')->destroy();
-        $shippinginfo  = Shipping::where('order_id',$order->id)->first();
-        Session::put('product_discount',$order->discount);
-        Session::put('pos_shipping',$order->shipping_charge);
-        $orderdetails = OrderDetails::where('order_id',$order->id)->get();
-        
-  
-        foreach($orderdetails as $ordetails){
-             $product = $products->where('id', $ordetails->product_id)->first();
-         if ($product) {
 
-        $cartinfo = Cart::instance('pos_shopping')->add([
-            'id' => $product->id, 
-            'name' => $product->name, 
-            'qty' => $ordetails->qty,
-            'price' => $ordetails->sale_price,
-            
-            'options' => [
-                'image' => $ordetails->image->image,
-                'purchase_price' => $ordetails->purchase_price, 
-                'product_discount' => $ordetails->product_discount, 
-                'details_id' => $ordetails->id, 
-                'product_code' => $product->product_code,
-                 'slug' => $product->slug,
-            ],
-        ]);
-    }
+    public function order_edit($invoice_id)
+    {
+        $products = Product::select('id', 'name', 'new_price', 'product_code', 'slug')->where(['status' => 1])->get();
+        $shippingcharge = ShippingCharge::where('status', 1)->get();
+        $orderstatus = OrderStatus::select('id', 'name', 'slug')->get();
+        $order = Order::where('invoice_id', $invoice_id)->first();
+        $cartinfo = Cart::instance('pos_shopping')->destroy();
+        $shippinginfo = Shipping::where('order_id', $order->id)->first();
+        Session::put('product_discount', $order->discount);
+        Session::put('pos_shipping', $order->shipping_charge);
+        $orderdetails = OrderDetails::where('order_id', $order->id)->get();
+
+        foreach ($orderdetails as $ordetails) {
+            $product = $products->where('id', $ordetails->product_id)->first();
+            if ($product) {
+
+                $cartinfo = Cart::instance('pos_shopping')->add([
+                    'id' => $product->id,
+                    'name' => $product->name,
+                    'qty' => $ordetails->qty,
+                    'price' => $ordetails->sale_price,
+
+                    'options' => [
+                        'image' => $ordetails->image->image,
+                        'purchase_price' => $ordetails->purchase_price,
+                        'product_discount' => $ordetails->product_discount,
+                        'details_id' => $ordetails->id,
+                        'product_code' => $product->product_code,
+                        'slug' => $product->slug,
+                    ],
+                ]);
+            }
         }
-        $cartinfo  = Cart::instance('pos_shopping')->content();
-        return view('backEnd.order.edit',compact('products','cartinfo','shippingcharge','shippinginfo','order','orderstatus'));
+        $cartinfo = Cart::instance('pos_shopping')->content();
+
+        return view('backEnd.order.edit', compact('products', 'cartinfo', 'shippingcharge', 'shippinginfo', 'order', 'orderstatus'));
     }
-    
-    public function order_update(Request $request){
-        $this->validate($request,[
-            'name'=>'required',
-            'phone'=>'required',
-            'address'=>'required',
-            'area'=>'required',
+
+    public function order_update(Request $request)
+    {
+        $this->validate($request, [
+            'name' => 'required',
+            'phone' => 'required',
+            'address' => 'required',
+            'area' => 'required',
             'order_status' => 'nullable|integer|exists:order_statuses,id',
             'admin_note' => 'nullable|string|max:5000',
         ]);
 
-        if(Cart::instance('pos_shopping')->count() <= 0) {
+        if (Cart::instance('pos_shopping')->count() <= 0) {
             Toastr::error('Your shopping empty', 'Failed!');
+
             return redirect()->back();
         }
 
         try {
             $subtotal = Cart::instance('pos_shopping')->subtotal();
-            $subtotal = str_replace(',','',$subtotal);
-            $subtotal = str_replace('.00', '',$subtotal);
+            $subtotal = str_replace(',', '', $subtotal);
+            $subtotal = str_replace('.00', '', $subtotal);
             $discount = $this->posTotalDiscount();
-            $shippingfee  = ShippingCharge::find($request->area);
+            $shippingfee = ShippingCharge::find($request->area);
 
-            $exits_customer = Customer::where('phone',$request->phone)->select('phone','id')->first();
-            if($exits_customer){
+            $exits_customer = Customer::where('phone', $request->phone)->select('phone', 'id')->first();
+            if ($exits_customer) {
                 $customer_id = $exits_customer->id;
-            }else{
-                $password = rand(111111,999999);
-                $store              = new Customer();
-                $store->name        = $request->name;
-                $store->slug        = $request->name;
-                $store->phone       = $request->phone;
-                $store->password    = bcrypt($password);
-                $store->verify      = 1;
-                $store->status      = 'active';
+            } else {
+                $password = rand(111111, 999999);
+                $store = new Customer;
+                $store->name = $request->name;
+                $store->slug = $request->name;
+                $store->phone = $request->phone;
+                $store->password = bcrypt($password);
+                $store->verify = 1;
+                $store->status = 'active';
                 $store->save();
                 $customer_id = $store->id;
             }
-     
-             // order data save
-            $order                   =  Order::where('id',$request->order_id)->first();
-            $previousStatusId         =  $order ? (int) $order->order_status : null;
-            $order->amount           = ($subtotal + $shippingfee->amount) - $discount;
-            $order->discount         = $discount ? $discount : 0;
-            $order->shipping_charge  = $shippingfee->amount;
-            $order->customer_id      =  $customer_id;
+
+            // order data save
+            $order = Order::where('id', $request->order_id)->first();
+            $previousStatusId = $order ? (int) $order->order_status : null;
+            $order->amount = ($subtotal + $shippingfee->amount) - $discount;
+            $order->discount = $discount ? $discount : 0;
+            $order->shipping_charge = $shippingfee->amount;
+            $order->customer_id = $customer_id;
             if ($request->filled('order_status')) {
                 $order->order_status = (int) $request->order_status;
             }
@@ -2188,7 +2262,7 @@ public function order_status(Request $request)
             }
             $order->save();
             if ($request->has('admin_note')) {
-                app(\App\Services\AuditLogger::class)->orderNote($order, $noteBefore, (string) $order->admin_note);
+                app(AuditLogger::class)->orderNote($order, $noteBefore, (string) $order->admin_note);
             }
 
             // Admin Approve Trigger: Pending -> On The Way (Edit Order screen)
@@ -2196,7 +2270,7 @@ public function order_status(Request $request)
                 $newStatusRow = OrderStatus::find((int) $order->order_status);
                 if ($newStatusRow && (string) $newStatusRow->slug === 'on-the-way' && (int) $previousStatusId !== (int) $order->order_status) {
                     DB::transaction(function () use ($order) {
-                        $orders_details = OrderDetails::select('id','order_id','product_id','variant_id','qty','product_size')
+                        $orders_details = OrderDetails::select('id', 'order_id', 'product_id', 'variant_id', 'qty', 'product_size')
                             ->where('order_id', $order->id)
                             ->get();
 
@@ -2206,14 +2280,14 @@ public function order_status(Request $request)
                                 continue;
                             }
 
-                            $product = Product::select('id','product_code','name')->find($order_details->product_id);
-                            if (!$product) {
+                            $product = Product::select('id', 'product_code', 'name')->find($order_details->product_id);
+                            if (! $product) {
                                 continue;
                             }
 
                             $variantId = null;
 
-                            if (!empty($order_details->variant_id)) {
+                            if (! empty($order_details->variant_id)) {
                                 $candidateId = (int) $order_details->variant_id;
                                 $exists = DB::table('product_variants')
                                     ->where('id', $candidateId)
@@ -2225,7 +2299,7 @@ public function order_status(Request $request)
                             }
 
                             $sizeMarker = (string) ($order_details->product_size ?? '');
-                            if (!$variantId && $sizeMarker !== '' && preg_match('/\bvariant_id\s*:\s*(\d+)\b/i', $sizeMarker, $m)) {
+                            if (! $variantId && $sizeMarker !== '' && preg_match('/\bvariant_id\s*:\s*(\d+)\b/i', $sizeMarker, $m)) {
                                 $candidateId = (int) $m[1];
                                 $exists = DB::table('product_variants')
                                     ->where('id', $candidateId)
@@ -2236,13 +2310,13 @@ public function order_status(Request $request)
                                 }
                             }
 
-                            if (!$variantId) {
-                                $defaultSku = ($product->product_code ? $product->product_code : ('P'.$product->id)) . '-DEFAULT';
+                            if (! $variantId) {
+                                $defaultSku = ($product->product_code ? $product->product_code : ('P'.$product->id)).'-DEFAULT';
                                 $variantId = DB::table('product_variants')
                                     ->where('sku', $defaultSku)
                                     ->value('id');
 
-                                if (!$variantId) {
+                                if (! $variantId) {
                                     $variantId = DB::table('product_variants')->insertGetId([
                                         'product_id' => $product->id,
                                         'sku' => $defaultSku,
@@ -2260,7 +2334,7 @@ public function order_status(Request $request)
                             $stockRowExists = DB::table('variant_stocks')
                                 ->where('variant_id', $variantId)
                                 ->exists();
-                            if (!$stockRowExists) {
+                            if (! $stockRowExists) {
                                 $initial = 0;
                                 DB::table('variant_stocks')->insert([
                                     'variant_id' => $variantId,
@@ -2303,8 +2377,8 @@ public function order_status(Request $request)
                             DB::table('variant_stocks')
                                 ->where('variant_id', $variantId)
                                 ->update([
-                                    'on_hand' => DB::raw('on_hand - ' . (int) $qty),
-                                    'available' => DB::raw('available - ' . (int) $qty),
+                                    'on_hand' => DB::raw('on_hand - '.(int) $qty),
+                                    'available' => DB::raw('available - '.(int) $qty),
                                     'updated_at' => now(),
                                 ]);
 
@@ -2317,47 +2391,46 @@ public function order_status(Request $request)
                 }
             }
 
-
             // shipping data save
-            $shipping              =   Shipping::where('order_id',$request->order_id)->first();
-            $shipping->order_id    =   $order->id;
-            $shipping->customer_id =   $customer_id;
-            $shipping->name        =   $request->name;
-            $shipping->phone       =   $request->phone;
-            $shipping->address     =   $request->address;
-            $shipping->area        =   $shippingfee->name;
+            $shipping = Shipping::where('order_id', $request->order_id)->first();
+            $shipping->order_id = $order->id;
+            $shipping->customer_id = $customer_id;
+            $shipping->name = $request->name;
+            $shipping->phone = $request->phone;
+            $shipping->address = $request->address;
+            $shipping->area = $shippingfee->name;
             $shipping->save();
 
             // payment data save
-            $payment                 =  Payment::where('order_id',$request->order_id)->first();
-            $payment->order_id       = $order->id;
-            $payment->customer_id    = $customer_id;
+            $payment = Payment::where('order_id', $request->order_id)->first();
+            $payment->order_id = $order->id;
+            $payment->customer_id = $customer_id;
             $payment->payment_method = 'Cash On Delivery';
-            $payment->amount         = $order->amount;
+            $payment->amount = $order->amount;
             $payment->payment_status = 'pending';
             $payment->save();
 
-           // order details data save
-            foreach(Cart::instance('pos_shopping')->content() as $cart){
-                $exits = OrderDetails::where('id',$cart->options->details_id)->first();
-                if($exits){
-                    $order_details                   =   OrderDetails::find($exits->id);
-                    $order_details->product_discount =   $cart->options->product_discount;
-                    $order_details->sale_price       =   $cart->price;
-                    $order_details->qty              =   $cart->qty;
+            // order details data save
+            foreach (Cart::instance('pos_shopping')->content() as $cart) {
+                $exits = OrderDetails::where('id', $cart->options->details_id)->first();
+                if ($exits) {
+                    $order_details = OrderDetails::find($exits->id);
+                    $order_details->product_discount = $cart->options->product_discount;
+                    $order_details->sale_price = $cart->price;
+                    $order_details->qty = $cart->qty;
                     $order_details->save();
-                }else{
-                    $order_details                   =   new OrderDetails();
-                    $order_details->order_id         =   $order->id;
-                    $order_details->product_id       =   $cart->id;
-                    $order_details->product_name     =   $cart->name;
-                    $order_details->purchase_price   =   $cart->options->purchase_price;
-                    $order_details->product_discount =   $cart->options->product_discount;
-                    $order_details->sale_price       =   $cart->price;
-                    $order_details->qty              =   $cart->qty;
+                } else {
+                    $order_details = new OrderDetails;
+                    $order_details->order_id = $order->id;
+                    $order_details->product_id = $cart->id;
+                    $order_details->product_name = $cart->name;
+                    $order_details->purchase_price = $cart->options->purchase_price;
+                    $order_details->product_discount = $cart->options->product_discount;
+                    $order_details->sale_price = $cart->price;
+                    $order_details->qty = $cart->qty;
                     $order_details->save();
                 }
-                
+
             }
             Cart::instance('pos_shopping')->destroy();
             Session::forget('pos_shipping');
@@ -2366,9 +2439,11 @@ public function order_status(Request $request)
             Session::forget('pos_coupon_code');
             Session::forget('product_discount');
             Toastr::success('Thanks, Your order updated successfully', 'Success!');
+
             return redirect()->route('admin.order.edit', ['invoice_id' => $order->invoice_id]);
         } catch (\Exception $e) {
-            Toastr::error('Order update failed: ' . $e->getMessage(), 'Error!');
+            Toastr::error('Order update failed: '.$e->getMessage(), 'Error!');
+
             return redirect()->back()->withInput();
         }
     }
@@ -2384,8 +2459,9 @@ public function order_status(Request $request)
 
         foreach ($orders_id as $order_id) {
             $order = Order::with('shipping')->find($order_id);
-            if (!$order) {
+            if (! $order) {
                 $results[] = ['order_id' => $order_id, 'status' => 'failed', 'message' => 'Order not found'];
+
                 continue;
             }
 
@@ -2395,6 +2471,7 @@ public function order_status(Request $request)
                 ->first();
             if ($existingShipment && $existingShipment->consignment_id) {
                 $results[] = ['order_id' => $order_id, 'status' => 'skipped', 'message' => 'Already sent to Pathao'];
+
                 continue;
             }
 
@@ -2421,7 +2498,7 @@ public function order_status(Request $request)
 
                     // Deduct stock at admin approve (On The Way)
                     DB::transaction(function () use ($order) {
-                        $orders_details = OrderDetails::select('id','order_id','product_id','variant_id','qty','product_size')
+                        $orders_details = OrderDetails::select('id', 'order_id', 'product_id', 'variant_id', 'qty', 'product_size')
                             ->where('order_id', $order->id)
                             ->get();
 
@@ -2431,14 +2508,14 @@ public function order_status(Request $request)
                                 continue;
                             }
 
-                            $product = Product::select('id','product_code','name')->find($order_details->product_id);
-                            if (!$product) {
+                            $product = Product::select('id', 'product_code', 'name')->find($order_details->product_id);
+                            if (! $product) {
                                 continue;
                             }
 
                             $variantId = null;
 
-                            if (!empty($order_details->variant_id)) {
+                            if (! empty($order_details->variant_id)) {
                                 $candidateId = (int) $order_details->variant_id;
                                 $exists = DB::table('product_variants')
                                     ->where('id', $candidateId)
@@ -2450,7 +2527,7 @@ public function order_status(Request $request)
                             }
 
                             $sizeMarker = (string) ($order_details->product_size ?? '');
-                            if (!$variantId && $sizeMarker !== '' && preg_match('/\bvariant_id\s*:\s*(\d+)\b/i', $sizeMarker, $m)) {
+                            if (! $variantId && $sizeMarker !== '' && preg_match('/\bvariant_id\s*:\s*(\d+)\b/i', $sizeMarker, $m)) {
                                 $candidateId = (int) $m[1];
                                 $exists = DB::table('product_variants')
                                     ->where('id', $candidateId)
@@ -2461,13 +2538,13 @@ public function order_status(Request $request)
                                 }
                             }
 
-                            if (!$variantId) {
-                                $defaultSku = ($product->product_code ? $product->product_code : ('P'.$product->id)) . '-DEFAULT';
+                            if (! $variantId) {
+                                $defaultSku = ($product->product_code ? $product->product_code : ('P'.$product->id)).'-DEFAULT';
                                 $variantId = DB::table('product_variants')
                                     ->where('sku', $defaultSku)
                                     ->value('id');
 
-                                if (!$variantId) {
+                                if (! $variantId) {
                                     $variantId = DB::table('product_variants')->insertGetId([
                                         'product_id' => $product->id,
                                         'sku' => $defaultSku,
@@ -2485,7 +2562,7 @@ public function order_status(Request $request)
                             $stockRowExists = DB::table('variant_stocks')
                                 ->where('variant_id', $variantId)
                                 ->exists();
-                            if (!$stockRowExists) {
+                            if (! $stockRowExists) {
                                 $initial = 0;
                                 DB::table('variant_stocks')->insert([
                                     'variant_id' => $variantId,
@@ -2528,8 +2605,8 @@ public function order_status(Request $request)
                             DB::table('variant_stocks')
                                 ->where('variant_id', $variantId)
                                 ->update([
-                                    'on_hand' => DB::raw('on_hand - ' . (int) $qty),
-                                    'available' => DB::raw('available - ' . (int) $qty),
+                                    'on_hand' => DB::raw('on_hand - '.(int) $qty),
+                                    'available' => DB::raw('available - '.(int) $qty),
                                     'updated_at' => now(),
                                 ]);
 
@@ -2561,6 +2638,4 @@ public function order_status(Request $request)
             'results' => $results,
         ]);
     }
-
-
 }

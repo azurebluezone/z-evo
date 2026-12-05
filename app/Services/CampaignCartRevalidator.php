@@ -23,9 +23,7 @@ use Illuminate\Support\Facades\DB;
  */
 class CampaignCartRevalidator
 {
-    public function __construct(private CampaignPricing $pricing)
-    {
-    }
+    public function __construct(private CampaignPricing $pricing) {}
 
     /**
      * @return array<int, string> Product names whose line was rewritten.
@@ -70,7 +68,7 @@ class CampaignCartRevalidator
             }
 
             $product = $products->get((int) $item->id);
-            if (!$product) {
+            if (! $product) {
                 // A deleted product is a separate failure; order_save already
                 // skips inventory for it, so do not invent a price here.
                 continue;

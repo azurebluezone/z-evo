@@ -14,8 +14,11 @@ use Illuminate\Database\Eloquent\Model;
 class AbandonedCart extends Model
 {
     public const STATUS_OPEN = 'open';
+
     public const STATUS_ABANDONED = 'abandoned';
+
     public const STATUS_RECOVERED = 'recovered';
+
     public const STATUS_CONVERTED = 'converted';
 
     public const STATUSES = [

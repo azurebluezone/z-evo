@@ -89,7 +89,7 @@ function sendTestEvent(eventName) {
     })
     .finally(() => {
         btn.disabled = false;
-        
+
         // Reset button text based on event type
         const eventNames = {
             'PageView': 'PageView',
@@ -99,7 +99,7 @@ function sendTestEvent(eventName) {
             'Purchase': 'Purchase'
         };
         btn.innerHTML = `<i class="icon-base ri ri-check-line"></i><br>${eventNames[eventName] || eventName}`;
-        
+
         setTimeout(() => {
             location.reload();
         }, 2000);

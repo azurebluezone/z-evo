@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 /**
@@ -39,7 +40,7 @@ class AdminReportExportTest extends TestCase
         return $admin;
     }
 
-    private function export(array $query): \Illuminate\Testing\TestResponse
+    private function export(array $query): TestResponse
     {
         return $this->actingAs($this->admin())->get(route('admin.report_export', $query));
     }
@@ -53,7 +54,7 @@ class AdminReportExportTest extends TestCase
         $this->assertNotFalse($path, 'Could not create a temp file for the workbook.');
         file_put_contents($path, $bytes);
 
-        $zip = new \ZipArchive();
+        $zip = new \ZipArchive;
         $this->assertTrue($zip->open($path) === true, 'The export is not a readable zip archive.');
 
         $entries = [];
@@ -140,12 +141,12 @@ class AdminReportExportTest extends TestCase
         );
 
         $agg = DB::selectOne(
-            "SELECT COALESCE(SUM(d.qty),0) AS units, "
-            . "COALESCE(SUM(d.sale_price * d.qty),0) AS revenue, "
-            . "COALESCE(SUM(d.purchase_price * d.qty),0) AS cogs "
-            . "FROM order_details d JOIN orders o ON o.id = d.order_id "
-            . "JOIN products p ON p.id = d.product_id "
-            . "WHERE p.status = 1 AND o.order_status IN ('delivered','4')"
+            'SELECT COALESCE(SUM(d.qty),0) AS units, '
+            .'COALESCE(SUM(d.sale_price * d.qty),0) AS revenue, '
+            .'COALESCE(SUM(d.purchase_price * d.qty),0) AS cogs '
+            .'FROM order_details d JOIN orders o ON o.id = d.order_id '
+            .'JOIN products p ON p.id = d.product_id '
+            ."WHERE p.status = 1 AND o.order_status IN ('delivered','4')"
         );
 
         $total = $this->totalRow($rows);
@@ -156,16 +157,16 @@ class AdminReportExportTest extends TestCase
         // One product row, chosen so its name is unique and the sheet row can
         // be matched by name without guessing which duplicate it is.
         $pick = DB::selectOne(
-            "SELECT * FROM ("
-            . "SELECT p.id, p.name, COALESCE(SUM(d.qty),0) AS units, "
-            . "COALESCE(SUM(d.sale_price * d.qty),0) AS revenue, "
-            . "COALESCE(SUM(d.purchase_price * d.qty),0) AS cogs "
-            . "FROM products p JOIN order_details d ON d.product_id = p.id "
-            . "JOIN orders o ON o.id = d.order_id "
-            . "WHERE p.status = 1 AND o.order_status IN ('delivered','4') "
-            . "GROUP BY p.id, p.name"
-            . ") t WHERE (SELECT COUNT(*) FROM products p2 WHERE p2.name = t.name AND p2.status = 1) = 1 "
-            . "ORDER BY t.units DESC LIMIT 1"
+            'SELECT * FROM ('
+            .'SELECT p.id, p.name, COALESCE(SUM(d.qty),0) AS units, '
+            .'COALESCE(SUM(d.sale_price * d.qty),0) AS revenue, '
+            .'COALESCE(SUM(d.purchase_price * d.qty),0) AS cogs '
+            .'FROM products p JOIN order_details d ON d.product_id = p.id '
+            .'JOIN orders o ON o.id = d.order_id '
+            ."WHERE p.status = 1 AND o.order_status IN ('delivered','4') "
+            .'GROUP BY p.id, p.name'
+            .') t WHERE (SELECT COUNT(*) FROM products p2 WHERE p2.name = t.name AND p2.status = 1) = 1 '
+            .'ORDER BY t.units DESC LIMIT 1'
         );
         $this->assertNotNull($pick, 'The live catalogue has no uniquely named product with delivered sales.');
 
@@ -197,11 +198,11 @@ class AdminReportExportTest extends TestCase
         );
 
         $agg = DB::selectOne(
-            "SELECT COUNT(*) AS line_count, COALESCE(SUM(d.qty),0) AS qty, "
-            . "COALESCE(SUM(d.purchase_price * d.qty),0) AS purchase, "
-            . "COALESCE(SUM(d.sale_price * d.qty),0) AS sales "
-            . "FROM order_details d JOIN orders o ON o.id = d.order_id "
-            . "WHERE o.order_status IN ('delivered','4')"
+            'SELECT COUNT(*) AS line_count, COALESCE(SUM(d.qty),0) AS qty, '
+            .'COALESCE(SUM(d.purchase_price * d.qty),0) AS purchase, '
+            .'COALESCE(SUM(d.sale_price * d.qty),0) AS sales '
+            .'FROM order_details d JOIN orders o ON o.id = d.order_id '
+            ."WHERE o.order_status IN ('delivered','4')"
         );
 
         $this->assertSame(
@@ -232,10 +233,10 @@ class AdminReportExportTest extends TestCase
         );
 
         $agg = DB::selectOne(
-            "SELECT COUNT(*) AS orders, COALESCE(SUM(discount),0) AS discount, "
-            . "COALESCE(SUM(shipping_charge),0) AS shipping, COALESCE(SUM(amount),0) AS total "
-            . "FROM orders WHERE order_status IN ('delivered','4') "
-            . "AND id IN (SELECT DISTINCT order_id FROM order_details)"
+            'SELECT COUNT(*) AS orders, COALESCE(SUM(discount),0) AS discount, '
+            .'COALESCE(SUM(shipping_charge),0) AS shipping, COALESCE(SUM(amount),0) AS total '
+            ."FROM orders WHERE order_status IN ('delivered','4') "
+            .'AND id IN (SELECT DISTINCT order_id FROM order_details)'
         );
 
         $this->assertSame(

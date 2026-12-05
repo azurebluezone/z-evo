@@ -19,18 +19,18 @@ class AuditLogController extends Controller
     public function index(Request $request)
     {
         $filters = [
-            'action'       => trim((string) $request->query('action', '')),
-            'actor'        => trim((string) $request->query('actor', '')),
+            'action' => trim((string) $request->query('action', '')),
+            'actor' => trim((string) $request->query('actor', '')),
             'subject_type' => trim((string) $request->query('subject_type', '')),
-            'subject_id'   => trim((string) $request->query('subject_id', '')),
-            'from'         => trim((string) $request->query('from', '')),
-            'to'           => trim((string) $request->query('to', '')),
+            'subject_id' => trim((string) $request->query('subject_id', '')),
+            'from' => trim((string) $request->query('from', '')),
+            'to' => trim((string) $request->query('to', '')),
         ];
 
         $logs = AuditLog::query()
-            ->when($filters['action'] !== '', fn ($q) => $q->where('action', 'like', $filters['action'] . '%'))
+            ->when($filters['action'] !== '', fn ($q) => $q->where('action', 'like', $filters['action'].'%'))
             ->when($filters['actor'] !== '', fn ($q) => $q->where(function ($inner) use ($filters) {
-                $inner->where('actor_name', 'like', '%' . $filters['actor'] . '%')
+                $inner->where('actor_name', 'like', '%'.$filters['actor'].'%')
                     ->orWhere('user_id', (int) $filters['actor']);
             }))
             ->when($filters['subject_type'] !== '', fn ($q) => $q->where('subject_type', $filters['subject_type']))

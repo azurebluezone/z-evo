@@ -7,6 +7,7 @@
           <div class="card rounded-0 mb-4">
         <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
           <h5 class="mb-0 text-uppercase fw-bold">General Setting Update</h5>
+          <div class="text-muted small mt-1" data-admin-subtitle>Store identity, logos and the contact defaults used across the admin.</div>
           <div class="d-flex align-items-center gap-2">
             <a href="{{ route('settings.index') }}" class="btn btn-outline-secondary btn-square waves-effect">
               <i class="ri ri-arrow-left-line me-1"></i> Manage
@@ -21,18 +22,6 @@
 <div class="app-ecommerce">
 <div class="container-fluid">
 
-    <!-- start page title -->
-    <div class="row">
-        <div class="col-12">
-            <div class="page-title-box">
-                <div class="page-title-right">
-                    <a href="{{route('settings.index')}}" class="btn btn-primary rounded-pill">Manage</a>
-                </div>
-                <h4 class="page-title">General Setting Update</h4>
-            </div>
-        </div>
-    </div>
-    <!-- end page title -->
     <div class="row">
         <div class="col-lg-12">
             <div class="card">
@@ -157,4 +146,3 @@
   </div>
 </div>
 @endsection
-

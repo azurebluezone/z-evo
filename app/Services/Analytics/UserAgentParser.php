@@ -15,7 +15,6 @@ namespace App\Services\Analytics;
 class UserAgentParser
 {
     /**
-     * @param  string|null  $userAgent
      * @return array{device_type:?string, browser:?string, os:?string, is_bot:bool}
      */
     public function parse(?string $userAgent): array

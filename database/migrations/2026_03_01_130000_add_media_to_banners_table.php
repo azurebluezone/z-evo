@@ -12,11 +12,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('banners', function (Blueprint $table) {
-            if (!Schema::hasColumn('banners', 'media_type')) {
+            if (! Schema::hasColumn('banners', 'media_type')) {
                 $table->string('media_type')->default('image')->after('title');
             }
 
-            if (!Schema::hasColumn('banners', 'video')) {
+            if (! Schema::hasColumn('banners', 'video')) {
                 $table->string('video')->nullable()->after('image');
             }
         });

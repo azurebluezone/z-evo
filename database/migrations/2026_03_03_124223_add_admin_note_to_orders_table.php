@@ -11,11 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!Schema::hasTable('orders')) {
+        if (! Schema::hasTable('orders')) {
             return;
         }
 
-        if (!Schema::hasColumn('orders', 'admin_note')) {
+        if (! Schema::hasColumn('orders', 'admin_note')) {
             Schema::table('orders', function (Blueprint $table) {
                 $table->text('admin_note')->nullable()->after('order_status');
             });
@@ -27,7 +27,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        if (!Schema::hasTable('orders')) {
+        if (! Schema::hasTable('orders')) {
             return;
         }
 

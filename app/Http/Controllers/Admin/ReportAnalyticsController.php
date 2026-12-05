@@ -29,10 +29,11 @@ class ReportAnalyticsController extends Controller
     use BuildsGeoBreakdown;
 
     private const DELIVERED = ['delivered', '4'];
+
     private const CANCELLED = ['cancelled', '5'];
 
     /* ------------------------------------------------------------------ */
-    /* Payment methods                                                     */
+    /* Payment methods */
     /* ------------------------------------------------------------------ */
 
     public function paymentMethods(Request $request)
@@ -226,7 +227,7 @@ class ReportAnalyticsController extends Controller
     }
 
     /* ------------------------------------------------------------------ */
-    /* Courier performance                                                 */
+    /* Courier performance */
     /* ------------------------------------------------------------------ */
 
     public function courierPerformance(Request $request)
@@ -368,6 +369,7 @@ class ReportAnalyticsController extends Controller
 
         return ['metrics' => $metrics, 'rows' => $rows];
     }
+
     /**
      * Record one courier remittance for a shipment.
      *
@@ -424,7 +426,7 @@ class ReportAnalyticsController extends Controller
     }
 
     /* ------------------------------------------------------------------ */
-    /* Returns and cancellations                                           */
+    /* Returns and cancellations */
     /* ------------------------------------------------------------------ */
 
     public function returnsReport(Request $request)
@@ -582,7 +584,7 @@ class ReportAnalyticsController extends Controller
     }
 
     /* ------------------------------------------------------------------ */
-    /* Coupon impact                                                       */
+    /* Coupon impact */
     /* ------------------------------------------------------------------ */
 
     public function couponImpact(Request $request)
@@ -712,7 +714,7 @@ class ReportAnalyticsController extends Controller
     }
 
     /* ------------------------------------------------------------------ */
-    /* Shared helpers                                                      */
+    /* Shared helpers */
     /* ------------------------------------------------------------------ */
 
     /**

@@ -5,7 +5,6 @@
 <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
     <div>
         <h4 class="mb-0">Stock Alerts</h4>
-        <p class="text-muted mb-0 small">Variant balances from variant_stocks. Warning at {{ $warning }} pcs, remaining badge at {{ $remainingThreshold }} pcs.</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
         <a href="{{ route('admin.reports.overview') }}" class="btn btn-sm btn-outline-secondary">Sales &amp; Profit</a>

@@ -2,49 +2,25 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
 use App\Http\Controllers\Admin\Concerns\InteractsWithDataTable;
-use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
 use App\Models\Brand;
-use Image;
+use App\Models\GeneralSetting;
+use App\Services\MediaStoreService;
+use App\Services\SeoMetaService;
 use File;
-use Toastr;
+use Illuminate\Http\Request;
+use Image;
 
 class BrandController extends Controller
 {
     use InteractsWithDataTable;
 
-    private function extractSeoMeta(Request $request): array
-    {
-        $seoMeta = (array) $request->input('seo_meta', []);
-        $seoImage = $request->file('seo_meta.meta_image');
-        if ($seoImage) {
-            $name = time() . '-' . $seoImage->getClientOriginalName();
-            $name = preg_replace('/\.(jpg|jpeg|png|webp)$/i', '.webp', $name);
-            $name = strtolower(preg_replace('/\s+/', '-', $name));
-
-            $uploadDir = public_path('uploads/seo/');
-            if (!file_exists($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
-            }
-
-            $relativePath = 'uploads/seo/' . $name;
-            $fullPath = public_path($relativePath);
-
-            $img = Image::make($seoImage->getRealPath());
-            $img->encode('webp', 90);
-            $img->save($fullPath);
-
-            $seoMeta['meta_image'] = $relativePath;
-        }
-
-        return $seoMeta;
-    }
-
     public function index(Request $request)
     {
         $data = Brand::orderBy('id', 'DESC')->paginate(10);
-        $generalSetting = \App\Models\GeneralSetting::first();
+        $generalSetting = GeneralSetting::first();
+
         return view('backEnd.brand.index', compact('data', 'generalSetting'));
     }
 
@@ -52,30 +28,32 @@ class BrandController extends Controller
     {
         return redirect()->route('brands.edit', ['id' => $id]);
     }
+
     public function create()
     {
         return view('backEnd.brand.create');
     }
+
     public function store(Request $request)
     {
         $this->validate($request, [
             'name' => 'required',
             'status' => 'required',
         ]);
-        // image with intervention 
+        // image with intervention
         $image = $request->file('image');
         if ($image) {
-            $name =  time() . '-' . $image->getClientOriginalName();
+            $name = time().'-'.$image->getClientOriginalName();
             $name = preg_replace('"\.(jpg|jpeg|png|webp)$"', '.webp', $name);
             $name = strtolower(preg_replace('/\s+/', '-', $name));
 
             // Create directory if it doesn't exist
             $uploadpath = public_path('uploads/brand/');
-            if (!file_exists($uploadpath)) {
+            if (! file_exists($uploadpath)) {
                 mkdir($uploadpath, 0755, true);
             }
 
-            $imageUrl = 'uploads/brand/' . $name;
+            $imageUrl = 'uploads/brand/'.$name;
             $fullPath = public_path($imageUrl);
 
             $img = Image::make($image->getRealPath());
@@ -88,18 +66,20 @@ class BrandController extends Controller
             });
             $img->save($fullPath);
         } else {
-            $imageUrl = 'uploads/category/default.png';
+            // Library pick: the picker posts a media row id, never a path.
+            $imageUrl = MediaStoreService::pathForId($request->input('image_media'))
+                ?: 'uploads/category/default.png';
         }
-
 
         $input = $request->except(['seo_meta']);
         $input['slug'] = strtolower(preg_replace('/\s+/u', '-', trim($request->name)));
         $input['image'] = $imageUrl;
 
         $brand = Brand::create($input);
+        MediaStoreService::importModelImages($brand, 'brands.image');
 
         if ($request->has('seo_meta')) {
-            $brand->updateSeoMeta($this->extractSeoMeta($request));
+            app(SeoMetaService::class)->persist($brand, $request);
         }
 
         return redirect()->route('brands.index')->with('success', 'Brand created successfully');
@@ -108,6 +88,7 @@ class BrandController extends Controller
     public function edit($id)
     {
         $edit_data = Brand::find($id);
+
         return view('backEnd.brand.edit', compact('edit_data'));
     }
 
@@ -120,18 +101,18 @@ class BrandController extends Controller
         $input = $request->except(['seo_meta']);
         $image = $request->file('image');
         if ($image) {
-            // image with intervention 
-            $name =  time() . '-' . $image->getClientOriginalName();
+            // image with intervention
+            $name = time().'-'.$image->getClientOriginalName();
             $name = preg_replace('"\.(jpg|jpeg|png|webp)$"', '.webp', $name);
             $name = strtolower(preg_replace('/\s+/', '-', $name));
 
             // Create directory if it doesn't exist
             $uploadpath = public_path('uploads/brand/');
-            if (!file_exists($uploadpath)) {
+            if (! file_exists($uploadpath)) {
                 mkdir($uploadpath, 0755, true);
             }
 
-            $imageUrl = 'uploads/brand/' . $name;
+            $imageUrl = 'uploads/brand/'.$name;
             $fullPath = public_path($imageUrl);
 
             $img = Image::make($image->getRealPath());
@@ -146,13 +127,15 @@ class BrandController extends Controller
             $input['image'] = $imageUrl;
             File::delete(public_path($update_data->image));
         } else {
-            $input['image'] = $update_data->image;
+            $input['image'] = MediaStoreService::pathForId($request->input('image_media'))
+                ?? $update_data->image;
         }
         $input['status'] = $request->status ? 1 : 0;
         $update_data->update($input);
+        MediaStoreService::importModelImages($update_data, 'brands.image');
 
         if ($request->has('seo_meta')) {
-            $update_data->updateSeoMeta($this->extractSeoMeta($request));
+            app(SeoMetaService::class)->persist($update_data, $request);
         }
 
         return redirect()->route('brands.index')->with('success', 'Brand updated successfully');
@@ -163,19 +146,24 @@ class BrandController extends Controller
         $inactive = Brand::find($request->hidden_id);
         $inactive->status = 0;
         $inactive->save();
+
         return redirect()->back()->with('success', 'Brand deactivated successfully');
     }
+
     public function active(Request $request)
     {
         $active = Brand::find($request->hidden_id);
         $active->status = 1;
         $active->save();
+
         return redirect()->back()->with('success', 'Brand activated successfully');
     }
+
     public function destroy(Request $request)
     {
         $delete_data = Brand::find($request->hidden_id);
         $delete_data->delete();
+
         return redirect()->back()->with('success', 'Brand deleted successfully');
     }
 

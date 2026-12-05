@@ -34,16 +34,16 @@ $trackingHost = env('TRACKING_HOST') ?: null;
 
 $serverContainerUrl = env('TRACKING_SERVER_CONTAINER_URL') ?: null;
 
-if (!$serverContainerUrl && $trackingHost) {
-    $serverContainerUrl = $appScheme . '://' . $trackingHost;
+if (! $serverContainerUrl && $trackingHost) {
+    $serverContainerUrl = $appScheme.'://'.$trackingHost;
 }
 
-if (!$serverContainerUrl
+if (! $serverContainerUrl
     && env('TRACKING_GTM_SERVER_ID')
     && is_string($appHost)
     && $appHost !== ''
-    && !in_array($appHost, ['localhost', '127.0.0.1', '::1'], true)) {
-    $serverContainerUrl = $appScheme . '://t.' . $appHost;
+    && ! in_array($appHost, ['localhost', '127.0.0.1', '::1'], true)) {
+    $serverContainerUrl = $appScheme.'://t.'.$appHost;
 }
 
 return [

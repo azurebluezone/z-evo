@@ -83,20 +83,20 @@ class VisitorAnalyticsPhoneBlockTest extends TestCase
         $this->assertGreaterThan(0, $otherDay, 'The "other day" control is empty, so the range bug cannot be detected.');
 
         $request = Request::create('/admin/visitors/manage', 'GET', ['from' => $date]);
-        $filtered = (new VisitorFilter())->apply(VisitorMaster::query(), $request)->count();
+        $filtered = (new VisitorFilter)->apply(VisitorMaster::query(), $request)->count();
 
         $this->assertSame($expected, $filtered, 'A single from= must select only that day.');
 
-        $response = $this->actingAs($this->admin())->get('/admin/visitors/manage?from=' . $date);
+        $response = $this->actingAs($this->admin())->get('/admin/visitors/manage?from='.$date);
         $response->assertOk();
-        $response->assertSee('Total: ' . number_format($expected), false);
+        $response->assertSee('Total: '.number_format($expected), false);
     }
 
     public function test_impossible_date_is_ignored_instead_of_crashing(): void
     {
         $request = Request::create('/admin/visitors/list', 'GET', ['from' => '2026-02-31']);
 
-        $count = (new VisitorFilter())->apply(VisitorMaster::query(), $request)->count();
+        $count = (new VisitorFilter)->apply(VisitorMaster::query(), $request)->count();
 
         $this->assertSame(
             VisitorMaster::query()->count(),
@@ -114,8 +114,8 @@ class VisitorAnalyticsPhoneBlockTest extends TestCase
         $byAgent = Request::create('/admin/visitors/list', 'GET', ['agent' => 'chrome']);
         $byColumn = Request::create('/admin/visitors/list', 'GET', ['user_agent' => 'chrome']);
 
-        $agentCount = (new VisitorFilter())->apply(VisitorMaster::query(), $byAgent)->count();
-        $columnCount = (new VisitorFilter())->apply(VisitorMaster::query(), $byColumn)->count();
+        $agentCount = (new VisitorFilter)->apply(VisitorMaster::query(), $byAgent)->count();
+        $columnCount = (new VisitorFilter)->apply(VisitorMaster::query(), $byColumn)->count();
 
         $this->assertGreaterThan(0, $agentCount, 'No Chrome visitor exists, so the alias test is meaningless.');
         $this->assertSame($columnCount, $agentCount);
@@ -134,7 +134,7 @@ class VisitorAnalyticsPhoneBlockTest extends TestCase
         }
 
         $response = $this->actingAs($this->admin())->get(
-            '/admin/order/all/datatable?draw=1&start=0&length=20&search%5Bvalue%5D=' . urlencode((string) $order->invoice_id)
+            '/admin/order/all/datatable?draw=1&start=0&length=20&search%5Bvalue%5D='.urlencode((string) $order->invoice_id)
         );
 
         $response->assertOk();
@@ -176,7 +176,7 @@ class VisitorAnalyticsPhoneBlockTest extends TestCase
             $this->assertSame(1, (int) $block->fresh()->hits);
 
             // The admin must not be locked out of the page that manages blocks.
-            $this->actingAs($this->admin())->get('/admin/visitors/phone-blocks?phone=' . $phone)
+            $this->actingAs($this->admin())->get('/admin/visitors/phone-blocks?phone='.$phone)
                 ->assertOk();
 
             // A non-blocked number must not be refused; it reaches the

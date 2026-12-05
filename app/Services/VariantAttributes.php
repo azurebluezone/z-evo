@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Models\Attribute;
 use App\Models\AttributeValue;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Reads and writes a variant's attribute selection.
@@ -53,13 +52,13 @@ class VariantAttributes
 
         $decoded = json_decode($json, true);
 
-        if (!is_array($decoded)) {
+        if (! is_array($decoded)) {
             return ['attrs' => [], 'ids' => []];
         }
 
         return [
             'attrs' => isset($decoded['attrs']) && is_array($decoded['attrs']) ? $decoded['attrs'] : [],
-            'ids'   => isset($decoded['ids']) && is_array($decoded['ids']) ? $decoded['ids'] : [],
+            'ids' => isset($decoded['ids']) && is_array($decoded['ids']) ? $decoded['ids'] : [],
         ];
     }
 
@@ -73,20 +72,20 @@ class VariantAttributes
      * up server side rather than trusted from the form, so a hand-crafted POST
      * cannot invent a colour value.
      *
-     * @return string|null  null when nothing was selected, which keeps the
-     *                      column NULL and matches how an unconfigured variant
-     *                      has always looked to the storefront.
+     * @return string|null null when nothing was selected, which keeps the
+     *                     column NULL and matches how an unconfigured variant
+     *                     has always looked to the storefront.
      */
     public function buildFromRequest(Request $request): ?string
     {
         $submitted = $request->input('attribute_ids', []);
 
-        if (!is_array($submitted) || $submitted === []) {
+        if (! is_array($submitted) || $submitted === []) {
             return null;
         }
 
         $attrs = [];
-        $ids   = [];
+        $ids = [];
 
         foreach ($submitted as $slug => $valueId) {
             $valueId = (int) $valueId;
@@ -97,19 +96,19 @@ class VariantAttributes
 
             $value = AttributeValue::with('attribute')->find($valueId);
 
-            if (!$value || !$value->attribute) {
+            if (! $value || ! $value->attribute) {
                 continue;
             }
 
             $key = (string) ($value->attribute->slug ?: $value->attribute->name);
 
-            $ids[$key]   = (string) $value->id;
+            $ids[$key] = (string) $value->id;
             $attrs[$key] = (string) $value->value;
 
             // The hex code drives the storefront swatch
             // (FrontendController tests it with /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i).
             if (filled($value->code)) {
-                $attrs[$key . '_code'] = (string) $value->code;
+                $attrs[$key.'_code'] = (string) $value->code;
             }
         }
 
@@ -119,7 +118,7 @@ class VariantAttributes
 
         return (string) json_encode([
             'attrs' => $attrs,
-            'ids'   => $ids,
+            'ids' => $ids,
         ]);
     }
 
@@ -144,7 +143,7 @@ class VariantAttributes
 
                 $kind = strtolower((string) ($attribute->kind ?: 'selectable'));
 
-                return !in_array($kind, ['system', 'unit'], true);
+                return ! in_array($kind, ['system', 'unit'], true);
             })
             ->values()
             ->all();
@@ -153,7 +152,7 @@ class VariantAttributes
     /**
      * Convenience for a view: the variant's current selection, keyed by slug.
      *
-     * @return array<string, int>  attribute slug => chosen attribute_value id
+     * @return array<string, int> attribute slug => chosen attribute_value id
      */
     public function selectionOf(?string $json): array
     {

@@ -1,13 +1,15 @@
 {{--
-    Render a previous-period badge only when the page has a comparable window.
-    Pages that show a current snapshot (stock, cohorts, carts) pass no
-    $comparison and therefore render nothing.
+    Percentage change of one KPI against the previous period of the same length.
 
-    Expected: $comparison (array|null), $key (string).
+    $comparison is the array returned by ReportPeriodComparer::build() and may
+    be null when the page has no range. A KPI whose previous value was zero has
+    no percentage, so the badge says "no previous period" instead of printing a
+    made-up number.
 --}}
-@if (! empty($comparison))
-    @include('backEnd.reports.partials.kpi-delta', [
-        'key' => $key,
-        'delta' => $comparison['delta'][$key] ?? null,
-    ])
+@php($delta = is_array($comparison ?? null) ? ($comparison['delta'][$key] ?? null) : null)
+@if ($delta === null)
+    <span class="badge bg-label-secondary" data-kpi-delta="{{ $key }}">no previous period</span>
+@else
+    <span class="badge bg-label-{{ $delta > 0 ? 'success' : ($delta < 0 ? 'danger' : 'secondary') }}"
+          data-kpi-delta="{{ $key }}">{{ $delta > 0 ? '+' : '' }}{{ number_format($delta, 1) }}% vs previous period</span>
 @endif

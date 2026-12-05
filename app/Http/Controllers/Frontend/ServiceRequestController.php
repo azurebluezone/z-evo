@@ -42,7 +42,7 @@ class ServiceRequestController extends Controller
         // customer copy only sends when the submitted phone belongs to an
         // account. A notification failure must never lose the request.
         try {
-            $name = trim($validated['first_name'] . ' ' . $validated['last_name']);
+            $name = trim($validated['first_name'].' '.$validated['last_name']);
 
             $variables = array_merge(NotificationVariables::base(), [
                 'customer_name' => $name,
@@ -65,6 +65,7 @@ class ServiceRequestController extends Controller
         }
 
         Toastr::success('Your service request has been submitted', 'Success!');
+
         return redirect()->back()->with('service_request_submitted', 'Thank you! Your service request has been submitted successfully.');
     }
 }

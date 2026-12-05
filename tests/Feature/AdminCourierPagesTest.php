@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\CourierShipment;
+use App\Models\Order;
 use App\Models\User;
 use Tests\TestCase;
 
@@ -44,7 +45,7 @@ class AdminCourierPagesTest extends TestCase
     {
         $response = $this->actingAs($this->admin())->get(route('admin.courier.edit', 'steadfast'));
 
-        $response->assertRedirect(route('admin.courier.settings') . '#courier-steadfast');
+        $response->assertRedirect(route('admin.courier.settings').'#courier-steadfast');
     }
 
     public function test_courier_settings_page_renders_both_forms_and_its_test_script(): void
@@ -161,11 +162,11 @@ class AdminCourierPagesTest extends TestCase
         // One phone field drives both actions: "Check now" points at the check
         // route with formaction, "Override" posts the form itself.
         $this->assertStringContainsString(
-            'formaction="' . route('admin.courier.fraud-checker.check') . '"',
+            'formaction="'.route('admin.courier.fraud-checker.check').'"',
             $html
         );
         $this->assertStringContainsString(
-            'action="' . route('admin.courier.fraud-checker.override') . '"',
+            'action="'.route('admin.courier.fraud-checker.override').'"',
             $html
         );
 
@@ -193,21 +194,21 @@ class AdminCourierPagesTest extends TestCase
         // reachable and its script fix stayed unproven. A row is inserted for
         // the length of the request and removed again in finally, so the test
         // proves the real route binding + render path without leaving data.
-        $order = \App\Models\Order::query()->latest('id')->first();
+        $order = Order::query()->latest('id')->first();
 
-        if (!$order) {
+        if (! $order) {
             $this->markTestSkipped('No order to attach a shipment to.');
         }
 
         $shipment = CourierShipment::query()->create([
-            'order_id'          => $order->id,
-            'provider'          => 'steadfast',
+            'order_id' => $order->id,
+            'provider' => 'steadfast',
             'merchant_order_id' => 'M-TEST-1',
-            'consignment_id'    => 'C-TEST-1',
-            'tracking_code'     => 'T-TEST-1',
-            'current_status'    => 'pending',
-            'raw_payload'       => ['consignment_id' => 'C-TEST-1'],
-            'last_synced_at'    => now(),
+            'consignment_id' => 'C-TEST-1',
+            'tracking_code' => 'T-TEST-1',
+            'current_status' => 'pending',
+            'raw_payload' => ['consignment_id' => 'C-TEST-1'],
+            'last_synced_at' => now(),
         ]);
 
         try {
@@ -232,12 +233,12 @@ class AdminCourierPagesTest extends TestCase
     private function assertScriptInsideDocument(string $html, string $marker): void
     {
         $head = strpos($html, '</head>');
-        $end  = strpos($html, '</html>');
-        $at   = strpos($html, $marker);
+        $end = strpos($html, '</html>');
+        $at = strpos($html, $marker);
 
         $this->assertNotFalse($head, 'No </head> in the response.');
-        $this->assertNotFalse($end,  'No </html> in the response.');
-        $this->assertNotFalse($at,   "Marker [{$marker}] never reached the document.");
+        $this->assertNotFalse($end, 'No </html> in the response.');
+        $this->assertNotFalse($at, "Marker [{$marker}] never reached the document.");
         $this->assertGreaterThan($head, $at, "Marker [{$marker}] rendered before </head>.");
         $this->assertLessThan($end, $at, "Marker [{$marker}] rendered after </html>.");
     }

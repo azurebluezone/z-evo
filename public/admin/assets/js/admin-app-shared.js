@@ -506,18 +506,23 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 })();
 
-    // Auto-submit switch handler for Status toggles
-    document.addEventListener('DOMContentLoaded', function() {
-        var autoSubmitSwitches = document.querySelectorAll('.js-auto-submit');
-        autoSubmitSwitches.forEach(function(switchEl) {
-            switchEl.addEventListener('change', function() {
-                var form = this.closest('form');
-                if (form) {
-                    form.submit();
-                }
-            });
-        });
+    // Auto-submit switch handler for Status toggles.
+    //
+    // Delegated on document: the category and brand grids replace their rows
+    // after every AJAX call, so binding each .js-auto-submit once at
+    // DOMContentLoaded only covered the first paint and every rerendered
+    // switch silently did nothing.
+    document.addEventListener('change', function (event) {
+        var target = event.target;
+        if (!target || !target.classList || !target.classList.contains('js-auto-submit')) return;
 
+        var form = target.closest('form');
+        if (form) {
+            form.submit();
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
         // Toast feedback for UI switches (no data mutation here; only indicates current state)
         document.querySelectorAll('.form-check-input[type="checkbox"], .switch-input[type="checkbox"]').forEach(function (el) {
             el.addEventListener('change', function () {
@@ -534,14 +539,37 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 // ===== [8] =====
-// Roles/Permissions: Check All toggle (runs only if the UI exists on the page)
-document.addEventListener('DOMContentLoaded', function () {
-    var checkAllWrap = document.querySelector('.checkall');
-    if (!checkAllWrap) return;
+// ZC_BLADE_CHECK: category rows carry two checkboxes - the visible bulk-delete
+// box and a hidden home-page ids[] companion.
+// Mirror the row selection onto the hidden companion so "Set Home (2)"
+// submits the two categories the operator actually ticked. Delegated so it
+// also reaches rows injected by the grid.
+document.addEventListener('change', function (event) {
+    var box = event.target;
+    if (!box || !box.classList || !box.classList.contains('checkbox')) return;
+    if (box.classList.contains('d-none')) return;
 
-    checkAllWrap.addEventListener('click', function () {
-        document.querySelectorAll('input[type="checkbox"]').forEach(function (cb) {
-            cb.checked = !cb.checked;
-        });
+    var row = box.closest('tr');
+    if (!row) return;
+
+    row.querySelectorAll('input.checkbox').forEach(function (peer) {
+        if (peer !== box) {
+            peer.checked = box.checked;
+        }
+    });
+});
+
+// Grid select-all: scoped to row checkboxes inside the same table, never every
+// checkbox on the page. The old handler flipped the status and home switches
+// too, so "select all" also switched rows off.
+document.addEventListener('click', function (event) {
+    var toggle = event.target && event.target.closest ? event.target.closest('.checkall') : null;
+    if (!toggle) return;
+
+    var scope = toggle.closest('table') || toggle.closest('.card') || document;
+    var checked = !!toggle.checked;
+
+    scope.querySelectorAll('input.checkbox').forEach(function (cb) {
+        cb.checked = checked;
     });
 });

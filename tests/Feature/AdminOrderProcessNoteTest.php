@@ -109,6 +109,6 @@ class AdminOrderProcessNoteTest extends TestCase
             DB::rollBack();
         }
 
-        fwrite(STDOUT, PHP_EOL . 'ORDER_PROCESS_NOTE_KEEP_OK' . PHP_EOL);
+        fwrite(STDOUT, PHP_EOL.'ORDER_PROCESS_NOTE_KEEP_OK'.PHP_EOL);
     }
 }

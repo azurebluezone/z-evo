@@ -22,11 +22,11 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasTable('districts')) {
+        if (! Schema::hasTable('districts')) {
             return;
         }
 
-        if (!Schema::hasColumn('districts', 'division')) {
+        if (! Schema::hasColumn('districts', 'division')) {
             Schema::table('districts', function (Blueprint $table) {
                 $table->string('division', 32)->nullable()->after('district');
                 $table->index('division');
@@ -35,13 +35,13 @@ return new class extends Migration
 
         $path = database_path('data/bangladesh-geo.json');
 
-        if (!is_file($path)) {
+        if (! is_file($path)) {
             return;
         }
 
         $hierarchy = json_decode((string) file_get_contents($path), true);
 
-        if (!is_array($hierarchy)) {
+        if (! is_array($hierarchy)) {
             return;
         }
 
@@ -75,7 +75,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (!Schema::hasTable('districts') || !Schema::hasColumn('districts', 'division')) {
+        if (! Schema::hasTable('districts') || ! Schema::hasColumn('districts', 'division')) {
             return;
         }
 

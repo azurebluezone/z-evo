@@ -39,7 +39,7 @@ class BangladeshGeo
      * IP-derived city would pretend to a precision the geo database does not
      * have.
      *
-     * @var array<string, array{0: float, 1: float}>  [lat, lng]
+     * @var array<string, array{0: float, 1: float}> [lat, lng]
      */
     public const DIVISION_CENTERS = [
         'Barishal' => [22.7010, 90.3535],
@@ -282,7 +282,7 @@ class BangladeshGeo
      */
     public static function canonicalIsp($isp): ?string
     {
-        if (!is_string($isp) || trim($isp) === '') {
+        if (! is_string($isp) || trim($isp) === '') {
             return null;
         }
 
@@ -313,7 +313,7 @@ class BangladeshGeo
      */
     public static function isBangladesh(?string $country): bool
     {
-        if (!is_string($country) || $country === '') {
+        if (! is_string($country) || $country === '') {
             return false;
         }
 
@@ -327,7 +327,7 @@ class BangladeshGeo
      */
     private static function normalise(?string $value): string
     {
-        if (!is_string($value)) {
+        if (! is_string($value)) {
             return '';
         }
 

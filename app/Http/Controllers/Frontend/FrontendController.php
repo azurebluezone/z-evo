@@ -3,36 +3,30 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Brian2694\Toastr\Facades\Toastr;
-use App\Models\Category;
-use App\Models\Subcategory;
-use App\Models\Childcategory;
-use App\Models\Product;
-use App\Models\District;
-use App\Models\Brand;
-use App\Models\CreatePage;
-use App\Models\Campaign;
 use App\Models\Banner;
-use App\Models\ShippingCharge;
-use App\Models\Productcolor;
-use App\Models\Productsize;
-use App\Models\HomepageCollection;
+use App\Models\Brand;
+use App\Models\Campaign;
+use App\Models\Category;
+use App\Models\Childcategory;
+use App\Models\CreatePage;
 use App\Models\Customer;
-use App\Models\OrderDetails;
-use App\Models\Payment;
-use App\Models\Order;
-use App\Models\Review;
-use App\Models\PromoBanner;
+use App\Models\District;
 use App\Models\FlashSale;
-use App\Models\Service;
 use App\Models\GeneralSetting;
+use App\Models\HomepageCollection;
+use App\Models\Product;
+use App\Models\PromoBanner;
+use App\Models\Review;
+use App\Models\Service;
+use App\Models\ShippingCharge;
+use App\Models\Subcategory;
 use App\Services\CampaignPricing;
+use App\Support\LandingTemplateVars;
+use App\Support\MediaPath;
 use App\Support\ShopFilterData;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Session;
-use Cart;
-use Auth;
 
 class FrontendController extends Controller
 {
@@ -112,9 +106,9 @@ class FrontendController extends Controller
 
         $templateView = null;
         if ($campaign->template && $campaign->template->view_name) {
-            $templateView = 'templates.' . $campaign->template->view_name;
+            $templateView = 'templates.'.$campaign->template->view_name;
         }
-        if (!$templateView || !view()->exists($templateView)) {
+        if (! $templateView || ! view()->exists($templateView)) {
             abort(404, 'Template view not found');
         }
 
@@ -145,7 +139,7 @@ class FrontendController extends Controller
         // A campaign-level gallery wins over the product gallery. Product rows
         // in this catalogue share one placeholder image, so the generated
         // campaign gallery is what keeps each landing design distinct.
-        $campaignGallery = !empty($storedContent['gallery_images'])
+        $campaignGallery = ! empty($storedContent['gallery_images'])
             ? $storedContent['gallery_images']
             : $gallery;
 
@@ -218,7 +212,7 @@ class FrontendController extends Controller
             'currency' => 'BDT',
         ];
 
-        $tpl = \App\Support\LandingTemplateVars::make($landingPage, $campaign->template, $campaign);
+        $tpl = LandingTemplateVars::make($landingPage, $campaign->template, $campaign);
 
         return view($templateView, compact('landingPage', 'campaign', 'campaignTracking', 'tpl'));
     }
@@ -229,6 +223,7 @@ class FrontendController extends Controller
         $ids = array_values(array_filter(array_map(function ($v) {
             $v = is_scalar($v) ? (string) $v : '';
             $v = trim($v);
+
             return ctype_digit($v) ? (int) $v : null;
         }, $ids), function ($v) {
             return $v !== null;
@@ -255,7 +250,7 @@ class FrontendController extends Controller
         }
 
         $product = Product::where('status', 1)->where('id', $productId)->first();
-        if (!$product) {
+        if (! $product) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Product not found',
@@ -274,15 +269,15 @@ class FrontendController extends Controller
                 continue;
             }
             $decoded = json_decode((string) $v->attributes_json, true);
-            if (!is_array($decoded)) {
+            if (! is_array($decoded)) {
                 continue;
             }
             $idsMap = $decoded['ids'] ?? null;
-            if (!is_array($idsMap) || empty($idsMap)) {
+            if (! is_array($idsMap) || empty($idsMap)) {
                 continue;
             }
             $variantIds = array_values(array_filter(array_map(function ($x) {
-                return (is_numeric($x) ? (int) $x : null);
+                return is_numeric($x) ? (int) $x : null;
             }, $idsMap), function ($x) {
                 return $x !== null;
             }));
@@ -293,7 +288,7 @@ class FrontendController extends Controller
             }
         }
 
-        if (!$matched) {
+        if (! $matched) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Variant not available',
@@ -302,7 +297,7 @@ class FrontendController extends Controller
                 'stock_quantity' => 0,
                 'show_stock' => false,
                 'price' => null,
-                'formatted_price' => '<span>৳ ' . e($product->new_price ?? '') . '</span>',
+                'formatted_price' => '<span>৳ '.e($product->new_price ?? '').'</span>',
             ]);
         }
 
@@ -333,13 +328,13 @@ class FrontendController extends Controller
 
         $oldOk = ($variantDiscount !== null && $variantDiscount < $basePrice)
             ? true
-            : (!empty($product->old_price) && (float) $product->old_price > $price);
+            : (! empty($product->old_price) && (float) $product->old_price > $price);
         $oldShown = ($variantDiscount !== null && $variantDiscount < $basePrice)
             ? $basePrice
             : (float) ($product->old_price ?? 0);
-        $formatted = '৳ ' . $price;
+        $formatted = '৳ '.$price;
         if ($oldOk) {
-            $formatted .= ' <del>৳ ' . e($oldShown) . '</del>';
+            $formatted .= ' <del>৳ '.e($oldShown).'</del>';
         }
 
         return response()->json([
@@ -354,7 +349,7 @@ class FrontendController extends Controller
         ]);
     }
 
-/**
+    /**
      * Resolve a whole variant in ONE request.
      *
      * The detail page used to need two round trips: products/{id}/variant-images
@@ -409,7 +404,7 @@ class FrontendController extends Controller
                 'found' => false,
                 'reason' => 'no_selection',
                 'product' => [
-                    'image' => \App\Support\MediaPath::product($product),
+                    'image' => MediaPath::product($product),
                     'price' => $basePrice,
                     'sku' => (string) ($product->sku ?: ''),
                 ],
@@ -431,7 +426,7 @@ class FrontendController extends Controller
             }
             $decoded = json_decode((string) $v->attributes_json, true);
             $idsMap = is_array($decoded) ? ($decoded['ids'] ?? null) : null;
-            if (!is_array($idsMap) || empty($idsMap)) {
+            if (! is_array($idsMap) || empty($idsMap)) {
                 continue;
             }
             $variantIds = array_values(array_filter(array_map(function ($x) {
@@ -446,7 +441,7 @@ class FrontendController extends Controller
             }
         }
 
-        if (!$matched) {
+        if (! $matched) {
             return response()->json(['found' => false, 'reason' => 'combination_unavailable']);
         }
 
@@ -504,9 +499,9 @@ class FrontendController extends Controller
 
         // The price string is rendered here, with the struck old price, so the
         // storefront does not have to rebuild currency markup on the client.
-        $formattedPrice = '৳ ' . $price;
+        $formattedPrice = '৳ '.$price;
         if ($hasSaving) {
-            $formattedPrice .= ' <del>৳ ' . $oldPrice . '</del>';
+            $formattedPrice .= ' <del>৳ '.$oldPrice.'</del>';
         }
 
         $gallery = $this->variantGalleryPayload($product, $matched->image ? (string) $matched->image : null);
@@ -518,8 +513,8 @@ class FrontendController extends Controller
                 'sku' => $matched->sku,
                 'title' => $matched->title,
                 'image' => $matched->image
-                    ? \App\Support\MediaPath::url($matched->image, 'product')
-                    : \App\Support\MediaPath::product($product),
+                    ? MediaPath::url($matched->image, 'product')
+                    : MediaPath::product($product),
                 'price' => $price,
                 'old_price' => $hasSaving ? $oldPrice : null,
                 'formatted_price' => $formattedPrice,
@@ -552,12 +547,12 @@ class FrontendController extends Controller
         // MediaPath is the project's single rule for turning a stored image
         // value into a browser URL (bare filename, public path or remote CDN)
         // and for answering a missing file with the configured placeholder.
-        $mainImageUrl = \App\Support\MediaPath::url($mainImageRaw !== '' ? $mainImageRaw : null, 'product');
-        $mainImageOnError = "this.onerror=null;this.src='" . asset('uploads/default/no-image.png') . "';";
+        $mainImageUrl = MediaPath::url($mainImageRaw !== '' ? $mainImageRaw : null, 'product');
+        $mainImageOnError = "this.onerror=null;this.src='".asset('uploads/default/no-image.png')."';";
 
         $imagesHtml = '<div class="xzoom-container product-gallery">'
-            . '<img class="xzoom5" id="xzoom-magnific" src="' . e($mainImageUrl) . '" xoriginal="' . e($mainImageUrl) . '" onerror="' . e($mainImageOnError) . '" width="600" height="600" style="width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;" />'
-            . '</div>';
+            .'<img class="xzoom5" id="xzoom-magnific" src="'.e($mainImageUrl).'" xoriginal="'.e($mainImageUrl).'" onerror="'.e($mainImageOnError).'" width="600" height="600" style="width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;" />'
+            .'</div>';
 
         return [
             'images' => $imagesHtml,
@@ -573,13 +568,14 @@ class FrontendController extends Controller
         $attributeValues = array_values(array_filter(array_map(function ($v) {
             $v = is_scalar($v) ? (string) $v : '';
             $v = trim($v);
+
             return ctype_digit($v) ? (int) $v : null;
         }, $attributeValues), function ($v) {
             return $v !== null;
         }));
 
         $product = Product::where('status', 1)->where('id', $productId)->with('images')->first();
-        if (!$product) {
+        if (! $product) {
             return response()->json(['error' => true]);
         }
 
@@ -601,15 +597,15 @@ class FrontendController extends Controller
                 continue;
             }
             $decoded = json_decode((string) $v->attributes_json, true);
-            if (!is_array($decoded)) {
+            if (! is_array($decoded)) {
                 continue;
             }
             $idsMap = $decoded['ids'] ?? null;
-            if (!is_array($idsMap) || empty($idsMap)) {
+            if (! is_array($idsMap) || empty($idsMap)) {
                 continue;
             }
             $variantIds = array_values(array_filter(array_map(function ($x) {
-                return (is_numeric($x) ? (int) $x : null);
+                return is_numeric($x) ? (int) $x : null;
             }, $idsMap), function ($x) {
                 return $x !== null;
             }));
@@ -664,7 +660,7 @@ class FrontendController extends Controller
         }
 
         $charge = ShippingCharge::where('status', 1)->where('id', $id)->first();
-        if (!$charge) {
+        if (! $charge) {
             return response()->json(['status' => false, 'message' => 'Shipping area not found'], 404);
         }
 
@@ -722,9 +718,9 @@ class FrontendController extends Controller
             ->limit($perPage)
             ->get()
             ->each(function ($product) {
-                $avg = (float)($product->reviews_avg_ratting ?? 0);
-                $product->average_rating = (int)round($avg);
-                $product->reviews_count = (int)($product->reviews_count ?? 0);
+                $avg = (float) ($product->reviews_avg_ratting ?? 0);
+                $product->average_rating = (int) round($avg);
+                $product->reviews_count = (int) ($product->reviews_count ?? 0);
             });
 
         // Fallback to general products when section is empty (same behavior as homepage)
@@ -738,9 +734,9 @@ class FrontendController extends Controller
                 ->limit($perPage)
                 ->get()
                 ->each(function ($product) {
-                    $avg = (float)($product->reviews_avg_ratting ?? 0);
-                    $product->average_rating = (int)round($avg);
-                    $product->reviews_count = (int)($product->reviews_count ?? 0);
+                    $avg = (float) ($product->reviews_avg_ratting ?? 0);
+                    $product->average_rating = (int) round($avg);
+                    $product->reviews_count = (int) ($product->reviews_count ?? 0);
                 });
 
             $total = (int) Product::where('status', 1)->count();
@@ -783,7 +779,7 @@ class FrontendController extends Controller
     {
         $id = $request->input('id');
 
-        if (!$id) {
+        if (! $id) {
             return response('', 204);
         }
 
@@ -792,7 +788,7 @@ class FrontendController extends Controller
             ->withCount('reviews')
             ->find($id);
 
-        if (!$data) {
+        if (! $data) {
             return response('', 204);
         }
 
@@ -810,11 +806,13 @@ class FrontendController extends Controller
     {
         $page = CreatePage::where('status', 1)->where('slug', $slug)->first();
 
-        if (!$page) {
+        if (! $page) {
             abort(404);
         }
 
-        return view('frontend.pages.page', compact('page'));
+        $seoModel = $page;
+
+        return view('frontend.pages.page', compact('page', 'seoModel'));
     }
 
     /**
@@ -866,9 +864,10 @@ class FrontendController extends Controller
 
             $product->setAttribute('has_variants', (bool) $hasVariants);
 
-            if (!$hasVariants || (int) $row->stock_rows === 0) {
+            if (! $hasVariants || (int) $row->stock_rows === 0) {
                 // No variant projection: there is no stock to promise.
                 $product->setAttribute('available_to_promise', 0);
+
                 continue;
             }
 
@@ -920,6 +919,7 @@ class FrontendController extends Controller
             ->get()
             ->map(function ($query) {
                 $query->setRelation('products', $query->products->take(12));
+
                 return $query;
             });
 
@@ -937,13 +937,13 @@ class FrontendController extends Controller
         $homeProductPool = collect($hotdeal_top)
             ->concat($zombie_products)
             ->concat($homeproducts->flatMap(fn ($category) => $category->products ?? collect()))
-            ->filter(fn ($product) => !empty($product->id))
+            ->filter(fn ($product) => ! empty($product->id))
             ->unique('id')
             ->values();
 
         $this->attachHomeStockAvailability($homeProductPool);
 
-        $generalsetting = \App\Models\GeneralSetting::first();
+        $generalsetting = GeneralSetting::first();
 
         return view('frontend.pages.index', compact('sliders', 'frontcategory', 'hotdeal_top', 'hotdeal_bottom', 'homeproducts', 'zombie_products', 'sliderbottomads', 'footertopads', 'brands', 'generalsetting'));
     }
@@ -997,9 +997,9 @@ class FrontendController extends Controller
                 $products = ($homeCategoryProducts->get($category->id) ?? collect())
                     ->take(12)
                     ->each(function ($product) {
-                        $avg = (float)($product->reviews_avg_ratting ?? 0);
-                        $product->average_rating = (int)round($avg);
-                        $product->reviews_count = (int)($product->reviews_count ?? 0);
+                        $avg = (float) ($product->reviews_avg_ratting ?? 0);
+                        $product->average_rating = (int) round($avg);
+                        $product->reviews_count = (int) ($product->reviews_count ?? 0);
                     });
 
                 return [
@@ -1074,9 +1074,9 @@ class FrontendController extends Controller
             ->limit($homePerPage)
             ->get()
             ->each(function ($product) {
-                $avg = (float)($product->reviews_avg_ratting ?? 0);
-                $product->average_rating = (int)round($avg);
-                $product->reviews_count = (int)($product->reviews_count ?? 0);
+                $avg = (float) ($product->reviews_avg_ratting ?? 0);
+                $product->average_rating = (int) round($avg);
+                $product->reviews_count = (int) ($product->reviews_count ?? 0);
             });
 
         $featuredTotal = (int) Product::where(['status' => 1, 'feature_product' => 1])->count();
@@ -1093,9 +1093,9 @@ class FrontendController extends Controller
                 ->limit($homePerPage)
                 ->get()
                 ->each(function ($product) {
-                    $avg = (float)($product->reviews_avg_ratting ?? 0);
-                    $product->average_rating = (int)round($avg);
-                    $product->reviews_count = (int)($product->reviews_count ?? 0);
+                    $avg = (float) ($product->reviews_avg_ratting ?? 0);
+                    $product->average_rating = (int) round($avg);
+                    $product->reviews_count = (int) ($product->reviews_count ?? 0);
                 });
 
             $featuredTotal = (int) Product::where('status', 1)->count();
@@ -1113,9 +1113,9 @@ class FrontendController extends Controller
             ->limit($homePerPage)
             ->get()
             ->each(function ($product) {
-                $avg = (float)($product->reviews_avg_ratting ?? 0);
-                $product->average_rating = (int)round($avg);
-                $product->reviews_count = (int)($product->reviews_count ?? 0);
+                $avg = (float) ($product->reviews_avg_ratting ?? 0);
+                $product->average_rating = (int) round($avg);
+                $product->reviews_count = (int) ($product->reviews_count ?? 0);
             });
 
         $bestSellingTotal = (int) Product::where(['status' => 1, 'topsale' => 1])->count();
@@ -1134,9 +1134,9 @@ class FrontendController extends Controller
             ->limit($homePerPage)
             ->get()
             ->each(function ($product) {
-                $avg = (float)($product->reviews_avg_ratting ?? 0);
-                $product->average_rating = (int)round($avg);
-                $product->reviews_count = (int)($product->reviews_count ?? 0);
+                $avg = (float) ($product->reviews_avg_ratting ?? 0);
+                $product->average_rating = (int) round($avg);
+                $product->reviews_count = (int) ($product->reviews_count ?? 0);
             });
 
         $discountTotal = (int) Product::where('status', 1)
@@ -1164,7 +1164,7 @@ class FrontendController extends Controller
             ->with(['products.image'])
             ->first();
 
-        if (!$flash_sale) {
+        if (! $flash_sale) {
             $flash_sale = FlashSale::active()
                 ->where('start_time', '>', now())
                 ->with(['products.image'])
@@ -1198,9 +1198,9 @@ class FrontendController extends Controller
             ->limit($homePerPage)
             ->get()
             ->each(function ($product) {
-                $avg = (float)($product->reviews_avg_ratting ?? 0);
-                $product->average_rating = (int)round($avg);
-                $product->reviews_count = (int)($product->reviews_count ?? 0);
+                $avg = (float) ($product->reviews_avg_ratting ?? 0);
+                $product->average_rating = (int) round($avg);
+                $product->reviews_count = (int) ($product->reviews_count ?? 0);
             });
 
         $recommendedTotal = (int) Product::where(['status' => 1, 'is_recommended' => 1])->count();
@@ -1217,9 +1217,9 @@ class FrontendController extends Controller
                 ->limit($homePerPage)
                 ->get()
                 ->each(function ($product) {
-                    $avg = (float)($product->reviews_avg_ratting ?? 0);
-                    $product->average_rating = (int)round($avg);
-                    $product->reviews_count = (int)($product->reviews_count ?? 0);
+                    $avg = (float) ($product->reviews_avg_ratting ?? 0);
+                    $product->average_rating = (int) round($avg);
+                    $product->reviews_count = (int) ($product->reviews_count ?? 0);
                 });
 
             $recommendedTotal = (int) Product::where('status', 1)->count();
@@ -1229,52 +1229,52 @@ class FrontendController extends Controller
 
         $sections = [
             'hero' => [
-                'show' => (int)($generalsetting->home_hero_section ?? 1) === 1,
-                'title' => (string)($generalsetting->home_hero_title ?? ''),
+                'show' => (int) ($generalsetting->home_hero_section ?? 1) === 1,
+                'title' => (string) ($generalsetting->home_hero_title ?? ''),
             ],
             'promo' => [
-                'show' => (int)($generalsetting->home_promo_section ?? 1) === 1,
-                'title' => (string)($generalsetting->home_promo_title ?? 'Promo Banners'),
+                'show' => (int) ($generalsetting->home_promo_section ?? 1) === 1,
+                'title' => (string) ($generalsetting->home_promo_title ?? 'Promo Banners'),
             ],
             'recommended' => [
-                'show' => (int)($generalsetting->home_recommended_section ?? 1) === 1,
-                'title' => (string)($generalsetting->home_recommended_title ?? 'Recommended'),
+                'show' => (int) ($generalsetting->home_recommended_section ?? 1) === 1,
+                'title' => (string) ($generalsetting->home_recommended_title ?? 'Recommended'),
             ],
             'category' => [
-                'show' => (int)($generalsetting->home_category_section ?? ($generalsetting->home_page_top_categories_section ?? 1)) === 1,
-                'title' => (string)($generalsetting->home_category_title ?? 'Categories'),
+                'show' => (int) ($generalsetting->home_category_section ?? ($generalsetting->home_page_top_categories_section ?? 1)) === 1,
+                'title' => (string) ($generalsetting->home_category_title ?? 'Categories'),
             ],
             'featured' => [
-                'show' => (int)($generalsetting->home_featured_section ?? 1) === 1,
-                'title' => (string)($generalsetting->home_featured_title ?? 'Featured Products'),
+                'show' => (int) ($generalsetting->home_featured_section ?? 1) === 1,
+                'title' => (string) ($generalsetting->home_featured_title ?? 'Featured Products'),
             ],
             'best_selling' => [
-                'show' => (int)($generalsetting->home_best_selling_section ?? 1) === 1,
-                'title' => (string)($generalsetting->home_best_selling_title ?? 'Best Selling Products'),
+                'show' => (int) ($generalsetting->home_best_selling_section ?? 1) === 1,
+                'title' => (string) ($generalsetting->home_best_selling_title ?? 'Best Selling Products'),
             ],
             'discount_products' => [
-                'show' => (int)($generalsetting->home_discount_products_section ?? 1) === 1,
-                'title' => (string)($generalsetting->home_discount_products_title ?? 'Discount Products'),
+                'show' => (int) ($generalsetting->home_discount_products_section ?? 1) === 1,
+                'title' => (string) ($generalsetting->home_discount_products_title ?? 'Discount Products'),
             ],
             'collections' => [
-                'show' => (int)($generalsetting->home_collections_section ?? 1) === 1,
-                'title' => (string)($generalsetting->home_collections_title ?? 'Collections'),
+                'show' => (int) ($generalsetting->home_collections_section ?? 1) === 1,
+                'title' => (string) ($generalsetting->home_collections_title ?? 'Collections'),
             ],
             'brands' => [
-                'show' => (int)($generalsetting->home_brands_section ?? 1) === 1,
-                'title' => (string)($generalsetting->home_brands_title ?? 'Top Brands'),
+                'show' => (int) ($generalsetting->home_brands_section ?? 1) === 1,
+                'title' => (string) ($generalsetting->home_brands_title ?? 'Top Brands'),
             ],
             'service' => [
-                'show' => (int)($generalsetting->home_service_section ?? 1) === 1,
-                'title' => (string)($generalsetting->home_service_title ?? 'Service'),
+                'show' => (int) ($generalsetting->home_service_section ?? 1) === 1,
+                'title' => (string) ($generalsetting->home_service_title ?? 'Service'),
             ],
             'flash_sale' => [
-                'show' => (int)($generalsetting->home_flash_sale_section ?? 1) === 1,
-                'title' => (string)($generalsetting->home_flash_sale_title ?? 'FLASH SALE'),
+                'show' => (int) ($generalsetting->home_flash_sale_section ?? 1) === 1,
+                'title' => (string) ($generalsetting->home_flash_sale_title ?? 'FLASH SALE'),
             ],
             'footer' => [
-                'show' => (int)($generalsetting->home_footer_section ?? 1) === 1,
-                'title' => (string)($generalsetting->home_footer_title ?? ''),
+                'show' => (int) ($generalsetting->home_footer_section ?? 1) === 1,
+                'title' => (string) ($generalsetting->home_footer_title ?? ''),
             ],
         ];
 
@@ -1393,6 +1393,7 @@ class FrontendController extends Controller
     public function contact(Request $request)
     {
         $generalsetting = GeneralSetting::first();
+
         return view('frontend.pages.contact', compact('generalsetting'));
     }
 
@@ -1454,9 +1455,11 @@ class FrontendController extends Controller
 
         $productsQuery = $this->applyProductListingSort($productsQuery, $request);
         $products = $productsQuery->paginate((int) $request->get('per_page', 24))->appends($request->query());
-        $metaDescription = 'Browse ' . $pageTitle;
+        $metaDescription = 'Browse '.$pageTitle;
 
-        return view('frontend.pages.products', $this->withListingSidebar(compact('generalsetting', 'products', 'pageTitle', 'metaDescription')));
+        $seoModel = $category ?? $subcategory ?? $childcategory ?? null;
+
+        return view('frontend.pages.products', $this->withListingSidebar(compact('generalsetting', 'products', 'pageTitle', 'metaDescription', 'seoModel')));
     }
 
     public function subcategory($slug, Request $request)
@@ -1485,9 +1488,11 @@ class FrontendController extends Controller
         $products = $productsQuery->paginate((int) $request->get('per_page', 24))->appends($request->query());
 
         $pageTitle = (string) ($subcategory->subcategoryName ?? 'Products');
-        $metaDescription = 'Browse ' . $pageTitle;
+        $metaDescription = 'Browse '.$pageTitle;
 
-        return view('frontend.pages.products', $this->withListingSidebar(compact('generalsetting', 'products', 'pageTitle', 'metaDescription')));
+        $seoModel = $subcategory;
+
+        return view('frontend.pages.products', $this->withListingSidebar(compact('generalsetting', 'products', 'pageTitle', 'metaDescription', 'seoModel')));
     }
 
     public function products($slug, Request $request)
@@ -1516,9 +1521,11 @@ class FrontendController extends Controller
         $products = $productsQuery->paginate((int) $request->get('per_page', 24))->appends($request->query());
 
         $pageTitle = (string) ($childcategory->childcategoryName ?? 'Products');
-        $metaDescription = 'Browse ' . $pageTitle;
+        $metaDescription = 'Browse '.$pageTitle;
 
-        return view('frontend.pages.products', $this->withListingSidebar(compact('generalsetting', 'products', 'pageTitle', 'metaDescription')));
+        $seoModel = $childcategory;
+
+        return view('frontend.pages.products', $this->withListingSidebar(compact('generalsetting', 'products', 'pageTitle', 'metaDescription', 'seoModel')));
     }
 
     public function brand($slug, Request $request)
@@ -1547,9 +1554,11 @@ class FrontendController extends Controller
         $products = $productsQuery->paginate((int) $request->get('per_page', 24))->appends($request->query());
 
         $pageTitle = (string) ($brand->name ?? 'Products');
-        $metaDescription = 'Browse ' . $pageTitle;
+        $metaDescription = 'Browse '.$pageTitle;
 
-        return view('frontend.pages.products', $this->withListingSidebar(compact('generalsetting', 'products', 'pageTitle', 'metaDescription')));
+        $seoModel = $brand;
+
+        return view('frontend.pages.products', $this->withListingSidebar(compact('generalsetting', 'products', 'pageTitle', 'metaDescription', 'seoModel')));
     }
 
     public function details($id)
@@ -1575,6 +1584,7 @@ class FrontendController extends Controller
 
         $normalizeMediaPath = function ($path) {
             $path = preg_replace('~^public/~', '', (string) $path);
+
             return ltrim((string) $path, '/');
         };
 
@@ -1583,6 +1593,7 @@ class FrontendController extends Controller
 
         $product_thumbs = array_map(function ($img) {
             $img = (string) $img;
+
             return [
                 'id' => md5($img),
                 'full' => $img,
@@ -1619,10 +1630,10 @@ class FrontendController extends Controller
 
         $related_products = Product::where('status', 1)
             ->where('id', '!=', $product->id)
-            ->when(!empty($product->subcategory_id), function ($q) use ($product) {
+            ->when(! empty($product->subcategory_id), function ($q) use ($product) {
                 $q->where('subcategory_id', $product->subcategory_id);
             }, function ($q) use ($product) {
-                if (!empty($product->category_id)) {
+                if (! empty($product->category_id)) {
                     $q->where('category_id', $product->category_id);
                 }
             })
@@ -1645,12 +1656,12 @@ class FrontendController extends Controller
                 continue;
             }
             $decoded = json_decode((string) $v->attributes_json, true);
-            if (!is_array($decoded)) {
+            if (! is_array($decoded)) {
                 continue;
             }
             $attrs = $decoded['attrs'] ?? $decoded;
             $ids = $decoded['ids'] ?? [];
-            if (!is_array($attrs)) {
+            if (! is_array($attrs)) {
                 continue;
             }
             foreach ($attrs as $slug => $label) {
@@ -1673,12 +1684,12 @@ class FrontendController extends Controller
                     && array_key_exists(substr($slugKey, 0, -5), $ids)) {
                     continue;
                 }
-                if (!isset($variantAttributes[$slugKey])) {
+                if (! isset($variantAttributes[$slugKey])) {
                     // attributes_json keys are raw slugs ("weight-unit"), but the
                     // label must be the human name from the attributes table
                     // ("Weight Unit"). Cache it so N variants cost one lookup per
                     // attribute, and fall back to the slug if no row exists.
-                    if (!array_key_exists($slugKey, $attributeSlugToName)) {
+                    if (! array_key_exists($slugKey, $attributeSlugToName)) {
                         $attributeSlugToName[$slugKey] = (string) (DB::table('attributes')
                             ->where('slug', $slugKey)
                             ->value('name') ?? '');
@@ -1745,7 +1756,7 @@ class FrontendController extends Controller
         foreach ($variantAttributes as $k => $attr) {
             $uniq = [];
             foreach ($attr['values'] as $val) {
-                $uniqKey = ($val['id'] !== null ? ('id:' . $val['id']) : ('label:' . $val['label']));
+                $uniqKey = ($val['id'] !== null ? ('id:'.$val['id']) : ('label:'.$val['label']));
                 $uniq[$uniqKey] = $val;
             }
             $variantAttributes[$k]['values'] = array_values($uniq);
@@ -1759,7 +1770,7 @@ class FrontendController extends Controller
          */
         $variantAttributes = array_values(array_filter(
             $variantAttributes,
-            static fn (array $attr): bool => !empty($attr['values'])
+            static fn (array $attr): bool => ! empty($attr['values'])
         ));
 
         // Product::reviews() selects only ids (it feeds the counts), so the
@@ -1771,6 +1782,8 @@ class FrontendController extends Controller
             ->orderByDesc('id')
             ->get(['id', 'name', 'email', 'ratting', 'review', 'customer_id', 'created_at']);
 
+        $seoModel = $product;
+
         return view('frontend.pages.product-details', compact(
             'generalsetting',
             'product',
@@ -1781,11 +1794,9 @@ class FrontendController extends Controller
             'related_products',
             'productVariants',
             'variantAttributes',
-            'productReviews'
+            'productReviews', 'seoModel'
         ));
     }
-
-
 
     public function offers()
     {
@@ -1852,7 +1863,7 @@ class FrontendController extends Controller
                 });
             })
             ->when($term !== '', function ($query) use ($term) {
-                $like = '%' . str_replace(['%', '_'], ['\%', '\_'], $term) . '%';
+                $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
                 $query->where(function ($q) use ($like) {
                     $q->where('name', 'like', $like)
                         ->orWhere('product_code', 'like', $like)
@@ -1868,7 +1879,7 @@ class FrontendController extends Controller
             ->paginate((int) $request->get('per_page', 24))
             ->appends($request->query());
 
-        $pageTitle = $term !== '' ? 'Search results for "' . $term . '"' : 'Search';
+        $pageTitle = $term !== '' ? 'Search results for "'.$term.'"' : 'Search';
 
         // The search page shows the query as a removable chip. When a category
         // scope travels with the search the chip has to remove both, otherwise
@@ -1899,7 +1910,7 @@ class FrontendController extends Controller
             return response()->json(['results' => []]);
         }
 
-        $like = '%' . str_replace(['%', '_'], ['\%', '\_'], $term) . '%';
+        $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
 
         $products = Product::where('status', 1)
             ->where(function ($q) use ($like) {

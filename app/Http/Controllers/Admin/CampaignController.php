@@ -4,17 +4,19 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Frontend\FrontendController;
-use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
-use App\Models\Product;
-use App\Models\CampaignReview;
 use App\Models\Campaign;
+use App\Models\CampaignReview;
+use App\Models\Product;
 use App\Models\Template;
 use App\Services\CampaignContent;
-use Image;
-use Toastr;
-use Str;
+use App\Services\MediaStoreService;
+use App\Services\SeoMetaService;
 use File;
+use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Image;
+use Str;
+use Toastr;
 
 class CampaignController extends Controller
 {
@@ -30,6 +32,7 @@ class CampaignController extends Controller
 
         return view('backEnd.campaign.index', compact('show_data'));
     }
+
     /** `{id}/show` had no method behind it and returned a 500; redirect to the edit screen like the other Admin controllers do. */
     public function show($id)
     {
@@ -68,197 +71,232 @@ class CampaignController extends Controller
             ->orderBy('name')
             ->get();
         $templates = Template::active()->get();
+
         return view('backEnd.campaign.create', compact('products', 'templates'));
     }
+
     public function store(Request $request)
-{
-    $this->validate($request, [
-        'short_description' => 'nullable|string',
-        'description' => 'nullable|string',
-        'name' => 'nullable|string|max:255',
-        'review' => 'nullable|string',
-        'status' => 'nullable|boolean',
-        'is_featured' => 'nullable|boolean',
-        'sort_order' => 'nullable|integer|min:0|max:999999',
-        'campaign_type' => 'nullable|in:product,service,landing,promotional',
-        'template_id' => 'nullable|exists:templates,id',
-        'product_id' => 'nullable|exists:products,id',
-        'campaign_price' => 'nullable|numeric|min:0',
-        'campaign_discount_percent' => 'nullable|numeric|gt:0|lt:100',
-        'start_date' => 'nullable|date',
-        'end_date' => 'nullable|date|after_or_equal:start_date',
-        'image.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-    ]);
-    $this->validate($request, $this->contentRules());
+    {
+        $this->validate($request, [
+            'short_description' => 'nullable|string',
+            'description' => 'nullable|string',
+            'name' => 'nullable|string|max:255',
+            'review' => 'nullable|string',
+            'status' => 'nullable|boolean',
+            'is_featured' => 'nullable|boolean',
+            'sort_order' => 'nullable|integer|min:0|max:999999',
+            'campaign_type' => 'nullable|in:product,service,landing,promotional',
+            'template_id' => 'nullable|exists:templates,id',
+            'product_id' => 'nullable|exists:products,id',
+            'campaign_price' => 'nullable|numeric|min:0',
+            'campaign_discount_percent' => 'nullable|numeric|gt:0|lt:100',
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
+            'image.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'media_ids' => 'nullable',
+        ]);
+        $this->validate($request, $this->contentRules());
 
-    $input = $request->except(['image', 'files', 'extra_fields_files']);
-    $input['extra_fields'] = (new CampaignContent())->normalize(
-        $this->withRepeaterUploads($request, (array) $request->input('extra_fields', []))
-    );
+        $input = $request->except(['image', 'files', 'extra_fields_files', 'media_ids', 'image_one_media', 'image_two_media', 'image_three_media', 'seo_meta']);
+        $input['extra_fields'] = (new CampaignContent)->normalize(
+            $this->withRepeaterUploads($request, (array) $request->input('extra_fields', []))
+        );
 
-    // Optional campaign fields: store safe defaults so a status-on campaign
-    // publishes even when the editor leaves the optional fields blank.
-    $input['name'] = $request->filled('name') ? $request->input('name') : 'Campaign ' . now()->format('YmdHis');
-    $input['short_description'] = (string) $request->input('short_description', '');
-    $input['description'] = (string) $request->input('description', '');
-    $input['review'] = (string) $request->input('review', '');
-    $input['campaign_type'] = $request->input('campaign_type') ?: 'product';
+        // Optional campaign fields: store safe defaults so a status-on campaign
+        // publishes even when the editor leaves the optional fields blank.
+        $input['name'] = $request->filled('name') ? $request->input('name') : 'Campaign '.now()->format('YmdHis');
+        $input['short_description'] = (string) $request->input('short_description', '');
+        $input['description'] = (string) $request->input('description', '');
+        $input['review'] = (string) $request->input('review', '');
+        $input['campaign_type'] = $request->input('campaign_type') ?: 'product';
 
-    // The `date` column is NOT NULL and has no default; the form does not post
-    // it, so without this every admin campaign create ended in a SQL error.
-    $input['date'] = $request->input('date', now()->toDateString());
-    $input['campaign_price_enabled'] = $request->boolean('campaign_price_enabled') ? 1 : 0;
-    $input['allow_coupon'] = $request->boolean('allow_coupon') ? 1 : 0;
+        // The `date` column is NOT NULL and has no default; the form does not post
+        // it, so without this every admin campaign create ended in a SQL error.
+        $input['date'] = $request->input('date', now()->toDateString());
+        $input['campaign_price_enabled'] = $request->boolean('campaign_price_enabled') ? 1 : 0;
+        $input['allow_coupon'] = $request->boolean('allow_coupon') ? 1 : 0;
 
-    if ($input['campaign_price_enabled']
-        && !$request->filled('campaign_price')
-        && !$request->filled('campaign_discount_percent')) {
-        return redirect()->back()
-            ->withErrors(['campaign_price' => 'Enter an offer price or a discount percent.'])
-            ->withInput();
-    }
-
-    $product = Product::find($request->product_id);
-    if ($product && $request->filled('campaign_price')
-        && (float) $request->campaign_price >= (float) $product->new_price) {
-        return redirect()->back()
-            ->withErrors(['campaign_price' => 'The offer price must be lower than the product price.'])
-            ->withInput();
-    }
-
-    // Set default values for new fields
-    $input['show_features'] = $request->boolean('show_features') ? 1 : 0;
-    $input['show_benefits'] = $request->boolean('show_benefits') ? 1 : 0;
-    $input['show_testimonials'] = $request->boolean('show_testimonials') ? 1 : 0;
-    $input['show_faq'] = $request->boolean('show_faq') ? 1 : 0;
-    $input['show_cta'] = $request->boolean('show_cta') ? 1 : 0;
-    $input['is_featured'] = $request->boolean('is_featured') ? 1 : 0;
-    $input['status'] = $request->boolean('status') ? 1 : 0;
-
-    if (!$request->hasFile('image_one') && !$request->filled('image_one')) {
-        $input['image_one'] = '';
-    }
-    // Handle image_one
-    if ($request->hasFile('image_one')) {
-        try {
-            // Validate image
-            $this->validate($request, [
-                'image_one' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048'
-            ]);
-            
-            // Create directory if not exists
-            $uploadpath1 = 'public/uploads/campaign/';
-            if (!file_exists($uploadpath1)) {
-                mkdir($uploadpath1, 0755, true);
-            }
-            
-            $image1 = $request->file('image_one');
-            $name1 = time() . '-' . $image1->getClientOriginalName();
-            $name1 = preg_replace('/[^a-zA-Z0-9\-\.]/', '', $name1); // Remove special characters
-            $name1 = preg_replace('/\.(jpg|jpeg|png|gif|webp)$/i', '.webp', $name1);
-            $name1 = strtolower($name1);
-            
-            $image1Url = $uploadpath1 . $name1;
-            
-            // Check if GD extension is available
-            if (!extension_loaded('gd')) {
-                throw new \Exception('GD Library extension is not available');
-            }
-            
-            // Process image with error handling
-            $img1 = Image::make($image1->getRealPath());
-            
-            // Resize image if too large
-            $maxWidth = 800;
-            $maxHeight = 600;
-            
-            if ($img1->width() > $maxWidth || $img1->height() > $maxHeight) {
-                $img1->resize($maxWidth, $maxHeight, function ($constraint) {
-                    $constraint->aspectRatio();
-                    $constraint->upsize();
-                });
-            }
-            
-            // Save as WebP
-            $img1->encode('webp', 85);
-            $img1->save($image1Url);
-            
-            $input['image_one'] = $image1Url;
-            
-        } catch (\Exception $e) {
-            Toastr::error('Error', 'Image processing failed: ' . $e->getMessage());
-            return redirect()->back()->withInput();
+        if ($input['campaign_price_enabled']
+            && ! $request->filled('campaign_price')
+            && ! $request->filled('campaign_discount_percent')) {
+            return redirect()->back()
+                ->withErrors(['campaign_price' => 'Enter an offer price or a discount percent.'])
+                ->withInput();
         }
-    }
 
-    // Repeat similar process for image_two and image_three
-    // ...
+        $product = Product::find($request->product_id);
+        if ($product && $request->filled('campaign_price')
+            && (float) $request->campaign_price >= (float) $product->new_price) {
+            return redirect()->back()
+                ->withErrors(['campaign_price' => 'The offer price must be lower than the product price.'])
+                ->withInput();
+        }
 
-    $input['slug'] = $this->uniqueSlug($input['name']);
-    $campaign = Campaign::create($input);
+        // Set default values for new fields
+        $input['show_features'] = $request->boolean('show_features') ? 1 : 0;
+        $input['show_benefits'] = $request->boolean('show_benefits') ? 1 : 0;
+        $input['show_testimonials'] = $request->boolean('show_testimonials') ? 1 : 0;
+        $input['show_faq'] = $request->boolean('show_faq') ? 1 : 0;
+        $input['show_cta'] = $request->boolean('show_cta') ? 1 : 0;
+        $input['is_featured'] = $request->boolean('is_featured') ? 1 : 0;
+        $input['status'] = $request->boolean('status') ? 1 : 0;
 
-    // Handle multiple images
-    if ($request->hasFile('image')) {
-        try {
-            // Create directory if not exists
-            $uploadPath = 'public/uploads/campaign/';
-            if (!file_exists($uploadPath)) {
-                mkdir($uploadPath, 0755, true);
-            }
-            
-            $images = $request->file('image');
-            foreach ($images as $image) {
-                // Validate each image
+        if (! $request->hasFile('image_one') && ! $request->filled('image_one')) {
+            $input['image_one'] = '';
+        }
+        // Handle image_one
+        if ($request->hasFile('image_one')) {
+            try {
+                // Validate image
                 $this->validate($request, [
-                    'image.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048'
+                    'image_one' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048',
                 ]);
-                
-                $name = time() . '-' . $image->getClientOriginalName();
-                $name = preg_replace('/[^a-zA-Z0-9\-\.]/', '', $name); // Remove special characters
-                $name = preg_replace('/\.(jpg|jpeg|png|gif|webp)$/i', '.webp', $name);
-                $name = strtolower($name);
-                
-                $imageUrl = $uploadPath . $name;
-                
+
+                // Create directory if not exists
+                $uploadpath1 = 'public/uploads/campaign/';
+                if (! file_exists($uploadpath1)) {
+                    mkdir($uploadpath1, 0755, true);
+                }
+
+                $image1 = $request->file('image_one');
+                $name1 = time().'-'.$image1->getClientOriginalName();
+                $name1 = preg_replace('/[^a-zA-Z0-9\-\.]/', '', $name1); // Remove special characters
+                $name1 = preg_replace('/\.(jpg|jpeg|png|gif|webp)$/i', '.webp', $name1);
+                $name1 = strtolower($name1);
+
+                $image1Url = $uploadpath1.$name1;
+
                 // Check if GD extension is available
-                if (!extension_loaded('gd')) {
+                if (! extension_loaded('gd')) {
                     throw new \Exception('GD Library extension is not available');
                 }
-                
+
                 // Process image with error handling
-                $img = Image::make($image->getRealPath());
-                
+                $img1 = Image::make($image1->getRealPath());
+
                 // Resize image if too large
                 $maxWidth = 800;
                 $maxHeight = 600;
-                
-                if ($img->width() > $maxWidth || $img->height() > $maxHeight) {
-                    $img->resize($maxWidth, $maxHeight, function ($constraint) {
+
+                if ($img1->width() > $maxWidth || $img1->height() > $maxHeight) {
+                    $img1->resize($maxWidth, $maxHeight, function ($constraint) {
                         $constraint->aspectRatio();
                         $constraint->upsize();
                     });
                 }
-                
+
                 // Save as WebP
-                $img->encode('webp', 85);
-                $img->save($imageUrl);
+                $img1->encode('webp', 85);
+                $img1->save($image1Url);
 
-                $pimage = new CampaignReview();
-                $pimage->campaign_id = $campaign->id;
-                $pimage->image = $imageUrl;
-                $pimage->save();
+                $input['image_one'] = $image1Url;
+
+            } catch (\Exception $e) {
+                Toastr::error('Error', 'Image processing failed: '.$e->getMessage());
+
+                return redirect()->back()->withInput();
             }
-        } catch (\Exception $e) {
-            Toastr::error('Error', 'Multiple images processing failed: ' . $e->getMessage());
-            return redirect()->back()->withInput();
         }
-    }
-    
-    Toastr::success('Success', 'Data inserted successfully');
-    return redirect()->route('campaign.index');
-}
 
-    
+        // Library picks: the picker posts media row ids, never raw paths. A
+        // library pick only fills a slot when no file was uploaded for it.
+        foreach ([
+            'image_one' => 'image_one_media',
+            'image_two' => 'image_two_media',
+            'image_three' => 'image_three_media',
+        ] as $column => $pickerField) {
+            if (! $request->hasFile($column)
+                && ($libraryPath = MediaStoreService::pathForId($request->input($pickerField)))) {
+                $input[$column] = $libraryPath;
+            }
+        }
+
+        // Repeat similar process for image_two and image_three
+        // ...
+
+        $input['slug'] = $this->uniqueSlug($input['name']);
+        $campaign = Campaign::create($input);
+
+        app(SeoMetaService::class)->persist($campaign, $request);
+        MediaStoreService::importModelImages($campaign, 'campaigns.image');
+
+        // Review images picked from the library, same ids the file uploads use.
+        foreach (MediaStoreService::ids($request->input('media_ids')) as $mediaId) {
+            $libraryPath = MediaStoreService::pathForId($mediaId);
+
+            if (! $libraryPath) {
+                continue;
+            }
+
+            $pimage = new CampaignReview;
+            $pimage->campaign_id = $campaign->id;
+            $pimage->image = $libraryPath;
+            $pimage->save();
+        }
+
+        // Handle multiple images
+        if ($request->hasFile('image')) {
+            try {
+                // Create directory if not exists
+                $uploadPath = 'public/uploads/campaign/';
+                if (! file_exists($uploadPath)) {
+                    mkdir($uploadPath, 0755, true);
+                }
+
+                $images = $request->file('image');
+                foreach ($images as $image) {
+                    // Validate each image
+                    $this->validate($request, [
+                        'image.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+                    ]);
+
+                    $name = time().'-'.$image->getClientOriginalName();
+                    $name = preg_replace('/[^a-zA-Z0-9\-\.]/', '', $name); // Remove special characters
+                    $name = preg_replace('/\.(jpg|jpeg|png|gif|webp)$/i', '.webp', $name);
+                    $name = strtolower($name);
+
+                    $imageUrl = $uploadPath.$name;
+
+                    // Check if GD extension is available
+                    if (! extension_loaded('gd')) {
+                        throw new \Exception('GD Library extension is not available');
+                    }
+
+                    // Process image with error handling
+                    $img = Image::make($image->getRealPath());
+
+                    // Resize image if too large
+                    $maxWidth = 800;
+                    $maxHeight = 600;
+
+                    if ($img->width() > $maxWidth || $img->height() > $maxHeight) {
+                        $img->resize($maxWidth, $maxHeight, function ($constraint) {
+                            $constraint->aspectRatio();
+                            $constraint->upsize();
+                        });
+                    }
+
+                    // Save as WebP
+                    $img->encode('webp', 85);
+                    $img->save($imageUrl);
+
+                    $pimage = new CampaignReview;
+                    $pimage->campaign_id = $campaign->id;
+                    $pimage->image = $imageUrl;
+                    $pimage->save();
+                }
+            } catch (\Exception $e) {
+                Toastr::error('Error', 'Multiple images processing failed: '.$e->getMessage());
+
+                return redirect()->back()->withInput();
+            }
+        }
+
+        Toastr::success('Success', 'Data inserted successfully');
+
+        return redirect()->route('campaign.index');
+    }
+
     public function edit($id)
     {
         $edit_data = Campaign::with(['images', 'product', 'template'])->findOrFail($id);
@@ -277,12 +315,12 @@ class CampaignController extends Controller
 
         // Keep the campaign's current product selectable even when it has been
         // deactivated; otherwise the edit form silently drops the link on save.
-        if ($edit_data->product && !$products->contains('id', $edit_data->product->id)) {
+        if ($edit_data->product && ! $products->contains('id', $edit_data->product->id)) {
             $products->push($edit_data->product);
         }
 
         $templates = Template::active()->get();
-        if ($edit_data->template && !$templates->contains('id', $edit_data->template->id)) {
+        if ($edit_data->template && ! $templates->contains('id', $edit_data->template->id)) {
             $templates->push($edit_data->template);
         }
 
@@ -291,9 +329,9 @@ class CampaignController extends Controller
 
         return view('backEnd.campaign.edit', compact('edit_data', 'products', 'select_products', 'templates'));
     }
-    
+
     public function update(Request $request)
-    { 
+    {
         $this->validate($request, [
             'name' => 'nullable|string|max:255',
             'short_description' => 'nullable|string',
@@ -311,15 +349,15 @@ class CampaignController extends Controller
         $this->validate($request, $this->contentRules());
         // image one
         $update_data = Campaign::find($request->hidden_id);
-        if (!$update_data) {
+        if (! $update_data) {
             return redirect()->back()->with('error', 'Campaign not found.');
         }
-        $input = $request->except('hidden_id','product_ids','files','image','extra_fields_files');
-        $input['extra_fields'] = (new CampaignContent())->normalize(
+        $input = $request->except('hidden_id', 'product_ids', 'files', 'image', 'extra_fields_files', 'media_ids', 'image_one_media', 'image_two_media', 'image_three_media', 'seo_meta');
+        $input['extra_fields'] = (new CampaignContent)->normalize(
             $this->withRepeaterUploads($request, (array) $request->input('extra_fields', []))
         );
 
-        $input['name'] = $request->filled('name') ? $request->input('name') : ($update_data->name ?: 'Campaign ' . $update_data->id);
+        $input['name'] = $request->filled('name') ? $request->input('name') : ($update_data->name ?: 'Campaign '.$update_data->id);
         $input['short_description'] = (string) $request->input('short_description', $update_data->short_description ?: '');
         $input['description'] = (string) $request->input('description', $update_data->description ?: '');
         $input['review'] = (string) $request->input('review', $update_data->review ?: '');
@@ -330,8 +368,8 @@ class CampaignController extends Controller
         $input['allow_coupon'] = $request->boolean('allow_coupon') ? 1 : 0;
 
         if ($input['campaign_price_enabled']
-            && !$request->filled('campaign_price')
-            && !$request->filled('campaign_discount_percent')) {
+            && ! $request->filled('campaign_price')
+            && ! $request->filled('campaign_discount_percent')) {
             return redirect()->back()
                 ->withErrors(['campaign_price' => 'Enter an offer price or a discount percent.'])
                 ->withInput();
@@ -354,110 +392,114 @@ class CampaignController extends Controller
         $input['is_featured'] = $request->boolean('is_featured') ? 1 : 0;
         $input['status'] = $request->boolean('status') ? 1 : 0;
         $image_one = $request->file('image_one');
-        if($image_one){
+        if ($image_one) {
             try {
                 // Validate image
                 $this->validate($request, [
-                    'image_one' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048'
+                    'image_one' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048',
                 ]);
-                
+
                 // Create directory if not exists
                 $uploadpath1 = 'public/uploads/campaign/';
-                if (!file_exists($uploadpath1)) {
+                if (! file_exists($uploadpath1)) {
                     mkdir($uploadpath1, 0755, true);
                 }
-                
-                $name1 = time() . '-' . $image_one->getClientOriginalName();
+
+                $name1 = time().'-'.$image_one->getClientOriginalName();
                 $name1 = preg_replace('/[^a-zA-Z0-9\-\.]/', '', $name1); // Remove special characters
                 $name1 = preg_replace('/\.(jpg|jpeg|png|gif|webp)$/i', '.webp', $name1);
                 $name1 = strtolower($name1);
-                
-                $imageUrl1 = $uploadpath1 . $name1;
-                
+
+                $imageUrl1 = $uploadpath1.$name1;
+
                 // Check if GD extension is available
-                if (!extension_loaded('gd')) {
+                if (! extension_loaded('gd')) {
                     throw new \Exception('GD Library extension is not available');
                 }
-                
+
                 // Process image with error handling
                 $img1 = Image::make($image_one->getRealPath());
-                
+
                 // Resize image if too large
                 $maxWidth = 800;
                 $maxHeight = 600;
-                
+
                 if ($img1->width() > $maxWidth || $img1->height() > $maxHeight) {
                     $img1->resize($maxWidth, $maxHeight, function ($constraint) {
                         $constraint->aspectRatio();
                         $constraint->upsize();
                     });
                 }
-                
+
                 // Save as WebP
                 $img1->encode('webp', 85);
                 $img1->save($imageUrl1);
-                
+
                 $input['image_one'] = $imageUrl1;
-                
+
                 // Delete old image if exists
                 if ($update_data->image_one && file_exists($update_data->image_one)) {
                     File::delete($update_data->image_one);
                 }
-                
+
             } catch (\Exception $e) {
-                Toastr::error('Error', 'Image processing failed: ' . $e->getMessage());
+                Toastr::error('Error', 'Image processing failed: '.$e->getMessage());
+
                 return redirect()->back()->withInput();
             }
-        }else{
-            $input['image_one'] = $update_data->image_one;
+        } else {
+            $input['image_one'] = MediaStoreService::pathForId($request->input('image_one_media'))
+                ?: $update_data->image_one;
         }
         // image two
         $image_two = $request->file('image_two');
-        if($image_two){
-            // image with intervention 
+        if ($image_two) {
+            // image with intervention
             $image_two = $request->file('image_two');
-            $name2 =  time().'-'.$image_two->getClientOriginalName();
-            $name2 = preg_replace('"\.(jpg|jpeg|png|webp)$"', '.webp',$name2);
+            $name2 = time().'-'.$image_two->getClientOriginalName();
+            $name2 = preg_replace('"\.(jpg|jpeg|png|webp)$"', '.webp', $name2);
             $name2 = strtolower(preg_replace('/\s+/', '-', $name2));
             $uploadpath2 = 'public/uploads/campaign/';
-            $imageUrl2 = $uploadpath2.$name2; 
-            $img2=Image::make($image_two->getRealPath());
+            $imageUrl2 = $uploadpath2.$name2;
+            $img2 = Image::make($image_two->getRealPath());
             $img2->encode('webp', 90);
             $width2 = '';
             $height2 = '';
-            $img2->height() > $img2->width() ? $width2=null : $height2=null;
+            $img2->height() > $img2->width() ? $width2 = null : $height2 = null;
             $img2->resize($width2, $height2, function ($constraint) {
                 $constraint->aspectRatio();
             });
             $img2->save($imageUrl2);
             $input['image_two'] = $imageUrl2;
             File::delete($update_data->image_two);
-        }else{
-            $input['image_two'] = $update_data->image_two;
+        } else {
+            $input['image_two'] = MediaStoreService::pathForId($request->input('image_two_media'))
+                ?: $update_data->image_two;
         }
         // image three
         $image_three = $request->file('image_three');
-        if($image_three){
-            // image with intervention 
+        if ($image_three) {
+            // image with intervention
             $image_three = $request->file('image_three');
-            $name3 =  time().'-'.$image_three->getClientOriginalName();
-            $name3 = preg_replace('"\.(jpg|jpeg|png|webp)$"', '.webp',$name3);
+            $name3 = time().'-'.$image_three->getClientOriginalName();
+            $name3 = preg_replace('"\.(jpg|jpeg|png|webp)$"', '.webp', $name3);
             $name3 = strtolower(preg_replace('/\s+/', '-', $name3));
             $uploadpath3 = 'public/uploads/campaign/';
-            $imageUrl3 = $uploadpath3.$name3; 
+            $imageUrl3 = $uploadpath3.$name3;
             $img3 = Image::make($image_three->getRealPath());
             $img3->encode('webp', 90);
             $width3 = '';
             $height3 = '';
-            $img3->height() > $img3->width() ? $width3=null : $height3=null;
+            $img3->height() > $img3->width() ? $width3 = null : $height3 = null;
             $img3->resize($width3, $height3, function ($constraint) {
                 $constraint->aspectRatio();
             });
             $img3->save($imageUrl3);
             $input['image_three'] = $imageUrl3;
             File::delete($update_data->image_three);
-        }else{
-            $input['image_three'] = $update_data->image_three;
+        } else {
+            $input['image_three'] = MediaStoreService::pathForId($request->input('image_three_media'))
+                ?: $update_data->image_three;
         }
         // Keep the public URL stable unless the campaign name really changed.
         $input['slug'] = $request->filled('name') && $request->name !== $update_data->name
@@ -465,42 +507,64 @@ class CampaignController extends Controller
             : $update_data->slug;
         $update_data->update($input);
 
-        $images = $request->file('image');  
-        if($images){
+        app(SeoMetaService::class)->persist($update_data, $request);
+        MediaStoreService::importModelImages($update_data, 'campaigns.image');
+
+        $images = $request->file('image');
+        if ($images) {
             foreach ($images as $key => $image) {
-                $name =  time().'-'.$image->getClientOriginalName();
+                $name = time().'-'.$image->getClientOriginalName();
                 $name = strtolower(preg_replace('/\s+/', '-', $name));
                 $uploadPath = 'public/uploads/campaign/';
-                $image->move($uploadPath,$name);
-                $imageUrl =$uploadPath.$name;
+                $image->move($uploadPath, $name);
+                $imageUrl = $uploadPath.$name;
 
-                $pimage             = new CampaignReview();
+                $pimage = new CampaignReview;
                 $pimage->campaign_id = $update_data->id;
-                $pimage->image      = $imageUrl;
+                $pimage->image = $imageUrl;
                 $pimage->save();
             }
         }
 
-        Toastr::success('Success','Data update successfully');
+        // Review images picked from the library on edit.
+        foreach (MediaStoreService::ids($request->input('media_ids')) as $mediaId) {
+            $libraryPath = MediaStoreService::pathForId($mediaId);
+
+            if (! $libraryPath) {
+                continue;
+            }
+
+            $pimage = new CampaignReview;
+            $pimage->campaign_id = $update_data->id;
+            $pimage->image = $libraryPath;
+            $pimage->save();
+        }
+
+        Toastr::success('Success', 'Data update successfully');
+
         return redirect()->route('campaign.index');
     }
- 
+
     public function inactive(Request $request)
     {
         $inactive = Campaign::findOrFail($request->hidden_id);
         $inactive->status = 0;
         $inactive->save();
-        Toastr::success('Success','Data inactive successfully');
+        Toastr::success('Success', 'Data inactive successfully');
+
         return redirect()->back();
     }
+
     public function active(Request $request)
     {
         $active = Campaign::findOrFail($request->hidden_id);
         $active->status = 1;
         $active->save();
-        Toastr::success('Success','Data active successfully');
+        Toastr::success('Success', 'Data active successfully');
+
         return redirect()->back();
     }
+
     public function destroy(Request $request)
     {
         $delete_data = Campaign::findOrFail($request->hidden_id);
@@ -510,9 +574,11 @@ class CampaignController extends Controller
         // query cleared every product with any campaign_id.
         Product::where('campaign_id', $delete_data->id)->update(['campaign_id' => null]);
 
-        Toastr::success('Success','Data delete successfully');
+        Toastr::success('Success', 'Data delete successfully');
+
         return redirect()->back();
     }
+
     public function imgdestroy(Request $request)
     {
         // POST + CSRF only (was a GET link). findOrFail: a stale id used to
@@ -527,7 +593,8 @@ class CampaignController extends Controller
         }
 
         $delete_data->delete();
-        Toastr::success('Success','Data delete successfully');
+        Toastr::success('Success', 'Data delete successfully');
+
         return redirect()->back();
     }
 
@@ -550,7 +617,7 @@ class CampaignController extends Controller
                 ->when($ignoreId !== null, fn ($query) => $query->where('id', '!=', $ignoreId))
                 ->exists()
         ) {
-            $slug = $base . '-' . $counter;
+            $slug = $base.'-'.$counter;
             $counter++;
         }
 
@@ -566,26 +633,26 @@ class CampaignController extends Controller
     {
         $files = $request->file('extra_fields_files', []);
 
-        if (!is_array($files) || $files === []) {
+        if (! is_array($files) || $files === []) {
             return $extra;
         }
 
         foreach ($files as $field => $rows) {
-            if (!isset(CampaignContent::ROW_FIELDS[$field]) || !is_array($rows)) {
+            if (! isset(CampaignContent::ROW_FIELDS[$field]) || ! is_array($rows)) {
                 continue;
             }
 
             foreach ($rows as $index => $columns) {
-                if (!is_array($columns)) {
+                if (! is_array($columns)) {
                     continue;
                 }
 
                 foreach ($columns as $column => $file) {
-                    if (!in_array($column, CampaignContent::ROW_FIELDS[$field], true)) {
+                    if (! in_array($column, CampaignContent::ROW_FIELDS[$field], true)) {
                         continue;
                     }
 
-                    if (!$file instanceof UploadedFile || !$file->isValid()) {
+                    if (! $file instanceof UploadedFile || ! $file->isValid()) {
                         continue;
                     }
 
@@ -605,7 +672,7 @@ class CampaignController extends Controller
         // the rest of the admin uses.
         $directory = public_path('uploads/campaign');
 
-        if (!is_dir($directory)) {
+        if (! is_dir($directory)) {
             mkdir($directory, 0755, true);
         }
 
@@ -613,14 +680,14 @@ class CampaignController extends Controller
         // instead of re-encoding. The `image` + `mimes` rules already proved
         // the file is a real image, and the name is generated here.
         $extension = strtolower($file->getClientOriginalExtension());
-        if (!in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)) {
+        if (! in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)) {
             $extension = 'jpg';
         }
 
-        $name = time() . '-' . Str::lower(Str::random(8)) . '.' . $extension;
+        $name = time().'-'.Str::lower(Str::random(8)).'.'.$extension;
         $file->move($directory, $name);
 
-        return 'uploads/campaign/' . $name;
+        return 'uploads/campaign/'.$name;
     }
 
     /**

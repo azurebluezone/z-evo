@@ -15,7 +15,7 @@ class ProductRecommendationController extends Controller
 
         if ($request->keyword) {
             $kw = trim((string) $request->keyword);
-            $query->where('name', 'LIKE', '%' . $kw . '%');
+            $query->where('name', 'LIKE', '%'.$kw.'%');
         }
 
         $data = $query->paginate(10);
@@ -34,7 +34,7 @@ class ProductRecommendationController extends Controller
             ->orderByDesc('id');
 
         if ($term !== '') {
-            $query->where('name', 'LIKE', '%' . $term . '%');
+            $query->where('name', 'LIKE', '%'.$term.'%');
         }
 
         $items = $query->limit(30)->get()->map(function ($p) {
@@ -72,6 +72,7 @@ class ProductRecommendationController extends Controller
         // If the product is marked recommended but it's inactive, notify admin
         if ($request->has('is_recommended') && (int) $request->is_recommended === 1 && $product->status != 1) {
             Toastr::warning('Warning', 'Product marked as recommended but is inactive. Activate the product to make it visible on the home page.');
+
             return redirect()->back();
         }
 
@@ -80,7 +81,7 @@ class ProductRecommendationController extends Controller
         } else {
             Toastr::success('Success', 'Recommendation updated successfully');
         }
-        
+
         return redirect()->back();
     }
 }

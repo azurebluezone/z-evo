@@ -2,11 +2,16 @@
 
 namespace App\Services;
 
+use App\Events\OrderPlaced;
 use App\Models\District;
 use App\Models\Order;
 use App\Models\OrderDetails;
 use App\Models\Payment;
+use App\Models\Product;
 use App\Models\Shipping;
+use App\Services\Analytics\CartActivityRecorder;
+use App\Services\Analytics\EventRecorder;
+use App\Services\Analytics\OrderAttributionRecorder;
 use App\Support\EventId;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -71,7 +76,7 @@ class OrderPlacementService
 
         $amount = max(0.0, ($subtotal + $shippingFee) - $discount);
 
-        $order = new Order();
+        $order = new Order;
         $order->invoice_id = (string) ($options['invoice_id'] ?? rand(11111, 99999));
         $order->amount = $amount;
         $order->discount = $discount;
@@ -85,12 +90,12 @@ class OrderPlacementService
         $order->save();
 
         // The audit trail: the storefront order is a fact worth recording.
-        app(\App\Services\AuditLogger::class)->orderCreated(
+        app(AuditLogger::class)->orderCreated(
             $order,
-            (string) ($options['source'] ?? \App\Services\AuditLogger::SOURCE_WEB)
+            (string) ($options['source'] ?? AuditLogger::SOURCE_WEB)
         );
 
-        $shipping = new Shipping();
+        $shipping = new Shipping;
         $shipping->order_id = $order->id;
         $shipping->customer_id = $customer['customer_id'];
         $shipping->name = $customer['name'];
@@ -103,7 +108,7 @@ class OrderPlacementService
         // row so shippings.division can never disagree with its district. A
         // caller that supplies no district leaves both NULL: no invented
         // geography (the old rows are backfill-impossible by design).
-        if (!empty($customer['district_id'])) {
+        if (! empty($customer['district_id'])) {
             $district = District::query()->find((int) $customer['district_id']);
 
             if ($district) {
@@ -116,7 +121,7 @@ class OrderPlacementService
         $shipping->updated_at = $placedAt;
         $shipping->save();
 
-        $payment = new Payment();
+        $payment = new Payment;
         $payment->order_id = $order->id;
         $payment->customer_id = $customer['customer_id'];
         $payment->payment_method = $customer['payment_method'];
@@ -134,7 +139,7 @@ class OrderPlacementService
         // guessed from the request body here. A failure must never fail a paid
         // order, so it is logged and the order stands.
         try {
-            app(\App\Services\Analytics\OrderAttributionRecorder::class)->record(
+            app(OrderAttributionRecorder::class)->record(
                 $order,
                 $placedAt,
                 [
@@ -156,12 +161,12 @@ class OrderPlacementService
         try {
             $cartKey = $options['cart_key'] ?? null;
 
-            if (!is_string($cartKey) || $cartKey === '') {
-                $cartKey = app(\App\Services\Analytics\CartActivityRecorder::class)->currentCartKey();
+            if (! is_string($cartKey) || $cartKey === '') {
+                $cartKey = app(CartActivityRecorder::class)->currentCartKey();
             }
 
             if (is_string($cartKey) && $cartKey !== '') {
-                app(\App\Services\Analytics\CartActivityRecorder::class)
+                app(CartActivityRecorder::class)
                     ->markConverted($cartKey, (int) $order->id, $placedAt);
             }
         } catch (\Throwable $e) {
@@ -204,7 +209,7 @@ class OrderPlacementService
         // event that sends the customer receipt and the admin copy. Seeders
         // pass notify=false so historical fixtures do not fill the inbox.
         if (($options['notify'] ?? true) !== false) {
-            event(new \App\Events\OrderPlaced($order));
+            event(new OrderPlaced($order));
         }
 
         return $order;
@@ -246,7 +251,7 @@ class OrderPlacementService
         // Only the first view of the confirmation page should fire the browser
         // pixel. Without this marker a refresh (or a stranger opening the URL)
         // re-fires a Purchase.
-        Session::put('recent_order_' . $order->id, true);
+        Session::put('recent_order_'.$order->id, true);
 
         // Facebook Server-Side Tracking - Purchase Event
         if (app(FacebookTrackingService::class)->isEnabled()) {
@@ -280,7 +285,7 @@ class OrderPlacementService
         try {
             $visitorId = $options['visitor_id'] ?? null;
             if (is_string($visitorId) && $visitorId !== '') {
-                app(\App\Services\Analytics\EventRecorder::class)->recordBatch(
+                app(EventRecorder::class)->recordBatch(
                     $visitorId,
                     [[
                         'name' => 'Purchase',
@@ -291,7 +296,7 @@ class OrderPlacementService
                         'ts' => now()->toIso8601String(),
                         'event_data' => $orderData,
                     ]],
-                    \App\Services\Analytics\EventRecorder::METHOD_SERVER
+                    EventRecorder::METHOD_SERVER
                 );
             }
         } catch (\Throwable $e) {
@@ -325,23 +330,23 @@ class OrderPlacementService
 
                 $sizeValue = $line['product_size'] ?? null;
                 $variantOptionId = $line['variant_id'] ?? null;
-                if (empty($sizeValue) && !empty($variantOptionId)) {
-                    $sizeValue = 'variant_id:' . (int) $variantOptionId;
+                if (empty($sizeValue) && ! empty($variantOptionId)) {
+                    $sizeValue = 'variant_id:'.(int) $variantOptionId;
                 }
 
                 $variantId = $this->resolveVariantId($line, $variantOptionId, $sizeValue);
-                if (!$variantId) {
+                if (! $variantId) {
                     $variantId = $this->ensureDefaultVariant((int) $line['product_id']);
                 }
 
-                if (!$variantId) {
+                if (! $variantId) {
                     throw new \RuntimeException(
-                        'Cannot resolve a variant for product ' . (int) $line['product_id']
-                        . ' on order ' . $order->invoice_id . '; refusing to write an incomplete line.'
+                        'Cannot resolve a variant for product '.(int) $line['product_id']
+                        .' on order '.$order->invoice_id.'; refusing to write an incomplete line.'
                     );
                 }
 
-                $orderDetails = new OrderDetails();
+                $orderDetails = new OrderDetails;
                 $orderDetails->order_id = $order->id;
                 $orderDetails->product_id = $line['product_id'];
                 $orderDetails->product_name = $line['name'] ?? null;
@@ -351,8 +356,8 @@ class OrderPlacementService
                 $orderDetails->sale_price = $line['price'] ?? null;
                 $orderDetails->regular_price = $line['regular_price'] ?? ($line['price'] ?? null);
 
-                $campaignId = !empty($line['campaign_id']) ? (int) $line['campaign_id'] : null;
-                if ($campaignId && !DB::table('campaigns')->where('id', $campaignId)->exists()) {
+                $campaignId = ! empty($line['campaign_id']) ? (int) $line['campaign_id'] : null;
+                if ($campaignId && ! DB::table('campaigns')->where('id', $campaignId)->exists()) {
                     // The campaign row may have been deleted after the form was
                     // rendered. The sale price is already snapshotted, so keep
                     // the money and drop only the dangling attribution.
@@ -380,12 +385,12 @@ class OrderPlacementService
             return null;
         }
 
-        $product = \App\Models\Product::select('id', 'product_code')->find($productId);
-        if (!$product) {
+        $product = Product::select('id', 'product_code')->find($productId);
+        if (! $product) {
             return null;
         }
 
-        $defaultSku = ($product->product_code ? $product->product_code : ('P' . $product->id)) . '-DEFAULT';
+        $defaultSku = ($product->product_code ? $product->product_code : ('P'.$product->id)).'-DEFAULT';
 
         $existing = DB::table('product_variants')->where('sku', $defaultSku)->value('id');
         if ($existing) {
@@ -413,7 +418,7 @@ class OrderPlacementService
     {
         $productId = (int) ($line['product_id'] ?? 0);
 
-        if (!empty($variantOptionId)) {
+        if (! empty($variantOptionId)) {
             $candidateId = (int) $variantOptionId;
             $exists = DB::table('product_variants')
                 ->where('id', $candidateId)
@@ -424,7 +429,7 @@ class OrderPlacementService
             }
         }
 
-        if (!empty($sizeValue) && preg_match('/\bvariant_id\s*:\s*(\d+)\b/i', (string) $sizeValue, $m)) {
+        if (! empty($sizeValue) && preg_match('/\bvariant_id\s*:\s*(\d+)\b/i', (string) $sizeValue, $m)) {
             $candidateId = (int) $m[1];
             $exists = DB::table('product_variants')
                 ->where('id', $candidateId)

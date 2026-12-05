@@ -13,7 +13,6 @@
 <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
     <div>
         <h4 class="mb-0">Courier Performance Report</h4>
-        <p class="text-muted mb-0 small">Shipments, delivery rate and real courier cost per provider.</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
         <a href="{{ route('admin.reports.overview') }}" class="btn btn-sm btn-outline-secondary">Sales &amp; Profit</a>

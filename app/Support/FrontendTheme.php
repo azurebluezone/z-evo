@@ -34,6 +34,7 @@ use Illuminate\Support\Facades\File;
 final class FrontendTheme
 {
     public const CLASSIC = 'classic';
+
     public const MODERN = 'modern';
 
     /**
@@ -93,7 +94,7 @@ final class FrontendTheme
      * shares as $generalsetting, so admin and visitor always read the same
      * setting.
      */
-    private static function row(): GeneralSetting|null
+    private static function row(): ?GeneralSetting
     {
         return GeneralSetting::query()->where('status', 1)->orderBy('id')->first()
             ?? GeneralSetting::query()->orderBy('id')->first();
@@ -192,7 +193,7 @@ final class FrontendTheme
         $url = route('site.theme.preview', ['theme' => $key]);
 
         if ($back !== null && str_starts_with($back, '/') && ! str_starts_with($back, '//')) {
-            $url .= '?back=' . rawurlencode($back);
+            $url .= '?back='.rawurlencode($back);
         }
 
         return $url;
@@ -244,11 +245,11 @@ final class FrontendTheme
         }
 
         if (str_starts_with($rest, 'pages.')) {
-            return 'frontend.fm.pages.' . substr($rest, strlen('pages.'));
+            return 'frontend.fm.pages.'.substr($rest, strlen('pages.'));
         }
 
         if (str_starts_with($rest, 'layouts.customer.')) {
-            return 'frontend.fm.pages.customer.' . substr($rest, strlen('layouts.customer.'));
+            return 'frontend.fm.pages.customer.'.substr($rest, strlen('layouts.customer.'));
         }
 
         return null;
@@ -257,7 +258,7 @@ final class FrontendTheme
     /** Absolute path of a Blade view inside the modern template set. */
     public static function path(string $modernView): string
     {
-        return self::viewsPath() . '/' . str_replace('.', '/', $modernView) . '.blade.php';
+        return self::viewsPath().'/'.str_replace('.', '/', $modernView).'.blade.php';
     }
 
     public static function fileExists(string $modernView): bool
@@ -319,14 +320,14 @@ final class FrontendTheme
     {
         $views = [];
 
-        if (File::exists(self::viewsPath() . '/frontend/home.blade.php')) {
+        if (File::exists(self::viewsPath().'/frontend/home.blade.php')) {
             $views[] = 'frontend.home';
         }
 
         $root = self::viewsPath();
 
         foreach (['frontend/pages', 'frontend/layouts/customer'] as $folder) {
-            $dir = $root . '/' . $folder;
+            $dir = $root.'/'.$folder;
 
             if (! File::isDirectory($dir)) {
                 continue;
@@ -344,7 +345,7 @@ final class FrontendTheme
                 $relative = str_replace('\\', '/', $file->getRelativePathname());
                 $relative = substr($relative, 0, -strlen('.blade.php'));
 
-                $views[] = $folder . '/' . $relative;
+                $views[] = $folder.'/'.$relative;
             }
         }
 

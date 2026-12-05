@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Order;
+use App\Models\OrderStatus;
 use App\Models\User;
 use Tests\TestCase;
 
@@ -49,7 +50,7 @@ class AdminOrderDatatableTest extends TestCase
     {
         $order = Order::query()->whereNotNull('risk_last_checked_at')->first();
 
-        if (!$order) {
+        if (! $order) {
             $this->markTestSkipped('No risk-scored order in this database.');
         }
 
@@ -57,7 +58,7 @@ class AdminOrderDatatableTest extends TestCase
 
         $html = view('backEnd.order._row', [
             'value' => $order,
-            'orderstatus' => \App\Models\OrderStatus::all(),
+            'orderstatus' => OrderStatus::all(),
         ])->render();
 
         $this->assertStringContainsString('<tr', $html);

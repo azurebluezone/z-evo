@@ -21,12 +21,13 @@ class SocialEventPlatformController extends Controller
     {
         $accepted = $allowedEvents;
         $accepted[] = 'BeginCheckout';
+
         return array_values(array_unique($accepted));
     }
 
     private function normalizeFilterEvent($event, array $allowedEvents): ?string
     {
-        if (!is_string($event)) {
+        if (! is_string($event)) {
             return null;
         }
 
@@ -39,7 +40,7 @@ class SocialEventPlatformController extends Controller
 
     private function applyEventFilter($query, ?string $event, string $column = 'event_name')
     {
-        if (!$event) {
+        if (! $event) {
             return $query;
         }
 
@@ -182,7 +183,7 @@ class SocialEventPlatformController extends Controller
             ->select([
                 'e.id',
                 'e.visitor_id',
-                DB::raw($this->canonicalEventExpression('e.event_name') . ' as event_name'),
+                DB::raw($this->canonicalEventExpression('e.event_name').' as event_name'),
                 'e.url',
                 'e.event_time',
                 'e.created_at',

@@ -10,7 +10,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('order_details', function (Blueprint $table) {
-            if (!Schema::hasColumn('order_details', 'variant_id')) {
+            if (! Schema::hasColumn('order_details', 'variant_id')) {
                 $table->unsignedBigInteger('variant_id')->nullable()->index()->after('product_id');
             }
         });

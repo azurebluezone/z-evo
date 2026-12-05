@@ -2,31 +2,34 @@
 
 namespace App\Http\Controllers\Frontend;
 
-use App\Http\Controllers\Controller;
 use App\Events\PaymentFailed;
 use App\Events\PaymentStatusChanged;
-use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\PaymentGateway;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Session;
 use Toastr;
-use Cart;
-use Illuminate\Support\Str;
 
 class BkashController extends Controller
 {
     private $base_url;
+
     private $app_key;
+
     private $app_secret;
+
     private $username;
+
     private $password;
 
     public function __construct()
     {
-        $bkash_gateway = PaymentGateway::where(['status'=> 1, 'type'=>'bkash'])->first();
-        if($bkash_gateway) {
+        $bkash_gateway = PaymentGateway::where(['status' => 1, 'type' => 'bkash'])->first();
+        if ($bkash_gateway) {
             $this->base_url = $bkash_gateway->base_url;
             $this->app_key = $bkash_gateway->app_key; // bKash Merchant API APP KEY
             $this->app_secret = $bkash_gateway->app_secret; // bKash Merchant API APP SECRET
@@ -41,44 +44,46 @@ class BkashController extends Controller
         }
     }
 
-
-    public function authHeaders(){
-        return array(
+    public function authHeaders()
+    {
+        return [
             'Content-Type:application/json',
-            'Authorization:' . $this->grant(),
-            'X-APP-Key:'.$this->app_key
-        );
+            'Authorization:'.$this->grant(),
+            'X-APP-Key:'.$this->app_key,
+        ];
     }
-         
-    public function curlWithBody($url,$header,$method,$body_data_json){
+
+    public function curlWithBody($url, $header, $method, $body_data_json)
+    {
         $curl = curl_init($this->base_url.$url);
-        curl_setopt($curl,CURLOPT_HTTPHEADER, $header);
-        curl_setopt($curl,CURLOPT_CUSTOMREQUEST, $method);
-        curl_setopt($curl,CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($curl,CURLOPT_POSTFIELDS, $body_data_json);
-        curl_setopt($curl,CURLOPT_FOLLOWLOCATION, 1);
+        curl_setopt($curl, CURLOPT_HTTPHEADER, $header);
+        curl_setopt($curl, CURLOPT_CUSTOMREQUEST, $method);
+        curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($curl, CURLOPT_POSTFIELDS, $body_data_json);
+        curl_setopt($curl, CURLOPT_FOLLOWLOCATION, 1);
         curl_setopt($curl, CURLOPT_IPRESOLVE, CURL_IPRESOLVE_V4);
         $response = curl_exec($curl);
         curl_close($curl);
+
         return $response;
     }
 
     public function grant()
     {
-        $header = array(
-                'Content-Type:application/json',
-                'username:'.$this->username,
-                'password:'.$this->password
-                );
-        $header_data_json=json_encode($header);
+        $header = [
+            'Content-Type:application/json',
+            'username:'.$this->username,
+            'password:'.$this->password,
+        ];
+        $header_data_json = json_encode($header);
 
-        $body_data = array('app_key'=> $this->app_key, 'app_secret'=>$this->app_secret);
-        $body_data_json=json_encode($body_data);
+        $body_data = ['app_key' => $this->app_key, 'app_secret' => $this->app_secret];
+        $body_data_json = json_encode($body_data);
 
-        $response = $this->curlWithBody('/tokenized/checkout/token/grant',$header,'POST',$body_data_json);
+        $response = $this->curlWithBody('/tokenized/checkout/token/grant', $header, 'POST', $body_data_json);
 
         $decoded = json_decode($response);
-        if (!$decoded || !isset($decoded->id_token)) {
+        if (! $decoded || ! isset($decoded->id_token)) {
             return '';
         }
 
@@ -86,98 +91,105 @@ class BkashController extends Controller
     }
 
     public function create(Request $request)
-    {     
-        $order_info = Order::where('id',$request->order_id)->first();
-        if (!$order_info) {
+    {
+        $order_info = Order::where('id', $request->order_id)->first();
+        if (! $order_info) {
             Toastr::error('Opps, Invalid order', 'Failed!');
+
             return redirect()->back();
         }
         $amount = $order_info->amount;
         $orderId = $request->order_id;
-        
-        $header =$this->authHeaders();
-        $body_data = array(
+
+        $header = $this->authHeaders();
+        $body_data = [
             'mode' => '0011',
             'payerReference' => ' ',
             'callbackURL' => url('/bkash/checkout-url/callback').'?orderId='.$orderId,
             'amount' => $amount,
             'currency' => 'BDT',
             'intent' => 'sale',
-            'merchantInvoiceNumber' => "Inv".Str::random(10)
-        );
-        $body_data_json=json_encode($body_data);
+            'merchantInvoiceNumber' => 'Inv'.Str::random(10),
+        ];
+        $body_data_json = json_encode($body_data);
 
-        $response = $this->curlWithBody('/tokenized/checkout/create',$header,'POST',$body_data_json);
-        
-        //dd($response);
-        
+        $response = $this->curlWithBody('/tokenized/checkout/create', $header, 'POST', $body_data_json);
+
+        // dd($response);
+
         Session::forget('paymentID');
         $decoded = json_decode($response);
-        if (!$decoded || !isset($decoded->paymentID) || !isset($decoded->bkashURL)) {
+        if (! $decoded || ! isset($decoded->paymentID) || ! isset($decoded->bkashURL)) {
             Toastr::error('Opps, bKash gateway response invalid', 'Failed!');
+
             return redirect('customer/order-success/'.$orderId);
         }
 
         Session::put('paymentID', $decoded->paymentID);
 
         return redirect(($decoded->bkashURL));
-        
+
     }
 
     public function execute($paymentID)
     {
 
-        $header =$this->authHeaders();
+        $header = $this->authHeaders();
 
-        $body_data = array(
-            'paymentID' => $paymentID
-        );
-        $body_data_json=json_encode($body_data);
+        $body_data = [
+            'paymentID' => $paymentID,
+        ];
+        $body_data_json = json_encode($body_data);
 
-        $response = $this->curlWithBody('/tokenized/checkout/execute',$header,'POST',$body_data_json);
-        
+        $response = $this->curlWithBody('/tokenized/checkout/execute', $header, 'POST', $body_data_json);
+
         return $response;
     }
 
     public function query($paymentID)
     {
-        $header =$this->authHeaders();
+        $header = $this->authHeaders();
 
-        $body_data = array(
+        $body_data = [
             'paymentID' => $paymentID,
-        );
-        $body_data_json=json_encode($body_data);
+        ];
+        $body_data_json = json_encode($body_data);
 
-        $response = $this->curlWithBody('/tokenized/checkout/payment/status',$header,'POST',$body_data_json);
+        $response = $this->curlWithBody('/tokenized/checkout/payment/status', $header, 'POST', $body_data_json);
+
         return $response;
     }
 
     public function callback(Request $request)
     {
         $allRequest = $request->all();
-        //return $allRequest;
+        // return $allRequest;
 
-        if (!isset($allRequest['orderId'])) {
+        if (! isset($allRequest['orderId'])) {
             Toastr::error('Opps, Invalid callback', 'Failed!');
+
             return redirect()->back();
         }
-        
-        if(isset($allRequest['status']) && $allRequest['status'] == 'failure'){
-            Toastr::error('Opps, Your bkash payment failed', 'Failed!');
-            return redirect('customer/order-success/'.$allRequest['orderId']);
-        }else if(isset($allRequest['status']) && $allRequest['status'] == 'cancel'){
-            Toastr::error('Opps, Your bkash payment cancelld', 'Cancelled!');
-            return redirect('customer/order-success/'.$allRequest['orderId']);
-        }else{
 
-            if (!isset($allRequest['paymentID'])) {
+        if (isset($allRequest['status']) && $allRequest['status'] == 'failure') {
+            Toastr::error('Opps, Your bkash payment failed', 'Failed!');
+
+            return redirect('customer/order-success/'.$allRequest['orderId']);
+        } elseif (isset($allRequest['status']) && $allRequest['status'] == 'cancel') {
+            Toastr::error('Opps, Your bkash payment cancelld', 'Cancelled!');
+
+            return redirect('customer/order-success/'.$allRequest['orderId']);
+        } else {
+
+            if (! isset($allRequest['paymentID'])) {
                 Toastr::error('Opps, Your bkash payment failed', 'Failed!');
+
                 return redirect('customer/order-success/'.$allRequest['orderId']);
             }
-            
+
             $response = $this->execute($allRequest['paymentID']);
-            $arr = json_decode($response,true);
-            if(array_key_exists("statusCode",$arr) && $arr['statusCode'] != '0000'){
+            $arr = json_decode($response, true);
+            if (array_key_exists('statusCode', $arr) && $arr['statusCode'] != '0000') {
                 // The payment row stays pending: the customer may retry. The
                 // failed attempt still deserves a customer notification.
                 $failedOrder = Order::find($allRequest['orderId']);
@@ -187,32 +199,36 @@ class BkashController extends Controller
                         event(new PaymentFailed(
                             $failedOrder,
                             $failedPayment,
-                            'gateway status ' . $arr['statusCode']
+                            'gateway status '.$arr['statusCode']
                         ));
                     }
                 }
 
                 Toastr::error('Opps, Your bkash payment failed', 'Failed!');
+
                 return redirect('customer/order-success/'.$allRequest['orderId']);
-            }else if(array_key_exists("message",$arr)){
+            } elseif (array_key_exists('message', $arr)) {
                 sleep(1);
                 $queryResponse = $this->query($allRequest['paymentID']);
+
                 return redirect('customer/order-success/'.$allRequest['orderId']);
             }
-            
+
             $queryResponse = $this->query($allRequest['paymentID']);
-            
-            $order = Order::where('id',$allRequest['orderId'])->first();
-            if (!$order) {
+
+            $order = Order::where('id', $allRequest['orderId'])->first();
+            if (! $order) {
                 Toastr::error('Opps, Invalid order', 'Failed!');
+
                 return redirect('customer/order-success/'.$allRequest['orderId']);
             }
             $order->status = 'accepted';
             $order->save();
-            
-            $payment = Payment::where('order_id',$allRequest['orderId'])->first();
-            if (!$payment) {
+
+            $payment = Payment::where('order_id', $allRequest['orderId'])->first();
+            if (! $payment) {
                 Toastr::error('Opps, Payment record missing', 'Failed!');
+
                 return redirect('customer/order-success/'.$allRequest['orderId']);
             }
             $previousStatus = (string) $payment->payment_status;
@@ -226,10 +242,11 @@ class BkashController extends Controller
             }
 
             Toastr::success('Thanks, Your bkash payment successfully done', 'Success!');
+
             return redirect('customer/order-success/'.$allRequest['orderId']);
         }
     }
- 
+
     public function getRefund(Request $request)
     {
         return view('CheckoutURL.refund');
@@ -238,50 +255,49 @@ class BkashController extends Controller
     public function refund(Request $request)
     {
 
-        $header =$this->authHeaders();
+        $header = $this->authHeaders();
 
-        $body_data = array(
+        $body_data = [
             'paymentID' => $request->paymentID,
-            'amount' =>  $request->amount,
+            'amount' => $request->amount,
             'trxID' => $request->trxID,
             'sku' => 'sku',
-            'reason' => 'Quality issue'
-        );
-     
-        $body_data_json=json_encode($body_data);
+            'reason' => 'Quality issue',
+        ];
 
-        $response = $this->curlWithBody('/tokenized/checkout/payment/refund',$header,'POST',$body_data_json);
+        $body_data_json = json_encode($body_data);
+
+        $response = $this->curlWithBody('/tokenized/checkout/payment/refund', $header, 'POST', $body_data_json);
+
         // your database operation
         return view('CheckoutURL.refund')->with([
             'response' => $response,
         ]);
     }
 
-    
     public function getRefundStatus(Request $request)
     {
         return view('CheckoutURL.refund-status');
     }
 
     public function refundStatus(Request $request)
-    {     
-        Session::forget('bkash_token');  
+    {
+        Session::forget('bkash_token');
         $token = $this->grant();
         Session::put('bkash_token', $token);
 
-        $header =$this->authHeaders();
+        $header = $this->authHeaders();
 
-        $body_data = array(
+        $body_data = [
             'paymentID' => $request->paymentID,
             'trxID' => $request->trxID,
-        );
+        ];
         $body_data_json = json_encode($body_data);
 
-        $response = $this->curlWithBody('/tokenized/checkout/payment/refund',$header,'POST',$body_data_json);
-                
+        $response = $this->curlWithBody('/tokenized/checkout/payment/refund', $header, 'POST', $body_data_json);
+
         return view('CheckoutURL.refund-status')->with([
             'response' => $response,
         ]);
     }
-    
 }

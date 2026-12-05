@@ -20,7 +20,6 @@
 <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
     <div>
         <h4 class="mb-0">Sales &amp; Profit Overview</h4>
-        <p class="text-muted mb-0 small">Delivered orders only. Two profit views, one authoritative revenue.</p>
     </div>
     <div class="d-flex gap-2">
         <x-admin.button variant="outline-secondary" size="sm" href="{{ route('admin.order_report') }}">Order Report</x-admin.button>

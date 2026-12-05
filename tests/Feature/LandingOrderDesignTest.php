@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Campaign;
+use Illuminate\Support\Collection;
 use Tests\TestCase;
 
 /**
@@ -51,17 +52,17 @@ class LandingOrderDesignTest extends TestCase
     public function test_every_design_shows_exactly_one_order_form(): void
     {
         foreach ($this->campaignsByDesign() as $view => $campaign) {
-            $html = $this->get('/campaign/' . $campaign->slug)->getContent();
+            $html = $this->get('/campaign/'.$campaign->slug)->getContent();
 
             $this->assertSame(
                 1,
                 preg_match_all('~action="[^"]*/landing-order"~', $html),
-                $view . ' must show exactly one landing order form.'
+                $view.' must show exactly one landing order form.'
             );
             $this->assertSame(1, substr_count($html, 'id="landing-order"'));
 
             foreach (['name', 'address', 'phone', 'area', 'payment_method'] as $field) {
-                $this->assertStringContainsString('name="' . $field . '"', $html, $view . ' lost the "' . $field . '" field.');
+                $this->assertStringContainsString('name="'.$field.'"', $html, $view.' lost the "'.$field.'" field.');
             }
         }
     }
@@ -69,30 +70,30 @@ class LandingOrderDesignTest extends TestCase
     public function test_the_order_form_sits_where_the_design_places_it(): void
     {
         foreach ($this->campaignsByDesign() as $view => $campaign) {
-            $html = $this->get('/campaign/' . $campaign->slug)->getContent();
+            $html = $this->get('/campaign/'.$campaign->slug)->getContent();
 
             $form = strpos($html, 'id="landing-order"');
-            $this->assertNotFalse($form, $view . ' does not render the order form.');
+            $this->assertNotFalse($form, $view.' does not render the order form.');
 
             [$before, $after] = self::POSITIONS[$view];
 
             if ($before !== '') {
                 $marker = strpos($html, $before);
-                $this->assertNotFalse($marker, $view . ' does not render the section "' . $before . '".');
+                $this->assertNotFalse($marker, $view.' does not render the section "'.$before.'".');
                 $this->assertLessThan(
                     $marker,
                     $form,
-                    $view . ' must show its order form before "' . $before . '", like its HTML twin does.'
+                    $view.' must show its order form before "'.$before.'", like its HTML twin does.'
                 );
             }
 
             if ($after !== '') {
                 $marker = strpos($html, $after);
-                $this->assertNotFalse($marker, $view . ' does not render the section "' . $after . '".');
+                $this->assertNotFalse($marker, $view.' does not render the section "'.$after.'".');
                 $this->assertGreaterThan(
                     $marker,
                     $form,
-                    $view . ' must show its order form after "' . $after . '", like its HTML twin does.'
+                    $view.' must show its order form after "'.$after.'", like its HTML twin does.'
                 );
             }
         }
@@ -101,32 +102,32 @@ class LandingOrderDesignTest extends TestCase
     public function test_every_design_stylesheet_carries_its_own_order_form_block(): void
     {
         foreach (self::DESIGN_VIEWS as $view) {
-            $path = public_path('frontend/landing/' . $view . '.css');
+            $path = public_path('frontend/landing/'.$view.'.css');
 
-            $this->assertFileExists($path, $view . ' has no stylesheet of its own.');
+            $this->assertFileExists($path, $view.' has no stylesheet of its own.');
 
             $css = (string) file_get_contents($path);
 
             $this->assertStringContainsString(
-                'body[data-landing-template="' . $view . '"]',
+                'body[data-landing-template="'.$view.'"]',
                 $css,
-                $view . ' must restyle the shared order form inside its own scoped block.'
+                $view.' must restyle the shared order form inside its own scoped block.'
             );
             $this->assertStringContainsString(
                 '.zlt-order-card',
                 $css,
-                $view . ' must give the order card its own look.'
+                $view.' must give the order card its own look.'
             );
             $this->assertStringContainsString(
                 '.zlt-submit',
                 $css,
-                $view . ' must give the order button its own look.'
+                $view.' must give the order button its own look.'
             );
         }
     }
 
     /**
-     * @return \Illuminate\Support\Collection<string, Campaign>
+     * @return Collection<string, Campaign>
      */
     private function campaignsByDesign()
     {

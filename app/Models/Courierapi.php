@@ -39,7 +39,7 @@ class Courierapi extends Model
 
     protected $table = 'courier_apis';
 
-        /**
+    /**
      * Allow-list instead of `$guarded = []`.
      * This controller fed a request-derived array into create()/update();
      * with an open guard any posted key - including `id` - reached a column.

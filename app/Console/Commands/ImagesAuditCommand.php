@@ -36,6 +36,7 @@ class ImagesAuditCommand extends Command
 
         if ($area !== null && ! in_array($area, ['frontend', 'backEnd'], true)) {
             $this->error('Unknown area. Use frontend, backEnd or all.');
+
             return self::FAILURE;
         }
 
@@ -50,21 +51,22 @@ class ImagesAuditCommand extends Command
         if ($this->option('json')) {
             $this->line((string) json_encode([
                 'fallback' => [
-                    'path'     => $fallbackPath,
-                    'url'      => $fallbackUrl,
+                    'path' => $fallbackPath,
+                    'url' => $fallbackUrl,
                     'uploaded' => $uploaded,
                 ],
                 'counts' => $counts,
                 'places' => $scan,
             ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+
             return self::SUCCESS;
         }
 
         $this->newLine();
         $this->info('Image fallback');
-        $this->line('  source: ' . ($uploaded ? 'uploaded on Appearance' : 'bundled placeholder (nothing uploaded yet)'));
-        $this->line('  path:   ' . $fallbackPath);
-        $this->line('  url:    ' . $fallbackUrl);
+        $this->line('  source: '.($uploaded ? 'uploaded on Appearance' : 'bundled placeholder (nothing uploaded yet)'));
+        $this->line('  path:   '.$fallbackPath);
+        $this->line('  url:    '.$fallbackUrl);
 
         $this->newLine();
         $this->info('Usage counts');
@@ -80,10 +82,11 @@ class ImagesAuditCommand extends Command
 
         foreach ($scan as $label => $rows) {
             $this->newLine();
-            $this->info(strtoupper($label) . ' — ' . count($rows) . ' place(s)');
+            $this->info(strtoupper($label).' — '.count($rows).' place(s)');
 
             if ($rows === []) {
                 $this->line('  none');
+
                 continue;
             }
 
@@ -94,18 +97,19 @@ class ImagesAuditCommand extends Command
                 array_map(fn ($row) => [
                     $row['kind'],
                     $row['central'] ? 'central' : 'inline',
-                    $row['file'] . ':' . $row['line'],
+                    $row['file'].':'.$row['line'],
                     $row['code'],
                 ], $shown)
             );
 
             if ($limit > 0 && count($rows) > $limit) {
-                $this->line('  … ' . (count($rows) - $limit) . ' more row(s); raise --limit to see them');
+                $this->line('  … '.(count($rows) - $limit).' more row(s); raise --limit to see them');
             }
         }
 
         $this->newLine();
         $this->line('Report only: nothing was changed.');
+
         return self::SUCCESS;
     }
 }

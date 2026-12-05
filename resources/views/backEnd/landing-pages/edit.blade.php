@@ -136,19 +136,8 @@ Edit Landing Page
                         </div>
 
                         <div class="col-12 col-md-6">
-                            <label for="image" class="form-label">Hero Image</label>
-                            <input type="file" class="form-control js-dropify @error('image') is-invalid @enderror" id="image" name="image" accept="image/*">
-                            @error('image')
-                                <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                            @enderror
-                            <small class="form-text text-muted">Recommended size: 800x600px, Max: 2MB</small>
-                            @if($landingPage->image_url)
-                                <div class="mt-2">
-                                    <img src="{{ asset(preg_replace('/^public\//', '', $landingPage->image_url)) }}" alt="Current Image" style="max-height: 150px; border-radius: 8px;">
-                                </div>
-                            @endif
+                            <x-admin.media-picker name="image_media" label="Hero Image"
+                                :value="\App\Models\MediaItem::idForPath($landingPage->image_url ?? null)" />
                         </div>
 
                         <div class="col-12 col-md-6">

@@ -19,9 +19,7 @@ use Illuminate\Support\Facades\DB;
  */
 class ReportMetricsService
 {
-    public function __construct(private StockAlertSignal $signal)
-    {
-    }
+    public function __construct(private StockAlertSignal $signal) {}
 
     /**
      * @return array{0: Carbon, 1: Carbon, 2: string}

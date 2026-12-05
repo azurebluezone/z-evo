@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Models\GeneralSetting;
+use Illuminate\Console\Command;
 
 class UpdateLogoCommand extends Command
 {
@@ -27,25 +27,26 @@ class UpdateLogoCommand extends Command
     public function handle()
     {
         $setting = GeneralSetting::first();
-        
-        if (!$setting) {
+
+        if (! $setting) {
             $this->error('No general settings found!');
+
             return 1;
         }
-        
-        $this->info('Current white_logo: ' . $setting->white_logo);
-        $this->info('Current dark_logo: ' . $setting->dark_logo);
-        
+
+        $this->info('Current white_logo: '.$setting->white_logo);
+        $this->info('Current dark_logo: '.$setting->dark_logo);
+
         $newLogoPath = 'public/uploads/settings/1725554682-logo-01.webp';
-        
+
         $setting->white_logo = $newLogoPath;
         $setting->dark_logo = $newLogoPath;
         $setting->save();
-        
-        $this->info('Updated white_logo: ' . $setting->white_logo);
-        $this->info('Updated dark_logo: ' . $setting->dark_logo);
+
+        $this->info('Updated white_logo: '.$setting->white_logo);
+        $this->info('Updated dark_logo: '.$setting->dark_logo);
         $this->info('Logo paths updated successfully!');
-        
+
         return 0;
     }
 }

@@ -6,9 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Courierapi;
 use App\Models\Order;
 use App\Models\Product;
+use App\Services\AuditLogger;
+use Brian2694\Toastr\Facades\Toastr;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
-use Brian2694\Toastr\Facades\Toastr;
 
 class ShippingVerificationController extends Controller
 {
@@ -23,6 +24,7 @@ class ShippingVerificationController extends Controller
         if (str_starts_with($phone, '+88')) {
             $phone = substr($phone, 3);
         }
+
         return $phone;
     }
 
@@ -45,7 +47,7 @@ class ShippingVerificationController extends Controller
             if (is_string($phone) && $phone !== '') {
                 $norm = $this->normalizePhone($phone);
                 $orderQuery->whereHas('shipping', function ($q) use ($norm) {
-                    $q->where('phone', $norm)->orWhere('phone', 'like', '%' . $norm . '%');
+                    $q->where('phone', $norm)->orWhere('phone', 'like', '%'.$norm.'%');
                 });
             }
 
@@ -93,8 +95,9 @@ class ShippingVerificationController extends Controller
         ]);
 
         $order = Order::query()->with('shipping')->find($request->input('order_id'));
-        if (!$order) {
+        if (! $order) {
             Toastr::error('Order not found', 'Error');
+
             return redirect()->back();
         }
 
@@ -102,30 +105,32 @@ class ShippingVerificationController extends Controller
         $totalQty = (float) $request->input('total_qty', 0);
         $totalWeightKg = (float) $request->input('total_weight_kg', 0);
 
-        $stamp = 'Shipping Verification: qty=' . $totalQty . ', weight_kg=' . $totalWeightKg;
-        $payload = $note !== '' ? ($stamp . "\n" . $note) : $stamp;
+        $stamp = 'Shipping Verification: qty='.$totalQty.', weight_kg='.$totalWeightKg;
+        $payload = $note !== '' ? ($stamp."\n".$note) : $stamp;
 
         if (Schema::hasColumn('orders', 'admin_note')) {
             $existing = (string) ($order->admin_note ?? '');
-            $prefix = $existing !== '' ? ($existing . "\n\n") : '';
-            $order->admin_note = $prefix . $payload;
+            $prefix = $existing !== '' ? ($existing."\n\n") : '';
+            $order->admin_note = $prefix.$payload;
             $order->save();
 
             // The audit trail: the note column only keeps the latest text, so
             // the replaced note is kept in the trail.
-            app(\App\Services\AuditLogger::class)->orderNote(
+            app(AuditLogger::class)->orderNote(
                 $order,
                 $existing,
                 (string) $order->admin_note
             );
 
             Toastr::success('Verification note saved', 'Success');
+
             return redirect()->route('admin.shipping.verification', [
                 'invoice_id' => $order->invoice_id,
             ]);
         }
 
         Toastr::warning('Saved note is not available because orders.admin_note column is missing', 'Warning');
+
         return redirect()->back();
     }
 }

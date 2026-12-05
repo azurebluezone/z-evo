@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasTable('homepage_collections')) {
+        if (! Schema::hasTable('homepage_collections')) {
             Schema::create('homepage_collections', function (Blueprint $table) {
                 $table->id();
                 $table->string('title');

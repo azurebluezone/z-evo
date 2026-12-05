@@ -14,7 +14,7 @@ class Phase3EventCanonicalizationTest extends TestCase
     public function test_collector_canonicalizes_begin_checkout_to_initiate_checkout(): void
     {
         $visitorId = (string) Str::uuid();
-        $markerUrl = 'https://phase3.local/checkout?marker=' . Str::random(12);
+        $markerUrl = 'https://phase3.local/checkout?marker='.Str::random(12);
 
         DB::table('visitors_master')->insert([
             'visitor_id' => $visitorId,
@@ -53,7 +53,7 @@ class Phase3EventCanonicalizationTest extends TestCase
 
     public function test_dashboard_and_platform_use_initiate_checkout_consistently(): void
     {
-        $dashboard = new SocialEventDashboardController();
+        $dashboard = new SocialEventDashboardController;
         $dashboardView = $dashboard->index(Request::create('/admin/social-events/dashboard', 'GET', ['days' => 7]));
         $dashboardData = $dashboardView->getData();
 
@@ -62,7 +62,7 @@ class Phase3EventCanonicalizationTest extends TestCase
         $this->assertNotContains('BeginCheckout', $allowedEvents);
 
         $visitorId = (string) Str::uuid();
-        $markerUrl = 'https://phase3.local/checkout?platform=' . Str::random(12);
+        $markerUrl = 'https://phase3.local/checkout?platform='.Str::random(12);
         $now = now();
 
         DB::table('visitors_master')->insert([
@@ -93,7 +93,7 @@ class Phase3EventCanonicalizationTest extends TestCase
             ],
         ]);
 
-        $platform = new SocialEventPlatformController();
+        $platform = new SocialEventPlatformController;
         $platformView = $platform->facebook(Request::create('/admin/social-events/facebook', 'GET', [
             'days' => 7,
             'event' => 'BeginCheckout',

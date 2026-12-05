@@ -24,11 +24,12 @@ return new class extends Migration
             foreach ($rows as $row) {
                 if ($keep) {
                     $keep = false;
+
                     continue;
                 }
 
                 DB::table('campaigns')->where('id', $row->id)->update([
-                    'slug' => $slug . '-' . $row->id,
+                    'slug' => $slug.'-'.$row->id,
                 ]);
             }
         }

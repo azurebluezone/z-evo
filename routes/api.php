@@ -1,12 +1,12 @@
 <?php
 
+use App\Http\Controllers\Api\CourierWebhookController;
+use App\Http\Controllers\Api\EventLogController;
+use App\Http\Controllers\Api\FacebookTrackController;
+use App\Http\Controllers\Api\FrontendController;
+use App\Services\TikTokTrackingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\FrontendController;
-
-use App\Http\Controllers\Api\CourierWebhookController;
-use App\Http\Controllers\Api\FacebookTrackController;
-
 
 Route::group(['namespace' => 'Api', 'prefix' => 'v1', 'middleware' => 'api'], function () {
 
@@ -24,7 +24,6 @@ Route::group(['namespace' => 'Api', 'prefix' => 'v1', 'middleware' => 'api'], fu
 
     Route::get('category/{id}', [FrontendController::class, 'catproduct']);
 });
-
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
@@ -63,9 +62,9 @@ Route::post('/facebook/track', FacebookTrackController::class)
 // TikTok Server-Side Tracking API Routes
 Route::post('/tiktok/track', function (Request $request) {
     try {
-        $tiktokTracking = app(\App\Services\TikTokTrackingService::class);
+        $tiktokTracking = app(TikTokTrackingService::class);
 
-        if (!$tiktokTracking->isEnabled()) {
+        if (! $tiktokTracking->isEnabled()) {
             return response()->json(['error' => 'TikTok tracking is disabled'], 400);
         }
 
@@ -77,11 +76,11 @@ Route::post('/tiktok/track', function (Request $request) {
 
             $ok = 0;
             foreach ($events as $ev) {
-                if (!is_array($ev)) {
+                if (! is_array($ev)) {
                     continue;
                 }
                 $eventName = $ev['event_name'] ?? null;
-                if (!is_string($eventName) || $eventName === '') {
+                if (! is_string($eventName) || $eventName === '') {
                     continue;
                 }
                 $eventData = is_array($ev['event_data'] ?? null) ? $ev['event_data'] : [];
@@ -107,7 +106,7 @@ Route::post('/tiktok/track', function (Request $request) {
         $userData['ttp'] = $userData['ttp'] ?? $request->cookie('_ttp');
         $eventId = $request->input('event_id');
 
-        if (!$eventName) {
+        if (! $eventName) {
             return response()->json(['error' => 'Event name is required'], 400);
         }
 
@@ -123,23 +122,23 @@ Route::post('/tiktok/track', function (Request $request) {
         }
 
         return response()->json(['error' => 'Failed to track event'], 500);
-    } catch (\Exception $e) {
-        return response()->json(['error' => 'Internal server error: ' . $e->getMessage()], 500);
+    } catch (Exception $e) {
+        return response()->json(['error' => 'Internal server error: '.$e->getMessage()], 500);
     }
 });
 
 // TikTok Connection Test Route
 Route::post('/tiktok/test-connection', function (Request $request) {
     try {
-        $tiktokTracking = app(\App\Services\TikTokTrackingService::class);
+        $tiktokTracking = app(TikTokTrackingService::class);
         $result = $tiktokTracking->testConnection();
-        
+
         return response()->json($result);
-    } catch (\Exception $e) {
-        return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 500);
+    } catch (Exception $e) {
+        return response()->json(['success' => false, 'message' => 'Error: '.$e->getMessage()], 500);
     }
 });
 
 // EventLog API Routes (Client-side batching)
-Route::post('/event-log/batch', [\App\Http\Controllers\Api\EventLogController::class, 'batch'])->name('api.event-log.batch');
-Route::post('/event-log/store', [\App\Http\Controllers\Api\EventLogController::class, 'store'])->name('api.event-log.store');
+Route::post('/event-log/batch', [EventLogController::class, 'batch'])->name('api.event-log.batch');
+Route::post('/event-log/store', [EventLogController::class, 'store'])->name('api.event-log.store');

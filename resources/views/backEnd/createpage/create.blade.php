@@ -20,19 +20,7 @@
 
 <div class="app-ecommerce">
 <div class="container-fluid">
-    
-    <!-- start page title -->
-    <div class="row">
-        <div class="col-12">
-            <div class="page-title-box">
-                <div class="page-title-right">
-                    <a href="{{route('pages.index')}}" class="btn btn-primary rounded-pill">Manage</a>
-                </div>
-                <h4 class="page-title">Page Create</h4>
-            </div>
-        </div>
-    </div>       
-    <!-- end page title --> 
+
    <div class="row">
     <div class="col-lg-12">
         <div class="card">

@@ -83,7 +83,7 @@ class OrderLifecycle
                 $audit->record('order.status.note', [
                     'subject_type' => 'order',
                     'subject_id' => $order->id,
-                    'description' => 'Status note for invoice ' . $order->invoice_id,
+                    'description' => 'Status note for invoice '.$order->invoice_id,
                     'note' => $note,
                     'source' => AuditLogger::SOURCE_SYSTEM,
                 ]);

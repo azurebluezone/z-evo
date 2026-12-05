@@ -163,9 +163,7 @@
         @include('frontend.fm.sections.home.trust-row')
         {{-- /FM:SECTION trust-row --}}
 
-  
 
-     
         {{-- FM:SECTION newsletter ========================================= --}}
         @include('frontend.fm.sections.home.newsletter')
         {{-- /FM:SECTION newsletter --}}

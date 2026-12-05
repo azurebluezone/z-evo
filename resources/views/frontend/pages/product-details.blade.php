@@ -397,7 +397,7 @@
 <script>
 (function() {
     'use strict';
-    
+
     const viewContentData = {
         product_id: '{{ $product->id ?? '' }}',
         name: '{!! addslashes($product->name ?? '') !!}',

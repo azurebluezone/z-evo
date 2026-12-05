@@ -111,7 +111,7 @@
                     @csrf
                     <input type="email" placeholder="Your Email Address..." name="email" required>
                     <button type="submit" class="subscribe-btn">
-                        <span>Subscribe</span> 
+                        <span>Subscribe</span>
                         <i class="las la-paper-plane"></i>
                     </button>
                 </form>

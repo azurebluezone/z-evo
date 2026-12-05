@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\VerifyCsrfToken;
 use App\Models\Customer;
 use App\Services\CourierFraudService;
 use App\Services\FacebookTrackingService;
@@ -15,14 +16,17 @@ use Tests\TestCase;
 class Phase4TikTokWiringAndVariantStockGuardTest extends TestCase
 {
     protected array $createdProductIds = [];
+
     protected array $createdCustomerIds = [];
+
     protected array $createdShippingChargeIds = [];
+
     protected array $createdVariantIds = [];
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
+        $this->withoutMiddleware(VerifyCsrfToken::class);
         Cart::instance('shopping')->destroy();
     }
 
@@ -30,20 +34,20 @@ class Phase4TikTokWiringAndVariantStockGuardTest extends TestCase
     {
         Cart::instance('shopping')->destroy();
 
-        if (!empty($this->createdVariantIds)) {
+        if (! empty($this->createdVariantIds)) {
             DB::table('variant_stocks')->whereIn('variant_id', $this->createdVariantIds)->delete();
             DB::table('inventory_movements')->whereIn('variant_id', $this->createdVariantIds)->delete();
             DB::table('inventory_reservations')->whereIn('variant_id', $this->createdVariantIds)->delete();
             DB::table('product_variants')->whereIn('id', $this->createdVariantIds)->delete();
         }
 
-        if (!empty($this->createdProductIds)) {
+        if (! empty($this->createdProductIds)) {
             DB::table('productimages')->whereIn('product_id', $this->createdProductIds)->delete();
             DB::table('order_details')->whereIn('product_id', $this->createdProductIds)->delete();
             DB::table('products')->whereIn('id', $this->createdProductIds)->delete();
         }
 
-        if (!empty($this->createdCustomerIds)) {
+        if (! empty($this->createdCustomerIds)) {
             // Order placement notifies every admin. Delete those messages
             // before the orders they point at, or the panel keeps a "New
             // Order Placed" notice for a row that no longer exists.
@@ -53,7 +57,7 @@ class Phase4TikTokWiringAndVariantStockGuardTest extends TestCase
 
             foreach ($orderIds as $orderId) {
                 DB::table('notifications')
-                    ->where('data', 'like', '%"order_id":' . (int) $orderId . '%')
+                    ->where('data', 'like', '%"order_id":'.(int) $orderId.'%')
                     ->delete();
             }
 
@@ -67,7 +71,7 @@ class Phase4TikTokWiringAndVariantStockGuardTest extends TestCase
             DB::table('customers')->whereIn('id', $this->createdCustomerIds)->delete();
         }
 
-        if (!empty($this->createdShippingChargeIds)) {
+        if (! empty($this->createdShippingChargeIds)) {
             DB::table('shipping_charges')->whereIn('id', $this->createdShippingChargeIds)->delete();
         }
 
@@ -78,11 +82,11 @@ class Phase4TikTokWiringAndVariantStockGuardTest extends TestCase
     private function createBaseProduct(array $overrides = []): object
     {
         $id = DB::table('products')->insertGetId(array_merge([
-            'name' => 'Phase4 Product ' . Str::random(6),
-            'slug' => 'phase4-product-' . Str::random(8),
+            'name' => 'Phase4 Product '.Str::random(6),
+            'slug' => 'phase4-product-'.Str::random(8),
             'category_id' => 1,
             'brand_id' => null,
-            'product_code' => 'P4-' . strtoupper(Str::random(8)),
+            'product_code' => 'P4-'.strtoupper(Str::random(8)),
             'purchase_price' => 100,
             'old_price' => 150,
             'new_price' => 120,
@@ -105,7 +109,7 @@ class Phase4TikTokWiringAndVariantStockGuardTest extends TestCase
     {
         $variantId = DB::table('product_variants')->insertGetId([
             'product_id' => $productId,
-            'sku' => $productCode . '-DEFAULT',
+            'sku' => $productCode.'-DEFAULT',
             'title' => 'Default',
             'price_override' => null,
             'weight_gram' => null,
@@ -204,9 +208,9 @@ class Phase4TikTokWiringAndVariantStockGuardTest extends TestCase
 
         $customerId = DB::table('customers')->insertGetId([
             'name' => 'Phase4 Customer',
-            'slug' => 'phase4-customer-' . Str::random(6),
-            'phone' => '017' . random_int(10000000, 99999999),
-            'email' => 'phase4_' . Str::random(6) . '@example.test',
+            'slug' => 'phase4-customer-'.Str::random(6),
+            'phone' => '017'.random_int(10000000, 99999999),
+            'email' => 'phase4_'.Str::random(6).'@example.test',
             'password' => bcrypt('secret123'),
             'verify' => 1,
             'image' => 'public/uploads/default/user.png',
@@ -229,7 +233,7 @@ class Phase4TikTokWiringAndVariantStockGuardTest extends TestCase
                 'slug' => $product->slug,
                 'purchase_price' => (int) $product->purchase_price,
                 'variant_id' => $variantId,
-                'product_size' => 'variant_id:' . $variantId,
+                'product_size' => 'variant_id:'.$variantId,
                 'product_color' => 'Default',
             ],
         ]);
@@ -243,7 +247,7 @@ class Phase4TikTokWiringAndVariantStockGuardTest extends TestCase
         $tiktok->shouldReceive('sendPurchaseEvent')->once()->withArgs(function ($orderData, $userData) use ($product) {
             return in_array((int) $product->id, array_map('intval', $orderData['product_ids'] ?? []), true)
                 && (int) ($orderData['num_items'] ?? 0) === 1
-                && !empty($userData['phone']);
+                && ! empty($userData['phone']);
         })->andReturn(true);
         $this->app->instance(TikTokTrackingService::class, $tiktok);
 
@@ -287,7 +291,7 @@ class Phase4TikTokWiringAndVariantStockGuardTest extends TestCase
         $this->assertNotNull($cartItem);
         $this->assertSame($variantId, (int) ($cartItem->options->variant_id ?? 0));
 
-        $increment = $this->getJson('/cart/increment?id=' . urlencode((string) $cartItem->rowId));
+        $increment = $this->getJson('/cart/increment?id='.urlencode((string) $cartItem->rowId));
         $increment->assertStatus(422);
         $increment->assertJson(['success' => false]);
     }

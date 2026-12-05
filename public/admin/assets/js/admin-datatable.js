@@ -51,6 +51,7 @@
         var params = readJson(table, 'fmDtParams', {});
         var order = readJson(table, 'fmDtOrder', []);
         var pageLength = parseInt(table.dataset.fmDtPageLength || '20', 10);
+        var showSearch = table.dataset.fmDtSearch !== '0';
 
         var columns = specs.map(function (spec, index) {
             return {
@@ -68,7 +69,9 @@
             serverSide: true,
             processing: true,
             pageLength: pageLength,
-            lengthMenu: [[10, 20, 50, 100], [10, 20, 50, 100]],
+            // Rows-per-page choices the admin asked for. The picker is the
+            // only footer label; "Show N entries" is not printed anywhere.
+            lengthMenu: [[20, 40, 30], [20, 40, 30]],
             order: order,
             searchDelay: 350,
             ajax: {
@@ -83,16 +86,21 @@
             columns: columns,
             /*
              * Layout. f = search box above the table (left); t = table,
-             * r = the processing indicator; and the footer row carries
-             * i = "showing x of y", l = page-length selector, p = pager - the
-             * "Show N entries" picker belongs with the pager, not on top.
+             * r = the processing indicator. The footer row carries
+             * l = rows-per-page selector on the far left, p = the numbered
+             * pager pushed to the right. The language below prints only the
+             * selector itself, never "Show N entries".
+             *
+             * A page that owns the one canonical search in its card header
+             * passes search=false, so the grid renders no second search field.
              */
-            dom: '<"row"<"col-12 col-md-6"f>>' +
-                 'rt<"row mt-3"<"col-12 col-md-4"i><"col-12 col-md-3"l><"col-12 col-md-5"p>>',
+            dom: (showSearch ? '<"row"<"col-12 col-md-6"f>>' : '') +
+                 'rt<"row mt-3 align-items-center"<"col-12 col-md-4"l><"col-12 col-md-8 d-flex justify-content-end"p>>',
             language: {
                 emptyTable: table.dataset.fmDtEmpty || 'Nothing here yet.',
                 zeroRecords: 'Nothing matches those filters.',
-                info: 'Showing _START_ to _END_ of _TOTAL_'
+                lengthMenu: '_MENU_',
+                info: ''
             },
             drawCallback: function () {
                 /*

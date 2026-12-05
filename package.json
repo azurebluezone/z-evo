@@ -2,7 +2,7 @@
   "name": "z-evo-commerce",
   "version": "1.0.0",
   "private": true,
-  "description": "Z Evo-Commerce - Laravel 10 storefront, admin panel and API",
+  "description": "Z Evo-Commerce - Laravel 12 storefront, admin panel and API",
   "directories": {
     "test": "tests"
   },

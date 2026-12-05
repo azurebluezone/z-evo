@@ -35,7 +35,7 @@
                 @csrf
                 <input type="hidden" value="{{$value->id}}" name="hidden_id">
                 <div class="form-check form-switch">
-                    <input class="form-check-input" type="checkbox" checked onchange="this.form.submit()" title="Click to deactivate">
+                    <input class="form-check-input js-auto-submit" type="checkbox" checked title="Click to deactivate">
                 </div>
             </form>
         @else
@@ -43,19 +43,19 @@
                 @csrf
                 <input type="hidden" value="{{$value->id}}" name="hidden_id">
                 <div class="form-check form-switch">
-                    <input class="form-check-input" type="checkbox" onchange="this.form.submit()" title="Click to activate">
+                    <input class="form-check-input js-auto-submit" type="checkbox" title="Click to activate">
                 </div>
             </form>
         @endif
     </td>
     <td class="text-end">
         <div class="d-flex gap-1 justify-content-end">
-            <a href="{{route('customers.profile',['id'=>$value->id])}}" class="btn btn-icon btn-text-secondary btn-sm btn-square waves-effect" title="View">
+            <x-admin.button variant="text-secondary" size="sm" shape="icon square" ripple="true" href="{{route('customers.profile',['id'=>$value->id])}}" title="View">
                 <i class="icon-base ri ri-eye-line"></i>
-            </a>
-            <a href="{{route('customers.edit',$value->id)}}" class="btn btn-icon btn-text-secondary btn-sm btn-square waves-effect" title="Edit">
+            </x-admin.button>
+            <x-admin.button variant="text-secondary" size="sm" shape="icon square" ripple="true" href="{{route('customers.edit',$value->id)}}" title="Edit">
                 <i class="icon-base ri ri-edit-line"></i>
-            </a>
+            </x-admin.button>
             <form method="post" action="{{route('customers.adminlog')}}" class="d-inline" target="_blank">
                 @csrf
                 <input type="hidden" value="{{$value->id}}" name="hidden_id">
@@ -66,7 +66,7 @@
             <form method="post" action="{{route('customers.destroy')}}" class="d-inline" id="deleteForm-{{ $value->id }}">
                 @csrf
                 <input type="hidden" value="{{$value->id}}" name="hidden_id">
-                <x-admin.button variant="text-danger" size="sm" shape="icon square" ripple="true" type="button" title="Delete" onclick="triggerDeleteModal('deleteForm-{{ $value->id }}')">
+                <x-admin.button variant="text-danger" size="sm" shape="icon square" ripple="true" type="submit" class="delete-confirm" title="Delete">
                     <i class="icon-base ri ri-delete-bin-line"></i>
                 </x-admin.button>
             </form>

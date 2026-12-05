@@ -89,7 +89,7 @@ return new class extends Migration
     /** Courier rows the admin UI expects to always be able to edit. */
     private const COURIERS = [
         'steadfast' => 'SteadFast Courier',
-        'pathao'    => 'Pathao Courier',
+        'pathao' => 'Pathao Courier',
     ];
 
     public function up(): void
@@ -151,22 +151,22 @@ return new class extends Migration
             // insertOrIgnore respects the unique index on `type`, so this is
             // safe to run on a database that already has the rows.
             DB::table('courier_apis')->insertOrIgnore([
-                'type'          => $type,
-                'title'         => $title,
-                'url'           => null,
-                'api_key'       => null,
-                'secret_key'    => null,
-                'client_id'     => null,
+                'type' => $type,
+                'title' => $title,
+                'url' => null,
+                'api_key' => null,
+                'secret_key' => null,
+                'client_id' => null,
                 'client_secret' => null,
-                'username'      => null,
-                'password'      => null,
-                'token'         => null,
+                'username' => null,
+                'password' => null,
+                'token' => null,
                 // 96 hex chars = 48 random bytes. Generated once, at seed time,
                 // so the token is not derived from anything guessable.
                 'webhook_token' => bin2hex(random_bytes(48)),
-                'status'        => false,
-                'created_at'    => $now,
-                'updated_at'    => $now,
+                'status' => false,
+                'created_at' => $now,
+                'updated_at' => $now,
             ]);
         }
     }

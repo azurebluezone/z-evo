@@ -1,5 +1,5 @@
 <link rel="stylesheet" href="{{ asset('admin/assets/vendor/fonts/iconify-icons.css') }}" />
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+<link rel="stylesheet" href="{{ asset('admin/assets/vendor/libs/toastr/toastr.min.css') }}" />
 {{-- SweetAlert2: the confirm dialog admin-confirm.js shows. --}}
 <link rel="stylesheet" href="{{ asset('admin/assets/vendor/libs/sweetalert2/sweetalert2.css') }}" />
 <link rel="stylesheet" href="{{ asset('admin/assets/vendor/libs/quill/typography.css') }}" />
@@ -11,6 +11,11 @@
 <link rel="stylesheet" href="{{ asset('admin/assets/vendor/libs/pickr/pickr-themes.css') }}" />
 <link rel="stylesheet" href="{{ asset('admin/assets/vendor/css/core.css') }}" />
 <link rel="stylesheet" href="{{ asset('admin/assets/css/demo.css') }}" />
+
+<!-- Admin page subtitles: hides the muted paragraph under each page heading in
+     one place. Scoped to the h4 sibling so empty-state text stays visible. -->
+<link rel="stylesheet" href="{{ asset('admin/assets/css/admin-page-subtitles.css') }}" />
+
 <link rel="stylesheet" href="{{ asset('admin/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css') }}" />
 
 <!-- Admin responsive layer: keeps card toolbars, filters and tables usable on

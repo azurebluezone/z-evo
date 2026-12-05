@@ -86,13 +86,13 @@ return new class extends Migration
             }
 
             DB::table('order_statuses')->insert([
-                'id'         => $row['id'],
-                'name'       => $row['name'],
-                'slug'       => $row['slug'],
+                'id' => $row['id'],
+                'name' => $row['name'],
+                'slug' => $row['slug'],
                 // status = 1 means "active / selectable". The classic
                 // OrderStatusController filters on this when building the admin
                 // dropdown and the storefront tracking steps.
-                'status'     => 1,
+                'status' => 1,
                 'created_at' => $now,
                 'updated_at' => $now,
             ]);

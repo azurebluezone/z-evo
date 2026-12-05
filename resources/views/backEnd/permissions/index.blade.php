@@ -6,9 +6,9 @@
     <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3">
         <h5 class="mb-0 text-uppercase fw-bold">Manage Permissions</h5>
         <div class="d-flex gap-2 align-items-center flex-wrap">
-            <a href="{{route('permissions.create')}}" class="btn btn-primary btn-square waves-effect">
+            <x-admin.button variant="primary" shape="square" ripple="true" href="{{route('permissions.create')}}">
                 <i class="icon-base ri ri-add-line me-1"></i> Create
-            </a>
+            </x-admin.button>
         </div>
     </div>
 
@@ -29,9 +29,9 @@
                         <td class="fw-medium">{{$value->name}}</td>
                         <td class="text-end">
                             <div class="d-inline-flex justify-content-end align-items-center gap-1">
-                                <a href="{{route('permissions.edit',$value->id)}}" class="btn btn-icon btn-text-secondary btn-sm btn-square waves-effect" title="Edit" data-bs-toggle="tooltip" data-bs-title="Edit">
+                                <x-admin.button variant="text-secondary" size="sm" shape="icon square" ripple="true" href="{{route('permissions.edit',$value->id)}}" title="Edit" data-bs-toggle="tooltip" data-bs-title="Edit">
                                     <i class="icon-base ri ri-edit-box-line icon-22px"></i>
-                                </a>
+                                </x-admin.button>
 
                                 <form method="post" action="{{route('permissions.destroy')}}" class="d-inline">
                                     @csrf

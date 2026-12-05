@@ -27,7 +27,7 @@ class BlockedPhoneGuard
 
     public function handle(Request $request, Closure $next)
     {
-        if (!in_array($request->method(), self::WRITE_METHODS, true)) {
+        if (! in_array($request->method(), self::WRITE_METHODS, true)) {
             return $next($request);
         }
 
@@ -48,7 +48,7 @@ class BlockedPhoneGuard
             ->whereIn('phone', $phones)
             ->first();
 
-        if (!$block) {
+        if (! $block) {
             return $next($request);
         }
 
@@ -95,10 +95,11 @@ class BlockedPhoneGuard
         foreach ($input as $value) {
             if (is_array($value)) {
                 $phones = array_merge($phones, $this->phones($value, $depth + 1));
+
                 continue;
             }
 
-            if (!is_string($value) || trim($value) === '') {
+            if (! is_string($value) || trim($value) === '') {
                 continue;
             }
 
@@ -110,7 +111,7 @@ class BlockedPhoneGuard
 
             // Match a BD mobile number in any of its stored shapes. Doing the
             // match on digits-only also catches "01712-345678".
-            if (!preg_match('/(?:88)?01[3-9]\d{8}/', $digits, $matches)) {
+            if (! preg_match('/(?:88)?01[3-9]\d{8}/', $digits, $matches)) {
                 continue;
             }
 

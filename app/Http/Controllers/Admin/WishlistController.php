@@ -24,7 +24,7 @@ class WishlistController extends Controller
 
         $search = trim((string) $request->query('search', ''));
         if ($search !== '') {
-            $like = '%' . $search . '%';
+            $like = '%'.$search.'%';
             $query->where(function ($q) use ($like) {
                 $q->whereHas('product', function ($pq) use ($like) {
                     $pq->where('name', 'like', $like);

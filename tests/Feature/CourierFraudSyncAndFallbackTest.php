@@ -40,7 +40,7 @@ class CourierFraudSyncAndFallbackTest extends TestCase
 
     private function uniquePhone(): string
     {
-        return '019' . str_pad((string) random_int(0, 99999999), 8, '0', STR_PAD_LEFT);
+        return '019'.str_pad((string) random_int(0, 99999999), 8, '0', STR_PAD_LEFT);
     }
 
     /**
@@ -50,25 +50,25 @@ class CourierFraudSyncAndFallbackTest extends TestCase
     private function insertOrder(string $invoice, string $phone): int
     {
         $id = DB::table('orders')->insertGetId([
-            'invoice_id'      => $invoice,
-            'amount'          => 100,
-            'discount'        => 0,
+            'invoice_id' => $invoice,
+            'amount' => 100,
+            'discount' => 0,
             'shipping_charge' => 0,
-            'customer_id'     => 0,
-            'order_status'    => '1',
-            'created_at'      => now(),
-            'updated_at'      => now(),
+            'customer_id' => 0,
+            'order_status' => '1',
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
 
         DB::table('shippings')->insert([
-            'order_id'    => $id,
+            'order_id' => $id,
             'customer_id' => 0,
-            'name'        => 'Fraud test',
-            'phone'       => $phone,
-            'address'     => 'Test address',
-            'area'        => 'Test area',
-            'created_at'  => now(),
-            'updated_at'  => now(),
+            'name' => 'Fraud test',
+            'phone' => $phone,
+            'address' => 'Test address',
+            'area' => 'Test area',
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
 
         return $id;
@@ -110,31 +110,31 @@ class CourierFraudSyncAndFallbackTest extends TestCase
 
         try {
             $phone = $this->uniquePhone();
-            $invoice = 'SYNC-' . strtoupper(bin2hex(random_bytes(4)));
+            $invoice = 'SYNC-'.strtoupper(bin2hex(random_bytes(4)));
             $orderId = $this->insertOrder($invoice, $phone);
 
             // Local history that WOULD answer first under the old precedence:
             // one cancelled parcel = 0% success, labelled "Local history".
             $historyId = $this->insertOrder(
-                'HIST-' . strtoupper(bin2hex(random_bytes(4))),
+                'HIST-'.strtoupper(bin2hex(random_bytes(4))),
                 $phone
             );
 
             DB::table('courier_shipments')->insert([
-                'order_id'       => $historyId,
-                'provider'       => 'pathao',
+                'order_id' => $historyId,
+                'provider' => 'pathao',
                 'current_status' => 'Cancelled',
-                'raw_payload'    => json_encode(['test' => true]),
+                'raw_payload' => json_encode(['test' => true]),
                 'last_synced_at' => now(),
-                'created_at'     => now(),
-                'updated_at'     => now(),
+                'created_at' => now(),
+                'updated_at' => now(),
             ]);
 
             $this->fakeCourierCredentials();
 
             Http::fake([
                 'https://steadfast.test/*' => Http::response([
-                    'total'     => 10,
+                    'total' => 10,
                     'delivered' => 9,
                     'cancelled' => 1,
                 ], 200),
@@ -147,7 +147,7 @@ class CourierFraudSyncAndFallbackTest extends TestCase
                 ->where('id', '<>', $orderId)
                 ->where(function ($q) {
                     $q->whereNull('risk_label')
-                      ->orWhereNull('risk_score_percent');
+                        ->orWhereNull('risk_score_percent');
                 })
                 ->update(['risk_label' => 'normal', 'risk_score_percent' => 100]);
 
@@ -174,7 +174,7 @@ class CourierFraudSyncAndFallbackTest extends TestCase
             $this->assertNotNull($order->risk_last_checked_at);
 
             Http::assertSent(
-                fn ($request) => str_contains($request->url(), 'fraud_check/score/' . $phone)
+                fn ($request) => str_contains($request->url(), 'fraud_check/score/'.$phone)
             );
         } finally {
             DB::rollBack();
@@ -187,32 +187,32 @@ class CourierFraudSyncAndFallbackTest extends TestCase
 
         try {
             $phone = $this->uniquePhone();
-            $invoice = 'FALL-' . strtoupper(bin2hex(random_bytes(4)));
+            $invoice = 'FALL-'.strtoupper(bin2hex(random_bytes(4)));
             $orderId = $this->insertOrder($invoice, $phone);
 
             $check = CourierFraudCheck::query()->create([
-                'phone'                => $phone,
-                'provider'             => 'courier_apis',
+                'phone' => $phone,
+                'provider' => 'courier_apis',
                 'success_rate_percent' => 90,
-                'risk_label'           => 'normal',
-                'raw_payload'          => [
+                'risk_label' => 'normal',
+                'raw_payload' => [
                     'total_orders' => 10,
-                    'delivered'    => 9,
-                    'cancelled'    => 1,
-                    'api_data'     => [
+                    'delivered' => 9,
+                    'cancelled' => 1,
+                    'api_data' => [
                         'steadfast' => ['total' => 10, 'delivered' => 9, 'cancelled' => 1, 'pending' => 0],
                     ],
-                    'providers'    => ['steadfast'],
+                    'providers' => ['steadfast'],
                 ],
-                'checked_at'           => now()->subMinutes(5),
+                'checked_at' => now()->subMinutes(5),
             ]);
 
             $checkedAt = $check->fresh()->checked_at;
 
             $response = $this->actingAs($this->admin())->get(route('admin.orders.datatable', [
-                'slug'   => 'all',
-                'draw'   => 1,
-                'start'  => 0,
+                'slug' => 'all',
+                'draw' => 1,
+                'start' => 0,
                 'length' => 20,
                 'search' => ['value' => $invoice],
             ]));
@@ -228,7 +228,7 @@ class CourierFraudSyncAndFallbackTest extends TestCase
             $this->assertStringContainsString('90%', $row);
             $this->assertStringContainsString('SteadFast', $row, 'The fallback must restore the provider badge.');
             $this->assertStringContainsString(
-                'Checked ' . $checkedAt->format('d M Y, h:i A'),
+                'Checked '.$checkedAt->format('d M Y, h:i A'),
                 $row,
                 'The fallback must restore the check time.'
             );

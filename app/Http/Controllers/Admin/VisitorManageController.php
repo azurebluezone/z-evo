@@ -16,7 +16,7 @@ class VisitorManageController extends Controller
 {
     public function index(Request $request)
     {
-        $filter = new VisitorFilter();
+        $filter = new VisitorFilter;
         $base = $filter->apply(VisitorMaster::query(), $request);
         [$from, $to] = $filter->dates($request);
 
@@ -146,7 +146,7 @@ class VisitorManageController extends Controller
 
     public function list(Request $request)
     {
-        $filter = new VisitorFilter();
+        $filter = new VisitorFilter;
         $query = $filter->apply(VisitorMaster::query(), $request);
 
         $visitors = $query->orderByDesc('id')->paginate(50)->appends($request->query());
@@ -157,8 +157,9 @@ class VisitorManageController extends Controller
     public function block(Request $request)
     {
         $visitor = VisitorMaster::find($request->hidden_id);
-        if (!$visitor) {
+        if (! $visitor) {
             Toastr::error('Error', 'Visitor not found');
+
             return redirect()->back();
         }
 
@@ -166,14 +167,16 @@ class VisitorManageController extends Controller
         $visitor->save();
 
         Toastr::success('Success', 'Visitor blocked successfully');
+
         return redirect()->back();
     }
 
     public function unblock(Request $request)
     {
         $visitor = VisitorMaster::find($request->hidden_id);
-        if (!$visitor) {
+        if (! $visitor) {
             Toastr::error('Error', 'Visitor not found');
+
             return redirect()->back();
         }
 
@@ -181,6 +184,7 @@ class VisitorManageController extends Controller
         $visitor->save();
 
         Toastr::success('Success', 'Visitor unblocked successfully');
+
         return redirect()->back();
     }
 
@@ -194,12 +198,14 @@ class VisitorManageController extends Controller
         $ids = array_values(array_unique($validated['ids']));
         if (count($ids) < 1) {
             Toastr::error('Error', 'No visitors selected');
+
             return redirect()->back();
         }
 
         VisitorMaster::whereIn('id', $ids)->update(['status' => 0]);
 
         Toastr::success('Success', 'Visitors blocked successfully');
+
         return redirect()->back();
     }
 
@@ -213,12 +219,14 @@ class VisitorManageController extends Controller
         $ids = array_values(array_unique($validated['ids']));
         if (count($ids) < 1) {
             Toastr::error('Error', 'No visitors selected');
+
             return redirect()->back();
         }
 
         VisitorMaster::whereIn('id', $ids)->update(['status' => 1]);
 
         Toastr::success('Success', 'Visitors unblocked successfully');
+
         return redirect()->back();
     }
 
@@ -251,7 +259,7 @@ class VisitorManageController extends Controller
 
             $previousTotal = (clone $previous)->count();
             $previousUnique = (clone $previous)->distinct()->count('ip');
-            $label = 'than previous ' . $days . ' day' . ($days === 1 ? '' : 's');
+            $label = 'than previous '.$days.' day'.($days === 1 ? '' : 's');
         } else {
             $lastMonth = now()->subMonthNoOverflow();
             $previousTotal = VisitorMaster::whereMonth('created_at', $lastMonth->month)
@@ -496,7 +504,7 @@ class VisitorManageController extends Controller
         $points = [];
 
         foreach ($rows as $row) {
-            if (!is_numeric($row->latitude) || !is_numeric($row->longitude)) {
+            if (! is_numeric($row->latitude) || ! is_numeric($row->longitude)) {
                 continue;
             }
 

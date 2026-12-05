@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 class Productcolor extends Model
 {
     use HasFactory;
-    public function color(){
+
+    public function color()
+    {
         return $this->hasOne('App\Models\Color', 'id', 'color_id');
     }
 }

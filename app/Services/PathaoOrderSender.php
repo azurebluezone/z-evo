@@ -105,7 +105,7 @@ class PathaoOrderSender
         }
 
         $storeId = (int) ($shop['store_id'] ?? 0);
-        $store   = $this->resolveStore($client, $storeId);
+        $store = $this->resolveStore($client, $storeId);
 
         if ($store === null) {
             return $this->fail(
@@ -144,8 +144,8 @@ class PathaoOrderSender
         if ($existing) {
             return $this->result(
                 false,
-                'This order already has a Pathao consignment (' . $existing->consignment_id
-                    . '). Delete it first if you really need to resend.',
+                'This order already has a Pathao consignment ('.$existing->consignment_id
+                    .'). Delete it first if you really need to resend.',
                 $existing->consignment_id,
                 $existing->current_status,
                 null
@@ -153,7 +153,7 @@ class PathaoOrderSender
         }
 
         $payload = $preview['payload'];
-        $client  = $this->client();
+        $client = $this->client();
 
         $response = $client->createOrder($payload);
 
@@ -167,11 +167,11 @@ class PathaoOrderSender
 
             Log::warning('Pathao order creation failed', [
                 'order_id' => $order->id,
-                'status'   => $response['status'],
-                'reason'   => $reason,
+                'status' => $response['status'],
+                'reason' => $reason,
             ]);
 
-            return $this->result(false, 'Pathao refused the order: ' . $reason, null, null, $payload);
+            return $this->result(false, 'Pathao refused the order: '.$reason, null, null, $payload);
         }
 
         $consignmentId = trim((string) data_get($response['body'], 'data.consignment_id'));
@@ -200,18 +200,18 @@ class PathaoOrderSender
             ],
             [
                 'merchant_order_id' => (string) $order->invoice_id,
-                'consignment_id'    => $consignmentId,
-                'tracking_code'     => null,
-                'current_status'    => $status,
-                'shipping_cost'     => is_numeric($deliveryFee) ? (float) $deliveryFee : null,
-                'raw_payload'       => $response['body'],
-                'last_synced_at'    => now(),
+                'consignment_id' => $consignmentId,
+                'tracking_code' => null,
+                'current_status' => $status,
+                'shipping_cost' => is_numeric($deliveryFee) ? (float) $deliveryFee : null,
+                'raw_payload' => $response['body'],
+                'last_synced_at' => now(),
             ]
         );
 
         return $this->result(
             true,
-            'Sent to Pathao. Consignment ' . $consignmentId . '.',
+            'Sent to Pathao. Consignment '.$consignmentId.'.',
             $consignmentId,
             $status,
             $payload
@@ -314,15 +314,15 @@ class PathaoOrderSender
     private function detectLocation(PathaoClient $client, string $address): ?array
     {
         $cityKeywords = [
-            'dhaka'      => 1,
+            'dhaka' => 1,
             'chittagong' => 2,
             'chattogram' => 2,
-            'sylhet'     => 3,
-            'rajshahi'   => 4,
-            'khulna'     => 5,
-            'barishal'   => 6,
-            'barisal'    => 6,
-            'rangpur'    => 7,
+            'sylhet' => 3,
+            'rajshahi' => 4,
+            'khulna' => 5,
+            'barishal' => 6,
+            'barisal' => 6,
+            'rangpur' => 7,
             'mymensingh' => 8,
         ];
 
@@ -341,7 +341,7 @@ class PathaoOrderSender
             return null;
         }
 
-        $zonesResult = $client->get('api/v1/cities/' . $cityId . '/zone-list');
+        $zonesResult = $client->get('api/v1/cities/'.$cityId.'/zone-list');
 
         if (! $zonesResult['ok']) {
             return null;
@@ -369,7 +369,7 @@ class PathaoOrderSender
             return ['city_id' => $cityId, 'zone_id' => null, 'area_id' => null];
         }
 
-        $areasResult = $client->get('api/v1/zones/' . $zoneId . '/area-list');
+        $areasResult = $client->get('api/v1/zones/'.$zoneId.'/area-list');
         $areaId = null;
 
         if ($areasResult['ok']) {
@@ -402,20 +402,26 @@ class PathaoOrderSender
     {
         $shipping = $order->shipping;
 
-        $name    = trim((string) ($shipping->name ?? ''));
-        $phone   = trim((string) ($shipping->phone ?? ''));
+        $name = trim((string) ($shipping->name ?? ''));
+        $phone = trim((string) ($shipping->phone ?? ''));
         $address = trim((string) ($shipping->address ?? ''));
 
         $missing = [];
 
-        if ($name === '')    { $missing[] = 'recipient name'; }
-        if ($phone === '')   { $missing[] = 'recipient phone'; }
-        if ($address === '') { $missing[] = 'recipient address'; }
+        if ($name === '') {
+            $missing[] = 'recipient name';
+        }
+        if ($phone === '') {
+            $missing[] = 'recipient phone';
+        }
+        if ($address === '') {
+            $missing[] = 'recipient address';
+        }
 
         if ($missing !== []) {
             return $this->fail(
-                'This order cannot be sent yet - missing ' . implode(', ', $missing)
-                . '. Fill it in on the order first.'
+                'This order cannot be sent yet - missing '.implode(', ', $missing)
+                .'. Fill it in on the order first.'
             );
         }
 
@@ -423,15 +429,15 @@ class PathaoOrderSender
         $digits = preg_replace('/\D/', '', $phone) ?? '';
 
         if (strlen($digits) === 13 && str_starts_with($digits, '880')) {
-            $digits = '0' . substr($digits, 3);
+            $digits = '0'.substr($digits, 3);
         } elseif (strlen($digits) === 10 && str_starts_with($digits, '1')) {
-            $digits = '0' . $digits;
+            $digits = '0'.$digits;
         }
 
         if (! preg_match('/^01[3-9]\d{8}$/', $digits)) {
             return $this->fail(
-                'Recipient phone "' . $phone . '" is not a valid Bangladeshi mobile number, '
-                . 'so Pathao would reject it.'
+                'Recipient phone "'.$phone.'" is not a valid Bangladeshi mobile number, '
+                .'so Pathao would reject it.'
             );
         }
 
@@ -442,7 +448,7 @@ class PathaoOrderSender
         if (mb_strlen($address) < 10 || mb_strlen($address) > 220) {
             return $this->fail(
                 'Recipient address must be 10-220 characters for Pathao (this one is '
-                . mb_strlen($address) . ').'
+                .mb_strlen($address).').'
             );
         }
 
@@ -457,21 +463,21 @@ class PathaoOrderSender
         );
 
         if ($description === '') {
-            $description = 'Order #' . $order->invoice_id;
+            $description = 'Order #'.$order->invoice_id;
         }
 
         $payload = [
-            'store_id'          => (int) ($store['store_id'] ?? 0),
+            'store_id' => (int) ($store['store_id'] ?? 0),
             'merchant_order_id' => mb_substr((string) $order->invoice_id, 0, 100),
-            'recipient_name'    => $name,
-            'recipient_phone'   => $digits,
+            'recipient_name' => $name,
+            'recipient_phone' => $digits,
             'recipient_address' => $address,
-            'delivery_type'     => self::DELIVERY_TYPE,
-            'item_type'         => self::ITEM_TYPE,
-            'item_quantity'     => $quantity,
-            'item_weight'       => $this->weightFor($quantity),
+            'delivery_type' => self::DELIVERY_TYPE,
+            'item_type' => self::ITEM_TYPE,
+            'item_quantity' => $quantity,
+            'item_weight' => $this->weightFor($quantity),
             'amount_to_collect' => max(0, (int) round((float) $order->amount)),
-            'item_description'  => $description,
+            'item_description' => $description,
         ];
 
         // Optional, and only when actually known: the documentation says not to
@@ -483,9 +489,9 @@ class PathaoOrderSender
         }
 
         return [
-            'ok'       => true,
-            'message'  => null,
-            'payload'  => $payload,
+            'ok' => true,
+            'message' => null,
+            'payload' => $payload,
             'endpoint' => 'api/v1/orders',
         ];
     }
@@ -521,11 +527,11 @@ class PathaoOrderSender
     private function result(bool $ok, string $message, ?string $consignmentId, ?string $status, ?array $payload): array
     {
         return [
-            'ok'             => $ok,
-            'message'        => $message,
+            'ok' => $ok,
+            'message' => $message,
             'consignment_id' => $consignmentId,
-            'status'         => $status,
-            'payload'        => $payload,
+            'status' => $status,
+            'payload' => $payload,
         ];
     }
 }

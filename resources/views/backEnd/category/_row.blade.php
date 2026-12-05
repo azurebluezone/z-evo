@@ -44,7 +44,7 @@
             @csrf
             <input type="hidden" value="{{ $value->id }}" name="hidden_id">
             <div class="form-check form-switch" title="Shown on home page">
-                <input type="checkbox" class="form-check-input js-auto-submit rounded-0" checked onchange="this.form.submit()">
+                <input type="checkbox" class="form-check-input js-auto-submit rounded-0" checked>
             </div>
         </form>
     @else
@@ -52,7 +52,7 @@
             @csrf
             <input type="hidden" value="{{ $value->id }}" name="hidden_id">
             <div class="form-check form-switch" title="Hidden from home page">
-                <input type="checkbox" class="form-check-input js-auto-submit rounded-0" onchange="this.form.submit()">
+                <input type="checkbox" class="form-check-input js-auto-submit rounded-0">
             </div>
         </form>
     @endif
@@ -63,7 +63,7 @@
             @csrf
             <input type="hidden" value="{{ $value->id }}" name="hidden_id">
             <div class="form-check form-switch" title="Click to deactivate">
-                <input type="checkbox" class="form-check-input js-auto-submit rounded-0" checked onchange="this.form.submit()">
+                <input type="checkbox" class="form-check-input js-auto-submit rounded-0" checked>
             </div>
         </form>
     @else
@@ -71,21 +71,21 @@
             @csrf
             <input type="hidden" value="{{ $value->id }}" name="hidden_id">
             <div class="form-check form-switch" title="Click to activate">
-                <input type="checkbox" class="form-check-input js-auto-submit rounded-0" onchange="this.form.submit()">
+                <input type="checkbox" class="form-check-input js-auto-submit rounded-0">
             </div>
         </form>
     @endif
   </td>
   <td class="text-end">
     <div class="d-flex gap-1 justify-content-end">
-        <a href="{{ route('categories.edit', $value->id) }}" class="btn btn-icon btn-text-secondary btn-sm btn-square waves-effect" title="Edit">
+        <x-admin.button variant="text-secondary" size="sm" shape="icon square" ripple="true" href="{{ route('categories.edit', $value->id) }}" title="Edit">
             <i class="icon-base ri ri-edit-line"></i>
-        </a>
+        </x-admin.button>
 
         <form method="post" action="{{ route('categories.destroy') }}" class="d-inline" id="deleteForm-{{ $value->id }}">
             @csrf
             <input type="hidden" value="{{ $value->id }}" name="hidden_id">
-            <x-admin.button variant="text-danger" size="sm" shape="icon square" ripple="true" type="button" title="Delete" onclick="triggerDeleteModal('deleteForm-{{ $value->id }}')">
+            <x-admin.button variant="text-danger" size="sm" shape="icon square" ripple="true" type="submit" class="delete-confirm" title="Delete">
                 <i class="icon-base ri ri-delete-bin-line"></i>
             </x-admin.button>
         </form>

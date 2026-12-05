@@ -39,7 +39,7 @@ trait EnsuresDesignCampaigns
 
         if ($templateId === 0) {
             $templateId = (int) DB::table('templates')->insertGetId([
-                'name' => 'QA ' . $view,
+                'name' => 'QA '.$view,
                 'view_name' => $view,
                 'is_active' => 1,
                 'created_at' => now(),
@@ -49,10 +49,10 @@ trait EnsuresDesignCampaigns
         }
 
         $productId = (int) DB::table('products')->insertGetId([
-            'name' => 'QA Design Product ' . Str::upper(Str::random(5)),
-            'slug' => 'qa-design-product-' . Str::lower(Str::random(8)),
+            'name' => 'QA Design Product '.Str::upper(Str::random(5)),
+            'slug' => 'qa-design-product-'.Str::lower(Str::random(8)),
             'category_id' => 1,
-            'product_code' => 'QAD-' . Str::upper(Str::random(8)),
+            'product_code' => 'QAD-'.Str::upper(Str::random(8)),
             'purchase_price' => 400,
             'old_price' => 1200,
             'new_price' => 900,
@@ -64,8 +64,8 @@ trait EnsuresDesignCampaigns
         $this->designProductIds[] = $productId;
 
         $campaignId = (int) DB::table('campaigns')->insertGetId([
-            'name' => 'QA Design Campaign ' . Str::upper(Str::random(5)),
-            'slug' => 'qa-design-campaign-' . Str::lower(Str::random(8)),
+            'name' => 'QA Design Campaign '.Str::upper(Str::random(5)),
+            'slug' => 'qa-design-campaign-'.Str::lower(Str::random(8)),
             'date' => now()->toDateString(),
             'short_description' => 'QA design campaign',
             'review' => 'QA review',
@@ -89,16 +89,16 @@ trait EnsuresDesignCampaigns
 
     protected function cleanupDesignCampaignFixtures(): void
     {
-        if (!empty($this->designCampaignIds)) {
+        if (! empty($this->designCampaignIds)) {
             DB::table('campaigns')->whereIn('id', $this->designCampaignIds)->delete();
         }
 
-        if (!empty($this->designProductIds)) {
+        if (! empty($this->designProductIds)) {
             DB::table('productimages')->whereIn('product_id', $this->designProductIds)->delete();
             DB::table('products')->whereIn('id', $this->designProductIds)->delete();
         }
 
-        if (!empty($this->designTemplateIds)) {
+        if (! empty($this->designTemplateIds)) {
             DB::table('templates')->whereIn('id', $this->designTemplateIds)->delete();
         }
 

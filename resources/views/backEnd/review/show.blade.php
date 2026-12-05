@@ -4,7 +4,6 @@
 <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
     <div>
         <h4 class="mb-0">Review Detail</h4>
-        <p class="text-muted mb-0">The full review, its product and the customer behind it.</p>
     </div>
     <div class="d-flex align-items-center gap-2">
         <a href="{{ route('reviews.index') }}" class="btn btn-outline-secondary btn-square waves-effect">

@@ -16,7 +16,6 @@
     'options' => [],
     'selected' => null,
     'id' => null,
-    'help' => null,
     'required' => false,
     'placeholder' => null,
 ])
@@ -53,7 +52,3 @@
 @error($name)
     <div class="invalid-feedback">{{ $message }}</div>
 @enderror
-
-@if($help)
-    <div class="form-text">{{ $help }}</div>
-@endif

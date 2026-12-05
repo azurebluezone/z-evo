@@ -2,11 +2,12 @@
 
 namespace App\Models;
 
+use App\Support\MediaPath;
+use App\Traits\HasSeoMeta;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Traits\HasSeoMeta;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -78,44 +79,54 @@ class Product extends Model
         'sku',
     ];
 
-    public function getRouteKeyName() {
+    public function getRouteKeyName()
+    {
         return 'slug';
     }
 
-    public function image() {
-        return $this->hasOne(Productimage::class, 'product_id')->select('id','image','product_id');
+    public function image()
+    {
+        return $this->hasOne(Productimage::class, 'product_id')->select('id', 'image', 'product_id');
     }
 
-    public function images() {
-        return $this->hasMany(Productimage::class, 'product_id')->select('id','image','product_id','title');
+    public function images()
+    {
+        return $this->hasMany(Productimage::class, 'product_id')->select('id', 'image', 'product_id', 'title');
     }
 
-    public function reviews() {
+    public function reviews()
+    {
         return $this->hasMany(Review::class, 'product_id')->select('id');
     }
 
-    public function category() {
-        return $this->hasOne(Category::class,'id','category_id')->select('id','name','slug');
+    public function category()
+    {
+        return $this->hasOne(Category::class, 'id', 'category_id')->select('id', 'name', 'slug');
     }
 
-    public function subcategory() {
-        return $this->hasOne(Subcategory::class,'id','subcategory_id')->select('id','subcategoryName','slug');
+    public function subcategory()
+    {
+        return $this->hasOne(Subcategory::class, 'id', 'subcategory_id')->select('id', 'subcategoryName', 'slug');
     }
 
-    public function childcategory() {
-        return $this->hasOne(Childcategory::class,'id','childcategory_id')->select('id','childcategoryName','slug');
+    public function childcategory()
+    {
+        return $this->hasOne(Childcategory::class, 'id', 'childcategory_id')->select('id', 'childcategoryName', 'slug');
     }
 
-    public function brand() {
-        return $this->hasOne(Brand::class,'id','brand_id')->select('id','name','slug');
+    public function brand()
+    {
+        return $this->hasOne(Brand::class, 'id', 'brand_id')->select('id', 'name', 'slug');
     }
 
-    public function sizes() {
-        return $this->belongsToMany('App\Models\Size','productsizes')->withTimestamps();
+    public function sizes()
+    {
+        return $this->belongsToMany('App\Models\Size', 'productsizes')->withTimestamps();
     }
 
-    public function colors() {
-        return $this->belongsToMany('App\Models\Color','productcolors')->withTimestamps();
+    public function colors()
+    {
+        return $this->belongsToMany('App\Models\Color', 'productcolors')->withTimestamps();
     }
 
     public function coupons(): BelongsToMany
@@ -123,24 +134,29 @@ class Product extends Model
         return $this->belongsToMany(Coupon::class, 'coupon_products')->withTimestamps();
     }
 
-    public function prosizes() {
+    public function prosizes()
+    {
         return $this->hasMany('App\Models\Productsize');
     }
 
-    public function procolors() {
+    public function procolors()
+    {
         return $this->hasMany('App\Models\Productcolor');
     }
 
-    public function prosize() {
+    public function prosize()
+    {
         return $this->hasOne(Productsize::class, 'product_id');
     }
 
-    public function procolor() {
+    public function procolor()
+    {
         return $this->hasOne(Productcolor::class, 'product_id');
     }
 
     // Check if product is in stock
-    public function isInStock() {
+    public function isInStock()
+    {
         // Storefront listings can batch this value onto the model once for a
         // whole page (FrontendController::index), so a grid does not run one
         // stock query per card.
@@ -203,7 +219,7 @@ class Product extends Model
             ->selectRaw('COALESCE(SUM(GREATEST(COALESCE(s.available, 0) - COALESCE(s.reserved, 0), 0)), 0) as qty')
             ->first();
 
-        if (!$row || (int) $row->variant_count === 0) {
+        if (! $row || (int) $row->variant_count === 0) {
             return 0;
         }
 
@@ -258,7 +274,8 @@ class Product extends Model
         $img = $this->relationLoaded('image') ? ($this->image?->image ?? null) : ($this->image()->first()?->image ?? null);
         $img = preg_replace('~^public/~', '', (string) $img);
         $img = ltrim($img, '/');
-        return $img !== '' ? $img : \App\Support\MediaPath::fallbackPath();
+
+        return $img !== '' ? $img : MediaPath::fallbackPath();
     }
 
     public function getPriceAttribute()
@@ -269,6 +286,7 @@ class Product extends Model
     public function getBrandNameAttribute()
     {
         $name = $this->relationLoaded('brand') ? ($this->brand?->name ?? null) : ($this->brand()->first()?->name ?? null);
+
         return $name ?: 'Non Brand';
     }
 

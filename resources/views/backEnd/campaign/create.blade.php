@@ -42,16 +42,6 @@
                     </div>
                   </div>
 
-                  <div class="col-sm-12 mb-3">
-                    <div class="form-group">
-                      <label for="banner" class="form-label"><i class="ri ri-upload-2-line me-1"></i> Banner *</label>
-                      <input type="file" class="form-control rounded-0 @error('banner') is-invalid @enderror" name="banner" id="banner">
-                      @error('banner')
-                      <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
-                      @enderror
-                    </div>
-                  </div>
-
                   <div class="col-sm-12">
                     <div class="form-group mb-3">
                       <label for="name" class="form-label">Landing Page Title *</label>
@@ -163,33 +153,15 @@
                   @include('backEnd.campaign.partials.content-fields', ['edit_data' => null, 'templates' => $templates])
 
                   <div class="col-sm-4 mb-3">
-                    <div class="form-group">
-                      <label for="image_one" class="form-label"><i class="ri ri-upload-2-line me-1"></i> Image One *</label>
-                      <input type="file" class="form-control rounded-0 @error('image_one') is-invalid @enderror" name="image_one" id="image_one">
-                      @error('image_one')
-                      <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
-                      @enderror
-                    </div>
+                    <x-admin.media-picker name="image_one_media" label="Image One *" />
                   </div>
 
                   <div class="col-sm-4 mb-3">
-                    <div class="form-group">
-                      <label for="image_two" class="form-label"><i class="ri ri-upload-2-line me-1"></i> Image Two</label>
-                      <input type="file" class="form-control rounded-0 @error('image_two') is-invalid @enderror" name="image_two" id="image_two">
-                      @error('image_two')
-                      <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
-                      @enderror
-                    </div>
+                    <x-admin.media-picker name="image_two_media" label="Image Two" />
                   </div>
 
                   <div class="col-sm-4 mb-3">
-                    <div class="form-group">
-                      <label for="image_three" class="form-label"><i class="ri ri-upload-2-line me-1"></i> Image Three</label>
-                      <input type="file" class="form-control rounded-0 @error('image_three') is-invalid @enderror" name="image_three" id="image_three">
-                      @error('image_three')
-                      <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
-                      @enderror
-                    </div>
+                    <x-admin.media-picker name="image_three_media" label="Image Three" />
                   </div>
 
                   <div class="col-sm-6">
@@ -203,20 +175,7 @@
                   </div>
 
                   <div class="col-sm-6 mb-3">
-                    <label class="form-label"><i class="ri ri-image-add-line me-1"></i> Review Image *</label>
-                    <div class="input-group">
-                      <input type="file" name="image[]" class="form-control rounded-0 @error('image') is-invalid @enderror" />
-                      <x-admin.button variant="outline-success" class="btn-increment" type="button"><i class="ri ri-add-line"></i></x-admin.button>
-                      @error('image')
-                      <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
-                      @enderror
-                    </div>
-                    <div class="clone hide" style="display: none;">
-                      <div class="input-group mt-2">
-                        <input type="file" name="image[]" class="form-control rounded-0" />
-                        <x-admin.button variant="outline-danger" type="button"><i class="ri ri-delete-bin-line"></i></x-admin.button>
-                      </div>
-                    </div>
+                    <x-admin.media-picker name="media_ids" label="Review Images" :multiple="true" />
                   </div>
 
                   <div class="col-sm-12 my-3">

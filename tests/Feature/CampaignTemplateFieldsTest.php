@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\VerifyCsrfToken;
 use App\Models\Campaign;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -21,21 +22,22 @@ use Tests\TestCase;
 class CampaignTemplateFieldsTest extends TestCase
 {
     private array $createdProductIds = [];
+
     private array $createdCampaignIds = [];
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
+        $this->withoutMiddleware(VerifyCsrfToken::class);
     }
 
     protected function tearDown(): void
     {
-        if (!empty($this->createdCampaignIds)) {
+        if (! empty($this->createdCampaignIds)) {
             DB::table('campaigns')->whereIn('id', $this->createdCampaignIds)->delete();
         }
 
-        if (!empty($this->createdProductIds)) {
+        if (! empty($this->createdProductIds)) {
             DB::table('productimages')->whereIn('product_id', $this->createdProductIds)->delete();
             DB::table('products')->whereIn('id', $this->createdProductIds)->delete();
         }
@@ -46,7 +48,7 @@ class CampaignTemplateFieldsTest extends TestCase
     public function test_admin_create_persists_registry_content_fields(): void
     {
         $product = $this->createProduct();
-        $name = 'QA Registry Fields ' . Str::random(8);
+        $name = 'QA Registry Fields '.Str::random(8);
 
         $create = $this->actingAs($this->admin())->get('/admin/campaign/create');
         $create->assertOk();
@@ -125,7 +127,7 @@ class CampaignTemplateFieldsTest extends TestCase
 
         $response = $this->actingAs($this->admin())->post('/admin/campaign/update', [
             'hidden_id' => $campaign->id,
-            'name' => $campaign->name . ' updated',
+            'name' => $campaign->name.' updated',
             'short_description' => 'Updated short description',
             'description' => 'Updated campaign description',
             'review' => 'Updated review',
@@ -155,7 +157,7 @@ class CampaignTemplateFieldsTest extends TestCase
         $this->assertSame('Updated trust', $campaign->extra_fields['trust_items'][0]['title']);
         $this->assertSame('Updated question?', $campaign->extra_fields['faqs'][0]['question']);
 
-        $edit = $this->actingAs($this->admin())->get('/admin/campaign/' . $campaign->id . '/edit');
+        $edit = $this->actingAs($this->admin())->get('/admin/campaign/'.$campaign->id.'/edit');
         $edit->assertOk();
         $edit->assertSee('name="template_id"', false);
         $edit->assertSee('Landing Content');
@@ -172,7 +174,7 @@ class CampaignTemplateFieldsTest extends TestCase
         $response = $this->actingAs($this->admin())
             ->from('/admin/campaign/create')
             ->post('/admin/campaign/save', [
-                'name' => 'QA Invalid Content ' . Str::random(8),
+                'name' => 'QA Invalid Content '.Str::random(8),
                 'short_description' => 'QA invalid content',
                 'description' => 'QA invalid content',
                 'review' => 'QA review',
@@ -206,10 +208,10 @@ class CampaignTemplateFieldsTest extends TestCase
         $rows = [];
 
         for ($i = 0; $i < 20; $i++) {
-            $rows[] = ['title' => 'Trust ' . $i];
+            $rows[] = ['title' => 'Trust '.$i];
         }
 
-        $name = 'QA Capped Content ' . Str::random(8);
+        $name = 'QA Capped Content '.Str::random(8);
 
         $response = $this->actingAs($this->admin())
             ->from('/admin/campaign/create')
@@ -246,7 +248,7 @@ class CampaignTemplateFieldsTest extends TestCase
     private function templateId(string $viewName): int
     {
         $id = DB::table('templates')->where('view_name', $viewName)->value('id');
-        $this->assertNotNull($id, 'Template row is missing: ' . $viewName);
+        $this->assertNotNull($id, 'Template row is missing: '.$viewName);
 
         return (int) $id;
     }
@@ -254,11 +256,11 @@ class CampaignTemplateFieldsTest extends TestCase
     private function createProduct(): object
     {
         $id = DB::table('products')->insertGetId([
-            'name' => 'QA Template Product ' . Str::random(6),
-            'slug' => 'qa-template-product-' . Str::random(8),
+            'name' => 'QA Template Product '.Str::random(6),
+            'slug' => 'qa-template-product-'.Str::random(8),
             'category_id' => 1,
             'brand_id' => null,
-            'product_code' => 'QTF-' . strtoupper(Str::random(8)),
+            'product_code' => 'QTF-'.strtoupper(Str::random(8)),
             'purchase_price' => 800,
             'old_price' => 1500,
             'new_price' => 1200,
@@ -279,8 +281,8 @@ class CampaignTemplateFieldsTest extends TestCase
     private function createCampaign(int $productId, string $viewName, array $extraFields, array $overrides = []): Campaign
     {
         $campaign = Campaign::create(array_merge([
-            'name' => 'QA Template Campaign ' . Str::random(8),
-            'slug' => 'qa-template-campaign-' . Str::random(8),
+            'name' => 'QA Template Campaign '.Str::random(8),
+            'slug' => 'qa-template-campaign-'.Str::random(8),
             'date' => now()->toDateString(),
             'short_description' => 'QA template short description',
             'review' => 'QA review',

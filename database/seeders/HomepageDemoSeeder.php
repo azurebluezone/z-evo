@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
 
 class HomepageDemoSeeder extends Seeder
 {
@@ -18,10 +18,11 @@ class HomepageDemoSeeder extends Seeder
 
         if ($products->isEmpty()) {
             $this->command->error('No active products found!');
+
             return;
         }
 
-        $this->command->info('Found ' . $products->count() . ' products');
+        $this->command->info('Found '.$products->count().' products');
 
         // 1. Update products to be recommended
         $recommendedIds = $products->take(5);
@@ -34,7 +35,7 @@ class HomepageDemoSeeder extends Seeder
                     'updated_at' => Carbon::now(),
                 ]);
         }
-        $this->command->info('Set ' . $recommendedIds->count() . ' products as recommended');
+        $this->command->info('Set '.$recommendedIds->count().' products as recommended');
 
         // 2. Create a new active flash sale
         $now = Carbon::now();
@@ -48,7 +49,7 @@ class HomepageDemoSeeder extends Seeder
             'created_at' => $now,
             'updated_at' => $now,
         ]);
-        $this->command->info('Created flash sale ID: ' . $flashSaleId);
+        $this->command->info('Created flash sale ID: '.$flashSaleId);
 
         // 3. Add products to flash sale
         $flashSaleProducts = $products->take(8);
@@ -61,7 +62,7 @@ class HomepageDemoSeeder extends Seeder
                 'updated_at' => $now,
             ]);
         }
-        $this->command->info('Added ' . $flashSaleProducts->count() . ' products to flash sale');
+        $this->command->info('Added '.$flashSaleProducts->count().' products to flash sale');
 
         // 4. Enable homepage sections in general_settings
         DB::table('general_settings')

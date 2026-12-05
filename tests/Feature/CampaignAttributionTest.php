@@ -21,22 +21,24 @@ use Tests\TestCase;
 class CampaignAttributionTest extends TestCase
 {
     private array $createdProductIds = [];
+
     private array $createdCampaignIds = [];
+
     private array $visitorIds = [];
 
     protected function tearDown(): void
     {
-        if (!empty($this->visitorIds)) {
+        if (! empty($this->visitorIds)) {
             DB::table('event_logs')->whereIn('visitor_id', $this->visitorIds)->delete();
             DB::table('visitors_master')->whereIn('visitor_id', $this->visitorIds)->delete();
         }
 
-        if (!empty($this->createdCampaignIds)) {
+        if (! empty($this->createdCampaignIds)) {
             DB::table('event_logs')->whereIn('campaign_id', $this->createdCampaignIds)->delete();
             DB::table('campaigns')->whereIn('id', $this->createdCampaignIds)->delete();
         }
 
-        if (!empty($this->createdProductIds)) {
+        if (! empty($this->createdProductIds)) {
             DB::table('productimages')->whereIn('product_id', $this->createdProductIds)->delete();
             DB::table('products')->whereIn('id', $this->createdProductIds)->delete();
         }
@@ -48,13 +50,13 @@ class CampaignAttributionTest extends TestCase
     {
         [$product, $campaign] = $this->createCampaignPage('ht2');
 
-        $response = $this->get('/campaign/' . $campaign->slug);
+        $response = $this->get('/campaign/'.$campaign->slug);
 
         $response->assertOk();
         $response->assertSee('window.__CAMPAIGN__', false);
-        $response->assertSee('"id":' . $campaign->id, false);
-        $response->assertSee('"slug":"' . $campaign->slug . '"', false);
-        $response->assertSee('"product_id":' . $product->id, false);
+        $response->assertSee('"id":'.$campaign->id, false);
+        $response->assertSee('"slug":"'.$campaign->slug.'"', false);
+        $response->assertSee('"product_id":'.$product->id, false);
         $response->assertSee('"price":900', false);
         $response->assertSee('"currency":"BDT"', false);
 
@@ -84,7 +86,7 @@ class CampaignAttributionTest extends TestCase
             'updated_at' => now(),
         ]);
 
-        $pagePath = '/campaign/' . $campaign->slug;
+        $pagePath = '/campaign/'.$campaign->slug;
         $details = [
             'campaign_id' => (int) $campaign->id,
             'campaign_slug' => $campaign->slug,
@@ -103,7 +105,7 @@ class CampaignAttributionTest extends TestCase
             $events[] = [
                 'name' => $name,
                 'event_id' => bin2hex(random_bytes(16)),
-                'url' => 'http://localhost' . $pagePath,
+                'url' => 'http://localhost'.$pagePath,
                 'page_path' => $pagePath,
                 'ts' => now()->toIso8601String(),
                 'campaign_id' => (int) $campaign->id,
@@ -152,11 +154,11 @@ class CampaignAttributionTest extends TestCase
         $this->assertNotNull($templateId, "Template {$viewName} is missing.");
 
         $productId = DB::table('products')->insertGetId([
-            'name' => 'QA Attribution Product ' . Str::random(6),
-            'slug' => 'qa-attribution-product-' . Str::random(8),
+            'name' => 'QA Attribution Product '.Str::random(6),
+            'slug' => 'qa-attribution-product-'.Str::random(8),
             'category_id' => 1,
             'brand_id' => null,
-            'product_code' => 'QAT-' . strtoupper(Str::random(8)),
+            'product_code' => 'QAT-'.strtoupper(Str::random(8)),
             'purchase_price' => 800,
             'old_price' => 1500,
             'new_price' => 1200,
@@ -173,8 +175,8 @@ class CampaignAttributionTest extends TestCase
         $product = DB::table('products')->where('id', $productId)->first();
 
         $campaignId = DB::table('campaigns')->insertGetId([
-            'name' => 'QA Attribution Campaign ' . Str::random(6),
-            'slug' => 'qa-attribution-campaign-' . Str::random(8),
+            'name' => 'QA Attribution Campaign '.Str::random(6),
+            'slug' => 'qa-attribution-campaign-'.Str::random(8),
             'date' => now()->toDateString(),
             'short_description' => 'QA attribution campaign',
             'review' => 'QA review',

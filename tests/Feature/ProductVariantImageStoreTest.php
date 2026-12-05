@@ -68,7 +68,7 @@ class ProductVariantImageStoreTest extends TestCase
     {
         $attributeId = DB::table('attributes')->insertGetId([
             'name' => $name,
-            'slug' => 'zc-' . strtolower($name) . '-' . uniqid(),
+            'slug' => 'zc-'.strtolower($name).'-'.uniqid(),
             'kind' => 'custom',
             'status' => 1,
             'created_at' => now(),
@@ -124,7 +124,7 @@ class ProductVariantImageStoreTest extends TestCase
             [, $redId, $blueId] = $this->attribute('ZC Color', 'Red', 'Blue');
             [, $sizeMId, $sizeLId] = $this->attribute('ZC Size', 'M', 'L');
 
-            $name = 'ZC Variant Product ' . uniqid();
+            $name = 'ZC Variant Product '.uniqid();
             $createPayload = [
                 'name' => $name,
                 'category_id' => $categoryId,
@@ -181,7 +181,7 @@ class ProductVariantImageStoreTest extends TestCase
             $default = $variants->first(fn ($v) => str_ends_with((string) $v->sku, '-DEFAULT'));
             $this->assertNotNull($default, 'the default variant must exist');
 
-            $combos = $variants->filter(fn ($v) => !str_ends_with((string) $v->sku, '-DEFAULT'))->values();
+            $combos = $variants->filter(fn ($v) => ! str_ends_with((string) $v->sku, '-DEFAULT'))->values();
             $this->assertCount(2, $combos, 'both color/size combinations must be stored');
 
             $first = $combos[0];
@@ -222,7 +222,7 @@ class ProductVariantImageStoreTest extends TestCase
 
             $updatePayload = [
                 'id' => $product->id,
-                'name' => $name . ' edited',
+                'name' => $name.' edited',
                 'category_id' => $categoryId,
                 'new_price' => 1300,
                 'purchase_price' => 900,
@@ -258,7 +258,7 @@ class ProductVariantImageStoreTest extends TestCase
                 $this->assertFileExists(public_path($image->image));
             }
 
-            fwrite(STDOUT, PHP_EOL . 'PRODUCT_VARIANT_IMAGE_STORE_OK' . PHP_EOL);
+            fwrite(STDOUT, PHP_EOL.'PRODUCT_VARIANT_IMAGE_STORE_OK'.PHP_EOL);
         } finally {
             DB::rollBack();
         }

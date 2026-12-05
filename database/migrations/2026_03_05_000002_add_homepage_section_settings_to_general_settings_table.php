@@ -9,31 +9,31 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('general_settings', function (Blueprint $table) {
-            if (!Schema::hasColumn('general_settings', 'home_hero_section')) {
+            if (! Schema::hasColumn('general_settings', 'home_hero_section')) {
                 $table->tinyInteger('home_hero_section')->default(1);
             }
-            if (!Schema::hasColumn('general_settings', 'home_hero_title')) {
+            if (! Schema::hasColumn('general_settings', 'home_hero_title')) {
                 $table->string('home_hero_title')->nullable();
             }
 
-            if (!Schema::hasColumn('general_settings', 'home_recommended_section')) {
+            if (! Schema::hasColumn('general_settings', 'home_recommended_section')) {
                 $table->tinyInteger('home_recommended_section')->default(1);
             }
-            if (!Schema::hasColumn('general_settings', 'home_recommended_title')) {
+            if (! Schema::hasColumn('general_settings', 'home_recommended_title')) {
                 $table->string('home_recommended_title')->nullable();
             }
 
-            if (!Schema::hasColumn('general_settings', 'home_category_section')) {
+            if (! Schema::hasColumn('general_settings', 'home_category_section')) {
                 $table->tinyInteger('home_category_section')->default(1);
             }
-            if (!Schema::hasColumn('general_settings', 'home_category_title')) {
+            if (! Schema::hasColumn('general_settings', 'home_category_title')) {
                 $table->string('home_category_title')->nullable();
             }
 
-            if (!Schema::hasColumn('general_settings', 'home_footer_section')) {
+            if (! Schema::hasColumn('general_settings', 'home_footer_section')) {
                 $table->tinyInteger('home_footer_section')->default(1);
             }
-            if (!Schema::hasColumn('general_settings', 'home_footer_title')) {
+            if (! Schema::hasColumn('general_settings', 'home_footer_title')) {
                 $table->string('home_footer_title')->nullable();
             }
         });

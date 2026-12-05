@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Support\SeedStock;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -161,13 +162,15 @@ class FrontendSeedSeeder extends Seeder
     private function slideTitle(string $rel, int $index): string
     {
         $titles = ['Fresh halal groceries, delivered', 'Market-fresh picks every week', 'Your halal kitchen, stocked'];
-        return $titles[$index] ?? ('Halal picks #' . ($index + 1));
+
+        return $titles[$index] ?? ('Halal picks #'.($index + 1));
     }
 
     private function promoTitle(string $rel, int $index): string
     {
         $titles = ['Fresh ingredients, honest prices', 'Butcher-quality halal meat', 'Pantry staples for every home'];
-        return $titles[$index] ?? ('Weekly offer #' . ($index + 1));
+
+        return $titles[$index] ?? ('Weekly offer #'.($index + 1));
     }
 
     private function routeOr(string $fallback): string
@@ -212,7 +215,7 @@ class FrontendSeedSeeder extends Seeder
             'subcategory_id' => $subId,
             'childcategory_id' => $childId,
             'brand_id' => null,
-            'product_code' => 'FS-' . (int) ($row['id'] ?? crc32($slug)),
+            'product_code' => 'FS-'.(int) ($row['id'] ?? crc32($slug)),
             'purchase_price' => $price,
             'old_price' => $oldPrice,
             'new_price' => $price,
@@ -239,7 +242,7 @@ class FrontendSeedSeeder extends Seeder
         // Rows without variants still need a stocked default variant, because
         // the product-level stock column was dropped.
         if (empty($row['vars'])) {
-            \App\Support\SeedStock::ensureForProduct((int) $productId, $stock);
+            SeedStock::ensureForProduct((int) $productId, $stock);
         }
 
         return true;
@@ -272,7 +275,7 @@ class FrontendSeedSeeder extends Seeder
                 'subcategoryName' => $subName,
                 'category_id' => $catId,
             ], [
-                'slug' => Str::slug($catName . '-' . $subName),
+                'slug' => Str::slug($catName.'-'.$subName),
                 'image' => null,
                 'meta_title' => $subName,
                 'meta_decription' => $subName,
@@ -285,7 +288,7 @@ class FrontendSeedSeeder extends Seeder
                 'childcategoryName' => $childName,
                 'subcategory_id' => $subId,
             ], [
-                'slug' => Str::slug($catName . '-' . $subName . '-' . $childName),
+                'slug' => Str::slug($catName.'-'.$subName.'-'.$childName),
                 'meta_title' => $childName,
                 'meta_decription' => $childName,
                 'status' => 1,
@@ -333,13 +336,13 @@ class FrontendSeedSeeder extends Seeder
                 $attrs[(string) ($attr['name'] ?? 'Option')] = (string) ($attr['value'] ?? '');
             }
 
-            $label = implode(' / ', array_filter($attrs)) ?: ('Option ' . ($index + 1));
-            $sku = 'FS-' . (int) ($row['id'] ?? 0) . '-' . ($index + 1);
+            $label = implode(' / ', array_filter($attrs)) ?: ('Option '.($index + 1));
+            $sku = 'FS-'.(int) ($row['id'] ?? 0).'-'.($index + 1);
 
             $variantId = DB::table('product_variants')->insertGetId($this->columns('product_variants', [
                 'product_id' => $productId,
                 'sku' => $sku,
-                'title' => $name . ' - ' . $label,
+                'title' => $name.' - '.$label,
                 'price_override' => $price > 0 ? $price : null,
                 'weight_gram' => null,
                 'status' => 1,
@@ -362,7 +365,7 @@ class FrontendSeedSeeder extends Seeder
             return null;
         }
 
-        return is_numeric($weight) ? $weight . ' kg' : $weight;
+        return is_numeric($weight) ? $weight.' kg' : $weight;
     }
 
     // -------------------------------------------------------------- helpers

@@ -33,10 +33,10 @@
             state.width = selected.getAttribute('data-width');
             state.height = selected.getAttribute('data-height');
             state.location = locationMap[selected.value] || 'uploads/general';
-            
+
             document.getElementById('width').value = state.width;
             document.getElementById('height').value = state.height;
-            
+
             if (!document.getElementById('promptDescription').value.trim()) {
                 document.getElementById('promptDescription').value = predefinedPrompts[selected.value] || '';
             }
@@ -104,7 +104,7 @@ BEST PRACTICES:
 OUTPUT: Professional, production-ready image suitable for immediate deployment in a commercial web application.`;
 
         document.getElementById('generatedPrompt').textContent = prompt;
-        
+
         // Scroll to result
         document.getElementById('generatedPrompt').scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
@@ -131,9 +131,9 @@ OUTPUT: Professional, production-ready image suitable for immediate deployment i
         document.getElementById('promptDescription').value = '';
         document.getElementById('stylePreset').value = 'professional';
         document.getElementById('generatedPrompt').textContent = 'Your professional AI prompt will appear here...';
-        
+
         // Reset checkboxes
         document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = true);
-        
+
         window.scrollTo({ top: 0, behavior: 'smooth' });
     });

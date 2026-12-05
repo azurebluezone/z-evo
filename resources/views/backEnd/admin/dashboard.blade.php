@@ -9,18 +9,18 @@
                 <h4 class="mb-0">Dashboard</h4>
             </div>
             <div class="d-flex flex-wrap align-items-center justify-content-start justify-content-md-end gap-2 w-100 w-md-auto ms-md-auto">
-                <a href="{{ route('admin.orders', ['slug' => 'all']) }}" class="btn btn-outline-secondary btn-sm">All Orders</a>
-                <a href="{{ route('admin.invoices.index') }}" class="btn btn-outline-secondary btn-sm">Invoice List</a>
-                <a href="{{ route('products.create') }}" class="btn btn-outline-secondary btn-sm">Create Product</a>
-                <a href="{{ route('products.index') }}" class="btn btn-outline-secondary btn-sm">Manage Products</a>
-                <a href="{{ route('coupons.create') }}" class="btn btn-outline-secondary btn-sm">Create Coupon</a>
-                <a href="{{ route('admin.invoices.index') }}?status=pending&print=bulk" class="btn btn-outline-primary btn-sm"><i class="ri ri-printer-line"></i> Bulk Print</a>
+                <x-admin.button variant="outline-secondary" size="sm" href="{{ route('admin.orders', ['slug' => 'all']) }}">All Orders</x-admin.button>
+                <x-admin.button variant="outline-secondary" size="sm" href="{{ route('admin.invoices.index') }}">Invoice List</x-admin.button>
+                <x-admin.button variant="outline-secondary" size="sm" href="{{ route('products.create') }}">Create Product</x-admin.button>
+                <x-admin.button variant="outline-secondary" size="sm" href="{{ route('products.index') }}">Manage Products</x-admin.button>
+                <x-admin.button variant="outline-secondary" size="sm" href="{{ route('coupons.create') }}">Create Coupon</x-admin.button>
+                <x-admin.button variant="outline-primary" size="sm" href="{{ route('admin.invoices.index') }}?status=pending&print=bulk"><i class="ri ri-printer-line"></i> Bulk Print</x-admin.button>
                 {{-- POS is not routable yet. OrderController has the full cart_*/order_*
                      POS family on the `pos_shopping` cart instance, but no route and no
                      view were ever added - so this button used to 404 at /admin/pos.
                      Un-comment the moment a POS screen exists. --}}
-                {{-- <a href="{{ url('/admin/pos') }}" class="btn btn-outline-success btn-sm"><i class="ri ri-shopping-cart-line"></i> POS Interface</a> --}}
-                <a href="{{ route('products.index') }}?stock_alert=1" class="btn btn-outline-info btn-sm"><i class="ri ri-stock-line"></i> Stock Update</a>
+                {{-- <x-admin.button variant="outline-success" size="sm" href="{{ url('/admin/pos') }}"><i class="ri ri-shopping-cart-line"></i> POS Interface</x-admin.button> --}}
+                <x-admin.button variant="outline-info" size="sm" href="{{ route('products.index') }}?stock_alert=1"><i class="ri ri-stock-line"></i> Stock Update</x-admin.button>
             </div>
         </div>
 
@@ -322,7 +322,7 @@
                 <div class="card">
                     <div class="card-header d-flex justify-content-between align-items-center">
                         <h5 class="mb-0">Recent Transactions (Latest 5 Orders)</h5>
-                        <a href="{{ route('admin.orders', ['slug' => 'all']) }}" class="btn btn-sm btn-primary">View All</a>
+                        <x-admin.button variant="primary" size="sm" href="{{ route('admin.orders', ['slug' => 'all']) }}">View All</x-admin.button>
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
@@ -490,4 +490,3 @@
     ]) }}"></div>
     <script src="{{ asset('admin/assets/js/admin-page-admin-dashboard.js') }}"></script>
 @endpush
-

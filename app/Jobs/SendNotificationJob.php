@@ -31,8 +31,8 @@ class SendNotificationJob implements ShouldQueue
     public int $backoff = 60;
 
     /**
-     * @param list<string> $channels
-     * @param array<string, mixed> $meta
+     * @param  list<string>  $channels
+     * @param  array<string, mixed>  $meta
      */
     public function __construct(
         public Model $notifiable,

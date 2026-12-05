@@ -38,11 +38,11 @@ final class Ga4TrackingService
      */
     public function sendPurchase(Order $order): bool
     {
-        if (!$this->isEnabled()) {
+        if (! $this->isEnabled()) {
             return false;
         }
 
-        if (!Consent::analytics()) {
+        if (! Consent::analytics()) {
             Log::info('GA4 Measurement Protocol skipped: analytics consent not granted', [
                 'order_id' => $order->id,
             ]);
@@ -88,8 +88,8 @@ final class Ga4TrackingService
         $debug = Ga4::debug();
 
         $url = Ga4::endpoint($debug)
-            . '?measurement_id=' . urlencode($measurementId)
-            . '&api_secret=' . urlencode($apiSecret);
+            .'?measurement_id='.urlencode($measurementId)
+            .'&api_secret='.urlencode($apiSecret);
 
         try {
             $response = Http::timeout(4)
@@ -105,7 +105,7 @@ final class Ga4TrackingService
             return false;
         }
 
-        if (!$response->successful()) {
+        if (! $response->successful()) {
             Log::warning('GA4 Measurement Protocol rejected the request', [
                 'status' => $response->status(),
             ]);

@@ -2,15 +2,16 @@
 
 namespace App\Models;
 
+use App\Traits\HasSeoMeta;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Traits\HasSeoMeta;
 
 class Contact extends Model
 {
     use HasFactory;
     use HasSeoMeta;
-        /**
+
+    /**
      * Allow-list instead of `$guarded = []`.
      * This controller fed a request-derived array into create()/update();
      * with an open guard any posted key - including `id` - reached a column.

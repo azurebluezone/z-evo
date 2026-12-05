@@ -26,6 +26,7 @@ class StockReportReadPathTest extends TestCase
     use DatabaseTransactions;
 
     private int $productId;
+
     private string $name;
 
     protected function setUp(): void
@@ -35,13 +36,13 @@ class StockReportReadPathTest extends TestCase
         $categoryId = (int) DB::table('categories')->orderBy('id')->value('id');
         $this->assertGreaterThan(0, $categoryId, 'The audit needs at least one category.');
 
-        $this->name = 'ZC Stock Report Fixture ' . Str::upper(Str::random(6));
+        $this->name = 'ZC Stock Report Fixture '.Str::upper(Str::random(6));
 
         $this->productId = (int) DB::table('products')->insertGetId([
             'name' => $this->name,
-            'slug' => Str::slug($this->name) . '-' . Str::lower(Str::random(6)),
+            'slug' => Str::slug($this->name).'-'.Str::lower(Str::random(6)),
             'category_id' => $categoryId,
-            'product_code' => 'ZCSR-' . Str::upper(Str::random(8)),
+            'product_code' => 'ZCSR-'.Str::upper(Str::random(8)),
             'purchase_price' => 200,
             'old_price' => 500,
             'new_price' => 400,
@@ -63,14 +64,14 @@ class StockReportReadPathTest extends TestCase
         foreach ($variants as $index => $variant) {
             $variantId = (int) DB::table('product_variants')->insertGetId([
                 'product_id' => $this->productId,
-                'sku' => 'ZCSR-' . $index . '-' . Str::upper(Str::random(8)),
-                'title' => 'Audit Variant ' . $index,
+                'sku' => 'ZCSR-'.$index.'-'.Str::upper(Str::random(8)),
+                'title' => 'Audit Variant '.$index,
                 'price_override' => $variant['price_override'],
                 'purchase_price' => $variant['purchase_price'],
                 'status' => 1,
                 'attributes_json' => json_encode([
                     'ids' => [920000 + $index],
-                    'attrs' => ['Audit Variant ' . $index],
+                    'attrs' => ['Audit Variant '.$index],
                 ]),
                 'created_at' => now(),
                 'updated_at' => now(),

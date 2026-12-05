@@ -2,11 +2,9 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use App\Models\Campaign;
 use App\Models\Product;
-use Illuminate\Support\Str;
+use Illuminate\Database\Seeder;
 
 class CampaignDemoSeeder extends Seeder
 {
@@ -18,8 +16,9 @@ class CampaignDemoSeeder extends Seeder
         // Get first product for campaign
         $product = Product::first();
 
-        if (!$product) {
+        if (! $product) {
             $this->command->error('No product found. Please create a product first.');
+
             return;
         }
 
@@ -98,7 +97,7 @@ class CampaignDemoSeeder extends Seeder
                 'sort_order' => 3,
                 'start_date' => '2024-12-01',
                 'end_date' => '2024-12-31',
-            ]
+            ],
         ];
 
         foreach ($campaigns as $campaignData) {

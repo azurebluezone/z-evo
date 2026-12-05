@@ -2,10 +2,11 @@
 
 namespace App\Services;
 
-use App\Models\CourierShipment;
 use App\Models\Courierapi;
+use App\Models\CourierShipment;
 use App\Models\Order;
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\RequestException;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\Log;
  * WHY THIS EXISTS RATHER THAN MORE inline code in OrderController
  * ---------------------------------------------------------------------------
  * Two call sites already POSTed to /create_order (OrderController@process and
+ *
  * @bulk_courier), with this payload:
  *
  *     'recipient_name'    => $order->shipping->name    ?? 'InboxHat',
@@ -67,7 +69,7 @@ class CourierOrderSender
     public function __construct(private ?Client $client = null)
     {
         $this->client = $client ?: new Client([
-            'timeout'         => self::TIMEOUT_SECONDS,
+            'timeout' => self::TIMEOUT_SECONDS,
             'connect_timeout' => 10,
         ]);
     }
@@ -91,7 +93,7 @@ class CourierOrderSender
         if (! in_array($provider, ['steadfast', 'pathao'], true)) {
             return [
                 'supported' => false,
-                'reason'    => 'This courier is not supported by the per-order screen.',
+                'reason' => 'This courier is not supported by the per-order screen.',
             ];
         }
 
@@ -124,7 +126,7 @@ class CourierOrderSender
         if (! $support['supported']) {
             return $this->fail(
                 'Per-order Pathao sending is not supported by this screen. '
-                . 'Use the bulk "Send to Pathao" action, which handles Pathao auth and stores.'
+                .'Use the bulk "Send to Pathao" action, which handles Pathao auth and stores.'
             );
         }
 
@@ -145,9 +147,9 @@ class CourierOrderSender
         }
 
         return [
-            'ok'       => true,
-            'message'  => null,
-            'payload'  => $built['payload'],
+            'ok' => true,
+            'message' => null,
+            'payload' => $built['payload'],
             'endpoint' => $this->endpoint($config),
         ];
     }
@@ -187,7 +189,7 @@ class CourierOrderSender
             return [
                 'ok' => false,
                 'message' => 'This order already has a consignment with this courier ('
-                    . $existing->consignment_id . '). Delete it first if you really need to resend.',
+                    .$existing->consignment_id.'). Delete it first if you really need to resend.',
                 'consignment_id' => $existing->consignment_id,
                 'tracking_code' => $existing->tracking_code,
                 'status' => $existing->current_status,
@@ -207,15 +209,15 @@ class CourierOrderSender
             $response = $this->client->post($preview['endpoint'], [
                 'json' => $payload,
                 'headers' => [
-                    'Api-Key'       => (string) $config->api_key,
-                    'Secret-Key'    => (string) $config->secret_key,
-                    'Accept'        => 'application/json',
-                    'Content-Type'  => 'application/json',
+                    'Api-Key' => (string) $config->api_key,
+                    'Secret-Key' => (string) $config->secret_key,
+                    'Accept' => 'application/json',
+                    'Content-Type' => 'application/json',
                 ],
             ]);
 
             $body = json_decode((string) $response->getBody(), true);
-        } catch (\GuzzleHttp\Exception\RequestException $e) {
+        } catch (RequestException $e) {
             /*
              * THE COURIER ANSWERED - IT DID NOT FAIL TO ANSWER.
              *
@@ -232,26 +234,26 @@ class CourierOrderSender
              * connection failure keeps the vague "could not reach" wording.
              */
             $response = $e->getResponse();
-            $status  = $response ? $response->getStatusCode() : 0;
-            $raw     = $response ? (string) $response->getBody() : '';
-            $reason  = $this->reasonFromBody($raw, $status);
+            $status = $response ? $response->getStatusCode() : 0;
+            $raw = $response ? (string) $response->getBody() : '';
+            $reason = $this->reasonFromBody($raw, $status);
 
             Log::error('Courier refused the order', [
                 'provider' => $provider,
                 'order_id' => $order->id,
-                'status'   => $status,
-                'error'    => $e->getMessage(),
+                'status' => $status,
+                'error' => $e->getMessage(),
             ]);
 
             $this->audit('courier.order.refused', $order, $provider, [
                 'http_status' => $status,
-                'reason'      => $reason,
+                'reason' => $reason,
             ]);
 
             return [
                 'ok' => false,
-                'message' => $config->label() . ' refused the order (HTTP ' . $status . '): ' . $reason
-                    . ' Nothing was created.',
+                'message' => $config->label().' refused the order (HTTP '.$status.'): '.$reason
+                    .' Nothing was created.',
                 'consignment_id' => null,
                 'tracking_code' => null,
                 'status' => null,
@@ -261,12 +263,12 @@ class CourierOrderSender
             Log::error('Courier send failed', [
                 'provider' => $provider,
                 'order_id' => $order->id,
-                'error'    => $e->getMessage(),
+                'error' => $e->getMessage(),
             ]);
 
             $this->audit('courier.order.unreachable', $order, $provider, [
-                'message' => 'Could not reach ' . $config->label() . '.',
-                'error'   => $e->getMessage(),
+                'message' => 'Could not reach '.$config->label().'.',
+                'error' => $e->getMessage(),
             ]);
 
             return [
@@ -274,7 +276,7 @@ class CourierOrderSender
                 // Deliberately vague to the admin but precise in the log: an
                 // upstream outage is not something they can act on, and the
                 // courier may not have created anything.
-                'message' => 'Could not reach ' . $config->label() . '. Nothing was created - please try again.',
+                'message' => 'Could not reach '.$config->label().'. Nothing was created - please try again.',
                 'consignment_id' => null,
                 'tracking_code' => null,
                 'status' => null,
@@ -285,7 +287,7 @@ class CourierOrderSender
         if (! is_array($body)) {
             return [
                 'ok' => false,
-                'message' => $config->label() . ' returned an unreadable response. Check the API settings.',
+                'message' => $config->label().' returned an unreadable response. Check the API settings.',
                 'consignment_id' => null,
                 'tracking_code' => null,
                 'status' => null,
@@ -298,14 +300,14 @@ class CourierOrderSender
         // status code alone.
         $consignment = $body['consignment'] ?? $body['data'] ?? [];
         $consignmentId = trim((string) ($consignment['consignment_id'] ?? ''));
-        $trackingCode  = trim((string) ($consignment['tracking_code'] ?? ''));
+        $trackingCode = trim((string) ($consignment['tracking_code'] ?? ''));
 
         if ($consignmentId === '') {
             $reason = trim((string) ($body['message'] ?? 'No consignment id was returned.'));
 
             return [
                 'ok' => false,
-                'message' => $config->label() . ' refused the order: ' . $reason,
+                'message' => $config->label().' refused the order: '.$reason,
                 'consignment_id' => null,
                 'tracking_code' => null,
                 'status' => null,
@@ -329,30 +331,30 @@ class CourierOrderSender
             ],
             [
                 'merchant_order_id' => (string) $order->invoice_id,
-                'consignment_id'    => $consignmentId,
-                'tracking_code'     => $trackingCode !== '' ? $trackingCode : null,
-                'current_status'    => $status,
-                'shipping_cost'     => is_numeric($deliveryFee) ? (float) $deliveryFee : null,
-                'raw_payload'       => $body,
-                'last_synced_at'     => now(),
+                'consignment_id' => $consignmentId,
+                'tracking_code' => $trackingCode !== '' ? $trackingCode : null,
+                'current_status' => $status,
+                'shipping_cost' => is_numeric($deliveryFee) ? (float) $deliveryFee : null,
+                'raw_payload' => $body,
+                'last_synced_at' => now(),
             ]
         );
 
         $this->audit('courier.order.sent', $order, $provider, [
             'consignment_id' => $consignmentId,
-            'tracking_code'  => $trackingCode !== '' ? $trackingCode : null,
-            'status'         => $status,
-            'cod_amount'     => $payload['cod_amount'] ?? null,
+            'tracking_code' => $trackingCode !== '' ? $trackingCode : null,
+            'status' => $status,
+            'cod_amount' => $payload['cod_amount'] ?? null,
         ]);
 
         return [
             'ok' => true,
-            'message' => 'Sent to ' . $config->label() . '. Consignment ' . $consignmentId
-                . ($trackingCode !== '' ? ', tracking ' . $trackingCode : '') . '.',
+            'message' => 'Sent to '.$config->label().'. Consignment '.$consignmentId
+                .($trackingCode !== '' ? ', tracking '.$trackingCode : '').'.',
             'consignment_id' => $consignmentId,
-            'tracking_code'  => $trackingCode !== '' ? $trackingCode : null,
-            'status'         => $status,
-            'payload'        => $payload,
+            'tracking_code' => $trackingCode !== '' ? $trackingCode : null,
+            'status' => $status,
+            'payload' => $payload,
         ];
     }
 
@@ -365,21 +367,27 @@ class CourierOrderSender
     {
         $shipping = $order->shipping;
 
-        $name    = trim((string) ($shipping->name ?? ''));
-        $phone   = trim((string) ($shipping->phone ?? ''));
+        $name = trim((string) ($shipping->name ?? ''));
+        $phone = trim((string) ($shipping->phone ?? ''));
         $address = trim((string) ($shipping->address ?? ''));
 
         $missing = [];
 
-        if ($name === '')    { $missing[] = 'recipient name'; }
-        if ($phone === '')   { $missing[] = 'recipient phone'; }
-        if ($address === '') { $missing[] = 'recipient address'; }
+        if ($name === '') {
+            $missing[] = 'recipient name';
+        }
+        if ($phone === '') {
+            $missing[] = 'recipient phone';
+        }
+        if ($address === '') {
+            $missing[] = 'recipient address';
+        }
 
         if ($missing !== []) {
             return [
                 'ok' => false,
-                'message' => 'This order cannot be sent yet - missing ' . implode(', ', $missing)
-                    . '. Fill it in on the order first.',
+                'message' => 'This order cannot be sent yet - missing '.implode(', ', $missing)
+                    .'. Fill it in on the order first.',
                 'payload' => null,
             ];
         }
@@ -388,16 +396,16 @@ class CourierOrderSender
         $digits = preg_replace('/\D/', '', $phone) ?? '';
 
         if (strlen($digits) === 13 && str_starts_with($digits, '880')) {
-            $digits = '0' . substr($digits, 3);
+            $digits = '0'.substr($digits, 3);
         } elseif (strlen($digits) === 10 && str_starts_with($digits, '1')) {
-            $digits = '0' . $digits;
+            $digits = '0'.$digits;
         }
 
         if (! preg_match('/^01[3-9]\d{8}$/', $digits)) {
             return [
                 'ok' => false,
-                'message' => 'Recipient phone "' . $phone . '" is not a valid Bangladeshi mobile number, '
-                    . 'so ' . $config->label() . ' would reject it.',
+                'message' => 'Recipient phone "'.$phone.'" is not a valid Bangladeshi mobile number, '
+                    .'so '.$config->label().' would reject it.',
                 'payload' => null,
             ];
         }
@@ -420,17 +428,17 @@ class CourierOrderSender
          * noticing until the rider cannot find it.
          */
         $payload = [
-            'invoice'           => mb_substr((string) $order->invoice_id, 0, 100),
-            'recipient_name'    => mb_substr($name, 0, 100),
-            'recipient_phone'   => mb_substr($digits, 0, 40),
+            'invoice' => mb_substr((string) $order->invoice_id, 0, 100),
+            'recipient_name' => mb_substr($name, 0, 100),
+            'recipient_phone' => mb_substr($digits, 0, 40),
             'recipient_address' => mb_substr($address, 0, 490),
-            'cod_amount'        => $cod,
+            'cod_amount' => $cod,
         ];
 
         // Optional, only when we actually know them.
         if ($order->shipping?->area) {
             $payload['note'] = $this->sanitise(
-                'Delivery area: ' . $order->shipping->area,
+                'Delivery area: '.$order->shipping->area,
                 480
             );
         }
@@ -482,7 +490,7 @@ class CourierOrderSender
     {
         $url = rtrim((string) $config->url, '/');
 
-        return str_contains($url, '/create_order') ? $url : $url . '/create_order';
+        return str_contains($url, '/create_order') ? $url : $url.'/create_order';
     }
 
     /**
@@ -492,29 +500,29 @@ class CourierOrderSender
     {
         if ($config->type === 'pathao') {
             $missing = array_filter([
-                'URL'           => $config->url,
-                'client id'     => $config->client_id,
+                'URL' => $config->url,
+                'client id' => $config->client_id,
                 'client secret' => $config->client_secret,
-                'username'      => $config->username,
-                'password'      => $config->password,
+                'username' => $config->username,
+                'password' => $config->password,
             ]);
 
             return $missing === []
                 ? 'Pathao is switched off. Turn it on in Courier API Settings.'
-                : 'Pathao is missing: ' . implode(', ', array_keys($missing))
-                    . '. Fill them in and switch it on in Courier API Settings.';
+                : 'Pathao is missing: '.implode(', ', array_keys($missing))
+                    .'. Fill them in and switch it on in Courier API Settings.';
         }
 
         $missing = array_filter([
-            'URL'        => $config->url,
-            'API key'    => $config->api_key,
+            'URL' => $config->url,
+            'API key' => $config->api_key,
             'secret key' => $config->secret_key,
         ]);
 
         return $missing === []
             ? 'SteadFast is switched off. Turn it on in Courier API Settings.'
-            : 'SteadFast is missing: ' . implode(', ', array_keys($missing))
-                . '. Fill them in and switch it on in Courier API Settings.';
+            : 'SteadFast is missing: '.implode(', ', array_keys($missing))
+                .'. Fill them in and switch it on in Courier API Settings.';
     }
 
     private function fail(string $message): array
@@ -534,9 +542,9 @@ class CourierOrderSender
         try {
             app(AuditLogger::class)->record($action, [
                 'subject_type' => 'order',
-                'subject_id'   => $order->id,
-                'description'  => ucfirst($provider) . ' send attempt for invoice ' . $order->invoice_id,
-                'after'        => $after,
+                'subject_id' => $order->id,
+                'description' => ucfirst($provider).' send attempt for invoice '.$order->invoice_id,
+                'after' => $after,
             ]);
         } catch (\Throwable $e) {
             // The trail must never cost the admin the shipment.

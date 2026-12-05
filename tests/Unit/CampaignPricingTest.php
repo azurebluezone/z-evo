@@ -14,12 +14,12 @@ class CampaignPricingTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->pricing = new CampaignPricing();
+        $this->pricing = new CampaignPricing;
     }
 
     private function product(int $id = 1, int $newPrice = 1200): Product
     {
-        $product = new Product();
+        $product = new Product;
         $product->id = $id;
         $product->new_price = $newPrice;
 
@@ -28,7 +28,7 @@ class CampaignPricingTest extends TestCase
 
     private function campaign(array $attributes): Campaign
     {
-        $campaign = new Campaign();
+        $campaign = new Campaign;
 
         foreach ($attributes as $key => $value) {
             $campaign->setAttribute($key, $value);

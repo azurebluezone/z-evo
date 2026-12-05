@@ -2,76 +2,62 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
 use App\Http\Controllers\Admin\Concerns\InteractsWithDataTable;
-use Illuminate\Http\Request;
-use App\Models\Product;
-use App\Models\Productimage;
-use App\Models\Productcolor;
-use App\Models\Productsize;
-use App\Models\Category;
-use App\Models\Subcategory;
-use App\Models\Childcategory;
+use App\Http\Controllers\Controller;
 use App\Models\Brand;
+use App\Models\Category;
+use App\Models\Childcategory;
 use App\Models\Color;
-use App\Models\Size;
 use App\Models\Coupon;
+use App\Models\GeneralSetting;
+use App\Models\InventoryMovement;
+use App\Models\MediaItem;
+use App\Models\Product;
+use App\Models\Productcolor;
+use App\Models\Productimage;
+use App\Models\Productsize;
+use App\Models\Size;
+use App\Models\Subcategory;
 use App\Services\InventoryLedger;
-use Toastr;
+use App\Services\MediaStoreService;
+use App\Services\SeoMetaService;
+use DB;
 use File;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Image;
-use DB;
-use App\Models\InventoryMovement;
 use Symfony\Component\HttpFoundation\File\UploadedFile as SymfonyUploadedFile;
+use Toastr;
 
 class ProductController extends Controller
 {
     use InteractsWithDataTable;
 
-    private function extractSeoMeta(Request $request): array
+    private function persistSeo(Product $product, Request $request): void
     {
-        $seoMeta = (array) $request->input('seo_meta', []);
-        $seoImage = $request->file('seo_meta.meta_image');
-        if ($seoImage) {
-            $name = time() . '-' . $seoImage->getClientOriginalName();
-            $name = preg_replace('/\.(jpg|jpeg|png|webp)$/i', '.webp', $name);
-            $name = strtolower(preg_replace('/\s+/', '-', $name));
-
-            $uploadDir = public_path('uploads/seo/');
-            if (!file_exists($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
-            }
-
-            $relativePath = 'uploads/seo/' . $name;
-            $fullPath = public_path($relativePath);
-
-            $img = Image::make($seoImage->getRealPath());
-            $img->encode('webp', 90);
-            $img->save($fullPath);
-
-            $seoMeta['meta_image'] = $relativePath;
-        }
-
-        return $seoMeta;
+        app(SeoMetaService::class)->persist($product, $request);
     }
+
     public function getSubcategory(Request $request)
     {
-        $subcategory = DB::table("subcategories")
-            ->where("category_id", $request->category_id)
+        $subcategory = DB::table('subcategories')
+            ->where('category_id', $request->category_id)
             ->pluck('subcategoryName', 'id');
+
         return response()->json($subcategory);
     }
 
     public function getChildcategory(Request $request)
     {
-        $childcategory = DB::table("childcategories")
-            ->where("subcategory_id", $request->subcategory_id)
+        $childcategory = DB::table('childcategories')
+            ->where('subcategory_id', $request->subcategory_id)
             ->pluck('childcategoryName', 'id');
+
         return response()->json($childcategory);
     }
 
-    function __construct()
+    public function __construct()
     {
         $this->middleware('permission:product-list|product-create|product-edit|product-delete', ['only' => ['index', 'show', 'datatable']]);
         $this->middleware('permission:product-create', ['only' => ['create', 'store']]);
@@ -86,15 +72,15 @@ class ProductController extends Controller
      * each row is rendered once by backEnd/product/_row.blade.php and handed
      * over as an array of cell HTML.
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function datatable(Request $request)
     {
-        $draw    = (int) $request->input('draw', 1);
-        $start   = max(0, (int) $request->input('start', 0));
-        $length  = (int) $request->input('length', 20);
-        $length  = $length > 0 ? min($length, 200) : 20;
-        $search  = $this->dtSearch($request);
+        $draw = (int) $request->input('draw', 1);
+        $start = max(0, (int) $request->input('start', 0));
+        $length = (int) $request->input('length', 20);
+        $length = $length > 0 ? min($length, 200) : 20;
+        $search = $this->dtSearch($request);
 
         $query = Product::query()->with('image', 'category');
 
@@ -104,8 +90,18 @@ class ProductController extends Controller
 
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
+                // The toolbar says "Search sku, name...", so a typed SKU must
+                // resolve. product_code is the product-level code; variant sku
+                // lives in product_variants and is matched through a subquery
+                // (there is no Product::variants() relation).
                 $q->where('name', 'LIKE', "%{$search}%")
-                  ->orWhereHas('category', fn ($sub) => $sub->where('name', 'LIKE', "%{$search}%"));
+                    ->orWhere('product_code', 'LIKE', "%{$search}%")
+                    ->orWhereHas('category', fn ($sub) => $sub->where('name', 'LIKE', "%{$search}%"))
+                    ->orWhereIn('products.id', function ($sub) use ($search) {
+                        $sub->select('product_id')
+                            ->from('product_variants as pv')
+                            ->where('pv.sku', 'LIKE', "%{$search}%");
+                    });
             });
         }
 
@@ -123,7 +119,7 @@ class ProductController extends Controller
 
         if ($column === 'stock_on_hand') {
             $query->orderByRaw(
-                '(SELECT COALESCE(SUM(s.on_hand), 0) FROM product_variants v JOIN variant_stocks s ON s.variant_id = v.id WHERE v.product_id = products.id AND v.status = 1) ' . $dir
+                '(SELECT COALESCE(SUM(s.on_hand), 0) FROM product_variants v JOIN variant_stocks s ON s.variant_id = v.id WHERE v.product_id = products.id AND v.status = 1) '.$dir
             );
         } else {
             $query->orderBy($column, $dir);
@@ -139,10 +135,10 @@ class ProductController extends Controller
         }
 
         return response()->json([
-            'draw'            => $draw,
-            'recordsTotal'    => $total,
+            'draw' => $draw,
+            'recordsTotal' => $total,
             'recordsFiltered' => $filtered,
-            'data'            => $rows,
+            'data' => $rows,
         ]);
     }
 
@@ -182,7 +178,14 @@ class ProductController extends Controller
     public function index(Request $request)
     {
         if ($request->keyword) {
-            $data = Product::orderBy('id', 'DESC')->where('name', 'LIKE', '%' . $request->keyword . "%")->with('image', 'category')->paginate(10);
+            $keyword = '%'.$request->keyword.'%';
+            $data = Product::orderBy('id', 'DESC')
+                ->where(function ($q) use ($keyword) {
+                    $q->where('name', 'LIKE', $keyword)
+                        ->orWhere('product_code', 'LIKE', $keyword);
+                })
+                ->with('image', 'category')
+                ->paginate(20);
         } else {
             $data = Product::orderBy('id', 'DESC')->with('image', 'category')->paginate(10);
         }
@@ -193,7 +196,8 @@ class ProductController extends Controller
             'inactive' => Product::where('status', 0)->count(),
             'hot_deals' => Product::where('topsale', 1)->count(),
         ];
-        $generalSetting = \App\Models\GeneralSetting::first();
+        $generalSetting = GeneralSetting::first();
+
         return view('backEnd.product.index', compact('data', 'generalSetting', 'product_kpis'));
     }
 
@@ -283,8 +287,14 @@ class ProductController extends Controller
             'purchase_price' => 'required',
             'stock' => 'nullable|integer|min:0',
             'description' => 'required',
-            'image' => 'required', // Add validation for image
-            'image.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048', // Validation for each image file
+            'image' => 'required_without_all:media_ids,main_media_id', // A file upload OR library images
+            'image.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048', // Validation for each image file
+            // The shared picker posts one hidden text field: "12" for a single
+            // pick and "12,15,19" for a multiple pick. MediaStoreService::ids()
+            // normalises both shapes, so an array rule here would reject the
+            // gallery picker before the controller ever ran.
+            'media_ids' => 'nullable',
+            'main_media_id' => 'nullable|integer|exists:media_items,id',
             'title.*' => 'nullable|string|max:255', // Validation for each image title
             // Allow common downloadable docs up to 20MB (Laravel max is in KB).
             'document' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,zip,rar|max:20480',
@@ -296,9 +306,9 @@ class ProductController extends Controller
         $docFilename = null;
         if ($docFile) {
             $ext = strtolower((string) $docFile->getClientOriginalExtension());
-            $ext = $ext !== '' ? ('.' . $ext) : '';
-            $docFilename = time() . '-' . Str::random(10) . $ext;
-            $docRelativePath = 'uploads/product-documents/' . $docFilename;
+            $ext = $ext !== '' ? ('.'.$ext) : '';
+            $docFilename = time().'-'.Str::random(10).$ext;
+            $docRelativePath = 'uploads/product-documents/'.$docFilename;
             $docTargetDir = public_path('uploads/product-documents');
         }
 
@@ -314,6 +324,8 @@ class ProductController extends Controller
             $input = $request->except([
                 'image',
                 'title',
+                'media_ids',
+                'main_media_id',
                 'proSize',
                 'proColor',
                 'document',
@@ -331,12 +343,12 @@ class ProductController extends Controller
                 'stock',
             ]);
 
-            $input['slug'] = strtolower(preg_replace('/[\/\s]+/', '-', $request->name . '-' . $last_id));
+            $input['slug'] = strtolower(preg_replace('/[\/\s]+/', '-', $request->name.'-'.$last_id));
             $input['status'] = $request->status ? 1 : 0;
             $input['topsale'] = $request->topsale ? 1 : 0;
             $input['feature_product'] = $request->feature_product ? 1 : 0;
             $input['is_recommended'] = $request->is_recommended ? 1 : 0;
-            $input['product_code'] = 'P' . str_pad($last_id, 4, '0', STR_PAD_LEFT);
+            $input['product_code'] = 'P'.str_pad($last_id, 4, '0', STR_PAD_LEFT);
 
             if ($docRelativePath) {
                 $input['document'] = $docRelativePath;
@@ -346,13 +358,30 @@ class ProductController extends Controller
             $save_data = Product::create($input);
             $createdProduct = $save_data;
 
+            // Main image picked from the library is stored as the first row,
+            // so every existing "first productimages" view shows it.
+            $mainMediaId = (int) $request->input('main_media_id');
+            if ($mainMediaId > 0) {
+                $mainItem = MediaItem::query()->find($mainMediaId);
+
+                if ($mainItem) {
+                    $pimage = new Productimage;
+                    $pimage->product_id = $save_data->id;
+                    $pimage->media_id = $mainItem->id;
+                    $pimage->image = $mainItem->path;
+                    $pimage->title = pathinfo($mainItem->original_name, PATHINFO_FILENAME);
+                    $pimage->save();
+                    MediaStoreService::import($pimage->image, 'productimages.image');
+                }
+            }
+
             $couponIds = $request->input('coupon_ids', []);
             if (is_array($couponIds)) {
                 $save_data->coupons()->sync($couponIds);
             }
 
             if ($request->has('seo_meta')) {
-                $save_data->updateSeoMeta($this->extractSeoMeta($request));
+                $this->persistSeo($save_data, $request);
             }
 
             // B16: the old sizes()/colors() attach branches were removed here.
@@ -372,17 +401,17 @@ class ProductController extends Controller
                         continue;
                     }
 
-                    $name = time() . '-' . $image->getClientOriginalName();
+                    $name = time().'-'.$image->getClientOriginalName();
                     $name = strtolower(preg_replace('/\s+/', '-', $name));
                     $uploadPath = public_path('uploads/product');
-                    if (!file_exists($uploadPath)) {
+                    if (! file_exists($uploadPath)) {
                         mkdir($uploadPath, 0755, true);
                     }
                     $image->move($uploadPath, $name);
-                    $imageUrl = 'uploads/product/' . $name;
+                    $imageUrl = 'uploads/product/'.$name;
 
                     // Save the image details including title in Productimage table
-                    $pimage = new Productimage();
+                    $pimage = new Productimage;
                     $pimage->product_id = $save_data->id;
                     $pimage->image = $imageUrl;
                     /*
@@ -398,6 +427,31 @@ class ProductController extends Controller
                         ? $providedTitle
                         : pathinfo($image->getClientOriginalName(), PATHINFO_FILENAME);
                     $pimage->save();
+                    MediaStoreService::import($pimage->image, 'productimages.image');
+                }
+            }
+
+            // Library picks: the picker posts media row ids, never a raw path.
+            // The path is copied onto productimages so every existing view
+            // keeps rendering exactly as it did, and media_id keeps the link.
+            $mediaIds = MediaStoreService::ids($request->input('media_ids'));
+            if ($mediaIds !== []) {
+                $items = MediaItem::query()->whereIn('id', $mediaIds)->get()->keyBy('id');
+
+                foreach ($mediaIds as $mediaId) {
+                    $item = $items->get((int) $mediaId);
+
+                    if (! $item || (int) $mediaId === $mainMediaId) {
+                        continue;
+                    }
+
+                    $pimage = new Productimage;
+                    $pimage->product_id = $save_data->id;
+                    $pimage->media_id = $item->id;
+                    $pimage->image = $item->path;
+                    $pimage->title = pathinfo($item->original_name, PATHINFO_FILENAME);
+                    $pimage->save();
+                    MediaStoreService::import($pimage->image, 'productimages.image');
                 }
             }
 
@@ -408,9 +462,9 @@ class ProductController extends Controller
                 $qty = 0;
             }
 
-            $defaultSku = ($save_data->product_code ? $save_data->product_code : ('P' . $save_data->id)) . '-DEFAULT';
+            $defaultSku = ($save_data->product_code ? $save_data->product_code : ('P'.$save_data->id)).'-DEFAULT';
             $variantId = DB::table('product_variants')->where('sku', $defaultSku)->value('id');
-            if (!$variantId) {
+            if (! $variantId) {
                 $variantId = DB::table('product_variants')->insertGetId([
                     'product_id' => $save_data->id,
                     'sku' => $defaultSku,
@@ -458,7 +512,7 @@ class ProductController extends Controller
 
             // If the user is providing per-variant initial stock, skip writing product-level initial stock
             // to the default variant to avoid double-counting.
-            if (!$hasVariantInitialStock && $qty > 0) {
+            if (! $hasVariantInitialStock && $qty > 0) {
                 InventoryMovement::record([
                     'variant_id' => $variantId,
                     'type' => 'ADJUSTMENT',
@@ -492,19 +546,19 @@ class ProductController extends Controller
                 count($variantInitialStocks)
             );
             if ($rowsCount > 0) {
-                $productCode = $save_data->product_code ? $save_data->product_code : ('P' . $save_data->id);
+                $productCode = $save_data->product_code ? $save_data->product_code : ('P'.$save_data->id);
                 $weightCache = [];
 
                 for ($i = 0; $i < $rowsCount; $i++) {
                     $idsJson = $variantAttrsIds[$i] ?? null;
                     $textJson = $variantAttrsText[$i] ?? null;
-                    if (!$idsJson || !$textJson) {
+                    if (! $idsJson || ! $textJson) {
                         continue;
                     }
 
                     $attrsIds = json_decode($idsJson, true);
                     $attrsText = json_decode($textJson, true);
-                    if (!is_array($attrsIds) || !is_array($attrsText) || empty($attrsText)) {
+                    if (! is_array($attrsIds) || ! is_array($attrsText) || empty($attrsText)) {
                         continue;
                     }
 
@@ -520,29 +574,30 @@ class ProductController extends Controller
 
                     $parts = [];
                     foreach ($attrsTextMap as $k => $v) {
-                        $parts[] = $k . ': ' . $v;
+                        $parts[] = $k.': '.$v;
                     }
                     $title = implode(' | ', $parts);
 
-                    $sku = $productCode . '-V' . ($i + 1);
+                    $sku = $productCode.'-V'.($i + 1);
 
                     $imagePath = null;
                     if ($request->hasFile("variant_image.$i")) {
                         $img = $request->file("variant_image.$i");
-                        $name = time() . '-' . $img->getClientOriginalName();
+                        $name = time().'-'.$img->getClientOriginalName();
                         $name = strtolower(preg_replace('/\s+/', '-', $name));
                         $uploadPath = public_path('uploads/variant');
-                        if (!file_exists($uploadPath)) {
+                        if (! file_exists($uploadPath)) {
                             mkdir($uploadPath, 0755, true);
                         }
                         $img->move($uploadPath, $name);
-                        $imagePath = 'uploads/variant/' . $name;
+                        $imagePath = 'uploads/variant/'.$name;
+                        MediaStoreService::import($imagePath, 'product_variants.image');
                     }
 
                     $weightGram = null;
                     if (isset($attrsIdsMap['weight'])) {
                         $weightId = (int) $attrsIdsMap['weight'];
-                        if (!array_key_exists($weightId, $weightCache)) {
+                        if (! array_key_exists($weightId, $weightCache)) {
                             $val = DB::table('attribute_values')->where('id', $weightId)->first(['multiplier', 'base_unit']);
                             $weightCache[$weightId] = ($val && ($val->base_unit ?? null) === 'g' && $val->multiplier !== null)
                                 ? (int) $val->multiplier
@@ -631,7 +686,7 @@ class ProductController extends Controller
         // Move the document file AFTER DB commit so a file-system hiccup does not block product creation.
         if ($docFile && $docTargetDir && $docFilename) {
             try {
-                if (!file_exists($docTargetDir)) {
+                if (! file_exists($docTargetDir)) {
                     mkdir($docTargetDir, 0755, true);
                 }
                 $docFile->move($docTargetDir, $docFilename);
@@ -646,9 +701,9 @@ class ProductController extends Controller
         }
 
         Toastr::success('Success', 'Data inserted successfully');
+
         return redirect()->route('products.index');
     }
-
 
     public function edit($id)
     {
@@ -697,6 +752,8 @@ class ProductController extends Controller
             'new_title.*' => 'nullable|string|max:255',
             'new_image' => 'nullable|array',
             'new_image.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            // Same comma-separated picker value as store().
+            'media_ids' => 'nullable',
             // Allow common downloadable docs up to 20MB (Laravel max is in KB).
             'document' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,zip,rar|max:20480',
         ]);
@@ -704,10 +761,10 @@ class ProductController extends Controller
         $update_data = Product::find($request->id);
         $input = $request->except([
             'image', 'title', 'files', 'proSize', 'proColor', 'document', 'seo_meta', 'stock', 'coupon_ids',
-            'existing_title', 'new_image', 'new_title',
+            'existing_title', 'new_image', 'new_title', 'media_ids', 'main_media_id',
         ]);
         $last_id = Product::orderBy('id', 'desc')->select('id')->first();
-        $input['slug'] = strtolower(preg_replace('/[\/\s]+/', '-', $request->name . '-' . $last_id->id));
+        $input['slug'] = strtolower(preg_replace('/[\/\s]+/', '-', $request->name.'-'.$last_id->id));
         $input['status'] = $request->status ? 1 : 0;
         $input['topsale'] = $request->topsale ? 1 : 0;
         $input['feature_product'] = $request->feature_product ? 1 : 0;
@@ -716,20 +773,20 @@ class ProductController extends Controller
         if ($request->hasFile('document')) {
             $doc = $request->file('document');
             $ext = strtolower((string) $doc->getClientOriginalExtension());
-            $ext = $ext !== '' ? ('.' . $ext) : '';
-            $name = time() . '-' . Str::random(10) . $ext;
+            $ext = $ext !== '' ? ('.'.$ext) : '';
+            $name = time().'-'.Str::random(10).$ext;
             $uploadPath = public_path('uploads/product-documents');
-            if (!file_exists($uploadPath)) {
+            if (! file_exists($uploadPath)) {
                 mkdir($uploadPath, 0755, true);
             }
             $doc->move($uploadPath, $name);
-            $input['document'] = 'uploads/product-documents/' . $name;
+            $input['document'] = 'uploads/product-documents/'.$name;
         }
 
         $update_data->update($input);
 
         if ($request->has('seo_meta')) {
-            $update_data->updateSeoMeta($this->extractSeoMeta($request));
+            $this->persistSeo($update_data, $request);
         }
         // B16: removed the vestigial `$update_data->sizes()->sync($request->proSize)`
         // and colors() sync. No form posts those keys, so they always synced to
@@ -740,7 +797,6 @@ class ProductController extends Controller
         if (is_array($couponIds)) {
             $update_data->coupons()->sync($couponIds);
         }
-
 
         /*
          * Existing photos are edited in place and are never matched against
@@ -777,29 +833,85 @@ class ProductController extends Controller
                 continue;
             }
 
-            $name = time() . '-' . $image->getClientOriginalName();
+            $name = time().'-'.$image->getClientOriginalName();
             $name = strtolower(preg_replace('/\s+/', '-', $name));
 
             $uploadPath = public_path('uploads/product/');
-            if (!file_exists($uploadPath)) {
+            if (! file_exists($uploadPath)) {
                 mkdir($uploadPath, 0755, true);
             }
 
             $image->move($uploadPath, $name);
-            $imageUrl = 'uploads/product/' . $name;
+            $imageUrl = 'uploads/product/'.$name;
 
             $providedTitle = trim((string) ($newTitles[$key] ?? ''));
 
-            $pimage = new Productimage();
+            $pimage = new Productimage;
             $pimage->product_id = $update_data->id;
             $pimage->image = $imageUrl;
             $pimage->title = $providedTitle !== ''
                 ? $providedTitle
                 : pathinfo($image->getClientOriginalName(), PATHINFO_FILENAME);
             $pimage->save();
+            MediaStoreService::import($pimage->image, 'productimages.image');
+        }
+
+        // Replace the main image in place so the first productimages row keeps
+        // its position. Creating a new row here would make the old image the
+        // main one again on every storefront read.
+        $mainMediaId = (int) $request->input('main_media_id');
+        if ($mainMediaId > 0) {
+            $mainItem = MediaItem::query()->find($mainMediaId);
+
+            if ($mainItem) {
+                $mainPayload = [
+                    'media_id' => $mainItem->id,
+                    'image' => $mainItem->path,
+                    'title' => pathinfo($mainItem->original_name, PATHINFO_FILENAME),
+                ];
+
+                $firstImage = Productimage::query()
+                    ->where('product_id', $update_data->id)
+                    ->orderBy('id')
+                    ->first();
+
+                if ($firstImage) {
+                    $firstImage->update($mainPayload);
+                } else {
+                    $pimage = new Productimage;
+                    $pimage->product_id = $update_data->id;
+                    $pimage->fill($mainPayload);
+                    $pimage->save();
+                    MediaStoreService::import($pimage->image, 'productimages.image');
+                }
+            }
+        }
+
+        // Library picks appended to the gallery on edit, same shape as store().
+        $mediaIds = MediaStoreService::ids($request->input('media_ids'));
+
+        if ($mediaIds !== []) {
+            $items = MediaItem::query()->whereIn('id', $mediaIds)->get()->keyBy('id');
+
+            foreach ($mediaIds as $mediaId) {
+                $item = $items->get($mediaId);
+
+                if (! $item || $mediaId === $mainMediaId) {
+                    continue;
+                }
+
+                $pimage = new Productimage;
+                $pimage->product_id = $update_data->id;
+                $pimage->media_id = $item->id;
+                $pimage->image = $item->path;
+                $pimage->title = pathinfo($item->original_name, PATHINFO_FILENAME);
+                $pimage->save();
+                MediaStoreService::import($pimage->image, 'productimages.image');
+            }
         }
 
         Toastr::success('Success', 'Data update successfully');
+
         return redirect()->route('products.index');
     }
 
@@ -814,6 +926,7 @@ class ProductController extends Controller
             ->whereNull('p.deleted_at')
             ->where('p.status', 1)
             ->get();
+
         return view('backEnd.product.price_edit', compact('products'));
     }
 
@@ -852,8 +965,9 @@ class ProductController extends Controller
         Toastr::success(
             'Success',
             'Price update successfully'
-            . ($adjusted > 0 ? ' (stock adjusted for ' . $adjusted . ' product)' : '')
+            .($adjusted > 0 ? ' (stock adjusted for '.$adjusted.' product)' : '')
         );
+
         return redirect()->back();
     }
 
@@ -863,6 +977,7 @@ class ProductController extends Controller
         $inactive->status = 0;
         $inactive->save();
         Toastr::success('Success', 'Data inactive successfully');
+
         return redirect()->back();
     }
 
@@ -872,6 +987,7 @@ class ProductController extends Controller
         $active->status = 1;
         $active->save();
         Toastr::success('Success', 'Data active successfully');
+
         return redirect()->back();
     }
 
@@ -888,6 +1004,7 @@ class ProductController extends Controller
         $delete_data->delete();
 
         Toastr::success('Success', 'Data delete successfully');
+
         return redirect()->back();
     }
 
@@ -908,24 +1025,28 @@ class ProductController extends Controller
 
         $delete_data->delete();
         Toastr::success('Success', 'Data delete successfully');
+
         return redirect()->back();
     }
 
     public function update_deals(Request $request)
     {
         $products = Product::whereIn('id', $request->input('product_ids'))->update(['topsale' => $request->status]);
+
         return response()->json(['status' => 'success', 'message' => 'Hot deals product status change']);
     }
 
     public function update_feature(Request $request)
     {
         $products = Product::whereIn('id', $request->input('product_ids'))->update(['feature_product' => $request->status]);
+
         return response()->json(['status' => 'success', 'message' => 'Feature product status change']);
     }
 
     public function update_status(Request $request)
     {
         $products = Product::whereIn('id', $request->input('product_ids'))->update(['status' => $request->status]);
+
         return response()->json(['status' => 'success', 'message' => 'Product status change successfully']);
     }
 
@@ -944,9 +1065,9 @@ class ProductController extends Controller
     public function quick_update(Request $request)
     {
         $data = $request->validate([
-            'id'     => ['required', 'integer', 'exists:products,id'],
-            'price'  => ['nullable', 'numeric', 'min:0', 'max:9999999'],
-            'stock'  => ['nullable', 'integer', 'min:0', 'max:999999'],
+            'id' => ['required', 'integer', 'exists:products,id'],
+            'price' => ['nullable', 'numeric', 'min:0', 'max:9999999'],
+            'stock' => ['nullable', 'integer', 'min:0', 'max:999999'],
         ]);
 
         $product = Product::findOrFail($data['id']);
@@ -968,7 +1089,7 @@ class ProductController extends Controller
 
         if ($changed === [] && ! $stockChanged) {
             return response()->json([
-                'status'  => 'failed',
+                'status' => 'failed',
                 'message' => 'Nothing to change',
             ]);
         }
@@ -1003,12 +1124,12 @@ class ProductController extends Controller
         $product->refresh();
 
         return response()->json([
-            'status'  => 'success',
+            'status' => 'success',
             'message' => 'Updated',
-            'id'      => $product->id,
-            'price'   => (float) $product->new_price,
-            'stock'   => $product->stockOnHand(),
-            'fields'  => $changed,
+            'id' => $product->id,
+            'price' => (float) $product->new_price,
+            'stock' => $product->stockOnHand(),
+            'fields' => $changed,
         ]);
     }
 }

@@ -17,7 +17,7 @@ return new class extends Migration
             $table->bigIncrements('id');
             $table->string('name');
             $table->string('slug');
-            $table->integer('category_id'); 
+            $table->integer('category_id');
             $table->integer('brand_id')->nullable();
             $table->string('product_code')->unique();
             $table->integer('purchase_price');

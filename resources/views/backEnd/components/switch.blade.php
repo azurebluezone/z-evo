@@ -12,7 +12,6 @@
     'checked' => false,
     'value' => '1',
     'id' => null,
-    'help' => null,
 ])
 
 @php
@@ -26,7 +25,3 @@
            @checked($isChecked)>
     <label class="form-check-label" for="{{ $fieldId }}">{{ $label }}</label>
 </div>
-
-@if($help)
-    <div class="form-text">{{ $help }}</div>
-@endif

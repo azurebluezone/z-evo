@@ -58,7 +58,7 @@ final class Ga4
             ? 'https://region1.google-analytics.com'
             : 'https://www.google-analytics.com';
 
-        return $host . ($debug ? '/debug/mp/collect' : '/mp/collect');
+        return $host.($debug ? '/debug/mp/collect' : '/mp/collect');
     }
 
     /**
@@ -86,13 +86,13 @@ final class Ga4
             // A random GA4-shaped id is honest here: there is nothing to stitch,
             // and a constant like "0.0" would pile every such order onto one
             // fake user in the reports.
-            return random_int(100000000, 999999999) . '.' . time();
+            return random_int(100000000, 999999999).'.'.time();
         }
 
-        $hash = hash('sha256', 'ga4|' . $visitorId);
+        $hash = hash('sha256', 'ga4|'.$visitorId);
 
         return max(1, hexdec(substr($hash, 0, 8)) % 2147483647)
-            . '.' . max(1, hexdec(substr($hash, 8, 8)) % 2147483647);
+            .'.'.max(1, hexdec(substr($hash, 8, 8)) % 2147483647);
     }
 
     /**
@@ -111,7 +111,7 @@ final class Ga4
             return 0;
         }
 
-        $value = crc32($sessionId) & 0x7fffffff;
+        $value = crc32($sessionId) & 0x7FFFFFFF;
 
         return $value > 0 ? $value : 1;
     }

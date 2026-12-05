@@ -1,4 +1,3 @@
-
 <div class="fm-footer-col">
     {{-- On a phone this is the accordion trigger; on desktop CSS takes the
          button out of the tab order is NOT possible on a <button>, so the

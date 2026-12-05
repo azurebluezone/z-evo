@@ -77,13 +77,13 @@ class DevCatalogSeeder extends Seeder
 
         if (! is_array($products) || count($products) !== 30) {
             throw new RuntimeException(
-                "Expected 30 products in {$path}, got " . (is_array($products) ? count($products) : 0) . '.'
+                "Expected 30 products in {$path}, got ".(is_array($products) ? count($products) : 0).'.'
             );
         }
 
         if (! is_array($categories) || count($categories) !== 12) {
             throw new RuntimeException(
-                "Expected 12 categories in {$path}, got " . (is_array($categories) ? count($categories) : 0) . '.'
+                "Expected 12 categories in {$path}, got ".(is_array($categories) ? count($categories) : 0).'.'
             );
         }
 
@@ -120,7 +120,7 @@ class DevCatalogSeeder extends Seeder
                 $category = trim((string) ($row['category'] ?? ''));
 
                 if ($category === '' || ! isset($categoryImages[$category])) {
-                    throw new RuntimeException('Catalog product without a known category: ' . ($row['slug'] ?? '?'));
+                    throw new RuntimeException('Catalog product without a known category: '.($row['slug'] ?? '?'));
                 }
 
                 $categoryIds[$category] ??= $this->ensureCategory($category, $categoryImages[$category], $now);
@@ -179,9 +179,8 @@ class DevCatalogSeeder extends Seeder
     }
 
     /**
-     * @param array<string, mixed> $row
-     * @param array<string, int>   $categoryIds
-     *
+     * @param  array<string, mixed>  $row
+     * @param  array<string, int>  $categoryIds
      * @return int number of variants written for this product
      */
     private function seedProduct(
@@ -229,7 +228,7 @@ class DevCatalogSeeder extends Seeder
             $imagePaths[] = $relative;
         }
 
-        $code = 'AD-' . $sourceId;
+        $code = 'AD-'.$sourceId;
         $codeOwner = DB::table('products')->where('product_code', $code)->value('slug');
 
         if ($codeOwner !== null && $codeOwner !== $slug) {
@@ -297,7 +296,7 @@ class DevCatalogSeeder extends Seeder
                 throw new RuntimeException("Variant {$variantIndex} of {$slug} has no SKU suffix.");
             }
 
-            $sku = $code . '-' . $skuSuffix;
+            $sku = $code.'-'.$skuSuffix;
             $seenSkus[] = $sku;
 
             $imageFile = basename((string) ($variant['image'] ?? ''));
@@ -332,7 +331,7 @@ class DevCatalogSeeder extends Seeder
                 // Mirrors VariantAttributes::buildFromRequest: the swatch code
                 // rides alongside the label, but the ids map stays one entry
                 // per group so the frontend matching algorithm is untouched.
-                $attrs[$groupSlug . '_code'] = $valueCode;
+                $attrs[$groupSlug.'_code'] = $valueCode;
             }
 
             $skuOwner = DB::table('product_variants')->where('sku', $sku)->value('product_id');
@@ -344,7 +343,7 @@ class DevCatalogSeeder extends Seeder
             $variantPayload = [
                 'product_id' => $productId,
                 'sku' => $sku,
-                'title' => (string) ($variant['title'] ?? ($name . ' - ' . $value)),
+                'title' => (string) ($variant['title'] ?? ($name.' - '.$value)),
                 'image' => $imagePath,
                 'price_override' => (int) ($variant['price'] ?? $row['new_price'] ?? 0),
                 'purchase_price' => (int) ($variant['purchase_price'] ?? $row['purchase_price'] ?? 0),
@@ -475,7 +474,7 @@ class DevCatalogSeeder extends Seeder
      * evidence and is never deleted; only an unreferenced leftover from an
      * earlier seed run disappears, keeping "three variants per product" exact.
      *
-     * @param array<int, string> $keepSkus
+     * @param  array<int, string>  $keepSkus
      */
     private function removeStaleVariants(int $productId, array $keepSkus): void
     {

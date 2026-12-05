@@ -31,7 +31,7 @@ trait BuildsReportQueries
         $products = Product::query()->where('products.status', 1);
 
         if ($request->keyword) {
-            $products->where('products.name', 'LIKE', '%' . $request->keyword . '%');
+            $products->where('products.name', 'LIKE', '%'.$request->keyword.'%');
         }
         if ($request->category_id) {
             $products->where('products.category_id', $request->category_id);
@@ -167,7 +167,7 @@ trait BuildsReportQueries
         });
 
         if ($request->keyword) {
-            $keyword = '%' . $request->keyword . '%';
+            $keyword = '%'.$request->keyword.'%';
             $orders = $orders->where(function ($q) use ($keyword) {
                 $q->where('product_name', 'LIKE', $keyword)
                     ->orWhereHas('order', function ($oq) use ($keyword) {
@@ -267,7 +267,7 @@ trait BuildsReportQueries
             $lines = $lineStats->get($row->id);
             $courier = $couriers->get($row->id);
             $courierLabel = $courier
-                ? trim(($courier->provider ?? '') . ' ' . ($courier->consignment_id ?? ''))
+                ? trim(($courier->provider ?? '').' '.($courier->consignment_id ?? ''))
                 : '';
 
             return (object) [

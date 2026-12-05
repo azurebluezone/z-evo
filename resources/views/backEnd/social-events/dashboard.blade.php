@@ -3,19 +3,20 @@
 
 @section('content')
 <div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="page-title-box d-flex align-items-center justify-content-between">
-                <h4 class="page-title">Social Events Dashboard</h4>
-                <form method="GET" action="{{ route('admin.social-events.dashboard') }}" class="d-flex gap-2">
-                    <select name="days" class="form-control">
-                        @foreach([1,3,7,14,30,60,90] as $d)
-                            <option value="{{ $d }}" @if((int)$days === (int)$d) selected @endif>Last {{ $d }} day(s)</option>
-                        @endforeach
-                    </select>
-                    <x-admin.button variant="primary" type="submit">Apply</x-admin.button>
-                </form>
+    <div class="card rounded-0 mb-4">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 bg-white border-bottom py-3">
+            <div>
+                <h5 class="mb-0 text-uppercase fw-bold">Social Events Dashboard</h5>
+                <div class="text-muted small mt-1" data-admin-subtitle>Event counts, conversion and the last synced activity.</div>
             </div>
+            <form method="GET" action="{{ route('admin.social-events.dashboard') }}" class="d-flex gap-2">
+                <select name="days" class="form-control form-control-sm rounded-0">
+                    @foreach([1,3,7,14,30,60,90] as $d)
+                        <option value="{{ $d }}" @if((int)$days === (int)$d) selected @endif>Last {{ $d }} day(s)</option>
+                    @endforeach
+                </select>
+                <x-admin.button variant="primary" shape="square" type="submit">Apply</x-admin.button>
+            </form>
         </div>
     </div>
 

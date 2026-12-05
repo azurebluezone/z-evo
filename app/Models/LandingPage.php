@@ -2,17 +2,17 @@
 
 namespace App\Models;
 
+use App\Traits\HasSeoMeta;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
-use App\Traits\HasSeoMeta;
 
 class LandingPage extends Model
 {
     use HasFactory;
     use HasSeoMeta;
-    
-        /**
+
+    /**
      * Allow-list instead of `$guarded = []`.
      * This controller fed a request-derived array into create()/update();
      * with an open guard any posted key - including `id` - reached a column.
@@ -33,7 +33,7 @@ class LandingPage extends Model
         'status',
         'sort_order',
     ];
-    
+
     protected $casts = [
         'status' => 'boolean',
         'extra_fields' => 'array',
@@ -54,7 +54,7 @@ class LandingPage extends Model
     protected static function boot()
     {
         parent::boot();
-        
+
         static::creating(function ($landingPage) {
             if (empty($landingPage->slug)) {
                 $landingPage->slug = Str::slug($landingPage->title);

@@ -62,7 +62,7 @@ class ZevoCatalogCompletionTest extends TestCase
             $product = DB::table('products')->where('slug', $slug)->first();
 
             $this->assertNotNull($product, "Product {$slug} is missing.");
-            $this->assertSame('AD-' . (int) $entry['source_id'], (string) $product->product_code);
+            $this->assertSame('AD-'.(int) $entry['source_id'], (string) $product->product_code);
 
             $images = DB::table('productimages')
                 ->where('product_id', $product->id)
@@ -258,7 +258,7 @@ class ZevoCatalogCompletionTest extends TestCase
             return 0;
         }
 
-        $dom = new \DOMDocument();
+        $dom = new \DOMDocument;
         $previous = libxml_use_internal_errors(true);
         $dom->loadHTML($html);
         libxml_clear_errors();

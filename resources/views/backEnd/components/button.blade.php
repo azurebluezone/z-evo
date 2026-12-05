@@ -112,8 +112,8 @@
     /*
      * An EMPTY variant means "print no colour class".
      *
-     * A project class such as .btn-blue or .btn-label-secondary is somebody
-     * else's decision about colour. When the converter meets one it must not
+     * A legacy project colour class is somebody else's decision about colour.
+     * When the converter meets one it must not
      * help itself to the default green on top - two colour classes on one
      * button is a fight neither wins. A misspelled variant still falls back to
      * primary, because that is a typo worth papering over; an explicitly empty

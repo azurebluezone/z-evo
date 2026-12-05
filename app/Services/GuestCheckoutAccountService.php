@@ -89,6 +89,7 @@ class GuestCheckoutAccountService
 
     /** Session keys. Scoped names so they cannot collide with anything else. */
     public const SESSION_PASSWORD = 'customer.temp_password';
+
     public const SESSION_ISSUED_AT = 'customer.temp_password_at';
 
     /**
@@ -115,11 +116,11 @@ class GuestCheckoutAccountService
         $signedIn = Auth::guard('customer')->user();
         if ($signedIn) {
             return [
-                'customer_id'   => (int) $signedIn->id,
-                'customer'      => $signedIn,
-                'outcome'       => 'already_signed_in',
+                'customer_id' => (int) $signedIn->id,
+                'customer' => $signedIn,
+                'outcome' => 'already_signed_in',
                 'temp_password' => null,
-                'signed_in'     => true,
+                'signed_in' => true,
             ];
         }
 
@@ -136,40 +137,40 @@ class GuestCheckoutAccountService
                 $this->clearTemporaryPassword();
 
                 return [
-                    'customer_id'   => (int) $existing->id,
-                    'customer'      => $existing->fresh() ?? $existing,
-                    'outcome'       => 'returned_customer',
+                    'customer_id' => (int) $existing->id,
+                    'customer' => $existing->fresh() ?? $existing,
+                    'outcome' => 'returned_customer',
                     'temp_password' => null,
-                    'signed_in'     => true,
+                    'signed_in' => true,
                 ];
             }
 
             // Opt-out path: attach the order to the existing account but do
             // not establish a session.
             return [
-                'customer_id'   => (int) $existing->id,
-                'customer'      => $existing,
-                'outcome'       => 'returned_customer_guest',
+                'customer_id' => (int) $existing->id,
+                'customer' => $existing,
+                'outcome' => 'returned_customer_guest',
                 'temp_password' => null,
-                'signed_in'     => false,
+                'signed_in' => false,
             ];
         }
 
         $temporary = $this->generateTemporaryPassword();
 
-        $customer = new Customer();
-        $customer->name     = $this->trimName($name);
+        $customer = new Customer;
+        $customer->name = $this->trimName($name);
         // A slug built from the name collides the moment two customers share a
         // name ("Rahim Uddin" twice), so the id is mixed in. Str::slug can also
         // return '' for a name made entirely of punctuation.
-        $customer->slug     = $this->uniqueSlug($name, $phone);
-        $customer->phone    = $phone;
-        $customer->email    = null;              // nullable since 2026_10_18
-        $customer->address  = $address !== '' ? $address : null;
-        $customer->area     = $areaId ?: null;
+        $customer->slug = $this->uniqueSlug($name, $phone);
+        $customer->phone = $phone;
+        $customer->email = null;              // nullable since 2026_10_18
+        $customer->address = $address !== '' ? $address : null;
+        $customer->area = $areaId ?: null;
         $customer->password = bcrypt($temporary); // hash only, never the plaintext
-        $customer->verify   = 1;
-        $customer->status   = 'active';
+        $customer->verify = 1;
+        $customer->status = 'active';
         $customer->save();
 
         $this->issueTemporaryPassword($temporary);
@@ -179,11 +180,11 @@ class GuestCheckoutAccountService
         Auth::guard('customer')->loginUsingId($customer->id);
 
         return [
-            'customer_id'   => (int) $customer->id,
-            'customer'      => $customer,
-            'outcome'       => 'new_customer',
+            'customer_id' => (int) $customer->id,
+            'customer' => $customer,
+            'outcome' => 'new_customer',
             'temp_password' => $temporary,
-            'signed_in'     => true,
+            'signed_in' => true,
         ];
     }
 
@@ -197,7 +198,7 @@ class GuestCheckoutAccountService
     public function temporaryPasswordFor(?Customer $customer = null): ?string
     {
         $plaintext = session(self::SESSION_PASSWORD);
-        $issuedAt  = session(self::SESSION_ISSUED_AT);
+        $issuedAt = session(self::SESSION_ISSUED_AT);
 
         if (! is_string($plaintext) || $plaintext === '' || ! $issuedAt) {
             return null;
@@ -254,12 +255,12 @@ class GuestCheckoutAccountService
      */
     private function generateTemporaryPassword(int $length = 12): string
     {
-        $upper   = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-        $lower   = 'abcdefghijkmnopqrstuvwxyz';
-        $digits  = '23456789';
+        $upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+        $lower = 'abcdefghijkmnopqrstuvwxyz';
+        $digits = '23456789';
         $symbols = '!@#$%&*?';
 
-        $all = $upper . $lower . $digits . $symbols;
+        $all = $upper.$lower.$digits.$symbols;
 
         // Guarantee one of each class so the result always satisfies a
         // "mixed character classes" policy.
@@ -312,18 +313,19 @@ class GuestCheckoutAccountService
 
         // Same name already taken. The phone tail keeps it readable and unique
         // without a second round trip.
-        $candidate = $base . '-' . substr(preg_replace('/\D/', '', $phone) ?: '0', -6);
+        $candidate = $base.'-'.substr(preg_replace('/\D/', '', $phone) ?: '0', -6);
 
         if (! Customer::where('slug', $candidate)->exists()) {
             return $candidate;
         }
 
-        return $base . '-' . Str::lower(Str::random(6));
+        return $base.'-'.Str::lower(Str::random(6));
     }
 
     private function trimName(string $name): string
     {
         $name = trim(preg_replace('/\s+/u', ' ', $name) ?? '');
+
         // customers.name is varchar(155).
         return mb_substr($name !== '' ? $name : 'Customer', 0, 155);
     }
@@ -341,9 +343,9 @@ class GuestCheckoutAccountService
         $phone = preg_replace('/[^0-9+]/', '', $phone) ?? '';
 
         if (str_starts_with($phone, '+880')) {
-            $phone = '0' . substr($phone, 4);
+            $phone = '0'.substr($phone, 4);
         } elseif (str_starts_with($phone, '880') && strlen($phone) > 11) {
-            $phone = '0' . substr($phone, 3);
+            $phone = '0'.substr($phone, 3);
         }
 
         return $phone;

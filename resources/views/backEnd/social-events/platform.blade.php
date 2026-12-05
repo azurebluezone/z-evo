@@ -14,23 +14,21 @@
 @endphp
 
 <div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="page-title-box d-flex align-items-center justify-content-between">
-                <div>
-                    <h4 class="page-title mb-0">{{ $platformLabel }}</h4>
-                    <div class="text-muted small">Tracking Overview, Configuration & Logs</div>
-                </div>
-                <form method="GET" action="{{ $baseRoute }}" class="d-flex gap-2">
-                    <input type="hidden" name="event" value="{{ $event ?? '' }}">
-                    <select name="days" class="form-control">
-                        @foreach([1,3,7,14,30,60,90] as $d)
-                            <option value="{{ $d }}" @if((int)$days === (int)$d) selected @endif>Last {{ $d }} day(s)</option>
-                        @endforeach
-                    </select>
-                    <x-admin.button variant="primary" type="submit">Apply</x-admin.button>
-                </form>
+    <div class="card rounded-0 mb-4">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 bg-white border-bottom py-3">
+            <div>
+                <h5 class="mb-0 text-uppercase fw-bold">{{ $platformLabel }}</h5>
+                <div class="text-muted small mt-1" data-admin-subtitle>Tracking overview, configuration and logs.</div>
             </div>
+            <form method="GET" action="{{ $baseRoute }}" class="d-flex gap-2">
+                <input type="hidden" name="event" value="{{ $event ?? '' }}">
+                <select name="days" class="form-control form-control-sm rounded-0">
+                    @foreach([1,3,7,14,30,60,90] as $d)
+                        <option value="{{ $d }}" @if((int)$days === (int)$d) selected @endif>Last {{ $d }} day(s)</option>
+                    @endforeach
+                </select>
+                <x-admin.button variant="primary" shape="square" type="submit">Apply</x-admin.button>
+            </form>
         </div>
     </div>
 
@@ -79,7 +77,7 @@
                             @endif
                         </div>
                         <div class="mt-2">
-                            <a href="{{ route('admin.social-events.index') }}" class="btn btn-sm btn-label-secondary">Settings</a>
+                            <a href="{{ route('admin.social-events.index') }}" class="btn btn-sm btn-outline-secondary btn-square">Settings</a>
                         </div>
                     </div>
                 </div>
@@ -234,7 +232,7 @@
                                     <td>{{ $log->event_name }}</td>
                                     <td>
                                         @if(!empty($log->url))
-                                            <x-admin.button variant="" size="sm" class="btn-label-secondary view-url" type="button" data-url="{{ $log->url }}" title="View URL">
+                                            <x-admin.button variant="outline-secondary" size="sm" shape="square" class="view-url" type="button" data-url="{{ $log->url }}" title="View URL">
                                                 <i class="icon-base ri ri-external-link-line"></i>
                                             </x-admin.button>
                                         @else

@@ -6,9 +6,9 @@
 <div class="card rounded-0">
     <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
         <h5 class="mb-0 text-uppercase fw-bold">Manage Attributes</h5>
-        <a href="{{ route('admin.attributes.create') }}" class="btn btn-primary btn-square waves-effect">
+        <x-admin.button variant="primary" shape="square" ripple="true" href="{{ route('admin.attributes.create') }}">
             <i class="ri ri-add-line me-1"></i> Create Attribute
-        </a>
+        </x-admin.button>
     </div>
 
     <div class="card-body p-0">
@@ -46,16 +46,16 @@
                         </td>
                         <td class="text-end">
                             <div class="d-inline-flex justify-content-end align-items-center gap-1">
-                                <a href="{{ route('admin.attributes.values', $a->id) }}" class="btn btn-sm btn-outline-info btn-square waves-effect" title="Values">
+                                <x-admin.button variant="outline-info" size="sm" shape="square" ripple="true" href="{{ route('admin.attributes.values', $a->id) }}" title="Values">
                                     <i class="ri ri-list-check"></i> Values
-                                </a>
+                                </x-admin.button>
                                 @if(($a->kind ?? 'custom') !== 'system')
-                                    <a href="{{ route('admin.attributes.edit', $a->id) }}" class="btn btn-icon btn-text-secondary btn-sm btn-square waves-effect" title="Edit">
+                                    <x-admin.button variant="text-secondary" size="sm" shape="icon square" ripple="true" href="{{ route('admin.attributes.edit', $a->id) }}" title="Edit">
                                         <i class="icon-base ri ri-edit-box-line"></i>
-                                    </a>
+                                    </x-admin.button>
                                     <form action="{{ route('admin.attributes.destroy', $a->id) }}" method="POST" class="d-inline mb-0" id="deleteForm-{{ $a->id }}">
                                         @csrf
-                                        <x-admin.button variant="text-danger" size="sm" shape="icon square" ripple="true" type="button" title="Delete" onclick="triggerDeleteModal('deleteForm-{{ $a->id }}')">
+                                        <x-admin.button variant="text-danger" size="sm" shape="icon square" ripple="true" type="submit" class="delete-confirm" title="Delete">
                                             <i class="icon-base ri ri-delete-bin-7-line"></i>
                                         </x-admin.button>
                                     </form>
@@ -77,7 +77,6 @@
         @endif
     </div>
 </div>
-
 
 
 @endsection

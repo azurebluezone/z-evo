@@ -25,8 +25,8 @@
                 <div>
                     <h5 class="mb-0 text-uppercase fw-bold">
                         <i class="ri ri-truck-line me-2"></i>Courier Dashboard
+                        <span class="badge bg-label-success ms-1">Live</span>
                     </h5>
-                    <small class="text-muted">Live courier balance and counters, plus every parcel booked from this panel.</small>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
                     <x-admin.button variant="outline-secondary" shape="square" ripple="true"
@@ -281,10 +281,9 @@
                                 No courier status received yet
                             @endif
                         </div>
-                        <a href="{{ route('admin.courier.shipments', ['provider' => $courier->type]) }}"
-                           class="btn btn-sm btn-outline-primary btn-square waves-effect">
+                        <x-admin.button variant="outline-primary" size="sm" shape="square" ripple="true" href="{{ route('admin.courier.shipments', ['provider' => $courier->type]) }}">
                             View parcels
-                        </a>
+                        </x-admin.button>
                     </div>
                 </div>
             </div>
@@ -313,9 +312,9 @@
         <div class="card rounded-0 h-100">
             <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3 gap-2">
                 <h5 class="mb-0 text-uppercase fw-bold">Recent parcels</h5>
-                <a href="{{ route('admin.courier.shipments') }}" class="btn btn-sm btn-outline-secondary btn-square waves-effect">
+                <x-admin.button variant="outline-secondary" size="sm" shape="square" ripple="true" href="{{ route('admin.courier.shipments') }}">
                     All shipments
-                </a>
+                </x-admin.button>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
@@ -449,13 +448,6 @@
                 </div>
             </div>
         </div>
-    </div>
-
-    <div class="col-12">
-        <p class="small text-muted mb-2">
-            Parcel rows are the shipments booked in this panel. Balance and courier counters are read live from the
-            courier account; each card shows when it was last checked.
-        </p>
     </div>
 
 </div>

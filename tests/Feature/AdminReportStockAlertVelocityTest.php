@@ -56,7 +56,7 @@ class AdminReportStockAlertVelocityTest extends TestCase
     private function rows(string $html): array
     {
         $pattern = '/data-variant-id="(\d+)"\s+data-last-sold="([^"]*)"\s+'
-            . 'data-avg-daily="([^"]+)"\s+data-days-left="([^"]*)"/';
+            .'data-avg-daily="([^"]+)"\s+data-days-left="([^"]*)"/';
 
         preg_match_all($pattern, $html, $matches, PREG_SET_ORDER);
 
@@ -82,11 +82,11 @@ class AdminReportStockAlertVelocityTest extends TestCase
         $ids = array_keys($rows);
         $stats = DB::select(
             'SELECT d.variant_id, MAX(o.delivered_at) AS last_sold, '
-            . 'COALESCE(SUM(CASE WHEN o.delivered_at >= ? THEN d.qty ELSE 0 END),0) AS units_30d '
-            . 'FROM order_details d JOIN orders o ON o.id = d.order_id '
-            . "WHERE o.order_status IN ('delivered','4') AND d.variant_id IN ("
-            . implode(',', array_fill(0, count($ids), '?'))
-            . ') GROUP BY d.variant_id',
+            .'COALESCE(SUM(CASE WHEN o.delivered_at >= ? THEN d.qty ELSE 0 END),0) AS units_30d '
+            .'FROM order_details d JOIN orders o ON o.id = d.order_id '
+            ."WHERE o.order_status IN ('delivered','4') AND d.variant_id IN ("
+            .implode(',', array_fill(0, count($ids), '?'))
+            .') GROUP BY d.variant_id',
             array_merge([now()->subDays(30)->toDateTimeString()], $ids)
         );
 
@@ -120,12 +120,12 @@ class AdminReportStockAlertVelocityTest extends TestCase
         $this->assertGreaterThan(0, $categoryId, 'The audit needs at least one category.');
         $this->assertGreaterThan(0, $customerId, 'The audit needs at least one customer.');
 
-        $name = 'ZC Velocity Fixture ' . Str::upper(Str::random(6));
+        $name = 'ZC Velocity Fixture '.Str::upper(Str::random(6));
         $productId = (int) DB::table('products')->insertGetId([
             'name' => $name,
-            'slug' => Str::slug($name) . '-' . Str::lower(Str::random(6)),
+            'slug' => Str::slug($name).'-'.Str::lower(Str::random(6)),
             'category_id' => $categoryId,
-            'product_code' => 'ZCV-' . Str::upper(Str::random(8)),
+            'product_code' => 'ZCV-'.Str::upper(Str::random(8)),
             'purchase_price' => 100,
             'old_price' => 300,
             'new_price' => 250,
@@ -209,7 +209,7 @@ class AdminReportStockAlertVelocityTest extends TestCase
     {
         $variantId = (int) DB::table('product_variants')->insertGetId([
             'product_id' => $productId,
-            'sku' => 'ZCV-' . Str::upper(Str::random(10)),
+            'sku' => 'ZCV-'.Str::upper(Str::random(10)),
             'title' => $title,
             'price_override' => 250,
             'purchase_price' => 100,
@@ -245,7 +245,7 @@ class AdminReportStockAlertVelocityTest extends TestCase
         \DateTimeInterface $deliveredAt
     ): void {
         $orderId = (int) DB::table('orders')->insertGetId([
-            'invoice_id' => 'ZCV-' . Str::upper(Str::random(10)),
+            'invoice_id' => 'ZCV-'.Str::upper(Str::random(10)),
             'amount' => 250 * $qty,
             'discount' => 0,
             'shipping_charge' => 0,

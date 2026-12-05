@@ -109,6 +109,6 @@ class TemplateSeeder extends Seeder
             );
         }
 
-        $this->command->info('Templates seeded: ' . count($templates));
+        $this->command->info('Templates seeded: '.count($templates));
     }
 }

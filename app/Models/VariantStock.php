@@ -38,9 +38,9 @@ class VariantStock extends Model
     /**
      * Create the stock row for ONE variant that has none.
      *
-     * @param  int       $initial  opening units; 0 for the first real read
+     * @param  int  $initial  opening units; 0 for the first real read
      * @param  int|null  $byAdmin  auth id recorded on the opening movement
-     * @return bool                true when a row was created
+     * @return bool true when a row was created
      */
     public static function ensureRow(int $variantId, int $initial = 0, ?int $byAdmin = null): bool
     {

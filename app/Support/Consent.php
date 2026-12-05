@@ -40,6 +40,7 @@ final class Consent
     public const RETENTION_NOTICE = 'We keep the personal data collected for analytics - IP address, ISP, approximate location, device information, UUID and related analytics identifiers - for 1 year from the date it is collected. This retention statement is fixed and cannot be edited from the admin panel.';
 
     public const GRANTED = 'granted';
+
     public const DENIED = 'denied';
 
     /**
@@ -59,13 +60,13 @@ final class Consent
 
         $raw = $request->cookie(self::COOKIE);
 
-        if (!is_string($raw) || $raw === '') {
+        if (! is_string($raw) || $raw === '') {
             return $fallback;
         }
 
         $decoded = json_decode($raw, true);
 
-        if (!is_array($decoded)) {
+        if (! is_array($decoded)) {
             return $fallback;
         }
 

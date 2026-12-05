@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\LandingPage;
 use App\Models\Template;
 use App\Models\User;
+use App\Support\LandingTemplateVars;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -27,6 +28,7 @@ class LandingPageAdminTest extends TestCase
     private const SLUG_PREFIX = 'qa-landing-';
 
     private ?int $templateId = null;
+
     private ?string $originalTemplateName = null;
 
     protected function tearDown(): void
@@ -35,7 +37,7 @@ class LandingPageAdminTest extends TestCase
             Template::query()->whereKey($this->templateId)->update(['name' => $this->originalTemplateName]);
         }
 
-        LandingPage::where('slug', 'like', self::SLUG_PREFIX . '%')->delete();
+        LandingPage::where('slug', 'like', self::SLUG_PREFIX.'%')->delete();
 
         parent::tearDown();
     }
@@ -86,7 +88,7 @@ class LandingPageAdminTest extends TestCase
             'cta_text' => 'Order Now',
             'cta_link' => url('/'),
             'template_id' => $this->template()->id,
-            'slug' => self::SLUG_PREFIX . Str::random(8),
+            'slug' => self::SLUG_PREFIX.Str::random(8),
             'status' => true,
             'sort_order' => 99,
             'extra_fields' => ['old_price' => 1200, 'new_price' => 899],
@@ -113,12 +115,12 @@ class LandingPageAdminTest extends TestCase
     {
         $page = $this->landingPage();
 
-        $response = $this->actingAs($this->admin())->get('/admin/landing-pages/' . $page->id . '/show');
+        $response = $this->actingAs($this->admin())->get('/admin/landing-pages/'.$page->id.'/show');
 
         $response->assertOk();
         $response->assertSee('Landing Page Detail');
         $response->assertSee($page->title);
-        $response->assertSee(\App\Support\LandingTemplateVars::displayName($this->template()));
+        $response->assertSee(LandingTemplateVars::displayName($this->template()));
         $response->assertDontSee($this->template()->name);
         $response->assertSee('old_price');
     }
@@ -127,7 +129,7 @@ class LandingPageAdminTest extends TestCase
     {
         $page = $this->landingPage();
 
-        $response = $this->actingAs($this->admin())->post('/admin/landing-pages/update/' . $page->id, [
+        $response = $this->actingAs($this->admin())->post('/admin/landing-pages/update/'.$page->id, [
             'title' => 'QA Landing Page Updated',
             'subtitle' => 'Updated subtitle',
             'description' => 'Updated description',
@@ -151,7 +153,7 @@ class LandingPageAdminTest extends TestCase
         $template = $this->template();
 
         $response = $this->actingAs($this->admin())
-            ->getJson('/admin/landing-pages/template-config/' . $template->id);
+            ->getJson('/admin/landing-pages/template-config/'.$template->id);
 
         $response->assertOk();
         $response->assertJsonPath('view_name', 'ht2');

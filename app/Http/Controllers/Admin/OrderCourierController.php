@@ -8,6 +8,7 @@ use App\Models\CourierShipment;
 use App\Models\Order;
 use App\Services\CourierOrderSender;
 use App\Services\PathaoOrderSender;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
@@ -37,8 +38,7 @@ class OrderCourierController extends Controller
     public function __construct(
         private CourierOrderSender $sender,
         private PathaoOrderSender $pathao
-    ) {
-    }
+    ) {}
 
     /**
      * The courier chooser: every courier, its readiness, and any consignment
@@ -48,7 +48,7 @@ class OrderCourierController extends Controller
     {
         $order = $this->findOrder($request);
 
-        if ($order instanceof \Illuminate\Http\RedirectResponse) {
+        if ($order instanceof RedirectResponse) {
             return $order;
         }
 
@@ -62,10 +62,10 @@ class OrderCourierController extends Controller
         $support = $this->support($couriers);
 
         return view('backEnd.order.courier_choose', [
-            'order'     => $order,
-            'couriers'  => $couriers,
+            'order' => $order,
+            'couriers' => $couriers,
             'shipments' => $shipments,
-            'support'   => $support,
+            'support' => $support,
         ]);
     }
 
@@ -76,7 +76,7 @@ class OrderCourierController extends Controller
     {
         $order = $this->findOrder($request);
 
-        if ($order instanceof \Illuminate\Http\RedirectResponse) {
+        if ($order instanceof RedirectResponse) {
             return $order;
         }
 
@@ -107,9 +107,9 @@ class OrderCourierController extends Controller
          */
         if ($shipment && filled($shipment->consignment_id)) {
             $preview = [
-                'ok'      => false,
-                'message' => 'This order already has a ' . ucfirst($provider)
-                    . ' consignment, so nothing new will be sent from this screen.',
+                'ok' => false,
+                'message' => 'This order already has a '.ucfirst($provider)
+                    .' consignment, so nothing new will be sent from this screen.',
                 'payload' => null,
             ];
         } else {
@@ -121,12 +121,12 @@ class OrderCourierController extends Controller
         $couriers = $this->couriers();
 
         return view('backEnd.order.courier_send', [
-            'order'    => $order,
+            'order' => $order,
             'provider' => $provider,
-            'preview'  => $preview,
+            'preview' => $preview,
             'shipment' => $shipment,
             'couriers' => $couriers,
-            'support'  => $this->support($couriers),
+            'support' => $this->support($couriers),
         ]);
     }
 
@@ -137,7 +137,7 @@ class OrderCourierController extends Controller
     {
         $order = $this->findOrder($request);
 
-        if ($order instanceof \Illuminate\Http\RedirectResponse) {
+        if ($order instanceof RedirectResponse) {
             return $order;
         }
 
@@ -151,7 +151,7 @@ class OrderCourierController extends Controller
             $result = $this->sender->send($order, $provider, (string) $request->input('note', ''));
         }
 
-        $ok      = (bool) ($result['ok'] ?? false);
+        $ok = (bool) ($result['ok'] ?? false);
         $message = (string) ($result['message'] ?? 'The courier did not answer.');
 
         if ($ok) {
@@ -179,7 +179,7 @@ class OrderCourierController extends Controller
 
         if (! ($built['ok'] ?? false)) {
             return [
-                'ok'      => false,
+                'ok' => false,
                 'message' => (string) ($built['message'] ?? 'Pathao cannot send this order yet.'),
                 'payload' => null,
             ];
@@ -188,16 +188,16 @@ class OrderCourierController extends Controller
         $payload = $built['payload'] ?? [];
 
         return [
-            'ok'      => true,
+            'ok' => true,
             'message' => null,
             'payload' => [
-                'invoice'           => (string) ($payload['merchant_order_id'] ?? $order->invoice_id),
-                'recipient_name'    => (string) ($payload['recipient_name'] ?? ''),
-                'recipient_phone'   => (string) ($payload['recipient_phone'] ?? ''),
+                'invoice' => (string) ($payload['merchant_order_id'] ?? $order->invoice_id),
+                'recipient_name' => (string) ($payload['recipient_name'] ?? ''),
+                'recipient_phone' => (string) ($payload['recipient_phone'] ?? ''),
                 'recipient_address' => (string) ($payload['recipient_address'] ?? ''),
-                'cod_amount'        => (float) ($payload['amount_to_collect'] ?? 0),
-                'item_description'  => (string) ($payload['item_description'] ?? ''),
-                'total_lot'         => (int) ($payload['item_quantity'] ?? 1),
+                'cod_amount' => (float) ($payload['amount_to_collect'] ?? 0),
+                'item_description' => (string) ($payload['item_description'] ?? ''),
+                'total_lot' => (int) ($payload['item_quantity'] ?? 1),
             ],
         ];
     }
@@ -230,7 +230,7 @@ class OrderCourierController extends Controller
     /**
      * Load the order, refusing if it is not actually this admin's to send.
      */
-    private function findOrder(Request $request): Order|\Illuminate\Http\RedirectResponse
+    private function findOrder(Request $request): Order|RedirectResponse
     {
         $id = (int) $request->route('order', $request->input('order_id', 0));
 

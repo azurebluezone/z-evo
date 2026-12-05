@@ -161,29 +161,28 @@
             </td>
             <td>
               <div class="d-flex align-items-center gap-1">
-                  <a href="{{route('admin.order.invoice',['invoice_id'=>$value->invoice_id])}}" class="btn btn-sm btn-icon btn-text-secondary waves-effect" title="Invoice">
+                  <x-admin.button variant="text-secondary" size="sm" shape="icon" ripple="true" href="{{route('admin.order.invoice',['invoice_id'=>$value->invoice_id])}}" title="Invoice">
                     <i class="icon-base ri ri-printer-line icon-22px"></i>
-                  </a>
-                  <a href="{{route('admin.order.edit',['invoice_id'=>$value->invoice_id])}}" class="btn btn-sm btn-icon btn-text-secondary waves-effect" title="Edit">
+                  </x-admin.button>
+                  <x-admin.button variant="text-secondary" size="sm" shape="icon" ripple="true" href="{{route('admin.order.edit',['invoice_id'=>$value->invoice_id])}}" title="Edit">
                     <i class="icon-base ri ri-edit-line icon-22px"></i>
-                  </a>
+                  </x-admin.button>
 
                   {{-- Send to courier. The chooser lists EVERY courier and
                        marks one that already has a consignment for this order,
                        so the admin can pick the other courier without the icon
                        disappearing from the list. Nothing is sent until the
                        preview screen is confirmed. --}}
-                  <a href="{{ route('admin.order.courier.choose', ['order' => $value->id]) }}"
-                     class="btn btn-sm btn-icon btn-text-primary waves-effect"
+                  <x-admin.button variant="text-primary" size="sm" shape="icon" ripple="true" href="{{ route('admin.order.courier.choose', ['order' => $value->id]) }}"
                      title="Send to courier"
                      aria-label="Send order #{{ $value->invoice_id }} to courier">
                     <i class="icon-base ri ri-truck-line icon-22px" aria-hidden="true"></i>
-                  </a>
+                  </x-admin.button>
 
                   <form method="post" action="{{route('admin.order.destroy')}}" class="d-inline" id="deleteForm-{{$value->id}}">
                       @csrf
                       <input type="hidden" value="{{$value->id}}" name="id">
-                      <x-admin.button variant="text-danger" size="sm" shape="icon" ripple="true" type="button" onclick="triggerDeleteModal('deleteForm-{{$value->id}}')" title="Delete">
+                      <x-admin.button variant="text-danger" size="sm" shape="icon" ripple="true" type="submit" class="delete-confirm" title="Delete">
                         <i class="icon-base ri ri-delete-bin-line icon-22px"></i>
                       </x-admin.button>
                   </form>

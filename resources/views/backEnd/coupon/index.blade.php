@@ -14,12 +14,21 @@
     </div>
 
     <div class="card-body p-0">
+        <div class="coupon-list-toolbar bg-light px-3 py-2 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <span class="text-muted small"></span>
+            <form class="d-flex align-items-center gap-2" method="get" action="{{ route('coupons.index') }}">
+                <input type="text" name="keyword" class="form-control form-control-sm rounded-0" placeholder="Search coupon code" value="{{ request('keyword') }}" style="max-width: 220px;">
+                <x-admin.button variant="info" shape="square" size="sm" type="submit">Search</x-admin.button>
+            </form>
+        </div>
+
         {{-- Shared grid: columns and endpoint only (see backEnd/partials/datatable). --}}
         @include('backEnd.partials.datatable', [
             'id'      => 'couponTable',
             'url'     => route('coupon.datatable'),
             'title'   => 'Coupons',
             'empty'   => 'No coupons yet.',
+            'search' => false,
             'params'  => ['keyword' => request('keyword')],
             'order'   => [[1, 'desc']],
             'columns' => [

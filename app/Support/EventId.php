@@ -39,6 +39,6 @@ final class EventId
 
     private static function hash(string $scope, string ...$parts): string
     {
-        return substr(hash('sha256', $scope . '|' . implode('|', $parts)), 0, 32);
+        return substr(hash('sha256', $scope.'|'.implode('|', $parts)), 0, 32);
     }
 }

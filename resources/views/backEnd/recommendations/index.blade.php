@@ -2,18 +2,6 @@
 @section('title', 'Product Recommendations')
 
 @section('content')
-  <!-- Page Header -->
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-      <h4 class="fw-bold mb-1">Manage Recommended Products</h4>
-      <p class="text-muted mb-0">Products recommended for homepage display</p>
-    </div>
-    <div class="d-flex gap-2">
-      <x-admin.button variant="primary" shape="square" ripple="true" data-bs-toggle="modal" data-bs-target="#addProductModal">
-        <i class="ri ri-add-line me-1"></i> Add Product
-      </x-admin.button>
-    </div>
-  </div>
 
   @if(Session::has('success'))
     <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -103,7 +91,7 @@
                     <input type="hidden" name="id" value="{{ $value->id }}">
                     <input type="hidden" name="is_recommended" value="0">
                     <div class="form-check form-switch custom-switch-sharp m-0">
-                      <input type="checkbox" class="form-check-input rounded-0 cursor-pointer js-auto-submit" checked title="Active" onchange="document.getElementById('inactiveForm-{{ $value->id }}').submit();">
+                      <input type="checkbox" class="form-check-input rounded-0 cursor-pointer js-auto-submit" checked title="Active">
                     </div>
                   </form>
                 @else
@@ -112,14 +100,14 @@
                     <input type="hidden" name="id" value="{{ $value->id }}">
                     <input type="hidden" name="is_recommended" value="1">
                     <div class="form-check form-switch custom-switch-sharp m-0">
-                      <input type="checkbox" class="form-check-input rounded-0 cursor-pointer js-auto-submit" title="Inactive" onchange="document.getElementById('activeForm-{{ $value->id }}').submit();">
+                      <input type="checkbox" class="form-check-input rounded-0 cursor-pointer js-auto-submit" title="Inactive">
                     </div>
                   </form>
                 @endif
 
-                <a href="{{ route('products.edit', $value->id) }}" class="btn btn-sm btn-icon btn-text-secondary btn-square waves-effect" title="Edit">
+                <x-admin.button variant="text-secondary" size="sm" shape="icon square" ripple="true" href="{{ route('products.edit', $value->id) }}" title="Edit">
                   <i class="icon-base ri ri-edit-line"></i>
-                </a>
+                </x-admin.button>
 
                 <x-admin.button variant="text-danger" size="sm" shape="icon square" ripple="true" type="button" title="Remove" data-bs-toggle="modal" data-bs-target="#deleteModal" data-product-id="{{ $value->id }}" data-product-name="{{ $value->name }}">
                   <i class="icon-base ri ri-delete-bin-line"></i>

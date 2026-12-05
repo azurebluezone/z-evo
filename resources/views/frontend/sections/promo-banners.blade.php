@@ -30,9 +30,9 @@
                                 ? ($bannerIsUrl ? $bannerPath : asset($bannerPath))
                                 : $fallbackImageSrc;
                         @endphp
-                        <img src="{{ $fallbackImageSrc }}" 
-                             data-src="{{ $bannerSrc }}" 
-                             class="w-100 lazyload" 
+                        <img src="{{ $fallbackImageSrc }}"
+                             data-src="{{ $bannerSrc }}"
+                             class="w-100 lazyload"
                              alt="{{ $banner->title ?? '' }}">
                     </a>
                 </div>

@@ -26,7 +26,6 @@
 
                         <div class="text-center mb-4">
                             <h4 class="mb-1">Screen Locked</h4>
-                            <p class="text-muted mb-0">Enter your password to unlock the admin panel.</p>
                         </div>
 
                         <form method="POST" action="{{ route('unlocked') }}">

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\VerifyCsrfToken;
 use App\Models\Customer;
 use App\Services\CourierFraudService;
 use App\Services\FacebookTrackingService;
@@ -10,6 +11,7 @@ use App\Services\TikTokTrackingService;
 use Cart;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Mockery;
 use Tests\TestCase;
 
@@ -26,18 +28,23 @@ use Tests\TestCase;
  */
 class CampaignCheckoutRevalidationTest extends TestCase
 {
-    use SeedsCampaignCartLines;
     use GrantsVariantStock;
+    use SeedsCampaignCartLines;
+
     private array $createdProductIds = [];
+
     private array $createdCampaignIds = [];
+
     private array $createdCustomerIds = [];
+
     private array $createdShippingChargeIds = [];
+
     private array $createdOrderIds = [];
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
+        $this->withoutMiddleware(VerifyCsrfToken::class);
         Cart::instance('shopping')->destroy();
     }
 
@@ -45,10 +52,10 @@ class CampaignCheckoutRevalidationTest extends TestCase
     {
         Cart::instance('shopping')->destroy();
 
-        if (!empty($this->createdOrderIds)) {
+        if (! empty($this->createdOrderIds)) {
             foreach ($this->createdOrderIds as $orderId) {
                 DB::table('notifications')
-                    ->where('data', 'like', '%"order_id":' . (int) $orderId . '%')
+                    ->where('data', 'like', '%"order_id":'.(int) $orderId.'%')
                     ->delete();
             }
 
@@ -59,13 +66,13 @@ class CampaignCheckoutRevalidationTest extends TestCase
             DB::table('orders')->whereIn('id', $this->createdOrderIds)->delete();
         }
 
-        if (!empty($this->createdProductIds)) {
+        if (! empty($this->createdProductIds)) {
             $autoVariantIds = DB::table('product_variants')
                 ->whereIn('product_id', $this->createdProductIds)
                 ->pluck('id')
                 ->all();
 
-            if (!empty($autoVariantIds)) {
+            if (! empty($autoVariantIds)) {
                 DB::table('inventory_reservations')->whereIn('variant_id', $autoVariantIds)->delete();
                 DB::table('variant_stocks')->whereIn('variant_id', $autoVariantIds)->delete();
                 DB::table('inventory_movements')->whereIn('variant_id', $autoVariantIds)->delete();
@@ -76,15 +83,15 @@ class CampaignCheckoutRevalidationTest extends TestCase
             DB::table('products')->whereIn('id', $this->createdProductIds)->delete();
         }
 
-        if (!empty($this->createdCampaignIds)) {
+        if (! empty($this->createdCampaignIds)) {
             DB::table('campaigns')->whereIn('id', $this->createdCampaignIds)->delete();
         }
 
-        if (!empty($this->createdCustomerIds)) {
+        if (! empty($this->createdCustomerIds)) {
             DB::table('customers')->whereIn('id', $this->createdCustomerIds)->delete();
         }
 
-        if (!empty($this->createdShippingChargeIds)) {
+        if (! empty($this->createdShippingChargeIds)) {
             DB::table('shipping_charges')->whereIn('id', $this->createdShippingChargeIds)->delete();
         }
 
@@ -221,7 +228,7 @@ class CampaignCheckoutRevalidationTest extends TestCase
         $this->assertSame(900.0, (float) $item->price, 'The campaign price did not reach the cart.');
 
         $shippingChargeId = DB::table('shipping_charges')->insertGetId([
-            'name' => 'QA Revalidation Area ' . Str::random(4),
+            'name' => 'QA Revalidation Area '.Str::random(4),
             'amount' => 50,
             'status' => '1',
             'created_at' => now(),
@@ -231,9 +238,9 @@ class CampaignCheckoutRevalidationTest extends TestCase
 
         $customerId = DB::table('customers')->insertGetId([
             'name' => 'QA Revalidation Customer',
-            'slug' => 'qa-revalidation-customer-' . Str::random(6),
-            'phone' => '019' . random_int(10000000, 99999999),
-            'email' => 'qa_revalidation_' . Str::random(6) . '@example.test',
+            'slug' => 'qa-revalidation-customer-'.Str::random(6),
+            'phone' => '019'.random_int(10000000, 99999999),
+            'email' => 'qa_revalidation_'.Str::random(6).'@example.test',
             'password' => bcrypt('secret123'),
             'verify' => 1,
             'image' => 'public/uploads/default/user.png',
@@ -250,7 +257,7 @@ class CampaignCheckoutRevalidationTest extends TestCase
         return [$product, $campaign, $customer, $shippingChargeId];
     }
 
-    private function placeOrder(Customer $customer, int $shippingChargeId): \Illuminate\Testing\TestResponse
+    private function placeOrder(Customer $customer, int $shippingChargeId): TestResponse
     {
         return $this->post('/customer/order-save', [
             'name' => $customer->name,
@@ -265,11 +272,11 @@ class CampaignCheckoutRevalidationTest extends TestCase
     private function createProduct(float $newPrice): object
     {
         $id = DB::table('products')->insertGetId([
-            'name' => 'QA Revalidation Product ' . Str::random(6),
-            'slug' => 'qa-revalidation-product-' . Str::random(8),
+            'name' => 'QA Revalidation Product '.Str::random(6),
+            'slug' => 'qa-revalidation-product-'.Str::random(8),
             'category_id' => 1,
             'brand_id' => null,
-            'product_code' => 'QRV-' . strtoupper(Str::random(8)),
+            'product_code' => 'QRV-'.strtoupper(Str::random(8)),
             'purchase_price' => 800,
             'old_price' => 1500,
             'new_price' => $newPrice,
@@ -297,8 +304,8 @@ class CampaignCheckoutRevalidationTest extends TestCase
     private function createCampaign(int $productId, float $price): object
     {
         $id = DB::table('campaigns')->insertGetId([
-            'name' => 'QA Revalidation Campaign ' . Str::random(6),
-            'slug' => 'qa-revalidation-campaign-' . Str::random(8),
+            'name' => 'QA Revalidation Campaign '.Str::random(6),
+            'slug' => 'qa-revalidation-campaign-'.Str::random(8),
             'date' => now()->toDateString(),
             'short_description' => 'QA revalidation campaign',
             'review' => 'QA review',

@@ -45,6 +45,16 @@
                         <x-admin.input name="subcategoryName" label="Subcategory Name" :value="$edit_data->subcategoryName ?? ''" placeholder="Enter Subcategory Name" required />
                     </div>
 
+                    <div class="col-12 col-md-6">
+                        <x-admin.input name="image" label="Subcategory Image" type="file" class="js-dropify" accept="image/*" />
+                        <div class="mt-2">
+                            <x-admin.media-picker name="image_media" label="Or pick from media library" :value="old('image_media')" />
+                        </div>
+                        @if(!empty($edit_data->image))
+                            <div class="form-text">Current: {{ $edit_data->image }}</div>
+                        @endif
+                    </div>
+
                     <div class="col-12">
                       <div class="card rounded-0 border mb-0">
                         <div class="card-header border-bottom">

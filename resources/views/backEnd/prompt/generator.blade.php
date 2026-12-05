@@ -6,13 +6,6 @@
 <div class="w-100">
     <div class="row">
         <div class="col-12">
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                <div>
-                    <h4 class="mb-0">AI Prompt Generator</h4>
-                    <p class="text-muted mb-0">Generate industry-standard prompts with authentic dimensions and optimal quality settings</p>
-                </div>
-                <a href="{{ route('admin.prompt') }}" class="btn btn-primary btn-sm">Refresh</a>
-            </div>
 
             <!-- Main Container -->
             <div class="card">
@@ -155,7 +148,7 @@
                         <!-- Quality & Style Settings Card -->
                         <div class="mb-4">
                             <h5 class="card-title">✨ Quality & Style Settings</h5>
-                            
+
                             <div class="mb-3">
                                 <label class="form-label fw-bold d-block">Quality Enhancement Options</label>
                                 <div class="row g-2">

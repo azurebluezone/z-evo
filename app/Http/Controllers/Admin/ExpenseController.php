@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\BusinessExpense;
 use App\Models\ExpenseCategory;
+use App\Services\Admin\ReportPeriodComparer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Toastr;
 
@@ -46,10 +48,10 @@ class ExpenseController extends Controller
         // Only a range has a previous-window comparison. With no filter the
         // page is the all-time ledger and a delta would compare it to nothing.
         $comparison = ($from !== null && $to !== null)
-            ? app(\App\Services\Admin\ReportPeriodComparer::class)->build(
+            ? app(ReportPeriodComparer::class)->build(
                 [$from, $to],
                 ['total' => $total, 'entries' => $entryCount],
-                function (\Illuminate\Support\Carbon $previousFrom, \Illuminate\Support\Carbon $previousTo) {
+                function (Carbon $previousFrom, Carbon $previousTo) {
                     return [
                         'total' => (float) BusinessExpense::query()
                             ->whereBetween('spent_at', [$previousFrom->toDateString(), $previousTo->toDateString()])
@@ -78,7 +80,7 @@ class ExpenseController extends Controller
      * Both dates are required; a half-filled form shows the all-time ledger
      * rather than silently filtering on one end.
      *
-     * @return array{0: \Illuminate\Support\Carbon|null, 1: \Illuminate\Support\Carbon|null}
+     * @return array{0: Carbon|null, 1: Carbon|null}
      */
     private function range(Request $request): array
     {
@@ -90,8 +92,8 @@ class ExpenseController extends Controller
         }
 
         try {
-            $from = \Illuminate\Support\Carbon::parse($start)->startOfDay();
-            $to = \Illuminate\Support\Carbon::parse($end)->endOfDay();
+            $from = Carbon::parse($start)->startOfDay();
+            $to = Carbon::parse($end)->endOfDay();
         } catch (\Throwable $e) {
             return [null, null];
         }

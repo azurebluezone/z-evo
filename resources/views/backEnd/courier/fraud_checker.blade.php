@@ -28,11 +28,25 @@
     }
 @endphp
 
-<div class="row">
+<div class="row g-3">
     <div class="col-12">
 
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-            <h4 class="mb-0">Fraud Checker</h4>
+        {{-- Canonical admin header: one title, one short subtitle, square actions. --}}
+        <div class="card rounded-0">
+            <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3 gap-2">
+                <div>
+                    <h5 class="mb-0 text-uppercase fw-bold">
+                        <i class="ri ri-shield-check-line me-2"></i>Fraud checker
+                    </h5>
+                    <div class="text-muted small mt-1" data-admin-subtitle>Look up a number, save a risk label, or check the courier.</div>
+                </div>
+                @if($phone !== '')
+                    <x-admin.button variant="outline-secondary" size="sm" shape="square" ripple="true"
+                                    href="{{ route('admin.courier.fraud-checker') }}">
+                        <i class="ri ri-close-line me-1"></i>Clear search
+                    </x-admin.button>
+                @endif
+            </div>
         </div>
 
         @if($phone !== '')
@@ -78,86 +92,116 @@
                 <div class="card-header py-3">
                     <h5 class="mb-0"><i class="ri ri-live-line me-2"></i>Can the couriers check this number?</h5>
                 </div>
-                <div class="table-responsive">
-                    <table class="table table-sm align-middle mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th scope="col">Provider</th>
-                                <th scope="col">Available</th>
-                                <th scope="col">Answer from the provider</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($providerStatus as $provider)
-                                <tr>
-                                    <td class="fw-medium">{{ $provider['label'] }}</td>
-                                    <td>
-                                        @if(($provider['available'] ?? null) === true)
-                                            <span class="badge bg-success">Yes</span>
-                                        @elseif(($provider['available'] ?? null) === false)
-                                            <span class="badge bg-danger">No</span>
-                                        @else
-                                            <span class="badge bg-secondary">Not tested</span>
+                <div class="card-body">
+                    <div class="row g-3">
+                        @foreach($providerStatus as $providerKey => $provider)
+                            @continue($providerKey === 'local')
+                            @php
+                                $answered = ($provider['available'] ?? null) === true;
+                            @endphp
+                            <div class="col-12 col-md-6">
+                                <div class="border rounded-0 p-3 h-100">
+                                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                        <h6 class="mb-0 fw-semibold">{{ $provider['label'] }}</h6>
+                                        <span class="badge {{ $answered ? 'bg-success' : 'bg-secondary' }}">
+                                            {{ $answered ? 'Live lookup' : 'Could not check' }}
+                                        </span>
+                                    </div>
+                                    <p class="small text-break mb-2">{{ $provider['reason'] }}</p>
+                                    <div class="text-muted small">
+                                        Source: {{ $answered ? 'Live lookup' : 'Courier did not answer' }}
+                                        &middot; Checked {{ $provider['checked_at'] }}
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+
+                        <div class="col-12 col-md-6">
+                            <div class="border rounded-0 p-3 h-100">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <h6 class="mb-0 fw-semibold">Shop history</h6>
+                                    <span class="badge bg-info">Shop history</span>
+                                </div>
+                                <p class="small mb-2">
+                                    Counts this shop's own courier_shipments rows for {{ $phone }}.
+                                </p>
+                                @if($latest)
+                                    <div class="text-muted small">
+                                        Source: Shop history &middot;
+                                        Last saved {{ $latest->checked_at?->format('d-m-Y h:i a') }}
+                                        @if($latest->success_rate_percent !== null)
+                                            &middot; {{ $latest->success_rate_percent }}%
                                         @endif
-                                    </td>
-                                    <td class="small text-break">
-                                        {{ $provider['reason'] }}
-                                        <span class="text-muted d-block">Checked {{ $provider['checked_at'] }}</span>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-                <div class="card-footer small text-muted py-2">
-                    A "No" means no courier score was invented. The saved result falls back to this shop's own
-                    delivery history, which only knows orders sent from here.
+                                    </div>
+                                @else
+                                    <div class="text-muted small">Source: Shop history &middot; no saved local check yet.</div>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         @endif
 
+        {{-- Search reads saved rows only: one field, one GET, no side effects. --}}
         <div class="card mb-3 rounded-0">
             <div class="card-header py-3">
-                <h5 class="mb-0"><i class="ri ri-shield-check-line me-2"></i>Check a number</h5>
+                <h5 class="mb-0"><i class="ri ri-search-line me-2"></i>Search a number</h5>
             </div>
             <div class="card-body">
-                <form method="post" action="{{ route('admin.courier.fraud-checker.override') }}" id="fraudForm">
+                <form method="get" action="{{ route('admin.courier.fraud-checker') }}"
+                      class="row g-3 align-items-end" data-fraud-busy>
+                    <div class="col-12 col-md-8 col-lg-5">
+                        <label class="form-label" for="fraudPhoneSearch">Phone</label>
+                        <input type="text" class="form-control rounded-0" id="fraudPhoneSearch" name="phone"
+                               value="{{ old('phone', $phone) }}" inputmode="numeric"
+                               placeholder="01XXXXXXXXX" required>
+                    </div>
+                    <div class="col-12 col-md-auto">
+                        <x-admin.button variant="info" shape="square" type="submit">
+                            <i class="ri ri-search-line me-1"></i>Search
+                        </x-admin.button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {{-- Save a manual label, or ask the couriers live. --}}
+        <div class="card mb-3 rounded-0">
+            <div class="card-header py-3">
+                <h5 class="mb-0"><i class="ri ri-shield-check-line me-2"></i>Save risk or check courier</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{{ route('admin.courier.fraud-checker.override') }}"
+                      id="fraudForm" data-fraud-busy>
                     @csrf
 
-                    <div class="row">
-                        <div class="col-12 col-md-6 col-lg-4 mb-3">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6 col-lg-4">
                             <label class="form-label" for="fraudPhone">Phone</label>
-                            <input type="text" class="form-control" id="fraudPhone" name="phone"
-                                   value="{{ old('phone', $phone) }}" placeholder="01XXXXXXXXX"
+                            <input type="text" class="form-control rounded-0" id="fraudPhone" name="phone"
+                                   value="{{ old('phone', $phone) }}"
                                    inputmode="numeric" required>
                         </div>
 
-                        <div class="col-12 col-md-6 col-lg-4 mb-3">
+                        <div class="col-12 col-md-6 col-lg-4">
                             <label class="form-label" for="fraudRiskLabel">Risk label</label>
-                            <select class="form-select" id="fraudRiskLabel" name="risk_label">
+                            <select class="form-select rounded-0" id="fraudRiskLabel" name="risk_label">
                                 @foreach($riskLabels as $value => $label)
                                     <option value="{{ $value }}" @selected(old('risk_label', $latestRisk) === $value)>{{ $label }}</option>
                                 @endforeach
                             </select>
                         </div>
 
-                        <div class="col-12 col-md-6 col-lg-4 mb-3">
+                        <div class="col-12 col-md-6 col-lg-4">
                             <label class="form-label" for="fraudSuccessRate">Success rate (%)</label>
-                            <input type="number" class="form-control" id="fraudSuccessRate"
+                            <input type="number" class="form-control rounded-0" id="fraudSuccessRate"
                                    name="success_rate_percent" min="0" max="100"
-                                   value="{{ old('success_rate_percent', $latest->success_rate_percent ?? '') }}"
-                                   placeholder="Optional">
+                                   value="{{ old('success_rate_percent', $latest->success_rate_percent ?? '') }}">
                         </div>
                     </div>
 
-                    <div class="d-flex flex-wrap gap-2">
-                        {{-- Search reads saved rows only, so it works even when the
-                             courier's live endpoint is unavailable. --}}
-                        <x-admin.button variant="info" shape="square" type="submit"
-                                        formmethod="get"
-                                        formaction="{{ route('admin.courier.fraud-checker') }}">
-                            <i class="ri ri-search-line me-1"></i>Search
-                        </x-admin.button>
+                    <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
                         <x-admin.button variant="warning" shape="square" type="submit">
                             <i class="ri ri-save-line me-1"></i>Save risk
                         </x-admin.button>
@@ -305,31 +349,33 @@
         'use strict';
 
         /*
-         * "Check courier" runs two live provider probes, so the click must show
-         * work in progress. The submitter's formaction/formmethod are copied
-         * onto the form first: a disabled button is not submitted, and
-         * disabling it without copying would silently send "Save risk" instead.
+         * A phone lookup can run two live courier probes, so every submit gets
+         * visible work-in-progress. Use the real submitter from the submit
+         * event: document.activeElement is the wrong button when the form is
+         * sent with the keyboard or from an assistive tool.
+         *
+         * The submitter is NOT disabled: a disabled button stops carrying its
+         * formaction ("Check courier" would silently become "Save risk"). A
+         * busy flag blocks the second click instead.
          */
-        var form = document.getElementById('fraudForm');
-        if (!form) return;
+        document.querySelectorAll('form[data-fraud-busy]').forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                if (form.dataset.submitting === '1') {
+                    event.preventDefault();
+                    return;
+                }
 
-        form.addEventListener('submit', function () {
-            var submitter = document.activeElement;
+                form.dataset.submitting = '1';
 
-            if (!submitter || submitter.tagName !== 'BUTTON' || submitter.form !== form) {
-                return;
-            }
+                var submitter = event.submitter || form.querySelector('button[type="submit"]');
 
-            if (submitter.hasAttribute('formaction')) {
-                form.setAttribute('action', submitter.getAttribute('formaction'));
-            }
+                if (!submitter) {
+                    return;
+                }
 
-            if (submitter.hasAttribute('formmethod')) {
-                form.setAttribute('method', submitter.getAttribute('formmethod'));
-            }
-
-            submitter.disabled = true;
-            submitter.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>Working…';
+                submitter.setAttribute('aria-busy', 'true');
+                submitter.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>Working…';
+            });
         });
     })();
 </script>

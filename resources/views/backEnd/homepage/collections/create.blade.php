@@ -8,7 +8,10 @@
   <div class="col-12">
           <div class="card rounded-0 mb-4">
         <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
-          <h5 class="mb-0 text-uppercase fw-bold">Homepage Collection Create</h5>
+          <div>
+            <h5 class="mb-0 text-uppercase fw-bold">Homepage Collection Create</h5>
+            <div class="text-muted small mt-1" data-admin-subtitle>Curate a product collection for the storefront home page.</div>
+          </div>
           <div class="d-flex align-items-center gap-2">
             <a href="{{ route('admin.homepage.collections.index') }}" class="btn btn-outline-secondary btn-square waves-effect">
               <i class="ri ri-arrow-left-line me-1"></i> Manage
@@ -22,17 +25,6 @@
 
 <div class="app-ecommerce">
 <div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="page-title-box">
-                <div class="page-title-right">
-                    <a href="{{ route('admin.homepage.collections.index') }}" class="btn btn-primary rounded-pill">Manage</a>
-                </div>
-                <h4 class="page-title">Homepage Collection Create</h4>
-            </div>
-        </div>
-    </div>
-
     <div class="row justify-content-center">
         <div class="col-lg-8">
             <div class="card">
@@ -87,11 +79,7 @@
 
                         <div class="col-sm-12 mb-3">
                             <div class="form-group">
-                                <label for="banner_image" class="form-label">Banner Image</label>
-                                <input type="file" class="form-control @error('banner_image') is-invalid @enderror" name="banner_image" id="banner_image">
-                                @error('banner_image')
-                                    <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
-                                @enderror
+                                <x-admin.media-picker name="banner_image_media" label="Banner Image" />
                             </div>
                         </div>
 
@@ -120,5 +108,3 @@
   </div>
 </div>
 @endsection
-
-

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Support\SeedStock;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -32,10 +33,10 @@ class DemoOrderDetailsSeeder extends Seeder
         if (! $product) {
             $productId = DB::table('products')->insertGetId([
                 'name' => 'Demo Product',
-                'slug' => 'demo-product-' . Str::random(6),
+                'slug' => 'demo-product-'.Str::random(6),
                 'category_id' => $categoryId,
                 'brand_id' => null,
-                'product_code' => 'DEMO-' . time(),
+                'product_code' => 'DEMO-'.time(),
                 'purchase_price' => 100,
                 'old_price' => null,
                 'new_price' => 120,
@@ -55,7 +56,7 @@ class DemoOrderDetailsSeeder extends Seeder
         // Create a product variant
         $variantId = DB::table('product_variants')->insertGetId([
             'product_id' => $productId,
-            'sku' => 'DEMO-SKU-' . Str::random(6),
+            'sku' => 'DEMO-SKU-'.Str::random(6),
             'title' => 'Demo Variant',
             'price_override' => null,
             'weight_gram' => null,
@@ -67,7 +68,7 @@ class DemoOrderDetailsSeeder extends Seeder
 
         // Stock lives in the variant projection; the product-level column no
         // longer exists.
-        \App\Support\SeedStock::ensureForProduct((int) $productId, 100);
+        SeedStock::ensureForProduct((int) $productId, 100);
 
         // orders.order_status holds the status id, not its slug: every admin
         // tab and KPI counts by id. Seeding the slug is what made the demo
@@ -76,7 +77,7 @@ class DemoOrderDetailsSeeder extends Seeder
 
         // Create an order
         $orderId = DB::table('orders')->insertGetId([
-            'invoice_id' => 'INV-' . time(),
+            'invoice_id' => 'INV-'.time(),
             'amount' => 120,
             'discount' => 0,
             'shipping_charge' => 0,
@@ -100,7 +101,7 @@ class DemoOrderDetailsSeeder extends Seeder
 
         // If schema supports product_size, store legacy marker so backfill can pick it up
         if (Schema::hasColumn('order_details', 'product_size')) {
-            $detail['product_size'] = 'variant_id:' . $variantId;
+            $detail['product_size'] = 'variant_id:'.$variantId;
         }
 
         // If schema has variant_id column, also set it directly
@@ -110,6 +111,6 @@ class DemoOrderDetailsSeeder extends Seeder
 
         DB::table('order_details')->insert($detail);
 
-        $this->command->info('Inserted demo order_details with variant_id: ' . $variantId);
+        $this->command->info('Inserted demo order_details with variant_id: '.$variantId);
     }
 }

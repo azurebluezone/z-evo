@@ -43,6 +43,13 @@
                         <x-admin.input name="subcategoryName" label="Subcategory Name" :value="old('subcategoryName')" placeholder="Enter Subcategory Name" required />
                     </div>
 
+                    <div class="col-12 col-md-6">
+                        <x-admin.input name="image" label="Subcategory Image" type="file" class="js-dropify" accept="image/*" />
+                        <div class="mt-2">
+                            <x-admin.media-picker name="image_media" label="Or pick from media library" :value="old('image_media')" />
+                        </div>
+                    </div>
+
                     <div class="col-12">
                       <div class="card rounded-0 border mb-0">
                         <div class="card-header border-bottom">

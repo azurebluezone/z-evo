@@ -44,7 +44,7 @@ class SeedAssets
     {
         $relative = ltrim($relative, '/');
 
-        return public_path(self::BUNDLE . ($relative === '' ? '' : '/' . $relative));
+        return public_path(self::BUNDLE.($relative === '' ? '' : '/'.$relative));
     }
 
     /**
@@ -56,13 +56,13 @@ class SeedAssets
     {
         $path = self::bundlePath('catalog.json');
 
-        if (!is_file($path)) {
+        if (! is_file($path)) {
             throw new RuntimeException("Seed asset catalog missing: {$path}");
         }
 
         $data = json_decode((string) file_get_contents($path), true);
 
-        if (!is_array($data) || !isset($data['products']) || !is_array($data['products'])) {
+        if (! is_array($data) || ! isset($data['products']) || ! is_array($data['products'])) {
             throw new RuntimeException("Seed asset catalog has no product list: {$path}");
         }
 
@@ -92,7 +92,7 @@ class SeedAssets
             $slug = (string) ($product['slug'] ?? '');
             $images = $product['images'] ?? [];
 
-            if ($slug === '' || !is_array($images) || $images === []) {
+            if ($slug === '' || ! is_array($images) || $images === []) {
                 throw new RuntimeException('Seed catalog product without slug or images.');
             }
 
@@ -102,8 +102,8 @@ class SeedAssets
                 $file = self::safeFileName((string) ($image['file'] ?? ''), $slug);
 
                 self::copyBundleFile(
-                    'images/' . $slug . '/' . $file,
-                    self::UPLOAD_DIR . '/' . $slug . '/' . $file,
+                    'images/'.$slug.'/'.$file,
+                    self::UPLOAD_DIR.'/'.$slug.'/'.$file,
                     $summary
                 );
                 $summary['gallery']++;
@@ -111,7 +111,7 @@ class SeedAssets
 
             $variants = $product['variants'] ?? [];
 
-            if (!is_array($variants)) {
+            if (! is_array($variants)) {
                 throw new RuntimeException("Seed catalog variants for {$slug} are not a list.");
             }
 
@@ -119,8 +119,8 @@ class SeedAssets
                 $file = self::safeFileName((string) ($variant['image'] ?? ''), $slug);
 
                 self::copyBundleFile(
-                    'images/' . $slug . '/' . $file,
-                    self::UPLOAD_DIR . '/' . $slug . '/' . $file,
+                    'images/'.$slug.'/'.$file,
+                    self::UPLOAD_DIR.'/'.$slug.'/'.$file,
                     $summary
                 );
                 $summary['variants']++;
@@ -131,7 +131,7 @@ class SeedAssets
             $file = self::safeFileName((string) ($category['file'] ?? ''), 'category');
 
             self::copyBundleFile(
-                'categories/' . $file,
+                'categories/'.$file,
                 self::categoryUploadPath($file),
                 $summary
             );
@@ -146,7 +146,7 @@ class SeedAssets
      */
     public static function relativeUploadPath(string $slug, string $file): string
     {
-        return self::UPLOAD_DIR . '/' . $slug . '/' . $file;
+        return self::UPLOAD_DIR.'/'.$slug.'/'.$file;
     }
 
     /**
@@ -157,19 +157,19 @@ class SeedAssets
      */
     public static function categoryUploadPath(string $file): string
     {
-        return self::CATEGORY_UPLOAD_DIR . '/zevo-' . basename($file);
+        return self::CATEGORY_UPLOAD_DIR.'/zevo-'.basename($file);
     }
 
     /**
      * Copy one bundle file into `public/`, skipping an already identical target.
      *
-     * @param array{copied: int, unchanged: int, bytes: int} $summary
+     * @param  array{copied: int, unchanged: int, bytes: int}  $summary
      */
     private static function copyBundleFile(string $sourceRelative, string $targetRelative, array &$summary): void
     {
         $source = self::bundlePath($sourceRelative);
 
-        if (!is_file($source)) {
+        if (! is_file($source)) {
             throw new RuntimeException("Seed asset missing: {$source}");
         }
 
@@ -182,11 +182,11 @@ class SeedAssets
             return;
         }
 
-        if (!is_dir($targetDir) && !mkdir($targetDir, 0755, true) && !is_dir($targetDir)) {
+        if (! is_dir($targetDir) && ! mkdir($targetDir, 0755, true) && ! is_dir($targetDir)) {
             throw new RuntimeException("Cannot create seed upload directory: {$targetDir}");
         }
 
-        if (!copy($source, $target)) {
+        if (! copy($source, $target)) {
             throw new RuntimeException("Cannot copy seed asset: {$source} -> {$target}");
         }
 

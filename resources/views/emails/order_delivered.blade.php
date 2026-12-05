@@ -10,7 +10,7 @@
 <div style="background:#ddd; width:100%;text-align:center !important">
 <div style="background:#fff; width:90%;margin:0 auto !important">
      @php
-     
+
         $order = App\Models\Order::where('id',$order_id)->with('orderdetails','payment','shipping','customer')->first();
        @endphp
     <!-- email template -->
@@ -57,14 +57,14 @@
             </tr>
         </tbody>
     </table>
-    
+
     <table style="padding:10px 30px;margin:0 auto;text-align:center !important">
         <tbody>
             <tr>
                 <td>
-                    <ul style="padding:0 !important">                       
+                    <ul style="padding:0 !important">
         				<li style="list-style: none; margin: 0 5px; height: 40px; width: 40px; text-align: center; line-height: 40px; background: #4551F7; border-radius: 50px;float:left !important"><a href="https://www.facebook.com/websolutionitcom"><img src="https://giftshopbd.websolutionit.com/public/frontEnd/images/facebook-f-brands.png"  style="margin-top: 8px;height: 25px;" /></a></li>
-        				                    
+
         				<li style="list-style: none; margin: 0 5px; height: 40px; width: 40px; text-align: center; line-height: 40px; background: #4DBC60; border-radius: 50px;float:left !important"><a href="https://wa.link/zw696d"><img src="https://giftshopbd.websolutionit.com/public/frontEnd/images/whatsapp-brands.png" style="margin-top: 8px;height: 25px;" /></a></li>
         			</ul>
     			</td>
@@ -80,7 +80,7 @@
             </tr>
         </tbody>
     </table>
-    
+
 </div>
 </div>
 </body>

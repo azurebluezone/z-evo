@@ -2,19 +2,20 @@
 @section('title','Product Price Manage')
 @section('content')
 <div class="container-fluid">
-    
-    <!-- start page title -->
-    <div class="row">
-        <div class="col-12">
-            <div class="page-title-box">
-                <div class="page-title-right">
-                    <a href="{{route('products.create')}}" class="btn btn-danger rounded-pill"><i class="fe-shopping-cart"></i> Add Product</a>
-                </div>
-                <h4 class="page-title">Product Price Manage</h4>
+
+    <div class="card rounded-0 mb-4">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 bg-white border-bottom py-3">
+            <div>
+                <h5 class="mb-0 text-uppercase fw-bold">Product Price Manage</h5>
+                <div class="text-muted small mt-1" data-admin-subtitle>Update product prices without opening each product.</div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <x-admin.button variant="primary" shape="square" href="{{ route('products.create') }}">
+                    <i class="ri ri-add-line me-1"></i> Add Product
+                </x-admin.button>
             </div>
         </div>
-    </div>       
-    <!-- end page title --> 
+    </div>
    <div class="row">
     <div class="col-12">
         <div class="card">
@@ -31,8 +32,8 @@
                             <th style="width:15%">New Price</th>
                             <th style="width:15%">Stock</th>
                         </tr>
-                    </thead>               
-                
+                    </thead>
+
                     <tbody>
                         @foreach($products as $key=>$value)
                         <tr>

@@ -91,7 +91,7 @@ class CohortRetentionTest extends TestCase
 
     private function firstDeliveredSql(): string
     {
-        return "SELECT customer_id, MIN(delivered_at) AS first_at FROM orders "
+        return 'SELECT customer_id, MIN(delivered_at) AS first_at FROM orders '
             ."WHERE order_status IN ('delivered','4') AND customer_id IS NOT NULL "
             .'AND delivered_at IS NOT NULL GROUP BY customer_id';
     }

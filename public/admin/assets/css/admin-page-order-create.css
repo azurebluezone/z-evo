@@ -1,0 +1,50 @@
+/* Order create (POS): quantity stepper, header actions and responsive layout. */
+
+/* The cart quantity cell: minus, count and plus on one line, never squeezed. */
+.qty-cart .quantity {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-wrap: nowrap;
+}
+
+.qty-cart .quantity .btn {
+  flex: 0 0 auto;
+  min-width: 2rem;
+  line-height: 1;
+}
+
+.qty-cart .quantity input[type="text"] {
+  width: 48px;
+  min-width: 48px;
+  height: calc(1.8em + 0.5rem);
+  padding: 0.25rem 0.35rem;
+  text-align: center;
+  border-radius: 0;
+}
+
+/* Header actions: wrap instead of overflowing, stack full width on phones. */
+.card-header .order-create-actions {
+  flex-wrap: wrap;
+  row-gap: 0.5rem;
+  min-width: 0;
+}
+
+.card-header .order-create-actions > form {
+  display: inline-flex;
+  margin: 0;
+}
+
+@media (max-width: 575.98px) {
+  .card-header .order-create-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .card-header .order-create-actions > .btn,
+  .card-header .order-create-actions > form,
+  .card-header .order-create-actions > form > .btn {
+    width: 100%;
+  }
+}

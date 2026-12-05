@@ -52,10 +52,10 @@ final class ShopFilters
      * depending on which page rendered it.
      */
     public const TYPE_LABELS = [
-        'featured'     => 'Featured products',
+        'featured' => 'Featured products',
         'best-selling' => 'Best selling products',
-        'discount'     => 'Discounted products',
-        'recommended'  => 'Recommended products',
+        'discount' => 'Discounted products',
+        'recommended' => 'Recommended products',
     ];
 
     /**
@@ -78,8 +78,7 @@ final class ShopFilters
         public readonly string $type,
         public readonly string $sortBy,
         public readonly int $perPage,
-    ) {
-    }
+    ) {}
 
     /**
      * Parse one request. The only place the query names are spelled out.
@@ -89,11 +88,11 @@ final class ShopFilters
         $routeName = (string) ($request->route()?->getName() ?? '');
 
         $categorySlug = match ($routeName) {
-            'category'          => (string) ($request->route('category') ?? ''),
+            'category' => (string) ($request->route('category') ?? ''),
             'products.category' => (string) ($request->route('slug') ?? ''),
             // A brand page carries a brand, never a category.
-            'products.brand'    => '',
-            default             => trim((string) $request->query('category', '')),
+            'products.brand' => '',
+            default => trim((string) $request->query('category', '')),
         };
 
         $brandSlugs = array_values(array_filter(

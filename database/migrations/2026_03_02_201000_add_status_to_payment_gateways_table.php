@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!Schema::hasColumn('payment_gateways', 'status')) {
+        if (! Schema::hasColumn('payment_gateways', 'status')) {
             Schema::table('payment_gateways', function (Blueprint $table) {
                 $table->boolean('status')->default(true)->after('prefix');
             });

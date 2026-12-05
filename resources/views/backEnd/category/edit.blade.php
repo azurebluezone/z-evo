@@ -40,16 +40,8 @@
             </div>
 
             <div class="col-12 col-md-6">
-                @php
-                    $catImg = $edit_data->image ?? null;
-                    $catImgPath = $catImg ? preg_replace('~^public/~', '', $catImg) : null;
-                    $catImgPath = $catImgPath ? ltrim($catImgPath, '/') : null;
-                    $fallbackImg = \App\Support\MediaPath::fallbackPath();
-                    $fallbackImg = preg_replace('~^public/~', '', $fallbackImg);
-                    $fallbackImg = ltrim($fallbackImg, '/');
-                @endphp
-                <x-admin.input name="image" label="Category Image" type="file" class="js-dropify"
-                               data-default-file="{{ asset(\App\Support\MediaPath::imageOrFallback($catImg)) }}" />
+                <x-admin.media-picker name="image_media" label="Category Image"
+                    :value="\App\Models\MediaItem::idForPath($edit_data->image ?? null)" />
             </div>
 
             <div class="col-12">

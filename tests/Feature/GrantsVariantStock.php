@@ -26,10 +26,10 @@ trait GrantsVariantStock
             ->orderBy('id')
             ->value('id');
 
-        if (!$variantId) {
+        if (! $variantId) {
             $variantId = DB::table('product_variants')->insertGetId([
                 'product_id' => $product->id,
-                'sku' => ($product->product_code ?: ('P' . $product->id)) . '-DEFAULT',
+                'sku' => ($product->product_code ?: ('P'.$product->id)).'-DEFAULT',
                 'title' => 'Default',
                 'status' => 1,
                 'created_at' => now(),

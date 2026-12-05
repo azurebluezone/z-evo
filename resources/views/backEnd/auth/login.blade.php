@@ -29,7 +29,7 @@
                         <div class="card bg-pattern">
 
                             <div class="card-body p-4">
-                                
+
                                 <div class="text-center w-75 m-auto">
                                     <div class="auth-logo">
                                         <a href="index.html" class="logo logo-dark text-center">
@@ -37,7 +37,7 @@
                                                 <img src="{{asset($generalsetting->white_logo)}}" alt="" height="22">
                                             </span>
                                         </a>
-                    
+
                                         <a href="" class="logo logo-light text-center">
                                             <span class="logo-lg">
                                                 <img src="{{asset('backEnd/')}}/assets/images/logo-light.png" alt="" height="22">
@@ -51,7 +51,7 @@
                                     @csrf
                                     <div class="mb-3">
                                         <label for="emailaddress" class="form-label">Email address</label>
-                                        <input type="email" id="emailaddress" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" autocomplete="email" autofocus  placeholder="Enter your email">
+                                        <input type="email" id="emailaddress" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" autocomplete="email" autofocus>
                                         @error('email')
                                             <span class="invalid-feedback" role="alert">
                                                 <strong>{{ $message }}</strong>
@@ -105,6 +105,6 @@
 
         <!-- App js -->
         <script src="{{asset('backEnd/')}}/assets/js/app.min.js"></script>
-        
+
     </body>
 </html>

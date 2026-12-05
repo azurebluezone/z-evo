@@ -16,7 +16,6 @@
 <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
     <div>
         <h4 class="mb-0">Payment Method Report</h4>
-        <p class="text-muted mb-0 small">Method-wise collected, pending, refunded and cancelled amounts.</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
         <a href="{{ route('admin.reports.overview') }}" class="btn btn-sm btn-outline-secondary">Sales &amp; Profit</a>

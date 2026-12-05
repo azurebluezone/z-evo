@@ -65,12 +65,12 @@ class DemoStorefrontSeeder extends Seeder
             [$name, $catSlug, $newPrice, $oldPrice] = $row;
 
             $category = $categories[$catSlug] ?? null;
-            if (!$category) {
+            if (! $category) {
                 continue;
             }
 
-            $slug = Str::slug($name . '-' . ($nextId + $idx));
-            $productCode = 'P' . str_pad((string) ($nextId + $idx), 4, '0', STR_PAD_LEFT);
+            $slug = Str::slug($name.'-'.($nextId + $idx));
+            $productCode = 'P'.str_pad((string) ($nextId + $idx), 4, '0', STR_PAD_LEFT);
 
             $product = Product::firstOrCreate(
                 ['slug' => $slug],

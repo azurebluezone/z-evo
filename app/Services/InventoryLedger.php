@@ -6,6 +6,7 @@ use App\Models\InventoryMovement;
 use App\Models\Order;
 use App\Models\VariantStock;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use RuntimeException;
@@ -122,7 +123,7 @@ class InventoryLedger
                     'ref_type' => 'order',
                     'ref_id' => (int) $order->id,
                     'created_by' => $userId,
-                    'note' => 'Checkout reservation for order ' . $order->invoice_id,
+                    'note' => 'Checkout reservation for order '.$order->invoice_id,
                 ], $at);
             }
         });
@@ -175,8 +176,8 @@ class InventoryLedger
                 DB::table('variant_stocks')
                     ->where('variant_id', $variantId)
                     ->update([
-                        'on_hand' => DB::raw('on_hand - ' . $qty),
-                        'available' => DB::raw('available - ' . $qty),
+                        'on_hand' => DB::raw('on_hand - '.$qty),
+                        'available' => DB::raw('available - '.$qty),
                         'updated_at' => $at,
                     ]);
 
@@ -188,7 +189,7 @@ class InventoryLedger
                     'ref_type' => 'order',
                     'ref_id' => (int) $order->id,
                     'created_by' => $userId,
-                    'note' => 'Sale for order ' . $order->invoice_id,
+                    'note' => 'Sale for order '.$order->invoice_id,
                 ], $at);
 
                 $this->dropReservation((int) $order->id, $variantId);
@@ -251,7 +252,7 @@ class InventoryLedger
                     'ref_type' => 'order',
                     'ref_id' => (int) $order->id,
                     'created_by' => $userId,
-                    'note' => 'Reservation released for cancelled order ' . $order->invoice_id,
+                    'note' => 'Reservation released for cancelled order '.$order->invoice_id,
                 ], $at);
 
                 $this->dropReservation((int) $order->id, $variantId);
@@ -296,14 +297,14 @@ class InventoryLedger
                 ->first();
 
             $update = [
-                'on_hand' => DB::raw('on_hand + ' . $qty),
+                'on_hand' => DB::raw('on_hand + '.$qty),
                 'updated_at' => $at,
             ];
 
             if ($bucket === 'sellable') {
-                $update['available'] = DB::raw('available + ' . $qty);
+                $update['available'] = DB::raw('available + '.$qty);
             } else {
-                $update['damaged'] = DB::raw('damaged + ' . $qty);
+                $update['damaged'] = DB::raw('damaged + '.$qty);
             }
 
             DB::table('variant_stocks')->where('variant_id', $variantId)->update($update);
@@ -321,7 +322,7 @@ class InventoryLedger
         });
     }
 
-    /** @return \Illuminate\Support\Collection<int, object> */
+    /** @return Collection<int, object> */
     private function orderLines(Order $order)
     {
         return DB::table('order_details')
@@ -430,7 +431,7 @@ class InventoryLedger
         if ($productCode !== '') {
             $defaultId = (int) DB::table('product_variants')
                 ->where('product_id', $productId)
-                ->where('sku', $productCode . '-DEFAULT')
+                ->where('sku', $productCode.'-DEFAULT')
                 ->value('id');
 
             if ($defaultId > 0) {

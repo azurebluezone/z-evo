@@ -55,7 +55,7 @@ class AdminReportStockSalesTest extends TestCase
     private function rows(string $html): array
     {
         $pattern = '/data-product-id="(\d+)"\s+data-units-sold="(\d+)"\s+'
-            . 'data-product-revenue="([^"]+)"\s+data-product-cogs="([^"]+)"/';
+            .'data-product-revenue="([^"]+)"\s+data-product-cogs="([^"]+)"/';
 
         preg_match_all($pattern, $html, $matches, PREG_SET_ORDER);
 
@@ -76,7 +76,7 @@ class AdminReportStockSalesTest extends TestCase
      */
     private function total(string $html, string $key): string
     {
-        $pattern = '/data-report-total="' . preg_quote($key, '/') . '">([^<]*)</';
+        $pattern = '/data-report-total="'.preg_quote($key, '/').'">([^<]*)</';
         $this->assertMatchesRegularExpression(
             $pattern,
             $html,
@@ -98,12 +98,12 @@ class AdminReportStockSalesTest extends TestCase
         $ids = array_keys($rows);
         $stats = DB::select(
             'SELECT d.product_id, COALESCE(SUM(d.qty),0) AS units, '
-            . 'COALESCE(SUM(d.sale_price * d.qty),0) AS revenue, '
-            . 'COALESCE(SUM(d.purchase_price * d.qty),0) AS cogs '
-            . 'FROM order_details d JOIN orders o ON o.id = d.order_id '
-            . "WHERE o.order_status IN ('delivered','4') AND d.product_id IN ("
-            . implode(',', array_fill(0, count($ids), '?'))
-            . ') GROUP BY d.product_id',
+            .'COALESCE(SUM(d.sale_price * d.qty),0) AS revenue, '
+            .'COALESCE(SUM(d.purchase_price * d.qty),0) AS cogs '
+            .'FROM order_details d JOIN orders o ON o.id = d.order_id '
+            ."WHERE o.order_status IN ('delivered','4') AND d.product_id IN ("
+            .implode(',', array_fill(0, count($ids), '?'))
+            .') GROUP BY d.product_id',
             $ids
         );
 
@@ -139,11 +139,11 @@ class AdminReportStockSalesTest extends TestCase
 
         $agg = DB::select(
             'SELECT COALESCE(SUM(d.qty),0) AS units, '
-            . 'COALESCE(SUM(d.sale_price * d.qty),0) AS revenue, '
-            . 'COALESCE(SUM(d.purchase_price * d.qty),0) AS cogs '
-            . 'FROM order_details d JOIN orders o ON o.id = d.order_id '
-            . 'JOIN products p ON p.id = d.product_id '
-            . "WHERE p.status = 1 AND o.order_status IN ('delivered','4')"
+            .'COALESCE(SUM(d.sale_price * d.qty),0) AS revenue, '
+            .'COALESCE(SUM(d.purchase_price * d.qty),0) AS cogs '
+            .'FROM order_details d JOIN orders o ON o.id = d.order_id '
+            .'JOIN products p ON p.id = d.product_id '
+            ."WHERE p.status = 1 AND o.order_status IN ('delivered','4')"
         )[0];
 
         $this->assertSame(
@@ -169,14 +169,14 @@ class AdminReportStockSalesTest extends TestCase
 
         $delivered = (float) DB::select(
             'SELECT COALESCE(SUM(d.qty),0) AS units FROM order_details d '
-            . 'JOIN orders o ON o.id = d.order_id JOIN products p ON p.id = d.product_id '
-            . "WHERE p.status = 1 AND o.order_status IN ('delivered','4')"
+            .'JOIN orders o ON o.id = d.order_id JOIN products p ON p.id = d.product_id '
+            ."WHERE p.status = 1 AND o.order_status IN ('delivered','4')"
         )[0]->units;
 
         $allStatuses = (float) DB::select(
             'SELECT COALESCE(SUM(d.qty),0) AS units FROM order_details d '
-            . 'JOIN orders o ON o.id = d.order_id JOIN products p ON p.id = d.product_id '
-            . 'WHERE p.status = 1'
+            .'JOIN orders o ON o.id = d.order_id JOIN products p ON p.id = d.product_id '
+            .'WHERE p.status = 1'
         )[0]->units;
 
         $this->assertSame(number_format($delivered), $this->total($html, 'units_sold'));

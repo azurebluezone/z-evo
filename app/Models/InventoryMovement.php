@@ -45,7 +45,7 @@ class InventoryMovement extends Model
     /**
      * Write one movement and its audit row.
      *
-     * @param array $row the ledger row, exactly as the caller used to build it
+     * @param  array  $row  the ledger row, exactly as the caller used to build it
      */
     public static function record(array $row): void
     {

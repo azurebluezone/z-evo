@@ -22,7 +22,7 @@
                         <h5 class="mb-0 text-uppercase fw-bold">
                             <i class="ri ri-truck-line me-2"></i>Send order #{{ $order->invoice_id }}
                         </h5>
-                        <small class="text-muted">Choose one courier. The next screen shows exactly what will be sent before you confirm.</small>
+                        <small class="text-muted">Pick one courier.</small>
                     </div>
                     <x-admin.button variant="outline-secondary" shape="square" ripple="true"
                                     href="{{ route('admin.order.edit', ['invoice_id' => $order->invoice_id]) }}">

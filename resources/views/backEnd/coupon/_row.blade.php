@@ -40,18 +40,18 @@
     </td>
     <td class="text-end">
         <div class="d-inline-flex justify-content-end align-items-center gap-1">
-            <a href="{{ route('coupons.usage', $value->id) }}" class="btn btn-sm btn-icon btn-text-secondary" title="Usage details">
+            <x-admin.button variant="text-secondary" size="sm" shape="icon" href="{{ route('coupons.usage', $value->id) }}" title="Usage details">
                 <i class="icon-base ri ri-bar-chart-line"></i>
-            </a>
+            </x-admin.button>
 
-            <a href="{{route('coupons.edit',$value->id)}}" class="btn btn-sm btn-icon btn-text-secondary" title="Edit">
+            <x-admin.button variant="text-secondary" size="sm" shape="icon" href="{{route('coupons.edit',$value->id)}}" title="Edit">
                 <i class="icon-base ri ri-edit-line"></i>
-            </a>
+            </x-admin.button>
 
             <form method="post" action="{{route('coupons.destroy')}}" class="d-inline" id="deleteForm-{{ $value->id }}">
                 @csrf
                 <input type="hidden" value="{{$value->id}}" name="hidden_id">
-                <x-admin.button variant="text-danger" size="sm" shape="icon" type="button" title="Delete" onclick="triggerDeleteModal('deleteForm-{{ $value->id }}')">
+                <x-admin.button variant="text-danger" size="sm" shape="icon" type="submit" class="delete-confirm" title="Delete">
                     <i class="icon-base ri ri-delete-bin-line"></i>
                 </x-admin.button>
             </form>

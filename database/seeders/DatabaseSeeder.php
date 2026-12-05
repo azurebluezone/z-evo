@@ -31,6 +31,7 @@ class DatabaseSeeder extends Seeder
             CreateAdminUserSeeder::class,
             AttributeSeeder::class,
             NotificationTemplateSeeder::class,
+            SmsGatewaySeeder::class,
 
             // Committed Adora images; idempotent by SHA-256 and useful in any
             // environment because the settings/catalogue rows reference them.
@@ -52,7 +53,7 @@ class DatabaseSeeder extends Seeder
 
         // Districts only: DevShippingChargeSeeder stays the single owner of
         // the delivery rates, so this pass never writes shipping_charges.
-        (new DistrictShippingSeeder())->districtsOnly()->run();
+        (new DistrictShippingSeeder)->districtsOnly()->run();
 
         // Brand settings and the ten hero slides. It creates its own banner
         // category, so it does not depend on the demo decoration pass.
@@ -77,7 +78,7 @@ class DatabaseSeeder extends Seeder
         // Storefront decoration only (banners, services, homepage switches,
         // theme). DevCatalogSeeder is the single owner of products and
         // categories, so this pass must not seed a second catalog.
-        (new StorefrontDemoSeeder())->decorationOnly()->run();
+        (new StorefrontDemoSeeder)->decorationOnly()->run();
 
         $this->call([
             // 30 invoices placed through OrderPlacementService and moved

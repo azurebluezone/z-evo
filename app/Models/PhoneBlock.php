@@ -38,7 +38,7 @@ class PhoneBlock extends Model
      */
     public static function normalize(?string $phone): ?string
     {
-        if (!is_string($phone)) {
+        if (! is_string($phone)) {
             return null;
         }
 
@@ -59,7 +59,7 @@ class PhoneBlock extends Model
         }
 
         if (strlen($digits) === 10 && str_starts_with($digits, '1')) {
-            $digits = '0' . $digits;
+            $digits = '0'.$digits;
         }
 
         if (strlen($digits) < 6 || strlen($digits) > 15) {

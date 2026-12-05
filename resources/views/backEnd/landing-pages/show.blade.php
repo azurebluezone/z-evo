@@ -7,12 +7,12 @@
             <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3">
                 <h5 class="mb-0 text-uppercase fw-bold">Landing Page Detail</h5>
                 <div class="d-flex align-items-center gap-2">
-                    <a href="{{ route('landing-pages.index') }}" class="btn btn-outline-secondary btn-square waves-effect">
+                    <x-admin.button variant="outline-secondary" shape="square" ripple="true" href="{{ route('landing-pages.index') }}">
                         <i class="ri ri-arrow-left-line me-1"></i> Manage
-                    </a>
-                    <a href="{{ route('landing-pages.edit', $landingPage->id) }}" class="btn btn-primary btn-square waves-effect">
+                    </x-admin.button>
+                    <x-admin.button variant="primary" shape="square" ripple="true" href="{{ route('landing-pages.edit', $landingPage->id) }}">
                         <i class="ri ri-edit-box-line me-1"></i> Edit
-                    </a>
+                    </x-admin.button>
                 </div>
             </div>
         </div>
@@ -147,13 +147,13 @@
                 <h5 class="card-title mb-0 fw-semibold">Actions</h5>
             </div>
             <div class="card-body d-flex flex-wrap gap-2">
-                <a href="{{ route('landing.show', $landingPage->slug) }}" target="_blank" class="btn btn-outline-primary btn-square waves-effect">
+                <x-admin.button variant="outline-primary" shape="square" ripple="true" href="{{ route('landing.show', $landingPage->slug) }}" target="_blank">
                     <i class="ri ri-external-link-line me-1"></i> Preview live
-                </a>
-                <form action="{{ route('landing-pages.destroy') }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this landing page?')">
+                </x-admin.button>
+                <form action="{{ route('landing-pages.destroy') }}" method="POST" class="d-inline">
                     @csrf
                     <input type="hidden" name="id" value="{{ $landingPage->id }}">
-                    <x-admin.button variant="text-danger" shape="square" type="submit">
+                    <x-admin.button variant="text-danger" shape="square" type="submit" class="delete-confirm">
                         <i class="ri ri-delete-bin-7-line me-1"></i> Delete
                     </x-admin.button>
                 </form>

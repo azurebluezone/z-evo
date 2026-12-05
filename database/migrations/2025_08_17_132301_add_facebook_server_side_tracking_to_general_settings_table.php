@@ -37,7 +37,7 @@ return new class extends Migration
                 'facebook_conversion_api_version',
                 'facebook_server_side_tracking',
                 'facebook_enhanced_ecommerce',
-                'facebook_custom_events'
+                'facebook_custom_events',
             ]);
         });
     }

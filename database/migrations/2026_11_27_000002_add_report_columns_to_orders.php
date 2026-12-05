@@ -67,7 +67,7 @@ return new class extends Migration
     {
         DB::statement(
             'UPDATE orders SET order_status_id = CAST(order_status AS UNSIGNED)'
-            . ' WHERE order_status REGEXP "^[0-9]+$" AND order_status_id IS NULL'
+            .' WHERE order_status REGEXP "^[0-9]+$" AND order_status_id IS NULL'
         );
 
         foreach (DB::table('order_statuses')->get(['id', 'slug']) as $status) {

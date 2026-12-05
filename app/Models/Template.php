@@ -2,17 +2,17 @@
 
 namespace App\Models;
 
+use App\Traits\HasSeoMeta;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Traits\HasSeoMeta;
 
 class Template extends Model
 {
     use HasFactory;
     use HasSeoMeta;
-    
+
     protected $guarded = [];
-    
+
     protected $casts = [
         'is_active' => 'boolean',
         'config' => 'array',

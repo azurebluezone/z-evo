@@ -132,7 +132,16 @@ TEXT,
                     'payment_status',
                     'site_name',
                 ],
-                'channels' => ['database'],
+                'channels' => ['database', 'mail', 'sms'],
+            ],
+
+            'order.confirmed' => [
+                'name' => 'Order: Confirmed',
+                'title' => 'Order {order_number} confirmed',
+                'body' => 'Dear {customer_name}, your order {order_number} is confirmed and being prepared. - {site_name}',
+                'description' => 'Sent to the customer when an order is confirmed.',
+                'variables' => ['customer_name', 'order_number', 'site_name'],
+                'channels' => ['sms'],
             ],
 
             'order.processing' => [
@@ -311,7 +320,7 @@ TEXT,
                     'payment_method',
                     'payment_status',
                 ],
-                'channels' => ['database'],
+                'channels' => ['database', 'mail'],
             ],
 
             'admin.customer.registered' => [
@@ -418,6 +427,7 @@ TEXT,
 
             if ($exists) {
                 $present++;
+
                 continue;
             }
 

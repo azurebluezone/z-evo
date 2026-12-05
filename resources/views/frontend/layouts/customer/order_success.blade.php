@@ -229,7 +229,7 @@
 <script>
 (function() {
     'use strict';
-    
+
     const purchaseData = {
         total: {{ $grandTotal }},
         currency: 'BDT',

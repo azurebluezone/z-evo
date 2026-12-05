@@ -35,7 +35,7 @@
 
             <!-- Style Switcher -->
             <li class="nav-item dropdown me-sm-2 me-xl-0">
-                <a class="nav-link dropdown-toggle hide-arrow btn btn-icon btn-text-secondary rounded-pill" id="nav-theme" href="javascript:void(0);" data-bs-toggle="dropdown">
+                <a class="nav-link dropdown-toggle hide-arrow btn btn-icon btn-text-secondary rounded-0" id="nav-theme" href="javascript:void(0);" data-bs-toggle="dropdown">
                     <i class="icon-base ri ri-sun-line icon-22px theme-icon-active"></i>
                     <span class="d-none ms-2" id="nav-theme-text">Toggle theme</span>
                 </a>
@@ -60,7 +60,7 @@
             $unreadCount = auth()->user()->unreadNotifications->count() ?? 0;
             @endphp
             <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-4 me-xl-1">
-                <a class="nav-link dropdown-toggle hide-arrow btn btn-icon btn-text-secondary rounded-pill" href="javascript:void(0);" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                <a class="nav-link dropdown-toggle hide-arrow btn btn-icon btn-text-secondary rounded-0" href="javascript:void(0);" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
                     <i class="icon-base ri ri-notification-2-line icon-22px"></i>
                     @if($unreadCount > 0)
                     <span class="position-absolute top-0 start-50 translate-middle-y badge badge-dot bg-danger mt-2 border"></span>
@@ -71,7 +71,7 @@
                         <div class="dropdown-header d-flex align-items-center py-2">
                             <h6 class="mb-0 me-auto">Notification</h6>
                             @if($unreadCount > 0)
-                            <div class="badge rounded-pill bg-label-primary">{{ $unreadCount }} New</div>
+                            <div class="badge rounded-0 bg-label-primary">{{ $unreadCount }} New</div>
                             @endif
                         </div>
                     </li>

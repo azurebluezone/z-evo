@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\VerifyCsrfToken;
 use App\Models\GeneralSetting;
 use App\Models\LandingPage;
 use App\Models\Template;
@@ -25,15 +26,18 @@ use Tests\TestCase;
 class TrackingDeduplicationFixesTest extends TestCase
 {
     private array $settingsSnapshot = [];
+
     private array $createdProductIds = [];
+
     private array $createdLandingPageIds = [];
+
     private ?int $createdTemplateId = null;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
+        $this->withoutMiddleware(VerifyCsrfToken::class);
         Cart::instance('shopping')->destroy();
 
         $this->settingsSnapshot = GeneralSetting::firstOrFail()->only([
@@ -48,11 +52,11 @@ class TrackingDeduplicationFixesTest extends TestCase
     {
         Cart::instance('shopping')->destroy();
 
-        if (!empty($this->settingsSnapshot)) {
+        if (! empty($this->settingsSnapshot)) {
             GeneralSetting::query()->update($this->settingsSnapshot);
         }
 
-        if (!empty($this->createdLandingPageIds)) {
+        if (! empty($this->createdLandingPageIds)) {
             LandingPage::query()->whereIn('id', $this->createdLandingPageIds)->delete();
         }
 
@@ -60,7 +64,7 @@ class TrackingDeduplicationFixesTest extends TestCase
             Template::query()->whereKey($this->createdTemplateId)->delete();
         }
 
-        if (!empty($this->createdProductIds)) {
+        if (! empty($this->createdProductIds)) {
             DB::table('products')->whereIn('id', $this->createdProductIds)->delete();
         }
 
@@ -71,7 +75,7 @@ class TrackingDeduplicationFixesTest extends TestCase
     public function test_add_to_cart_forwards_one_shared_event_id_to_both_services(): void
     {
         $product = $this->createBaseProduct();
-        $sharedId = 'shared-add-' . Str::random(16);
+        $sharedId = 'shared-add-'.Str::random(16);
 
         $facebookId = null;
         $facebook = Mockery::mock(FacebookTrackingService::class);
@@ -121,7 +125,7 @@ class TrackingDeduplicationFixesTest extends TestCase
             ->withArgs(function ($checkoutData, $userData, $eventId) use (&$facebookId) {
                 $facebookId = $eventId;
 
-                return !empty($eventId);
+                return ! empty($eventId);
             })
             ->andReturn(true);
         $this->app->instance(FacebookTrackingService::class, $facebook);
@@ -133,7 +137,7 @@ class TrackingDeduplicationFixesTest extends TestCase
             ->withArgs(function ($checkoutData, $userData, $eventId) use (&$tiktokId) {
                 $tiktokId = $eventId;
 
-                return !empty($eventId);
+                return ! empty($eventId);
             })
             ->andReturn(true);
         $this->app->instance(TikTokTrackingService::class, $tiktok);
@@ -182,7 +186,7 @@ class TrackingDeduplicationFixesTest extends TestCase
     {
         $product = $this->createBaseProduct();
         $template = $this->landingTemplate();
-        $slug = 'tracking-landing-' . Str::random(10);
+        $slug = 'tracking-landing-'.Str::random(10);
 
         $page = LandingPage::create([
             'title' => 'Tracking Landing',
@@ -203,13 +207,13 @@ class TrackingDeduplicationFixesTest extends TestCase
 
         $this->createdLandingPageIds[] = (int) $page->id;
 
-        $response = $this->get('/landing-pages/' . $slug);
+        $response = $this->get('/landing-pages/'.$slug);
         $response->assertOk();
 
         // A direct landing page must expose its own attribution to the event
         // layer; without this block the layer skips ViewContent and Lead.
         $response->assertSee('window.__CAMPAIGN__', false);
-        $response->assertSee('"product_id":' . (int) $product->id, false);
+        $response->assertSee('"product_id":'.(int) $product->id, false);
         $response->assertSee($slug, false);
     }
 
@@ -253,11 +257,11 @@ class TrackingDeduplicationFixesTest extends TestCase
     private function createBaseProduct(array $overrides = []): object
     {
         $id = DB::table('products')->insertGetId(array_merge([
-            'name' => 'Tracking Product ' . Str::random(6),
-            'slug' => 'tracking-product-' . Str::random(8),
+            'name' => 'Tracking Product '.Str::random(6),
+            'slug' => 'tracking-product-'.Str::random(8),
             'category_id' => 1,
             'brand_id' => null,
-            'product_code' => 'TRK-' . strtoupper(Str::random(8)),
+            'product_code' => 'TRK-'.strtoupper(Str::random(8)),
             'purchase_price' => 100,
             'old_price' => 150,
             'new_price' => 120,

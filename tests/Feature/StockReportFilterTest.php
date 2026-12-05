@@ -38,7 +38,7 @@ class StockReportFilterTest extends TestCase
 
     public function test_same_day_date_range_includes_a_product_updated_that_day(): void
     {
-        $name = 'ZC Same Day Fixture ' . Str::upper(Str::random(6));
+        $name = 'ZC Same Day Fixture '.Str::upper(Str::random(6));
         $productId = $this->makeProduct($name);
         $today = now()->toDateString();
 
@@ -60,10 +60,10 @@ class StockReportFilterTest extends TestCase
 
     public function test_pagination_links_keep_the_active_filters(): void
     {
-        $prefix = 'ZC Filter ' . Str::upper(Str::random(6));
+        $prefix = 'ZC Filter '.Str::upper(Str::random(6));
 
         for ($i = 0; $i < 12; $i++) {
-            $this->makeProduct($prefix . ' ' . $i);
+            $this->makeProduct($prefix.' '.$i);
         }
 
         $response = $this->actingAs($this->admin())
@@ -82,8 +82,8 @@ class StockReportFilterTest extends TestCase
 
         $page2 = $paginator->url(2);
 
-        $this->assertStringContainsString('keyword=' . rawurlencode($prefix), $page2);
-        $this->assertStringContainsString('category_id=' . $this->categoryId, $page2);
+        $this->assertStringContainsString('keyword='.rawurlencode($prefix), $page2);
+        $this->assertStringContainsString('category_id='.$this->categoryId, $page2);
         $this->assertStringContainsString('start_date=', $page2);
         $this->assertStringContainsString('end_date=', $page2);
     }
@@ -97,9 +97,9 @@ class StockReportFilterTest extends TestCase
     {
         return (int) DB::table('products')->insertGetId([
             'name' => $name,
-            'slug' => Str::slug($name) . '-' . Str::lower(Str::random(6)),
+            'slug' => Str::slug($name).'-'.Str::lower(Str::random(6)),
             'category_id' => $this->categoryId,
-            'product_code' => 'ZCF-' . Str::upper(Str::random(8)),
+            'product_code' => 'ZCF-'.Str::upper(Str::random(8)),
             'purchase_price' => 200,
             'old_price' => 500,
             'new_price' => 400,

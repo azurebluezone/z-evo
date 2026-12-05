@@ -3,10 +3,11 @@
 
 @section('content')
 <div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="page-title-box">
-                <h4 class="page-title">Blocked Visitors</h4>
+    <div class="card rounded-0 mb-4">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 bg-white border-bottom py-3">
+            <div>
+                <h5 class="mb-0 text-uppercase fw-bold">Blocked Visitors</h5>
+                <div class="text-muted small mt-1" data-admin-subtitle>Visitors and IPs blocked from the storefront.</div>
             </div>
         </div>
     </div>
@@ -18,11 +19,11 @@
                     <form method="get" action="{{ route('admin.visitors.blocked') }}" class="row g-2 align-items-end">
                         <div class="col-sm-6 col-md-4">
                             <label class="form-label">Visitor ID</label>
-                            <input type="text" name="visitor_id" class="form-control" value="{{ request()->get('visitor_id') }}" placeholder="UUID">
+                            <input type="text" name="visitor_id" class="form-control" value="{{ request()->get('visitor_id') }}">
                         </div>
                         <div class="col-sm-6 col-md-4">
                             <label class="form-label">IP</label>
-                            <input type="text" name="ip" class="form-control" value="{{ request()->get('ip') }}" placeholder="IP address">
+                            <input type="text" name="ip" class="form-control" value="{{ request()->get('ip') }}">
                         </div>
                         <div class="col-sm-12 col-md-4">
                             <x-admin.button variant="primary" class="w-100" type="submit">Search</x-admin.button>

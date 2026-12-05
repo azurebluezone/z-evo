@@ -24,9 +24,9 @@
         <div class="card rounded-0">
             <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
                 <h5 class="mb-0 text-uppercase fw-bold">Edit Childcategory</h5>
-                <a href="{{ route('childcategories.index') }}" class="btn btn-outline-secondary btn-square waves-effect">
+                <x-admin.button variant="outline-secondary" shape="square" ripple="true" href="{{ route('childcategories.index') }}">
                     <i class="ri ri-arrow-left-line me-1"></i> Back to Manage
-                </a>
+                </x-admin.button>
             </div>
 
             <div class="card-body">
@@ -63,6 +63,16 @@
 
                     <div class="col-12">
                         <x-admin.input name="childcategoryName" label="Childcategory Name" :value="$edit_data->childcategoryName ?? ''" placeholder="Enter Childcategory Name" required />
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <x-admin.input name="image" label="Childcategory Image" type="file" class="js-dropify" accept="image/*" />
+                        <div class="mt-2">
+                            <x-admin.media-picker name="image_media" label="Or pick from media library" :value="old('image_media')" />
+                        </div>
+                        @if(!empty($edit_data->image))
+                            <div class="form-text">Current: {{ $edit_data->image }}</div>
+                        @endif
                     </div>
 
                     <div class="col-12">

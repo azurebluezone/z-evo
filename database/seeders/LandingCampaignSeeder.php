@@ -6,7 +6,6 @@ use App\Models\Campaign;
 use App\Models\Product;
 use App\Models\Template;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
 
 /**
  * One live campaign per new landing design.
@@ -149,16 +148,18 @@ class LandingCampaignSeeder extends Seeder
         foreach ($designs as $key => $design) {
             $template = Template::where('view_name', $key)->first();
 
-            if (!$template) {
+            if (! $template) {
                 $this->command->warn("Template {$key} not found; run TemplateSeeder first.");
+
                 continue;
             }
 
             $product = Product::find($design['product_id'])
                 ?? Product::where('status', 1)->first();
 
-            if (!$product) {
+            if (! $product) {
                 $this->command->warn('No product available; campaign seeding stopped.');
+
                 return;
             }
 
@@ -166,7 +167,7 @@ class LandingCampaignSeeder extends Seeder
             $oldPrice = (float) $product->old_price;
             $offerPrice = max(1, (int) round($price * 0.9));
             $productName = (string) $product->name;
-            $heroImage = 'frontend/landing/pictures/generated/' . $key . '-hero.jpg';
+            $heroImage = 'frontend/landing/pictures/generated/'.$key.'-hero.jpg';
             $gallery = $key === 'ht2'
                 ? $ht2Gallery
                 : array_merge([$heroImage], $galleryTail);
@@ -220,7 +221,7 @@ class LandingCampaignSeeder extends Seeder
                     'start_date' => now()->toDateString(),
                     'end_date' => now()->addDays(7)->toDateString(),
                     'short_description' => $design['hero_subtitle'],
-                    'description' => $design['hero_subtitle'] . ' ' . $productName . ' এখন বিশেষ ছাড়ে পাওয়া যাচ্ছে।',
+                    'description' => $design['hero_subtitle'].' '.$productName.' এখন বিশেষ ছাড়ে পাওয়া যাচ্ছে।',
                     'review' => '৪.৮/৫ (২৫০+ রিভিউ)',
                     'image_one' => $heroImage,
                     'status' => 1,
@@ -247,6 +248,6 @@ class LandingCampaignSeeder extends Seeder
             );
         }
 
-        $this->command->info('Landing campaigns seeded: ' . count($designs));
+        $this->command->info('Landing campaigns seeded: '.count($designs));
     }
 }

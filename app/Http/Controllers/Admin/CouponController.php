@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
 use App\Http\Controllers\Admin\Concerns\InteractsWithDataTable;
+use App\Http\Controllers\Controller;
 use App\Models\Coupon;
 use App\Models\CouponUsage;
 use App\Models\Product;
@@ -13,9 +13,11 @@ use Toastr;
 class CouponController extends Controller
 {
     use InteractsWithDataTable;
+
     public function index()
     {
         $coupons = Coupon::orderByDesc('id')->get();
+
         return view('backEnd.coupon.index', compact('coupons'));
     }
 
@@ -27,8 +29,9 @@ class CouponController extends Controller
     public function usage($id)
     {
         $coupon = Coupon::find($id);
-        if (!$coupon) {
+        if (! $coupon) {
             Toastr::error('Error', 'Coupon not found');
+
             return redirect()->route('coupons.index');
         }
 
@@ -92,6 +95,7 @@ class CouponController extends Controller
 
         $productIds = $request->input('product_ids', []);
         $coupon->products()->sync($productIds);
+
         return redirect()->route('coupons.index')->with('success', 'Coupon created successfully');
     }
 
@@ -116,7 +120,7 @@ class CouponController extends Controller
         $coupon = Coupon::findOrFail($request->id);
 
         $this->validate($request, [
-            'code' => 'required|string|max:50|unique:coupons,code,' . $coupon->id,
+            'code' => 'required|string|max:50|unique:coupons,code,'.$coupon->id,
             'type' => 'required|in:fixed,percent',
             'value' => 'required|numeric|min:0',
             'min_amount' => 'nullable|numeric|min:0',
@@ -146,6 +150,7 @@ class CouponController extends Controller
 
         $productIds = $request->input('product_ids', []);
         $coupon->products()->sync($productIds);
+
         return redirect()->route('coupons.index')->with('success', 'Coupon updated successfully');
     }
 
@@ -154,6 +159,7 @@ class CouponController extends Controller
         $coupon = Coupon::findOrFail($request->hidden_id);
         $coupon->status = 0;
         $coupon->save();
+
         return redirect()->back()->with('success', 'Coupon deactivated successfully');
     }
 
@@ -162,6 +168,7 @@ class CouponController extends Controller
         $coupon = Coupon::findOrFail($request->hidden_id);
         $coupon->status = 1;
         $coupon->save();
+
         return redirect()->back()->with('success', 'Coupon activated successfully');
     }
 
@@ -169,6 +176,7 @@ class CouponController extends Controller
     {
         $coupon = Coupon::findOrFail($request->hidden_id);
         $coupon->delete();
+
         return redirect()->back()->with('success', 'Coupon deleted successfully');
     }
 

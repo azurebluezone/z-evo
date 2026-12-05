@@ -25,6 +25,7 @@
             'url'     => route('customers.datatable'),
             'title'   => 'Customers',
             'empty'   => 'No customers yet.',
+            'search' => false,
             'params'  => ['keyword' => request('keyword')],
             'order'   => [[1, 'asc']],
             'columns' => [

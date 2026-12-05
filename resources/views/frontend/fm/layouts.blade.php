@@ -19,11 +19,6 @@
 --}}
 <meta name="csrf-token" content="{{ csrf_token() }}"/>
 
-<title>@yield('title', $generalsetting->name ?? config('app.name'))</title>
-@if($generalsetting->favicon ?? null)
-    <link href="{{ \App\Support\MediaPath::url($generalsetting->favicon, 'settings') }}" rel="icon"/>
-@endif
-
 {{--
     SEO block. This is the SAME partial the classic layout emits, so the modern
     set publishes the same machine-readable data: the admin's SEO Meta record
@@ -359,12 +354,6 @@ table{max-width:100%;overflow-x:auto;display:block}
     $fmLogo = \App\Support\MediaPath::url($generalsetting->dark_logo ?: $generalsetting->white_logo, 'settings');
 @endphp
 
-<!-- FM:SECTION announcement-bar ======================================= -->
-@include('frontend.fm.partials.header.announcement-bar', [
-    'fmPhone'    => $fmPhone,
-    'fmWhatsapp' => $fmWhatsapp,
-])
-<!-- /FM:SECTION announcement-bar -->
 
 <!-- FM:SECTION primary-header ========================================== -->
 @include('frontend.fm.partials.header.primary-header', [

@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('productimages', function (Blueprint $table) {
-            if (!Schema::hasColumn('productimages', 'title')) {
+            if (! Schema::hasColumn('productimages', 'title')) {
                 $table->string('title')->nullable()->after('image');
             }
         });

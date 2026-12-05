@@ -40,7 +40,7 @@ final class NotificationVariables
     }
 
     /**
-     * @param array<string, scalar|null> $extra
+     * @param  array<string, scalar|null>  $extra
      * @return array<string, string>
      */
     public static function forOrder(Order $order, array $extra = []): array
@@ -65,7 +65,7 @@ final class NotificationVariables
     }
 
     /**
-     * @param array<string, scalar|null> $extra
+     * @param  array<string, scalar|null>  $extra
      * @return array<string, string>
      */
     public static function forCustomer(Customer $customer, array $extra = []): array

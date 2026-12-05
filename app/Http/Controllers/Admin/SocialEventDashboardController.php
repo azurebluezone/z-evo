@@ -21,6 +21,7 @@ class SocialEventDashboardController extends Controller
     {
         $accepted = $allowedEvents;
         $accepted[] = 'BeginCheckout';
+
         return array_values(array_unique($accepted));
     }
 
@@ -63,7 +64,7 @@ class SocialEventDashboardController extends Controller
             ->toArray();
 
         foreach ($allowedEvents as $ev) {
-            if (!array_key_exists($ev, $eventCounts)) {
+            if (! array_key_exists($ev, $eventCounts)) {
                 $eventCounts[$ev] = 0;
             }
         }
@@ -109,7 +110,7 @@ class SocialEventDashboardController extends Controller
             ->select([
                 'e.id',
                 'e.visitor_id',
-                DB::raw($this->canonicalEventExpression('e.event_name') . ' as event_name'),
+                DB::raw($this->canonicalEventExpression('e.event_name').' as event_name'),
                 'e.url',
                 'e.event_time',
                 'e.created_at',

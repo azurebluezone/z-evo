@@ -3,20 +3,18 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Customer;
+use App\Models\Order;
+use App\Models\OrderStatus;
+use App\Models\User;
+use App\Services\Admin\AdminDashboardService;
+use Auth;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use App\Models\Order;
-use App\Models\User;
-use App\Models\Product;
-use App\Models\Customer;
-use App\Models\OrderStatus;
-use App\Models\Payment;
-use App\Services\Admin\AdminDashboardService;
-use Carbon\Carbon;
 use Session;
 use Toastr;
-use Auth;
-use DB;
+
 class DashboardController extends Controller
 {
     public function __construct()
@@ -72,7 +70,8 @@ class DashboardController extends Controller
         return ['labels' => $labels, 'series' => $series];
     }
 
-    public function dashboard(){
+    public function dashboard()
+    {
         /** @var AdminDashboardService $dash */
         $dash = app(AdminDashboardService::class);
 
@@ -86,7 +85,7 @@ class DashboardController extends Controller
         $live_visitors_trend = $dash->getLiveVisitorsTrend(12, 5);
         $weekly_sales_widget = $dash->getWeeklySalesWidgetData();
 
-        $latest_order = Order::latest()->limit(5)->with('customer','product','product.image')->get();
+        $latest_order = Order::latest()->limit(5)->with('customer', 'product', 'product.image')->get();
         $latest_customer = Customer::latest()->limit(5)->get();
 
         $trend7 = $dash->getSalesTrendForDays(7);
@@ -100,7 +99,7 @@ class DashboardController extends Controller
         $failed_login_attempts = $dash->getFailedLoginAttempts(60);
         $abnormal_orders = $dash->getAbnormalOrders(5, 3);
 
-        return view('backEnd.admin.dashboard',compact(
+        return view('backEnd.admin.dashboard', compact(
             'total_order',
             'today_visitors',
             'total_revenue',
@@ -121,15 +120,18 @@ class DashboardController extends Controller
             'abnormal_orders'
         ));
     }
-    public function changepassword(){
+
+    public function changepassword()
+    {
         return view('backEnd.admin.changepassword');
     }
-     public function newpassword(Request $request)
+
+    public function newpassword(Request $request)
     {
         $this->validate($request, [
-            'old_password'=>'required',
-            'new_password'=>'required',
-            'confirm_password' => 'required_with:new_password|same:new_password|'
+            'old_password' => 'required',
+            'new_password' => 'required',
+            'confirm_password' => 'required_with:new_password|same:new_password|',
         ]);
 
         $user = User::find(Auth::id());
@@ -138,18 +140,21 @@ class DashboardController extends Controller
         if (Hash::check($request->old_password, $hashPass)) {
 
             $user->fill([
-                'password' => Hash::make($request->new_password)
+                'password' => Hash::make($request->new_password),
             ])->save();
 
             Toastr::success('Success', 'Password changed successfully!');
+
             return redirect()->route('dashboard');
-        }else{
+        } else {
             Toastr::error('Failed', 'Old password not match!');
+
             // The form renders @error('old_password'), so the mismatch must land
             // in the error bag under that key - a bare back() showed no error.
             return back()->withErrors(['old_password' => 'Old password not match!']);
         }
     }
+
     /**
      * Lock the admin screen.
      *
@@ -171,15 +176,18 @@ class DashboardController extends Controller
 
     public function unlocked(Request $request)
     {
-        if(!Auth::check())
+        if (! Auth::check()) {
             return redirect()->route('login');
+        }
         $password = $request->password;
-        if(Hash::check($password,Auth::user()->password)){
+        if (Hash::check($password, Auth::user()->password)) {
             Session::forget('locked');
             Toastr::success('Success', 'You are logged in successfully!');
+
             return redirect()->route('dashboard');
         }
         Toastr::error('Failed', 'Your password not match!');
+
         return back();
     }
 }

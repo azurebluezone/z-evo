@@ -6,7 +6,6 @@ use App\Models\Customer;
 use App\Models\EventLog;
 use App\Models\Order;
 use App\Models\OrderStatus;
-use App\Models\Product;
 use App\Models\VisitorMaster;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -39,7 +38,7 @@ class AdminDashboardService
     {
         $start = Carbon::today();
 
-        return (int) Cache::remember('admin_dashboard.today_visitors.' . $start->toDateString(), 60, function () use ($start) {
+        return (int) Cache::remember('admin_dashboard.today_visitors.'.$start->toDateString(), 60, function () use ($start) {
             return (int) VisitorMaster::query()->where('created_at', '>=', $start)->count();
         });
     }
@@ -61,7 +60,7 @@ class AdminDashboardService
         $start = Carbon::today()->subDays($days - 1);
         $deliveredStatusId = $this->deliveredStatusId();
 
-        $cacheKey = 'admin_dashboard.sales_trend_delivered.' . $days . '.' . $start->toDateString();
+        $cacheKey = 'admin_dashboard.sales_trend_delivered.'.$days.'.'.$start->toDateString();
 
         return (array) Cache::remember($cacheKey, 120, function () use ($days, $start, $deliveredStatusId) {
             $rows = Order::query()
@@ -94,7 +93,7 @@ class AdminDashboardService
     {
         $limit = max(1, min(50, $limit));
 
-        return (array) Cache::remember('admin_dashboard.social_event_feed.' . $limit, 60, function () use ($limit) {
+        return (array) Cache::remember('admin_dashboard.social_event_feed.'.$limit, 60, function () use ($limit) {
             return DB::table('event_logs as e')
                 ->leftJoin('visitors_master as v', 'v.visitor_id', '=', 'e.visitor_id')
                 ->orderByDesc('e.id')
@@ -122,7 +121,7 @@ class AdminDashboardService
     {
         $start = Carbon::today();
 
-        return (int) Cache::remember('admin_dashboard.social_event_count_today.' . $start->toDateString(), 60, function () use ($start) {
+        return (int) Cache::remember('admin_dashboard.social_event_count_today.'.$start->toDateString(), 60, function () use ($start) {
             return (int) EventLog::query()->where('created_at', '>=', $start)->count();
         });
     }
@@ -134,7 +133,7 @@ class AdminDashboardService
         $currentStart = (clone $now)->subMinutes($windowMinutes);
         $previousStart = (clone $now)->subMinutes($windowMinutes * 2);
 
-        $cacheKey = 'admin_dashboard.live_visitors.summary.' . $windowMinutes;
+        $cacheKey = 'admin_dashboard.live_visitors.summary.'.$windowMinutes;
 
         return (array) Cache::remember($cacheKey, 30, function () use ($currentStart, $previousStart, $windowMinutes) {
             $current = (int) EventLog::query()
@@ -168,7 +167,7 @@ class AdminDashboardService
         $end = Carbon::now();
         $start = (clone $end)->subMinutes($points * $windowMinutes);
 
-        $cacheKey = 'admin_dashboard.live_visitors.trend.' . $points . '.' . $windowMinutes;
+        $cacheKey = 'admin_dashboard.live_visitors.trend.'.$points.'.'.$windowMinutes;
 
         return (array) Cache::remember($cacheKey, 30, function () use ($points, $windowMinutes, $start, $end) {
             $rows = EventLog::query()
@@ -201,7 +200,7 @@ class AdminDashboardService
         $trend = $this->getSalesTrendForDays(7);
         $start = Carbon::today()->subDays(6);
 
-        $cacheKey = 'admin_dashboard.weekly_sales_widget.' . $start->toDateString();
+        $cacheKey = 'admin_dashboard.weekly_sales_widget.'.$start->toDateString();
 
         return (array) Cache::remember($cacheKey, 120, function () use ($trend, $start) {
             $visitorRows = VisitorMaster::query()
@@ -243,7 +242,7 @@ class AdminDashboardService
     {
         $start = Carbon::today();
 
-        return (float) Cache::remember('admin_dashboard.today_sale.' . $start->toDateString(), 60, function () use ($start) {
+        return (float) Cache::remember('admin_dashboard.today_sale.'.$start->toDateString(), 60, function () use ($start) {
             return (float) Order::query()
                 ->whereDate('created_at', '>=', $start)
                 ->sum('amount');
@@ -297,7 +296,7 @@ class AdminDashboardService
     {
         $limit = max(1, min(20, $limit));
 
-        return (array) Cache::remember('admin_dashboard.recent_orders.' . $limit, 60, function () use ($limit) {
+        return (array) Cache::remember('admin_dashboard.recent_orders.'.$limit, 60, function () use ($limit) {
             return Order::query()
                 ->with(['customer', 'status', 'payment'])
                 ->latest()
@@ -324,7 +323,7 @@ class AdminDashboardService
         $window = max(5, min(1440, $minutes));
         $start = Carbon::now()->subMinutes($window);
 
-        return (int) Cache::remember('admin_dashboard.failed_logins.' . $window, 30, function () use ($start) {
+        return (int) Cache::remember('admin_dashboard.failed_logins.'.$window, 30, function () use ($start) {
             try {
                 return (int) DB::table('login_attempts')
                     ->where('success', false)
@@ -341,7 +340,7 @@ class AdminDashboardService
         $window = max(1, min(60, $minutes));
         $start = Carbon::now()->subMinutes($window);
 
-        return (array) Cache::remember('admin_dashboard.abnormal_orders.' . $window . '.' . $threshold, 30, function () use ($start, $threshold) {
+        return (array) Cache::remember('admin_dashboard.abnormal_orders.'.$window.'.'.$threshold, 30, function () use ($start, $threshold) {
             try {
                 $byCustomer = Order::query()
                     ->selectRaw('customer_id, COUNT(*) as order_count')
@@ -354,7 +353,7 @@ class AdminDashboardService
                     ->map(function ($row) {
                         return [
                             'type' => 'customer',
-                            'identifier' => $row->customer ? $row->customer->name : 'Customer #' . $row->customer_id,
+                            'identifier' => $row->customer ? $row->customer->name : 'Customer #'.$row->customer_id,
                             'count' => $row->order_count,
                         ];
                     });

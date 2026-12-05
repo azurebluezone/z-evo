@@ -10,7 +10,7 @@ class SeoMeta extends Model
     use HasFactory;
 
     protected $table = 'seo_meta_tags';
-    
+
     protected $fillable = [
         'model_type',
         'model_id',
@@ -27,7 +27,7 @@ class SeoMeta extends Model
         'twitter_description',
         'twitter_image',
     ];
-    
+
     public function model()
     {
         return $this->morphTo();

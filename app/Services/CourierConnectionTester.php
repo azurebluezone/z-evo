@@ -56,12 +56,12 @@ class CourierConnectionTester
     {
         return match ($courier->type) {
             'steadfast' => $this->testSteadfast($courier),
-            'pathao'    => $this->testPathao($courier),
-            default     => [
+            'pathao' => $this->testPathao($courier),
+            default => [
                 'ok' => false,
                 'provider' => (string) $courier->type,
                 'steps' => [],
-                'message' => 'Unknown courier type: ' . (string) $courier->type,
+                'message' => 'Unknown courier type: '.(string) $courier->type,
             ],
         };
     }
@@ -91,8 +91,8 @@ class CourierConnectionTester
         // --- Step 1: is the service reachable at all? -------------------------
         $ping = $this->ping($base);
         $steps[] = [
-            'label'  => 'Service reachable (GET /ping, no key needed)',
-            'ok'     => $ping['ok'],
+            'label' => 'Service reachable (GET /ping, no key needed)',
+            'ok' => $ping['ok'],
             'detail' => $ping['detail'],
         ];
 
@@ -109,8 +109,8 @@ class CourierConnectionTester
         $balance = $this->steadfastBalance($base, $courier);
 
         $steps[] = [
-            'label'  => 'Credentials accepted (GET /get_balance)',
-            'ok'     => $balance['ok'],
+            'label' => 'Credentials accepted (GET /get_balance)',
+            'ok' => $balance['ok'],
             'detail' => $balance['detail'],
         ];
 
@@ -142,7 +142,7 @@ class CourierConnectionTester
 
         // Pathao issues a bearer token first; everything else depends on it.
         $client = new PathaoClient($courier);
-        $token  = $client->refreshToken();
+        $token = $client->refreshToken();
 
         /*
          * Reachability and authentication are SEPARATE claims.
@@ -157,15 +157,15 @@ class CourierConnectionTester
 
         $steps = [
             [
-                'label'  => 'Service reachable (POST ' . $client->url('api/v1/issue-token') . ')',
-                'ok'     => $answered,
+                'label' => 'Service reachable (POST '.$client->url('api/v1/issue-token').')',
+                'ok' => $answered,
                 'detail' => $answered
-                    ? 'Pathao answered' . ($client->lastStatus !== null ? ' HTTP ' . $client->lastStatus : '') . '.'
+                    ? 'Pathao answered'.($client->lastStatus !== null ? ' HTTP '.$client->lastStatus : '').'.'
                     : (string) ($client->lastError ?? 'No answer from Pathao.'),
             ],
             [
-                'label'  => 'Access token issued',
-                'ok'     => $token !== null,
+                'label' => 'Access token issued',
+                'ok' => $token !== null,
                 'detail' => $token !== null
                     ? 'A bearer token was returned and stored.'
                     : (string) ($client->lastError ?? 'No token returned.'),
@@ -173,11 +173,10 @@ class CourierConnectionTester
         ];
 
         $message = match (true) {
-            $token !== null          => 'Pathao accepted the credentials.',
+            $token !== null => 'Pathao accepted the credentials.',
             $client->lastStatus === null => 'Pathao could not be reached — this is a network or timeout problem, not the credentials.',
-            in_array($client->lastStatus, [401, 403], true)
-                => 'Pathao refused the credentials (HTTP ' . $client->lastStatus . ').',
-            default                  => 'Pathao answered HTTP ' . $client->lastStatus . ', so the request itself needs checking.',
+            in_array($client->lastStatus, [401, 403], true) => 'Pathao refused the credentials (HTTP '.$client->lastStatus.').',
+            default => 'Pathao answered HTTP '.$client->lastStatus.', so the request itself needs checking.',
         };
 
         return [
@@ -207,24 +206,24 @@ class CourierConnectionTester
         try {
             $response = Http::timeout(self::TIMEOUT_SECONDS)
                 ->acceptJson()
-                ->get($base . '/ping');
+                ->get($base.'/ping');
         } catch (\Throwable $e) {
             Log::warning('SteadFast ping failed', ['error' => $e->getMessage()]);
 
-            return ['ok' => false, 'detail' => 'Unreachable: ' . $e->getMessage()];
+            return ['ok' => false, 'detail' => 'Unreachable: '.$e->getMessage()];
         }
 
         $body = $response->json();
 
         if ($response->successful() && is_array($body) && ($body['message'] ?? '') === 'pong') {
-            $service = trim(($body['service'] ?? 'steadfast-api') . ' ' . ($body['version'] ?? ''));
+            $service = trim(($body['service'] ?? 'steadfast-api').' '.($body['version'] ?? ''));
 
-            return ['ok' => true, 'detail' => 'pong from ' . $service];
+            return ['ok' => true, 'detail' => 'pong from '.$service];
         }
 
         return [
             'ok' => false,
-            'detail' => 'Answered HTTP ' . $response->status() . ' but not the expected pong.',
+            'detail' => 'Answered HTTP '.$response->status().' but not the expected pong.',
         ];
     }
 
@@ -237,28 +236,28 @@ class CourierConnectionTester
             $response = Http::timeout(self::TIMEOUT_SECONDS)
                 ->acceptJson()
                 ->withHeaders([
-                    'Api-Key'    => (string) $courier->api_key,
+                    'Api-Key' => (string) $courier->api_key,
                     'Secret-Key' => (string) $courier->secret_key,
                 ])
-                ->get($base . '/get_balance');
+                ->get($base.'/get_balance');
         } catch (\Throwable $e) {
             Log::warning('SteadFast balance check failed', ['error' => $e->getMessage()]);
 
             return [
                 'ok' => false,
-                'detail' => 'Unreachable: ' . $e->getMessage(),
+                'detail' => 'Unreachable: '.$e->getMessage(),
                 'message' => 'SteadFast could not be reached.',
             ];
         }
 
         $status = $response->status();
-        $body   = $response->json();
-        $text   = is_array($body) ? trim((string) ($body['message'] ?? '')) : '';
+        $body = $response->json();
+        $text = is_array($body) ? trim((string) ($body['message'] ?? '')) : '';
 
         if ($status === 200 && is_array($body) && array_key_exists('current_balance', $body)) {
             return [
                 'ok' => true,
-                'detail' => 'Accepted. Account balance: ' . $body['current_balance'],
+                'detail' => 'Accepted. Account balance: '.$body['current_balance'],
                 'message' => 'Credentials accepted. The account is usable.',
             ];
         }
@@ -266,7 +265,7 @@ class CourierConnectionTester
         if ($status === 401) {
             return [
                 'ok' => false,
-                'detail' => 'HTTP 401 - the API key or secret key is wrong.' . ($text !== '' ? ' ' . $text : ''),
+                'detail' => 'HTTP 401 - the API key or secret key is wrong.'.($text !== '' ? ' '.$text : ''),
                 'message' => 'SteadFast rejected the credentials (401).',
             ];
         }
@@ -278,16 +277,16 @@ class CourierConnectionTester
             return [
                 'ok' => false,
                 'detail' => 'HTTP 403 - the credentials are valid but the ACCOUNT is inactive. '
-                    . 'Complete the ownership information and verify the email on SteadFast\'s side.'
-                    . ($text !== '' ? ' Courier said: ' . $text : ''),
+                    .'Complete the ownership information and verify the email on SteadFast\'s side.'
+                    .($text !== '' ? ' Courier said: '.$text : ''),
                 'message' => 'The account is inactive, so parcels cannot be booked yet.',
             ];
         }
 
         return [
             'ok' => false,
-            'detail' => 'HTTP ' . $status . ($text !== '' ? ' - ' . $text : ''),
-            'message' => 'SteadFast answered HTTP ' . $status . '.',
+            'detail' => 'HTTP '.$status.($text !== '' ? ' - '.$text : ''),
+            'message' => 'SteadFast answered HTTP '.$status.'.',
         ];
     }
 }

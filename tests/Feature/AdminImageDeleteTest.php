@@ -71,7 +71,7 @@ class AdminImageDeleteTest extends TestCase
         $image = $this->productImage();
 
         $this->actingAs($this->admin())
-            ->get('/admin/products/image/destroy?id=' . $image->id)
+            ->get('/admin/products/image/destroy?id='.$image->id)
             ->assertStatus(405);
 
         $this->assertDatabaseHas('productimages', ['id' => $image->id]);
@@ -104,13 +104,13 @@ class AdminImageDeleteTest extends TestCase
         $image = $this->productImage();
 
         $response = $this->actingAs($this->admin())
-            ->get('/admin/products/' . $image->product_id . '/edit');
+            ->get('/admin/products/'.$image->product_id.'/edit');
 
         $response->assertOk();
         // The hidden form is outside the product form (nested forms are
         // invalid) and the Remove button points at it with form="...".
-        $response->assertSee('id="fmRemoveProductImage' . $image->id . '"', false);
-        $response->assertSee('form="fmRemoveProductImage' . $image->id . '"', false);
+        $response->assertSee('id="fmRemoveProductImage'.$image->id.'"', false);
+        $response->assertSee('form="fmRemoveProductImage'.$image->id.'"', false);
     }
 
     public function test_campaign_image_delete_is_post_only(): void

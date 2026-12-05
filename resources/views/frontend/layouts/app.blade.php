@@ -8,7 +8,7 @@
     <meta name="description" content="@yield('meta_description', 'Z Evo-Commerce - Your trusted online shopping destination with wide range of products')">
     <meta name="keywords" content="online shopping, ecommerce, products, fashion, electronics">
     <link rel="canonical" href="{{ url()->current() }}">
-    
+
     {{-- Resource Hints for Performance --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,7 +17,7 @@
     <link rel="preload" as="font" href="{{ asset('assets/global/fonts/la-regular-400.woff2') }}" type="font/woff2" crossorigin>
     <link rel="dns-prefetch" href="//cdnjs.cloudflare.com">
     <link rel="dns-prefetch" href="//code.jquery.com">
-    
+
     <!-- Skip Navigation Link -->
     <style>
         .skip-link {
@@ -72,7 +72,7 @@
             outline: 2px solid #2196f3;
             outline-offset: 2px;
         }
-        
+
         /* Color contrast improvements for WCAG compliance */
         .text-muted {
             color: #6c757d !important; /* Ensures 4.5:1 contrast on white */
@@ -120,30 +120,20 @@
     @php
         $generalsetting = $generalsetting ?? \App\Models\GeneralSetting::first();
         $appName = $generalsetting->name ?? 'Z Evo-Commerce';
-        $pageTitleRaw = trim($__env->yieldContent('title', ''));
         $primaryColorHex = ltrim((string) ($generalsetting->primary_color ?? 'f3532b'), '#');
         $primaryColorHex = preg_match('~^[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$~', $primaryColorHex) ? strtolower($primaryColorHex) : 'f3532b';
         $secondaryColorHex = ltrim((string) ($generalsetting->secondary_color ?? '111827'), '#');
         $secondaryColorHex = preg_match('~^[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$~', $secondaryColorHex) ? strtolower($secondaryColorHex) : '111827';
-        $faviconPath = $generalsetting->favicon ?? 'assets/images/logo_icon/favicon.png';
-        $faviconPath = preg_replace('~^public/~', '', (string) $faviconPath);
-        if (!empty($faviconPath) && !\Illuminate\Support\Facades\File::exists(public_path($faviconPath))) {
-            $faviconPath = 'assets/images/logo_icon/favicon.png';
-        }
     @endphp
 
-    <title>{{ $pageTitleRaw !== '' ? ($pageTitleRaw . ' - ' . $appName) : $appName }}</title>
     <meta name="theme-color" content="#{{ $primaryColorHex }}">
     @include('frontend.layouts.partials.seo-meta')
-    @stack('seo')
-    <link rel="shortcut icon" href="{{ asset($faviconPath) }}" type="image/x-icon">
     <link rel="apple-touch-icon" href="{{ asset('assets/images/logo_icon/logo.png') }}">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="{{ $appName }} - Home">
     <meta itemprop="name" content="{{ $appName }} - Home">
-    <link type="image/x-icon" href="{{ asset('assets/images/logo_icon/favicon.png') }}" rel="shortcut icon">
-    
+
     {{-- CSS Stylesheets --}}
     {{-- Critical above-the-fold CSS loaded synchronously --}}
     <link rel="stylesheet" href="{{ asset('assets/global/css/bootstrap.min.css') }}">
@@ -151,7 +141,7 @@
     <link rel="stylesheet" href="{{ asset('assets/global/css/line-awesome.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/templates/basic/css/main.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/templates/basic/css/color.php?color=' . $primaryColorHex) }}">
-    
+
     {{-- Non-critical CSS loaded asynchronously --}}
     <link rel="preload" href="{{ asset('assets/templates/basic/css/banner.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <link rel="preload" href="{{ asset('assets/templates/basic/css/owl.carousel.min.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
@@ -162,7 +152,7 @@
     <link rel="preload" href="{{ asset('assets/templates/basic/css/service-section.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <link rel="preload" href="{{ asset('assets/templates/basic/css/custom.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <link rel="preload" href="{{ asset('assets/templates/basic/css/order-track.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    
+
     <noscript>
         <link rel="stylesheet" href="{{ asset('assets/templates/basic/css/banner.css') }}">
         <link rel="stylesheet" href="{{ asset('assets/templates/basic/css/owl.carousel.min.css') }}">
@@ -173,7 +163,7 @@
         <link rel="stylesheet" href="{{ asset('assets/templates/basic/css/service-section.css') }}">
         <link rel="stylesheet" href="{{ asset('assets/templates/basic/css/custom.css') }}">
     </noscript>
-    
+
     {{-- Performance Optimizations --}}
      <style>
         :root {
@@ -250,10 +240,10 @@
         }
     </style>
     {{-- Preload critical resources --}}
-    
+
     {{-- Lazy Load Script --}}
     <script src="{{ asset('assets/templates/basic/js/lazyload.js') }}"></script>
-    
+
     @include('frontend.partials.event-layer-head')
 
     @stack('css')
@@ -262,7 +252,7 @@
 
 <body>
     <!-- Skip to main content link -->
-    
+
     @include('frontend.partials.event-layer-body')
     <div class="body-overlay" id="body-overlay"></div>
     <div class="overlay"></div>
@@ -392,7 +382,7 @@
                 const lastEntry = entries[entries.length - 1];
             });
             lcpObserver.observe({entryTypes: ['largest-contentful-paint']});
-            
+
             // Measure FID
             const fidObserver = new PerformanceObserver((entryList) => {
                 const entries = entryList.getEntries();
@@ -402,7 +392,7 @@
                 });
             });
             fidObserver.observe({entryTypes: ['first-input']});
-            
+
             // Measure CLS
             let clsValue = 0;
             const clsObserver = new PerformanceObserver((entryList) => {
@@ -416,11 +406,11 @@
             clsObserver.observe({entryTypes: ['layout-shift']});
         }
     </script>
-    
+
     {{-- Critical JavaScript loaded first --}}
     <script src="{{ asset('assets/global/js/jquery-3.7.1.min.js') }}"></script>
     <script src="{{ asset('assets/global/js/bootstrap.bundle.min.js') }}"></script>
-    
+
     {{-- Defer non-critical JavaScript --}}
     <script src="{{ asset('assets/templates/basic/js/jquery.validate.js') }}" defer></script>
     <script src="{{ asset('assets/templates/basic/js/owl.carousel.min.js') }}" defer></script>
@@ -430,7 +420,7 @@
     <script src="{{ asset('assets/templates/basic/js/xzoom/setup.js') }}" defer></script>
     <script src="{{ asset('assets/global/js/select2.min.js') }}" defer></script>
     <script src="{{ asset('assets/templates/basic/js/main.js') }}" defer></script>
-    
+
     {{-- Deferred CSS for non-critical features --}}
     <link rel="preload" href="{{ asset('assets/global/css/iziToast.min.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <link rel="preload" href="{{ asset('assets/global/css/iziToast_custom.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
@@ -442,12 +432,12 @@
     {{-- Facebook Pixel is now loaded dynamically via event-layer-head.blade.php --}}
     <script>
         "use strict";
-        
+
         // Accessibility Enhancement Script
         document.addEventListener('DOMContentLoaded', function() {
             // Keyboard navigation enhancements
             const focusableElements = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
-            
+
             // Screen Reader Compatibility Enhancements
             function enhanceScreenReaderSupport() {
                 // Add live regions for dynamic content updates
@@ -461,14 +451,14 @@
                     liveRegion.style.left = '-10000px';
                     document.body.appendChild(liveRegion);
                 }
-                
+
                 // Add descriptive text for icon-only buttons
                 document.querySelectorAll('button i[class*="la-"]').forEach(icon => {
                     const button = icon.closest('button');
                     if (button && !button.getAttribute('aria-label')) {
                         const iconClasses = icon.className;
                         let description = '';
-                        
+
                         if (iconClasses.includes('la-search')) description = 'Search';
                         else if (iconClasses.includes('la-user')) description = 'Account';
                         else if (iconClasses.includes('la-shopping-bag')) description = 'Cart';
@@ -476,13 +466,13 @@
                         else if (iconClasses.includes('la-exchange-alt')) description = 'Compare';
                         else if (iconClasses.includes('la-times')) description = 'Close';
                         else if (iconClasses.includes('la-angle-right')) description = 'Expand menu';
-                        
+
                         if (description) {
                             button.setAttribute('aria-label', description);
                         }
                     }
                 });
-                
+
                 // Ensure form fields have proper labeling
                 document.querySelectorAll('input, select, textarea').forEach(field => {
                     const formGroup = field.closest('.form-group');
@@ -494,7 +484,7 @@
                         }
                     }
                 });
-                
+
                 // Add table headers for better screen reader navigation
                 document.querySelectorAll('table').forEach(table => {
                     if (!table.getAttribute('role')) {
@@ -511,7 +501,7 @@
                     }
                 });
             }
-            
+
             // Add ARIA attributes to dynamic elements
             function enhanceAccessibility() {
                 // Add role and aria-label to interactive elements without them
@@ -520,36 +510,36 @@
                         btn.setAttribute('aria-label', btn.textContent.trim());
                     }
                 });
-                
+
                 // Ensure form controls have labels
                 document.querySelectorAll('input:not([aria-label]):not([title])').forEach(input => {
                     if (input.placeholder && !input.getAttribute('aria-label')) {
                         input.setAttribute('aria-label', input.placeholder);
                     }
                 });
-                
+
                 // Add landmarks to main sections
                 if (!document.querySelector('header[role="banner"]')) {
                     const header = document.querySelector('.header-area');
                     if (header) header.setAttribute('role', 'banner');
                 }
-                
+
                 if (!document.querySelector('nav[role="navigation"]')) {
                     const navs = document.querySelectorAll('.menu, .navbar');
                     navs.forEach(nav => nav.setAttribute('role', 'navigation'));
                 }
-                
+
                 if (!document.querySelector('main[role="main"]')) {
                     const main = document.querySelector('main');
                     if (main) main.setAttribute('role', 'main');
                 }
-                
+
                 if (!document.querySelector('footer[role="contentinfo"]')) {
                     const footer = document.querySelector('footer');
                     if (footer) footer.setAttribute('role', 'contentinfo');
                 }
             }
-            
+
             // Enhanced keyboard navigation
             document.addEventListener('keydown', function(e) {
                 // Skip link activation with Enter key
@@ -557,7 +547,7 @@
                     e.preventDefault();
                     document.getElementById('main-content').focus();
                 }
-                
+
                 // Close modals with Escape key
                 if (e.key === 'Escape') {
                     const modals = document.querySelectorAll('.modal.show');
@@ -567,11 +557,11 @@
                     });
                 }
             });
-            
+
             // Initialize accessibility enhancements
             enhanceAccessibility();
             enhanceScreenReaderSupport();
-            
+
             // Re-run when content changes
             const observer = new MutationObserver(function() {
                 enhanceAccessibility();
@@ -579,7 +569,7 @@
             });
             observer.observe(document.body, { childList: true, subtree: true });
         });
-        
+
         const colors = {
             success: '#28c76f',
             error: '#eb2222',
@@ -675,7 +665,7 @@
             triggerCenteredToast('success', message);
         }
     </script>
-    
+
     <script>
         (function($) {
             "use strict";
@@ -764,7 +754,7 @@
             });
         })(jQuery);
     </script>
-    
+
     <script>
         (function($) {
             "use strict";
@@ -815,7 +805,7 @@
             });
         })(jQuery);
     </script>
-    
+
     <script>
         (function($) {
             "use strict";
@@ -1282,26 +1272,26 @@
                 timestamp: Date.now(),
                 url: window.location.href
             });
-            
+
             // Clear existing timer
             if (trackingFlushTimer) {
                 clearTimeout(trackingFlushTimer);
             }
-            
+
             // Schedule flush
             trackingFlushTimer = setTimeout(flushTrackingEvents, TRACKING_FLUSH_DELAY);
         };
 
         const flushTrackingEvents = () => {
             if (trackingQueue.length === 0) return;
-            
+
             // Process all queued events
             trackingQueue.forEach(item => {
                 // Facebook/TikTok Event Layer
                 if (window.__EVENT_LAYER__ && typeof window.__EVENT_LAYER__.push === 'function') {
                     window.__EVENT_LAYER__.push(item.event_name.toLowerCase(), item.event_data);
                 }
-                
+
                 // Event Logger (localStorage + sendBeacon)
                 if (window.__EVENT_LOGGER__ && typeof window.__EVENT_LOGGER__.queue === 'function') {
                     window.__EVENT_LOGGER__.queue(item.event_name, { url: item.url });
@@ -1314,7 +1304,7 @@
                 }
             } catch (e) {
             }
-            
+
             // Clear queue
             trackingQueue = [];
         };
@@ -1447,7 +1437,7 @@
                     cartBtnClickHandler();
                 }
 
-                
+
             }).fail((xhr) => {
                 const msg = (xhr && xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Failed to add to cart';
                 notify('error', msg);
@@ -1969,7 +1959,7 @@
         lazyload();
         setCompareWishlistAndCartData();
     </script>
-    
+
     <script>
         "use strict";
 
@@ -2043,7 +2033,7 @@
             });
         });
     </script>
-    
+
     <script>
         'use strict';
         (function($) {
@@ -2089,7 +2079,7 @@
         })
         (jQuery)
     </script>
-    
+
     <script>
         (function($) {
             "use strict"
@@ -2107,7 +2097,7 @@
             }
         })(jQuery);
     </script>
-    
+
     @stack('script')
     @stack('scripts')
 
@@ -2193,4 +2183,3 @@
 </body>
 
 </html>
-

@@ -47,7 +47,7 @@ final class TrackingEvents
 
     public static function isCommerce(?string $name): bool
     {
-        if (!is_string($name) || trim($name) === '') {
+        if (! is_string($name) || trim($name) === '') {
             return false;
         }
 
@@ -59,7 +59,7 @@ final class TrackingEvents
 
     public static function isEngagement(?string $name): bool
     {
-        if (!is_string($name) || trim($name) === '') {
+        if (! is_string($name) || trim($name) === '') {
             return false;
         }
 

@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('general_settings', function (Blueprint $table) {
-            if (!Schema::hasColumn('general_settings', 'header_links')) {
+            if (! Schema::hasColumn('general_settings', 'header_links')) {
                 $table->json('header_links')->nullable()->after('contact_url');
             }
         });

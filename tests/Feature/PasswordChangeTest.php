@@ -24,7 +24,7 @@ class PasswordChangeTest extends TestCase
     {
         return User::create([
             'name' => 'Test Admin',
-            'email' => 'pw-test-' . Str::random(8) . '@example.test',
+            'email' => 'pw-test-'.Str::random(8).'@example.test',
             'password' => Hash::make($password),
             'status' => 1,
         ]);
@@ -34,9 +34,9 @@ class PasswordChangeTest extends TestCase
     {
         $id = DB::table('customers')->insertGetId([
             'name' => 'Test Customer',
-            'slug' => 'pw-test-' . Str::random(8),
-            'phone' => '017' . random_int(10000000, 99999999),
-            'email' => 'pw-customer-' . Str::random(8) . '@example.test',
+            'slug' => 'pw-test-'.Str::random(8),
+            'phone' => '017'.random_int(10000000, 99999999),
+            'email' => 'pw-customer-'.Str::random(8).'@example.test',
             'password' => Hash::make($password),
             'verify' => 1,
             'status' => 1,

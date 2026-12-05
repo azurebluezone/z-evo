@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\GeneralSetting;
+use App\Support\FrontendTheme;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -40,27 +42,27 @@ class VariantCompanionAttributePillTest extends TestCase
         // An admin can switch the live site to classic, so pin the theme and
         // clear the memoised answer instead of depending on that mutable row.
         // DatabaseTransactions rolls the update back.
-        $themeSetting = \App\Models\GeneralSetting::query()
+        $themeSetting = GeneralSetting::query()
             ->where('status', 1)
             ->orderBy('id')
             ->first()
-            ?? \App\Models\GeneralSetting::query()->orderBy('id')->first();
+            ?? GeneralSetting::query()->orderBy('id')->first();
 
         if ($themeSetting) {
             $themeSetting->frontend_theme = 'modern';
             $themeSetting->save();
         }
 
-        \App\Support\FrontendTheme::forget();
+        FrontendTheme::forget();
 
         $categoryId = (int) DB::table('categories')->orderBy('id')->value('id');
         $this->assertGreaterThan(0, $categoryId, 'The pill test needs at least one category.');
 
         $this->productId = (int) DB::table('products')->insertGetId([
             'name' => 'ZC Companion Pill Tee',
-            'slug' => 'zc-companion-pill-' . Str::lower(Str::random(8)),
+            'slug' => 'zc-companion-pill-'.Str::lower(Str::random(8)),
             'category_id' => $categoryId,
-            'product_code' => 'ZCP-' . Str::upper(Str::random(8)),
+            'product_code' => 'ZCP-'.Str::upper(Str::random(8)),
             'purchase_price' => 300,
             'old_price' => 900,
             'new_price' => 800,
@@ -76,10 +78,10 @@ class VariantCompanionAttributePillTest extends TestCase
      */
     private function colourAttribute(string $value = 'Sky Blue', string $code = '#4a90d9'): array
     {
-        $slug = 'zc-color-' . Str::lower(Str::random(6));
+        $slug = 'zc-color-'.Str::lower(Str::random(6));
 
         $attributeId = (int) DB::table('attributes')->insertGetId([
-            'name' => 'ZC Colour ' . Str::upper(Str::random(4)),
+            'name' => 'ZC Colour '.Str::upper(Str::random(4)),
             'slug' => $slug,
             'kind' => 'custom',
             'status' => 1,
@@ -105,7 +107,7 @@ class VariantCompanionAttributePillTest extends TestCase
     {
         DB::table('product_variants')->insert([
             'product_id' => $this->productId,
-            'sku' => 'ZCP-' . Str::upper(Str::random(10)),
+            'sku' => 'ZCP-'.Str::upper(Str::random(10)),
             'title' => 'Sky Blue',
             'price_override' => 750,
             'image' => 'uploads/product/zc-companion-placeholder.jpg',
@@ -123,7 +125,7 @@ class VariantCompanionAttributePillTest extends TestCase
         // Exactly what VariantAttributes::buildFromRequest() stores for a
         // colour variant: the label plus its hex in `attrs`, the id in `ids`.
         $this->variant((string) json_encode([
-            'attrs' => [$slug => 'Sky Blue', $slug . '_code' => '#4a90d9'],
+            'attrs' => [$slug => 'Sky Blue', $slug.'_code' => '#4a90d9'],
             'ids' => [$slug => (string) $valueId],
         ]));
 
@@ -137,13 +139,13 @@ class VariantCompanionAttributePillTest extends TestCase
             substr_count($html, 'data-attr-slug="'),
             'a colour variant must render exactly one pill group'
         );
-        $this->assertStringContainsString('data-attr-slug="' . $slug . '"', $html);
+        $this->assertStringContainsString('data-attr-slug="'.$slug.'"', $html);
         $this->assertStringNotContainsString(
-            $slug . '_code',
+            $slug.'_code',
             $html,
             'the companion _code key must never reach the markup'
         );
-        $this->assertStringContainsString('data-attr-id="' . $valueId . '"', $html);
+        $this->assertStringContainsString('data-attr-id="'.$valueId.'"', $html);
         $this->assertStringContainsString('data-label="Sky Blue"', $html);
         $this->assertStringContainsString(
             'data-colour="#4a90d9"',
@@ -159,7 +161,7 @@ class VariantCompanionAttributePillTest extends TestCase
         // Legacy or hand-written data: only the companion key, no id at all.
         // Rendering it as a group would leave the picker permanently stuck.
         $this->variant((string) json_encode([
-            'attrs' => [$slug . '_code' => '#123456'],
+            'attrs' => [$slug.'_code' => '#123456'],
             'ids' => [],
         ]));
 

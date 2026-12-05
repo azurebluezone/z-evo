@@ -20,8 +20,8 @@
                             <th>Action</th>
                         </tr>
                     </thead>
-                
-                
+
+
                     <tbody>
                         @foreach($data as $key=>$value)
                         <tr>
@@ -31,20 +31,20 @@
                             <td>
                                 <div class="d-inline-flex align-items-center gap-1">
                                     @if($value->status == 1)
-                                    <form method="post" action="{{route('tagmanagers.inactive')}}" class="d-inline"> 
+                                    <form method="post" action="{{route('tagmanagers.inactive')}}" class="d-inline">
                                     @csrf
-                                    <input type="hidden" value="{{$value->id}}" name="hidden_id">       
+                                    <input type="hidden" value="{{$value->id}}" name="hidden_id">
                                     <x-admin.button variant="text-warning" size="sm" shape="icon square" ripple="true" class="change-confirm" type="button" title="Make Inactive" data-bs-toggle="tooltip" data-bs-title="Make Inactive"><i class="icon-base ri ri-thumb-down-line"></i></x-admin.button></form>
                                     @else
                                     <form method="post" action="{{route('tagmanagers.active')}}" class="d-inline">
                                         @csrf
-                                    <input type="hidden" value="{{$value->id}}" name="hidden_id">        
+                                    <input type="hidden" value="{{$value->id}}" name="hidden_id">
                                     <x-admin.button variant="text-success" size="sm" shape="icon square" ripple="true" class="change-confirm" type="button" title="Make Active" data-bs-toggle="tooltip" data-bs-title="Make Active"><i class="icon-base ri ri-thumb-up-line"></i></x-admin.button></form>
                                     @endif
 
                                     <a href="{{route('tagmanagers.edit',$value->id)}}" class="btn btn-icon btn-text-secondary btn-sm btn-square waves-effect" title="Edit" data-bs-toggle="tooltip" data-bs-title="Edit"><i class="icon-base ri ri-edit-box-line"></i></a>
 
-                                    <form method="post" action="{{route('tagmanagers.destroy')}}" class="d-inline">        
+                                    <form method="post" action="{{route('tagmanagers.destroy')}}" class="d-inline">
                                         @csrf
                                     <input type="hidden" value="{{$value->id}}" name="hidden_id">
                                     <x-admin.button variant="text-danger" size="sm" shape="icon square" ripple="true" class="delete-confirm" type="submit" title="Delete" data-bs-toggle="tooltip" data-bs-title="Delete"><i class="icon-base ri ri-delete-bin-7-line"></i></x-admin.button></form>

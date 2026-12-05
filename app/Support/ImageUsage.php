@@ -30,7 +30,7 @@ final class ImageUsage
     /** View subtrees and the label the report uses for them. */
     private const AREAS = [
         'frontend' => 'resources/views/frontend',
-        'backEnd'  => 'resources/views/backEnd',
+        'backEnd' => 'resources/views/backEnd',
     ];
 
     /**
@@ -49,6 +49,7 @@ final class ImageUsage
 
             if (! File::isDirectory($root)) {
                 $result[$label] = [];
+
                 continue;
             }
 
@@ -80,12 +81,12 @@ final class ImageUsage
                     $context = implode('', array_slice($lines, max(0, $index - 2), 3));
 
                     $rows[] = [
-                        'area'    => $label,
-                        'file'    => $relativeFile,
-                        'line'    => $index + 1,
-                        'kind'    => $kind,
+                        'area' => $label,
+                        'file' => $relativeFile,
+                        'line' => $index + 1,
+                        'kind' => $kind,
                         'central' => str_contains($context, 'MediaPath::'),
-                        'code'    => trim(mb_substr(trim($line), 0, 140)),
+                        'code' => trim(mb_substr(trim($line), 0, 140)),
                     ];
                 }
             }
@@ -107,8 +108,8 @@ final class ImageUsage
 
         foreach (self::scan($area) as $label => $rows) {
             $out[$label] = [
-                'img'     => count(array_filter($rows, fn ($row) => $row['kind'] === 'img')),
-                'helper'  => count(array_filter($rows, fn ($row) => $row['kind'] === 'helper')),
+                'img' => count(array_filter($rows, fn ($row) => $row['kind'] === 'img')),
+                'helper' => count(array_filter($rows, fn ($row) => $row['kind'] === 'helper')),
                 'central' => count(array_filter($rows, fn ($row) => $row['central'] === true)),
             ];
         }

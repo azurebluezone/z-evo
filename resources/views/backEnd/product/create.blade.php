@@ -1,7 +1,10 @@
 @extends('backEnd.layouts.app')
-<link rel="stylesheet" href="{{ asset('admin/assets/css/admin-page-product-create.css') }}">
 
 @section('title','Product Create')
+
+@push('css')
+<link rel="stylesheet" href="{{ asset('admin/assets/css/admin-page-product-create.css') }}">
+@endpush
 
 @section('content')
   <div class="row">
@@ -10,9 +13,9 @@
         <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
           <h5 class="mb-0 text-uppercase fw-bold">Create Product</h5>
           <div class="d-flex align-items-center gap-2">
-            <a href="{{ route('products.index') }}" class="btn btn-outline-secondary btn-square waves-effect">
+            <x-admin.button variant="outline-secondary" shape="square" ripple="true" href="{{ route('products.index') }}">
                 <i class="ri ri-arrow-left-line me-1"></i> All Products
-            </a>
+            </x-admin.button>
           </div>
         </div>
       </div>
@@ -31,31 +34,21 @@
 
               <div class="row g-4">
                 <div class="col-12 col-sm-6">
-                  <div class="form-floating form-floating-outline">
-                    <input type="text" class="form-control rounded-0 @error('name') is-invalid @enderror" name="name" value="{{ old('name') }}" id="name" placeholder="Enter Product Name" />
-                    <label for="name">Product Name *</label>
-                  </div>
-                  @error('name')
-                  <span class="invalid-feedback d-block fw-semibold" role="alert">
-                    <strong>{{ $message }}</strong>
-                  </span>
-                  @enderror
+                  <x-admin.input name="name" id="name" label="Product Name" :value="old('name')" required />
                 </div>
 
                 <div class="col-12 col-sm-6">
-                  <div class="form-floating form-floating-outline">
-                    <select class="form-select rounded-0 @error('category_id') is-invalid @enderror" name="category_id" id="category_id">
-                      <option value="">Select Category..</option>
-                      @if(isset($categories) && count($categories) > 0)
-                          @foreach($categories as $category)
-                          <option value="{{$category->id ?? ''}}" @if(old('category_id')==($category->id ?? '')) selected @endif>{{$category->name ?? 'N/A'}}</option>
-                          @endforeach
-                      @else
-                          <option value="" disabled>No Data Available</option>
-                      @endif
-                    </select>
-                    <label for="category_id">Categories *</label>
-                  </div>
+                  <label for="category_id" class="form-label fw-semibold">Categories *</label>
+                  <select class="form-select rounded-0 @error('category_id') is-invalid @enderror" name="category_id" id="category_id">
+                    <option value="">Select Category..</option>
+                    @if(isset($categories) && count($categories) > 0)
+                        @foreach($categories as $category)
+                        <option value="{{$category->id ?? ''}}" @if(old('category_id')==($category->id ?? '')) selected @endif>{{$category->name ?? 'N/A'}}</option>
+                        @endforeach
+                    @else
+                        <option value="" disabled>No Data Available</option>
+                    @endif
+                  </select>
                   @error('category_id')
                   <span class="invalid-feedback d-block fw-semibold" role="alert">
                     <strong>{{ $message }}</strong>
@@ -64,12 +57,10 @@
                 </div>
 
                 <div class="col-12 col-sm-6">
-                  <div class="form-floating form-floating-outline">
-                    <select class="form-select rounded-0 @error('subcategory_id') is-invalid @enderror" id="subcategory_id" name="subcategory_id" data-selected="{{ old('subcategory_id') }}">
-                      <option value="">Select Subcategory..</option>
-                    </select>
-                    <label for="subcategory_id">SubCategories (Optional)</label>
-                  </div>
+                  <label for="subcategory_id" class="form-label fw-semibold">SubCategories</label>
+                  <select class="form-select rounded-0 @error('subcategory_id') is-invalid @enderror" id="subcategory_id" name="subcategory_id" data-selected="{{ old('subcategory_id') }}">
+                    <option value="">Select Subcategory..</option>
+                  </select>
                   @error('subcategory_id')
                   <span class="invalid-feedback d-block fw-semibold" role="alert">
                     <strong>{{ $message }}</strong>
@@ -78,12 +69,10 @@
                 </div>
 
                 <div class="col-12 col-sm-6">
-                  <div class="form-floating form-floating-outline">
-                    <select class="form-select rounded-0 @error('childcategory_id') is-invalid @enderror" id="childcategory_id" name="childcategory_id" data-selected="{{ old('childcategory_id') }}">
-                      <option value="">Select Childcategory..</option>
-                    </select>
-                    <label for="childcategory_id">Child Categories (Optional)</label>
-                  </div>
+                  <label for="childcategory_id" class="form-label fw-semibold">Child Categories</label>
+                  <select class="form-select rounded-0 @error('childcategory_id') is-invalid @enderror" id="childcategory_id" name="childcategory_id" data-selected="{{ old('childcategory_id') }}">
+                    <option value="">Select Childcategory..</option>
+                  </select>
                   @error('childcategory_id')
                   <span class="invalid-feedback d-block fw-semibold" role="alert">
                     <strong>{{ $message }}</strong>
@@ -92,11 +81,7 @@
                 </div>
 
                 <div class="col-12 col-sm-6">
-                  <label for="image" class="form-label fw-semibold">Main Image *</label>
-                  <input type="file" name="image[]" class="form-control rounded-0" />
-                  {{-- Optional title for the main image (pairs with image[0] as title[0]);
-                       gallery images fall back to their filename in the controller. --}}
-                  <input type="text" name="title[]" class="form-control rounded-0 mt-2" placeholder="Image Title (optional)" />
+                  <x-admin.media-picker name="main_media_id" label="Main Image *" category-field="#category_id" />
                   @error('image')
                   <span class="invalid-feedback d-block fw-semibold" role="alert">
                     <strong>{{ $message }}</strong>
@@ -105,36 +90,19 @@
                 </div>
 
                 <div class="col-12 col-sm-6">
-                  <label for="gallery_images" class="form-label fw-semibold">Gallery Images</label>
-                  <input type="file" name="image[]" class="form-control rounded-0" multiple />
+                  <x-admin.media-picker name="media_ids" label="Gallery Images" :multiple="true" category-field="#category_id" />
                 </div>
 
-                <div class="col-12 col-sm-6">
-                  <div class="form-floating form-floating-outline">
-                    <input type="text" class="form-control rounded-0 @error('pro_unit') is-invalid @enderror" name="pro_unit" value="{{ old('pro_unit') }}" id="pro_unit" placeholder="e.g. Kg, Ltr, Pcs"/>
-                    <label for="pro_unit">Product Unit (Optional)</label>
-                  </div>
-                  @error('pro_unit')
-                  <span class="invalid-feedback d-block fw-semibold" role="alert">
-                    <strong>{{ $message }}</strong>
-                  </span>
-                  @enderror
+                <div class="col-12 col-md-4">
+                  <x-admin.input name="pro_unit" id="pro_unit" label="Product Unit" :value="old('pro_unit')" />
                 </div>
 
-                <div class="col-12 col-sm-6">
-                  <div class="form-floating form-floating-outline">
-                    <input type="text" class="form-control rounded-0 @error('pro_video') is-invalid @enderror" name="pro_video" value="{{ old('pro_video') }}" id="pro_video" placeholder="Video URL" />
-                    <label for="pro_video">Product Video (Optional)</label>
-                  </div>
-                  @error('pro_video')
-                  <span class="invalid-feedback d-block fw-semibold" role="alert">
-                    <strong>{{ $message }}</strong>
-                  </span>
-                  @enderror
+                <div class="col-12 col-md-4">
+                  <x-admin.input name="pro_video" id="pro_video" label="Product Video" :value="old('pro_video')" />
                 </div>
 
-                <div class="col-12 col-sm-6">
-                  <label for="document" class="form-label fw-semibold">Document (Optional)</label>
+                <div class="col-12 col-md-4">
+                  <label for="document" class="form-label fw-semibold">Document</label>
                   <input type="file" class="form-control rounded-0 @error('document') is-invalid @enderror" name="document" id="document" />
                   @error('document')
                   <span class="invalid-feedback d-block fw-semibold" role="alert">
@@ -156,7 +124,6 @@
                         data-quill-toolbar-preset="full"
                         data-quill-theme="snow"
                         data-quill-target="#description"
-                        data-quill-placeholder="Write product description..."
                         data-quill-initial-html="{{ e((string) old('description')) }}"
                         style="min-height: 260px;"></div>
                       @error('description')
@@ -175,7 +142,7 @@
                       <div class="row g-3">
                         <div class="col-12 col-lg-6">
                           <div class="form-floating form-floating-outline">
-                            <select class="select2 form-select form-select-sm" id="variant_attributes" multiple data-placeholder="Select attributes" data-allow-clear="true">
+                            <select class="select2 form-select form-select-sm" id="variant_attributes" multiple data-allow-clear="true">
                             <option value=""></option>
                             @if(isset($attributes) && count($attributes) > 0)
                               @foreach($attributes as $a)
@@ -228,51 +195,19 @@
             <div class="card-body">
               <div class="row g-4">
                 <div class="col-12 col-md-6 mb-3">
-                  <div class="form-floating form-floating-outline">
-                    <input type="text" class="form-control rounded-0 @error('purchase_price') is-invalid @enderror" name="purchase_price" value="{{ old('purchase_price') }}" id="purchase_price" placeholder="0.00" />
-                    <label for="purchase_price">Purchase Price *</label>
-                  </div>
-                  @error('purchase_price')
-                  <span class="invalid-feedback d-block fw-semibold" role="alert">
-                    <strong>{{ $message }}</strong>
-                  </span>
-                  @enderror
+                  <x-admin.input name="purchase_price" id="purchase_price" label="Purchase Price" :value="old('purchase_price')" required />
                 </div>
 
                 <div class="col-12 col-md-6 mb-3">
-                  <div class="form-floating form-floating-outline">
-                    <input type="text" class="form-control rounded-0 @error('new_price') is-invalid @enderror" name="new_price" value="{{ old('new_price') }}" id="new_price" placeholder="0.00" />
-                    <label for="new_price">Best Price *</label>
-                  </div>
-                  @error('new_price')
-                  <span class="invalid-feedback d-block fw-semibold" role="alert">
-                    <strong>{{ $message }}</strong>
-                  </span>
-                  @enderror
+                  <x-admin.input name="new_price" id="new_price" label="Best Price" :value="old('new_price')" required />
                 </div>
 
                 <div class="col-12 col-md-6 mb-3">
-                  <div class="form-floating form-floating-outline">
-                    <input type="text" class="form-control rounded-0 @error('old_price') is-invalid @enderror" name="old_price" value="{{ old('old_price') }}" id="old_price" placeholder="0.00" />
-                    <label for="old_price">Discounted Price (Old Price)</label>
-                  </div>
-                  @error('old_price')
-                  <span class="invalid-feedback d-block fw-semibold" role="alert">
-                    <strong>{{ $message }}</strong>
-                  </span>
-                  @enderror
+                  <x-admin.input name="old_price" id="old_price" label="Discounted Price (Old Price)" :value="old('old_price')" />
                 </div>
 
                 <div class="col-12 col-md-6 mb-3">
-                  <div class="form-floating form-floating-outline">
-                    <input type="number" class="form-control rounded-0 @error('stock') is-invalid @enderror" name="stock" value="{{ old('stock', 0) }}" id="stock" placeholder="0" />
-                    <label for="stock">Stock *</label>
-                  </div>
-                  @error('stock')
-                  <span class="invalid-feedback d-block fw-semibold" role="alert">
-                    <strong>{{ $message }}</strong>
-                  </span>
-                  @enderror
+                  <x-admin.input name="stock" id="stock" type="number" label="Stock" :value="old('stock', 0)" required />
                 </div>
               </div>
             </div>
@@ -285,8 +220,8 @@
             <div class="card-body">
               <div class="row g-4">
                 <div class="col-12 col-md-6 mb-3">
-                  <div class="form-floating form-floating-outline">
-                    <select class="select2 form-select form-select-sm" name="coupon_ids[]" id="coupon_ids" multiple data-placeholder="Select coupons" data-allow-clear="true">
+                  <label for="coupon_ids" class="form-label fw-semibold">Coupons</label>
+                  <select class="select2 form-select form-select-sm" name="coupon_ids[]" id="coupon_ids" multiple data-allow-clear="true">
                     <option value=""></option>
                     @if(isset($coupons) && count($coupons) > 0)
                       @foreach($coupons as $coupon)
@@ -295,9 +230,7 @@
                     @else
                       <option value="" disabled>No coupons available</option>
                     @endif
-                    </select>
-                    <label for="coupon_ids">Coupons (Optional)</label>
-                  </div>
+                  </select>
                 </div>
 
                 <div class="col-12 col-md-6 mb-3">

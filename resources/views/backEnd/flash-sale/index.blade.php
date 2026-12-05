@@ -83,9 +83,9 @@
             <div class="card-body">
                 <h6 class="mb-2 fw-semibold text-primary">New Campaign</h6>
                 <p class="mb-3 small">One time window, up to 10 products per sale.</p>
-                <a href="{{ route('flash-sales.create') }}" class="btn btn-primary btn-square waves-effect w-100">
+                <x-admin.button variant="primary" shape="square" ripple="true" class="w-100" href="{{ route('flash-sales.create') }}">
                     <i aria-hidden="true" class="ri ri-add-line me-1"></i> Create Flash Sale
-                </a>
+                </x-admin.button>
             </div>
         </div>
     </div>
@@ -96,9 +96,9 @@
         <h5 class="mb-0 text-uppercase fw-bold">Manage Flash Sales</h5>
         <div class="d-flex gap-2 align-items-center">
             <span class="badge bg-label-secondary">{{ $stats['products'] }} {{ \Illuminate\Support\Str::plural('product', $stats['products']) }} linked</span>
-            <a href="{{ route('flash-sales.create') }}" class="btn btn-primary btn-square waves-effect">
+            <x-admin.button variant="primary" shape="square" ripple="true" href="{{ route('flash-sales.create') }}">
                 <i aria-hidden="true" class="ri ri-add-line me-1"></i> Create Flash Sale
-            </a>
+            </x-admin.button>
         </div>
     </div>
 
@@ -151,14 +151,14 @@
                         </td>
                         <td class="text-end">
                             <div class="d-inline-flex justify-content-end align-items-center gap-1">
-                                <a href="{{route('flash-sales.edit',$sale->id)}}" class="btn btn-sm btn-icon btn-text-secondary" title="Edit">
+                                <x-admin.button variant="text-secondary" size="sm" shape="icon" href="{{route('flash-sales.edit',$sale->id)}}" title="Edit">
                                     <i aria-hidden="true" class="icon-base ri ri-edit-line"></i>
-                                </a>
+                                </x-admin.button>
 
                                 <form method="post" action="{{route('flash-sales.destroy')}}" class="d-inline" id="deleteForm-{{ $sale->id }}">
                                     @csrf
                                     <input type="hidden" value="{{$sale->id}}" name="hidden_id">
-                                    <x-admin.button variant="text-danger" size="sm" shape="icon" type="button" title="Delete" onclick="triggerDeleteModal('deleteForm-{{ $sale->id }}')">
+                                    <x-admin.button variant="text-danger" size="sm" shape="icon" type="submit" class="delete-confirm" title="Delete">
                                         <i aria-hidden="true" class="icon-base ri ri-delete-bin-line"></i>
                                     </x-admin.button>
                                 </form>
@@ -171,9 +171,9 @@
                             <i aria-hidden="true" class="icon-base ri ri-flashlight-line icon-24px text-body-secondary d-block mb-2"></i>
                             <h6 class="mb-1">No flash sale yet</h6>
                             <p class="text-body-secondary small mb-3">A campaign needs a title, a time window and at least one product.</p>
-                            <a href="{{ route('flash-sales.create') }}" class="btn btn-sm btn-primary btn-square waves-effect">
+                            <x-admin.button variant="primary" size="sm" shape="square" ripple="true" href="{{ route('flash-sales.create') }}">
                                 <i aria-hidden="true" class="ri ri-add-line me-1"></i> Create the first one
-                            </a>
+                            </x-admin.button>
                         </td>
                     </tr>
                     @endforelse

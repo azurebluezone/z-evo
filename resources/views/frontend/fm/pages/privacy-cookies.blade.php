@@ -59,11 +59,13 @@
     <div class="container mx-auto px-4 py-5">
 
         @if(trim((string) $cookiePage->body) !== '')
-            <div class="fm-consent__card mb-4 page-description">
+            <div class="fm-consent__card mb-4 page-description" data-cookie-admin-content>
                 {!! $cookiePage->body !!}
             </div>
         @endif
 
+        @if($cookiePage->consent_enabled ?? true)
+        <div data-cookie-defaults>
         <div class="fm-consent__card fm-consent__card--locked mb-4" id="retention-notice">
             <h2>Data retention <span class="fm-consent__badge fm-consent__badge--fixed">Locked</span></h2>
             <p class="mb-0">{{ \App\Support\Consent::RETENTION_NOTICE }}</p>
@@ -216,6 +218,13 @@
             banner also reopens from the link in the footer. If you block cookies in your browser,
             the shop still works; only the anonymous visitor id is lost.
         </div>
+        </div>
+        @else
+        <div class="fm-consent__card">
+            <h2>Cookie consent is turned off</h2>
+            <p class="mb-0">This shop does not run analytics or marketing storage right now. Only the storage needed to keep the cart, session and login working is active. Turn consent back on from the admin panel to show the choices again.</p>
+        </div>
+        @endif
     </div>
 </main>
 

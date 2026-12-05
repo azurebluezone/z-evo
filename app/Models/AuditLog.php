@@ -27,9 +27,9 @@ class AuditLog extends Model
     ];
 
     protected $casts = [
-        'user_id'   => 'integer',
-        'before'    => 'array',
-        'after'     => 'array',
+        'user_id' => 'integer',
+        'before' => 'array',
+        'after' => 'array',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];

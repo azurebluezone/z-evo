@@ -49,8 +49,8 @@ class AdminPermissionCatalogTest extends TestCase
         $existing = DB::table('permissions')->pluck('name')->all();
         $missing = array_diff(array_keys($referenced), $existing);
 
-        $this->assertSame([], array_values($missing), 'Permissions named in controllers but missing from the catalogue (403 for every role): ' . implode(', ', array_map(
-            fn ($name) => $name . ' (' . $referenced[$name] . ')',
+        $this->assertSame([], array_values($missing), 'Permissions named in controllers but missing from the catalogue (403 for every role): '.implode(', ', array_map(
+            fn ($name) => $name.' ('.$referenced[$name].')',
             $missing
         )));
     }

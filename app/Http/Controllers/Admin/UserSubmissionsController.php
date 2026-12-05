@@ -45,6 +45,7 @@ class UserSubmissionsController extends Controller
         $item->delete();
 
         Toastr::success('Subscriber deleted', 'Success!');
+
         return redirect()->back();
     }
 
@@ -54,6 +55,7 @@ class UserSubmissionsController extends Controller
         $item->delete();
 
         Toastr::success('Message deleted', 'Success!');
+
         return redirect()->back();
     }
 }

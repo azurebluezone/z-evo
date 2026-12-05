@@ -2,16 +2,16 @@
 
 namespace App\Models;
 
+use App\Traits\HasSeoMeta;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Traits\HasSeoMeta;
 
 class Childcategory extends Model
 {
     use HasFactory;
     use HasSeoMeta;
-    
-        /**
+
+    /**
      * Allow-list instead of `$guarded = []`.
      * This controller fed a request-derived array into create()/update();
      * with an open guard any posted key - including `id` - reached a column.
@@ -23,14 +23,14 @@ class Childcategory extends Model
         'childcategoryName',
         'slug',
         'subcategory_id',
+        'image',
         'meta_title',
         'meta_decription',
         'status',
     ];
-    
+
     public function subcategory()
     {
-        return $this->hasOne(Subcategory::class, 'id','subcategory_id');
+        return $this->hasOne(Subcategory::class, 'id', 'subcategory_id');
     }
-
 }

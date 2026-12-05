@@ -245,14 +245,13 @@
         <div class="card rounded-0 h-100">
             <div class="card-header">
                 <h5 class="mb-0">Location Breakdown</h5>
-                <small class="text-body-secondary">Division heat grid — tile intensity is proportional to visitor share</small>
             </div>
             <div class="card-body">
                 @if(!$hasGeo)
                     <div class="alert alert-warning mb-0">
                         <i class="ri ri-alert-line me-1"></i>
-                        No geo data resolved for this range yet. Geo-IP fills in as new traffic arrives from
-                        public IPs (localhost and private ranges are never resolvable).
+                        Geo data will appear here once visitors arrive from public IPs.
+                        Local test traffic is never counted.
                     </div>
                 @else
                     {{-- Schematic Bangladesh grid: divisions placed in their real relative

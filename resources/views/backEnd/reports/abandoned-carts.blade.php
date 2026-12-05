@@ -14,7 +14,6 @@
 <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3" data-abandoned-carts>
     <div>
         <h4 class="mb-0">Abandoned Carts</h4>
-        <p class="text-muted mb-0 small">Carts with no order, and the recovery state we actually recorded.</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
         <a href="{{ route('admin.reports.marketing') }}" class="btn btn-sm btn-outline-secondary">Marketing</a>

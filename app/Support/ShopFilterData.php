@@ -113,12 +113,12 @@ final class ShopFilterData
 
         return [
             'categoryCounts' => self::categoryCounts(),
-            'brandCounts'    => self::brandCounts(),
+            'brandCounts' => self::brandCounts(),
             'sidecategories' => self::categories(),
-            'brands'         => self::brands(),
-            'priceCeiling'   => $ceiling,
-            'maxPrice'       => $ceiling,
-            'hasReviewData'  => self::hasReviewData(),
+            'brands' => self::brands(),
+            'priceCeiling' => $ceiling,
+            'maxPrice' => $ceiling,
+            'hasReviewData' => self::hasReviewData(),
         ];
     }
 

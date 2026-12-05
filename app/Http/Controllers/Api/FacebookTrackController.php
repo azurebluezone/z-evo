@@ -33,14 +33,14 @@ class FacebookTrackController extends Controller
     {
         $eventName = $request->input('event_name');
 
-        if (!TrackingEvents::isCommerce(is_string($eventName) ? $eventName : null)) {
+        if (! TrackingEvents::isCommerce(is_string($eventName) ? $eventName : null)) {
             return response()->json(['error' => 'Unsupported event name'], 422);
         }
 
         $eventData = $request->input('event_data', []);
         $userData = $request->input('user_data', []);
 
-        if (!is_array($eventData) || !is_array($userData)) {
+        if (! is_array($eventData) || ! is_array($userData)) {
             return response()->json(['error' => 'Invalid payload'], 422);
         }
 
@@ -52,7 +52,7 @@ class FacebookTrackController extends Controller
         $eventId = $request->input('event_id');
 
         if ($eventId !== null && $eventId !== '') {
-            if (!is_string($eventId) || preg_match('/^[A-Za-z0-9_\-]{1,64}$/', $eventId) !== 1) {
+            if (! is_string($eventId) || preg_match('/^[A-Za-z0-9_\-]{1,64}$/', $eventId) !== 1) {
                 return response()->json(['error' => 'Invalid event_id'], 422);
             }
         } else {
@@ -61,13 +61,13 @@ class FacebookTrackController extends Controller
 
         $service = app(FacebookTrackingService::class);
 
-        if (!$service->isEnabled()) {
+        if (! $service->isEnabled()) {
             return response()->json(['error' => 'Facebook tracking is disabled'], 400);
         }
 
         $sent = $service->sendEvent($eventName, $eventData, $userData, $eventId);
 
-        if (!$sent) {
+        if (! $sent) {
             return response()->json(['error' => 'Event could not be sent'], 502);
         }
 

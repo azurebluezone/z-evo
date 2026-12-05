@@ -5,17 +5,24 @@ codebase. It covers a three-level catalogue with per-variant stock, a full order
 lifecycle with courier hand-off, online payments, campaign landing pages and
 first-party visitor analytics.
 
-<!-- measured: routes=558 controllers=88 models=63 views=495 migrations=148 -->
+**Repository:** <https://github.com/sahonsrabon40-design/z-evo-commerce.git>
+
+```bash
+git clone https://github.com/sahonsrabon40-design/z-evo-commerce.git
+cd z-evo-commerce
+```
+
+<!-- measured: routes=592 controllers=105 models=70 views=477 migrations=163 -->
 
 | Snapshot | Measured value |
 | --- | --- |
 | Framework | Laravel 12.74.0 |
 | PHP at build time | 8.4.27 (Composer dependency floor: 8.4.1) |
-| Route definitions | 558 (539 in `routes/web.php`, 19 in `routes/api.php`) |
-| Controllers | 88 classes under `app/Http/Controllers` |
-| Eloquent models | 63 classes under `app/Models` |
-| Blade views | 495 files under `resources/views` |
-| Migrations | 148 files under `database/migrations` |
+| Route definitions | 592 (573 in `routes/web.php`, 19 in `routes/api.php`) |
+| Controllers | 105 PHP files (including `Concerns` traits) under `app/Http/Controllers` |
+| Eloquent models | 70 classes under `app/Models` |
+| Blade views | 477 files under `resources/views` |
+| Migrations | 163 files under `database/migrations` |
 | Default local database | MySQL, database name `z_evo` |
 
 The numbers above are counted from the tree, not copied from a design document.
@@ -40,7 +47,8 @@ the code disagree, so this table cannot drift silently.
 12. [Project structure](#project-structure)
 13. [Testing](#testing)
 14. [Repository hygiene](#repository-hygiene)
-15. [Security notes](#security-notes)
+15. [Git and release workflow](#git-and-release-workflow)
+16. [Security notes](#security-notes)
 
 ---
 
@@ -280,6 +288,7 @@ data.
 - `/vendor`, `/node_modules` and build caches
 - user uploads under `public/uploads/`
 - `.zombiecoder/` at any depth, so nested agent workspaces cannot slip in
+- `.opencode/`, `.ai/`, `.missionbarisal/` and `data/` (agent and MCP state)
 - `__pycache__/` and `*.pyc` from the asset tooling
 - `tools/verify/.artifacts/` (suite logs, screenshots, staging lists)
 - `storage/app/reports/` (rendered briefs and OpenCode session transcripts,
@@ -287,6 +296,26 @@ data.
 
 Never `git add -f` around these rules; a committed session dump or upload is
 hard to remove from public history.
+
+## Git and release workflow
+
+The checkout is a normal clone of `origin` (`https://github.com/azurebluezone/z-evo.git`,
+branch `main`). Publish with:
+
+```bash
+git status && git add -A && git diff --cached --stat
+git commit -m "type(scope): summary"
+git push origin main
+```
+
+Verify a release with `git rev-parse HEAD` against
+`git ls-remote origin refs/heads/main` — the two SHAs must match and
+`git status --porcelain` must be empty. `git push --force` is never used on
+`main`; if history diverges, fetch, inspect and merge.
+
+`docs/git-release.md` has the full contract: tracked vs ignored paths, the
+post-push verification, and the server steps that recreate what git does not
+carry (`composer install`, `.env`, `php artisan storage:link`, caches).
 
 ## Security notes
 

@@ -38,7 +38,10 @@
     <ul class="menu-inner py-1">
         @php
             $comingSoon = function (string $label) {
-                return '<span class="text-muted">' . e($label) . '</span><span class="badge badge-center text-bg-secondary rounded-pill ms-auto">Soon</span>';
+                return '<span class="d-flex align-items-center w-100">'
+                    . '<span class="text-muted">' . e($label) . '</span>'
+                    . '<span class="badge badge-center text-bg-secondary rounded-pill ms-auto">Soon</span>'
+                    . '</span>';
             };
         @endphp
 
@@ -162,12 +165,59 @@
             </ul>
         </li>
 
-        <!-- Flash Sales -->
-        <li class="menu-item {{ request()->routeIs('flash-sales.*') ? 'active' : '' }}">
-            <a href="{{ route('flash-sales.index') }}" class="menu-link">
-                <i class="menu-icon icon-base ri ri-flashlight-line"></i>
-                <div>Flash Sales</div>
+        <!-- Media: the library, the upload page and background removal. -->
+        <li class="menu-item {{ request()->routeIs('admin.media.*') || request()->routeIs('admin.background-removal.*') ? 'active open' : '' }}" data-menu="media">
+            <a href="javascript:void(0);" class="menu-link menu-toggle">
+                <i class="menu-icon icon-base ri ri-image-line"></i>
+                <div>Media</div>
             </a>
+            <ul class="menu-sub">
+                <li class="menu-item {{ request()->routeIs('admin.media.index') ? 'active' : '' }}">
+                    <a href="{{ route('admin.media.index') }}" class="menu-link">
+                        <div>Media Library</div>
+                    </a>
+                </li>
+                <li class="menu-item {{ request()->routeIs('admin.media.create') ? 'active' : '' }}">
+                    <a href="{{ route('admin.media.create') }}" class="menu-link">
+                        <div>Add Media</div>
+                    </a>
+                </li>
+                <li class="menu-item {{ request()->routeIs('admin.background-removal.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.background-removal.index') }}" class="menu-link">
+                        <div>Background Removal</div>
+                    </a>
+                </li>
+            </ul>
+        </li>
+
+        <!-- Watermark: settings, preview and stamping. -->
+        <li class="menu-item {{ request()->routeIs('admin.watermark.*') ? 'active open' : '' }}" data-menu="watermark">
+            <a href="javascript:void(0);" class="menu-link menu-toggle">
+                <i class="menu-icon icon-base ri ri-water-flash-line"></i>
+                <div>Watermark</div>
+            </a>
+            <ul class="menu-sub">
+                <li class="menu-item {{ request()->routeIs('admin.watermark.edit') ? 'active' : '' }}">
+                    <a href="{{ route('admin.watermark.edit') }}" class="menu-link">
+                        <div>Watermark</div>
+                    </a>
+                </li>
+            </ul>
+        </li>
+
+        <!-- Flash Sale -->
+        <li class="menu-item {{ request()->routeIs('flash-sales.*') ? 'active open' : '' }}" data-menu="flash-sale">
+            <a href="javascript:void(0);" class="menu-link menu-toggle">
+                <i class="menu-icon icon-base ri ri-flashlight-line"></i>
+                <div>Flash Sale</div>
+            </a>
+            <ul class="menu-sub">
+                <li class="menu-item {{ request()->routeIs('flash-sales.index') ? 'active' : '' }}">
+                    <a href="{{ route('flash-sales.index') }}" class="menu-link">
+                        <div>Flash Sales</div>
+                    </a>
+                </li>
+            </ul>
         </li>
 
         <!-- Product Recommendations -->
@@ -268,12 +318,20 @@
                         <div>Settings</div>
                     </a>
                 </li>
-                <li class="menu-item">
-                    <a href="javascript:void(0);" class="menu-link disabled" tabindex="-1" aria-disabled="true">
-                        <div>{!! $comingSoon('Methods') !!}</div>
+                <li class="menu-item {{ request()->routeIs('paymentgeteway.methods') ? 'active' : '' }}">
+                    <a href="{{ route('paymentgeteway.methods') }}" class="menu-link">
+                        <div>Methods</div>
                     </a>
                 </li>
             </ul>
+        </li>
+
+        <!-- SMS -->
+        <li class="menu-item {{ request()->is('admin/sms*') || request()->is('admin/smsgeteway*') ? 'active' : '' }}">
+            <a href="{{ route('admin.sms.index') }}" class="menu-link">
+                <i class="menu-icon icon-base ri ri-message-2-line"></i>
+                <div>SMS Gateways</div>
+            </a>
         </li>
 
         <!-- Courier -->
@@ -567,19 +625,19 @@
                         <div>Pending Reviews ({{ $pending_reviews }})</div>
                     </a>
                 </li>
-                <li class="menu-item">
-                    <a href="javascript:void(0);" class="menu-link disabled" tabindex="-1" aria-disabled="true">
-                        <div>{!! $comingSoon('Approved Reviews') !!}</div>
+                <li class="menu-item {{ request()->routeIs('reviews.approved') ? 'active' : '' }}">
+                    <a href="{{ route('reviews.approved') }}" class="menu-link">
+                        <div>Approved Reviews</div>
                     </a>
                 </li>
-                <li class="menu-item">
-                    <a href="javascript:void(0);" class="menu-link disabled" tabindex="-1" aria-disabled="true">
-                        <div>{!! $comingSoon('Rejected Reviews') !!}</div>
+                <li class="menu-item {{ request()->routeIs('reviews.rejected') ? 'active' : '' }}">
+                    <a href="{{ route('reviews.rejected') }}" class="menu-link">
+                        <div>Rejected Reviews</div>
                     </a>
                 </li>
-                <li class="menu-item">
-                    <a href="javascript:void(0);" class="menu-link disabled" tabindex="-1" aria-disabled="true">
-                        <div>{!! $comingSoon('Settings') !!}</div>
+                <li class="menu-item {{ request()->routeIs('reviews.settings') ? 'active' : '' }}">
+                    <a href="{{ route('reviews.settings') }}" class="menu-link">
+                        <div>Settings</div>
                     </a>
                 </li>
             </ul>

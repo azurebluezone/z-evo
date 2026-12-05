@@ -3,12 +3,6 @@
 @section('content')
 <div class="row">
     <div class="col-lg-8">
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-            <h4 class="mb-0">Shipment #{{ $shipment->id }}</h4>
-            <x-admin.button variant="outline-secondary" size="sm" href="{{ route('admin.courier.shipments') }}">
-                <i class="ri ri-arrow-left-line me-1"></i>All shipments
-            </x-admin.button>
-        </div>
 
         <div class="card mb-3">
             <div class="card-header">
@@ -58,7 +52,7 @@
         <div class="card">
             <div class="card-header d-flex align-items-center justify-content-between">
                 <h5 class="mb-0"><i class="ri ri-code-s-slash-line me-2"></i>Raw courier payload</h5>
-                <button type="button" class="btn btn-sm btn-outline-secondary" id="copy-payload">Copy JSON</button>
+                <x-admin.button variant="outline-secondary" size="sm" type="button" id="copy-payload">Copy JSON</x-admin.button>
             </div>
             <div class="card-body">
                 {{-- The raw body is kept so a disagreement with the courier can be

@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\EcomPixel;
+use App\Models\EventLog;
 use App\Models\GeneralSetting;
 use App\Models\GoogleTagManager;
-use Illuminate\Http\Request;
+use App\Models\VisitorMaster;
 use Brian2694\Toastr\Facades\Toastr;
+use Illuminate\Http\Request;
 
 class SocialEventController extends Controller
 {
@@ -18,19 +20,19 @@ class SocialEventController extends Controller
         $gtms = GoogleTagManager::orderBy('id', 'desc')->get();
 
         // Dynamic event stats
-        $totalEvents = \App\Models\EventLog::count();
-        $todayEvents = \App\Models\EventLog::whereDate('created_at', now()->toDateString())->count();
-        $weekEvents = \App\Models\EventLog::where('created_at', '>=', now()->subDays(7))->count();
+        $totalEvents = EventLog::count();
+        $todayEvents = EventLog::whereDate('created_at', now()->toDateString())->count();
+        $weekEvents = EventLog::where('created_at', '>=', now()->subDays(7))->count();
 
         // Event breakdown by type
-        $eventBreakdown = \App\Models\EventLog::select('event_name', \DB::raw('COUNT(*) as count'))
+        $eventBreakdown = EventLog::select('event_name', \DB::raw('COUNT(*) as count'))
             ->groupBy('event_name')
             ->orderByDesc('count')
             ->limit(10)
             ->get();
 
         // Top countries
-        $topCountries = \App\Models\VisitorMaster::select('country', \DB::raw('COUNT(*) as count'))
+        $topCountries = VisitorMaster::select('country', \DB::raw('COUNT(*) as count'))
             ->whereNotNull('country')
             ->groupBy('country')
             ->orderByDesc('count')
@@ -38,7 +40,7 @@ class SocialEventController extends Controller
             ->get();
 
         // Top cities
-        $topCities = \App\Models\VisitorMaster::select('city', \DB::raw('COUNT(*) as count'))
+        $topCities = VisitorMaster::select('city', \DB::raw('COUNT(*) as count'))
             ->whereNotNull('city')
             ->groupBy('city')
             ->orderByDesc('count')
@@ -46,17 +48,17 @@ class SocialEventController extends Controller
             ->get();
 
         // Visitor stats
-        $totalVisitors = \App\Models\VisitorMaster::count();
-        $todayVisitors = \App\Models\VisitorMaster::whereDate('created_at', now()->toDateString())->count();
-        $weekVisitors = \App\Models\VisitorMaster::where('created_at', '>=', now()->subDays(7))->count();
+        $totalVisitors = VisitorMaster::count();
+        $todayVisitors = VisitorMaster::whereDate('created_at', now()->toDateString())->count();
+        $weekVisitors = VisitorMaster::where('created_at', '>=', now()->subDays(7))->count();
 
         // Platform-specific event counts
-        $fbPixelSet = !empty($settings->facebook_pixel_id);
-        $ttPixelSet = !empty($settings->tiktok_pixel_id);
-        $gtmSet = !empty($settings->gtm_server_container_id);
+        $fbPixelSet = ! empty($settings->facebook_pixel_id);
+        $ttPixelSet = ! empty($settings->tiktok_pixel_id);
+        $gtmSet = ! empty($settings->gtm_server_container_id);
 
         // Recent events for timeline (joined with visitors_master for ip/country)
-        $recentEvents = \App\Models\EventLog::select('event_logs.*', 'visitors_master.ip', 'visitors_master.country', 'visitors_master.city')
+        $recentEvents = EventLog::select('event_logs.*', 'visitors_master.ip', 'visitors_master.country', 'visitors_master.city')
             ->leftJoin('visitors_master', 'event_logs.visitor_id', '=', 'visitors_master.visitor_id')
             ->orderByDesc('event_logs.created_at')
             ->limit(10)
@@ -94,8 +96,9 @@ class SocialEventController extends Controller
         ]);
 
         $settings = GeneralSetting::first();
-        if (!$settings) {
+        if (! $settings) {
             Toastr::error('Error', 'Settings not found');
+
             return redirect()->back();
         }
 
@@ -124,6 +127,7 @@ class SocialEventController extends Controller
         ]);
 
         Toastr::success('Success', 'Social event settings updated');
+
         return redirect()->back();
     }
 }

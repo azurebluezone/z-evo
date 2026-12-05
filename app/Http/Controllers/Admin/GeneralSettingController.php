@@ -4,43 +4,16 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\GeneralSetting;
-use Illuminate\Support\Arr;
-use Illuminate\Http\Request;
-use Toastr;
-use Image;
+use App\Services\MediaStoreService;
+use App\Services\SeoMetaService;
 use File;
-use DB;
+use Illuminate\Http\Request;
+use Image;
+use Toastr;
 
 class GeneralSettingController extends Controller
 {
-
-    private function extractSeoMeta(Request $request): array
-    {
-        $seoMeta = (array) $request->input('seo_meta', []);
-        $seoImage = $request->file('seo_meta.meta_image');
-        if ($seoImage) {
-            $name = time() . '-' . $seoImage->getClientOriginalName();
-            $name = preg_replace('/\.(jpg|jpeg|png|webp)$/i', '.webp', $name);
-            $name = strtolower(preg_replace('/\s+/', '-', $name));
-
-            $uploadDir = public_path('uploads/seo/');
-            if (!file_exists($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
-            }
-
-            $relativePath = 'uploads/seo/' . $name;
-            $fullPath = public_path($relativePath);
-
-            $img = Image::make($seoImage->getRealPath());
-            $img->encode('webp', 90);
-            $img->save($fullPath);
-
-            $seoMeta['meta_image'] = $relativePath;
-        }
-
-        return $seoMeta;
-    }
-    function __construct()
+    public function __construct()
     {
         $this->middleware('permission:setting-list|setting-create|setting-edit|setting-delete', ['only' => ['index', 'store']]);
         $this->middleware('permission:setting-create', ['only' => ['create', 'store']]);
@@ -51,12 +24,15 @@ class GeneralSettingController extends Controller
     public function index(Request $request)
     {
         $show_data = GeneralSetting::orderBy('id', 'DESC')->get();
+
         return view('backEnd.settings.index', compact('show_data'));
     }
+
     public function create()
     {
         return view('backEnd.settings.create');
     }
+
     public function store(Request $request)
     {
         $this->validate($request, [
@@ -66,13 +42,13 @@ class GeneralSettingController extends Controller
             'status' => 'required',
         ]);
 
-        // image with intervention 
+        // image with intervention
         $image = $request->file('white_logo');
-        $name =  time() . '-' . $image->getClientOriginalName();
+        $name = time().'-'.$image->getClientOriginalName();
         $name = preg_replace('"\.(jpg|jpeg|png|webp)$"', '.webp', $name);
         $name = strtolower(preg_replace('/\s+/', '-', $name));
         $uploadpath = 'public/uploads/settings/';
-        $imageUrl = $uploadpath . $name;
+        $imageUrl = $uploadpath.$name;
         $img = Image::make($image->getRealPath());
         $img->encode('webp', 90);
         $width = '';
@@ -90,11 +66,11 @@ class GeneralSettingController extends Controller
         // getClientOriginalName() on null" instead of saving.
         $image2Url = '';
         if ($image2 = $request->file('dark_logo')) {
-            $name2 =  time() . '-' . $image2->getClientOriginalName();
+            $name2 = time().'-'.$image2->getClientOriginalName();
             $name2 = preg_replace('"\.(jpg|jpeg|png|webp)$"', '.webp', $name2);
             $name2 = strtolower(preg_replace('/\s+/', '-', $name2));
             $uploadpath2 = 'public/uploads/settings/';
-            $image2Url = $uploadpath2 . $name2;
+            $image2Url = $uploadpath2.$name2;
             $img2 = Image::make($image2->getRealPath());
             $img2->encode('webp', 90);
             $width2 = '';
@@ -104,13 +80,13 @@ class GeneralSettingController extends Controller
             $img2->save($image2Url);
         }
 
-        // image with intervention 
+        // image with intervention
         $image3 = $request->file('favicon');
-        $name3 =  time() . '-' . $image3->getClientOriginalName();
+        $name3 = time().'-'.$image3->getClientOriginalName();
         $name3 = preg_replace('"\.(jpg|jpeg|png|webp)$"', '.webp', $name3);
         $name3 = strtolower(preg_replace('/\s+/', '-', $name3));
         $uploadpath3 = 'public/uploads/settings/';
-        $image3Url = $uploadpath3 . $name3;
+        $image3Url = $uploadpath3.$name3;
         $img3 = Image::make($image3->getRealPath());
         $img3->encode('webp', 90);
         $width3 = 32;
@@ -125,25 +101,28 @@ class GeneralSettingController extends Controller
         $input['favicon'] = $image3Url;
 
         $setting = GeneralSetting::create($input);
+        MediaStoreService::importModelImages($setting, 'general_settings.image');
 
         if ($request->has('seo_meta')) {
-            $setting->updateSeoMeta($this->extractSeoMeta($request));
+            app(SeoMetaService::class)->persist($setting, $request);
         }
 
         Toastr::success('Success', 'Data insert successfully');
+
         return redirect()->route('settings.index');
     }
 
     public function edit($id)
     {
         $edit_data = GeneralSetting::find($id);
+
         return view('backEnd.settings.edit', compact('edit_data'));
     }
 
     public function update(Request $request)
     {
         $this->validate($request, [
-            'name' => 'required'
+            'name' => 'required',
         ]);
         $update_data = GeneralSetting::find($request->id);
         $input = $request->all();
@@ -153,24 +132,24 @@ class GeneralSettingController extends Controller
             try {
                 // Validate image
                 $this->validate($request, [
-                    'white_logo' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048'
+                    'white_logo' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048',
                 ]);
 
                 // Create directory if not exists
                 $uploadpath = 'public/uploads/settings/';
-                if (!file_exists($uploadpath)) {
+                if (! file_exists($uploadpath)) {
                     mkdir($uploadpath, 0755, true);
                 }
 
-                $name = time() . '-' . $image->getClientOriginalName();
+                $name = time().'-'.$image->getClientOriginalName();
                 $name = preg_replace('/[^a-zA-Z0-9\-\.]/', '', $name); // Remove special characters
                 $name = preg_replace('/\.(jpg|jpeg|png|gif|webp)$/i', '.webp', $name);
                 $name = strtolower($name);
 
-                $imageUrl = $uploadpath . $name;
+                $imageUrl = $uploadpath.$name;
 
                 // Check if GD extension is available
-                if (!extension_loaded('gd')) {
+                if (! extension_loaded('gd')) {
                     throw new \Exception('GD Library extension is not available');
                 }
 
@@ -194,7 +173,8 @@ class GeneralSettingController extends Controller
 
                 $input['white_logo'] = $imageUrl;
             } catch (\Exception $e) {
-                Toastr::error('Error', 'Image processing failed: ' . $e->getMessage());
+                Toastr::error('Error', 'Image processing failed: '.$e->getMessage());
+
                 return redirect()->back();
             }
         } else {
@@ -206,24 +186,24 @@ class GeneralSettingController extends Controller
             try {
                 // Validate image
                 $this->validate($request, [
-                    'dark_logo' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048'
+                    'dark_logo' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048',
                 ]);
 
                 // Create directory if not exists
                 $uploadpath2 = 'public/uploads/settings/';
-                if (!file_exists($uploadpath2)) {
+                if (! file_exists($uploadpath2)) {
                     mkdir($uploadpath2, 0755, true);
                 }
 
-                $name2 = time() . '-' . $image2->getClientOriginalName();
+                $name2 = time().'-'.$image2->getClientOriginalName();
                 $name2 = preg_replace('/[^a-zA-Z0-9\-\.]/', '', $name2); // Remove special characters
                 $name2 = preg_replace('/\.(jpg|jpeg|png|gif|webp)$/i', '.webp', $name2);
                 $name2 = strtolower($name2);
 
-                $image2Url = $uploadpath2 . $name2;
+                $image2Url = $uploadpath2.$name2;
 
                 // Check if GD extension is available
-                if (!extension_loaded('gd')) {
+                if (! extension_loaded('gd')) {
                     throw new \Exception('GD Library extension is not available');
                 }
 
@@ -247,7 +227,8 @@ class GeneralSettingController extends Controller
 
                 $input['dark_logo'] = $image2Url;
             } catch (\Exception $e) {
-                Toastr::error('Error', 'Image processing failed: ' . $e->getMessage());
+                Toastr::error('Error', 'Image processing failed: '.$e->getMessage());
+
                 return redirect()->back();
             }
         } else {
@@ -260,24 +241,24 @@ class GeneralSettingController extends Controller
             try {
                 // Validate image
                 $this->validate($request, [
-                    'favicon' => 'image|mimes:jpeg,png,jpg,gif,webp|max:1024'
+                    'favicon' => 'image|mimes:jpeg,png,jpg,gif,webp|max:1024',
                 ]);
 
                 // Create directory if not exists
                 $uploadpath3 = 'public/uploads/settings/';
-                if (!file_exists($uploadpath3)) {
+                if (! file_exists($uploadpath3)) {
                     mkdir($uploadpath3, 0755, true);
                 }
 
-                $name3 = time() . '-' . $image3->getClientOriginalName();
+                $name3 = time().'-'.$image3->getClientOriginalName();
                 $name3 = preg_replace('/[^a-zA-Z0-9\-\.]/', '', $name3); // Remove special characters
                 $name3 = preg_replace('/\.(jpg|jpeg|png|gif|webp)$/i', '.webp', $name3);
                 $name3 = strtolower($name3);
 
-                $image3Url = $uploadpath3 . $name3;
+                $image3Url = $uploadpath3.$name3;
 
                 // Check if GD extension is available
-                if (!extension_loaded('gd')) {
+                if (! extension_loaded('gd')) {
                     throw new \Exception('GD Library extension is not available');
                 }
 
@@ -296,7 +277,8 @@ class GeneralSettingController extends Controller
 
                 $input['favicon'] = $image3Url;
             } catch (\Exception $e) {
-                Toastr::error('Error', 'Image processing failed: ' . $e->getMessage());
+                Toastr::error('Error', 'Image processing failed: '.$e->getMessage());
+
                 return redirect()->back();
             }
         } else {
@@ -305,12 +287,14 @@ class GeneralSettingController extends Controller
         $input['status'] = $request->status ? 1 : 0;
 
         $update_data->update($input);
+        MediaStoreService::importModelImages($update_data, 'general_settings.image');
 
         if ($request->has('seo_meta')) {
-            $update_data->updateSeoMeta($this->extractSeoMeta($request));
+            app(SeoMetaService::class)->persist($update_data, $request);
         }
 
         Toastr::success('Success', 'Data update successfully');
+
         return redirect()->route('settings.index');
     }
 
@@ -320,79 +304,90 @@ class GeneralSettingController extends Controller
         $inactive->status = 0;
         $inactive->save();
         Toastr::success('Success', 'Data inactive successfully');
+
         return redirect()->back();
     }
+
     public function active(Request $request)
     {
         $active = GeneralSetting::find($request->hidden_id);
         $active->status = 1;
         $active->save();
         Toastr::success('Success', 'Data active successfully');
+
         return redirect()->back();
     }
+
     public function destroy(Request $request)
     {
         $delete_data = GeneralSetting::find($request->hidden_id);
         File::delete($delete_data->image);
         $delete_data->delete();
         Toastr::success('Success', 'Data delete successfully');
+
         return redirect()->back();
     }
 
     public function toggleTopCategoriesSection(Request $request)
     {
         $setting = GeneralSetting::first();
-        if (!$setting) {
+        if (! $setting) {
             Toastr::error('Error', 'General settings not found');
+
             return redirect()->back();
         }
 
         $setting->home_page_top_categories_section = $setting->home_page_top_categories_section ? 0 : 1;
         $setting->save();
 
-        $message = $setting->home_page_top_categories_section ? 
-            'Top Categories section is now visible on home page' : 
+        $message = $setting->home_page_top_categories_section ?
+            'Top Categories section is now visible on home page' :
             'Top Categories section is now hidden from home page';
-            
+
         Toastr::success('Success', $message);
+
         return redirect()->back();
     }
 
     public function toggleBrandsSection(Request $request)
     {
         $setting = GeneralSetting::first();
-        if (!$setting) {
+        if (! $setting) {
             Toastr::error('Error', 'General settings not found');
+
             return redirect()->back();
         }
 
         $setting->home_page_brands_section = $setting->home_page_brands_section ? 0 : 1;
         $setting->save();
 
-        $message = $setting->home_page_brands_section ? 
-            'Brands section is now visible on home page' : 
+        $message = $setting->home_page_brands_section ?
+            'Brands section is now visible on home page' :
             'Brands section is now hidden from home page';
-            
+
         Toastr::success('Success', $message);
+
         return redirect()->back();
     }
 
     public function toggleHotDealSection(Request $request)
     {
         $setting = GeneralSetting::first();
-        if (!$setting) {
+        if (! $setting) {
             Toastr::error('Error', 'General settings not found');
+
             return redirect()->back();
         }
 
         $setting->home_page_hot_deal_section = $setting->home_page_hot_deal_section ? 0 : 1;
         $setting->save();
 
-        $message = $setting->home_page_hot_deal_section ? 
-            'Hot Deal section is now visible on home page' : 
+        $message = $setting->home_page_hot_deal_section ?
+            'Hot Deal section is now visible on home page' :
             'Hot Deal section is now hidden from home page';
-            
+
         Toastr::success('Success', $message);
+
         return redirect()->back();
     }
 }

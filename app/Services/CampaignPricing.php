@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Campaign;
 use App\Models\Product;
+use Illuminate\Support\Carbon;
 
 /**
  * The single source of truth for a campaign price.
@@ -28,7 +29,7 @@ class CampaignPricing
     {
         $regular = $this->regularPrice($product, $variant);
 
-        if (!$campaign || !$campaign->campaign_price_enabled) {
+        if (! $campaign || ! $campaign->campaign_price_enabled) {
             return $this->result($regular, $regular, 'product', 'campaign_disabled');
         }
 
@@ -67,9 +68,9 @@ class CampaignPricing
      */
     public function isWindowOpen(Campaign $campaign, ?\DateTimeInterface $now = null): bool
     {
-        $moment = $now ? \Illuminate\Support\Carbon::instance($now) : now();
+        $moment = $now ? Carbon::instance($now) : now();
 
-        if (!$campaign->status) {
+        if (! $campaign->status) {
             return false;
         }
 
@@ -88,7 +89,7 @@ class CampaignPricing
     {
         $regular = (float) ($product->new_price ?? 0);
 
-        if (!$variant) {
+        if (! $variant) {
             return $regular;
         }
 

@@ -26,17 +26,16 @@
     <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3">
         <div class="d-flex align-items-center gap-2">
             <h5 class="mb-0 text-uppercase fw-bold">Manage Products</h5>
-            <span class="badge bg-label-warning">{{ isset($product_kpis) ? $product_kpis->hot_deals : 0 }} hot deals</span>
         </div>
         <div class="d-flex gap-2 align-items-center flex-wrap">
-            
+
             <x-admin.button variant="primary" shape="square" ripple="true" class="{{ (isset($generalSetting) && $generalSetting->home_page_hot_deal_section == 1) ? 'btn-outline-success' : 'btn-outline-warning' }} change-confirm" type="button" onclick="document.getElementById('hotDealToggleForm').submit();">
                 <i class="ri ri-fire-line me-1"></i> {{ (isset($generalSetting) && $generalSetting->home_page_hot_deal_section == 1) ? 'Hide Hot Deals' : 'Show Hot Deals' }}
             </x-admin.button>
 
-            <a href="{{route('products.create')}}" class="btn btn-primary btn-square waves-effect">
+            <x-admin.button variant="primary" shape="square" ripple="true" href="{{route('products.create')}}">
                 <i class="ri ri-add-line me-1"></i> Add Product
-            </a>
+            </x-admin.button>
         </div>
     </div>
 
@@ -89,6 +88,7 @@
             'url'     => route('products.datatable'),
             'title'   => 'Products',
             'empty'   => 'No products yet.',
+            'search'  => false,
             'params'  => ['keyword' => request('keyword')],
             'order'   => [[1, 'desc']],
             // Price and Stock cells are click-to-edit; this loads the handler

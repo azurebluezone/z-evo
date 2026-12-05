@@ -2,6 +2,12 @@
 @section('title', 'Social Media')
 
 @section('content')
+<x-admin.page-header title="Social Media">
+    <x-admin.button variant="outline-secondary" size="sm" href="{{ route('admin.social-events.dashboard') }}">
+        <i class="ri ri-dashboard-line me-1"></i> View Dashboard
+    </x-admin.button>
+</x-admin.page-header>
+
 <!-- Tracking Status Cards (Dynamic) -->
 <div class="row g-6 mb-6">
   <!-- Facebook -->
@@ -240,7 +246,7 @@
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
         <h5 class="mb-0">Recent Events</h5>
-        <a href="{{ route('admin.social-events.dashboard') }}" class="btn btn-sm btn-outline-primary">View Dashboard</a>
+        <x-admin.button variant="outline-primary" size="sm" href="{{ route('admin.social-events.dashboard') }}">View Dashboard</x-admin.button>
       </div>
       <div class="card-body p-0">
         <div class="table-responsive">
@@ -289,11 +295,10 @@
 <!-- Tracking Settings -->
 <div class="row g-6 mb-6">
   <div class="col-12">
-    <div class="card">
+    <div class="card" data-social-api-form>
       <div class="card-header d-flex flex-wrap justify-content-between align-items-center">
         <div>
           <h5 class="mb-0"><i class="icon-base ri ri-settings-3-line me-2"></i>Tracking Settings</h5>
-          <small class="text-muted">Configure Facebook Pixel, TikTok, Google Tag Manager & Contact Settings</small>
         </div>
         <div class="d-flex gap-2">
           <span class="badge bg-label-success"><i class="icon-base ri ri-check-line me-1"></i>FB: {{ !empty($settings->facebook_pixel_id) ? 'Configured' : 'Not Set' }}</span>

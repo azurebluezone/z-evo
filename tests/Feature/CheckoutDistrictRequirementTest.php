@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\VerifyCsrfToken;
 use App\Models\District;
 use Cart;
 use Illuminate\Support\Facades\DB;
@@ -32,7 +33,7 @@ class CheckoutDistrictRequirementTest extends TestCase
     {
         parent::setUp();
 
-        $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
+        $this->withoutMiddleware(VerifyCsrfToken::class);
         Cart::instance('shopping')->destroy();
     }
 
@@ -40,7 +41,7 @@ class CheckoutDistrictRequirementTest extends TestCase
     {
         Cart::instance('shopping')->destroy();
 
-        if (!empty($this->createdProductIds)) {
+        if (! empty($this->createdProductIds)) {
             DB::table('productimages')->whereIn('product_id', $this->createdProductIds)->delete();
             DB::table('product_variants')->whereIn('product_id', $this->createdProductIds)->delete();
             DB::table('products')->whereIn('id', $this->createdProductIds)->delete();
@@ -94,11 +95,11 @@ class CheckoutDistrictRequirementTest extends TestCase
     private function createProduct(): object
     {
         $id = DB::table('products')->insertGetId([
-            'name' => 'Checkout District Product ' . Str::random(6),
-            'slug' => 'checkout-district-product-' . Str::random(8),
+            'name' => 'Checkout District Product '.Str::random(6),
+            'slug' => 'checkout-district-product-'.Str::random(8),
             'category_id' => 1,
             'brand_id' => null,
-            'product_code' => 'CD-' . strtoupper(Str::random(8)),
+            'product_code' => 'CD-'.strtoupper(Str::random(8)),
             'purchase_price' => 250,
             'old_price' => 600,
             'new_price' => 500,

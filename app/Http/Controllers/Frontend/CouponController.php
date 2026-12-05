@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Models\Coupon;
+use Cart;
 use Illuminate\Http\Request;
 use Session;
-use Cart;
 
 class CouponController extends Controller
 {
@@ -30,17 +30,18 @@ class CouponController extends Controller
         }
 
         $coupon = Coupon::where('code', $code)->running()->first();
-        if (!$coupon) {
+        if (! $coupon) {
             Session::forget('discount');
             Session::forget('coupon_code');
             Session::forget('coupon_id');
+
             return response()->json([
                 'status' => 'error',
                 'message' => 'Invalid or expired coupon',
             ]);
         }
 
-        if (!$coupon->isUsageAvailable()) {
+        if (! $coupon->isUsageAvailable()) {
             Session::forget('discount');
             Session::forget('coupon_code');
             Session::forget('coupon_id');

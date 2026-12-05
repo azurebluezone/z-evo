@@ -21,21 +21,10 @@
 </script>
 
 
-
-
-
-
-
-
-
-
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+<script src="{{ asset('admin/assets/vendor/libs/toastr/toastr.min.js') }}"></script>
 
 <!-- Shared admin behaviour: CSRF/Quill/Select2/repeater/courier/toastr/check-all (external, no inline blocks) -->
 <script src="{{ asset('admin/assets/js/admin-app-shared.js') }}"></script>
-
-
 
 
 {{--
@@ -52,7 +41,6 @@
 --}}
 <script src="{{ asset('admin/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
 <script src="{{ asset('admin/assets/js/admin-confirm.js') }}"></script>
-
 
 
 {!! Toastr::message() !!}

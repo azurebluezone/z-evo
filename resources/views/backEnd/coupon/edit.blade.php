@@ -21,12 +21,6 @@
 <div class="app-ecommerce">
 <div class="row">
     <div class="col-12">
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-            <h4 class="mb-0">Coupon Edit</h4>
-            <a href="{{ route('coupons.index') }}" class="btn btn-outline-secondary waves-effect">
-                <i class="ri ri-arrow-left-line me-1"></i> Manage
-            </a>
-        </div>
 
         <div class="card">
             <div class="card-body">
@@ -86,13 +80,12 @@
                     </div>
 
                     <div class="col-12">
-                        <label class="form-label fw-semibold">Products (Optional)</label>
+                        <label class="form-label fw-semibold">Products</label>
                         <select name="product_ids[]" id="product_ids" class="form-select select2-ajax" data-select2-ajax-url="{{ route('flash-sales.products.ajax') }}" data-placeholder="Search for products..." data-close-on-select="true" multiple style="width: 100%;">
                             @foreach($coupon->products ?? [] as $product)
                                 <option value="{{ $product->id }}" selected>{{ $product->name }}</option>
                             @endforeach
                         </select>
-                        <div class="form-text mt-2">Search and select products. Leave empty to apply coupon to all products.</div>
                     </div>
 
                     <div class="col-12">

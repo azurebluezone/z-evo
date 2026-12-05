@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 class Productsize extends Model
 {
     use HasFactory;
-    public function size(){
+
+    public function size()
+    {
         return $this->hasOne('App\Models\Size', 'id', 'size_id');
     }
 }

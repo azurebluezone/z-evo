@@ -2,9 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use App\Models\Service;
+use Illuminate\Database\Seeder;
 
 class ServiceSeeder extends Seeder
 {
@@ -18,7 +17,7 @@ class ServiceSeeder extends Seeder
             'subtitle' => 'All Cards Accepted',
             'image' => 'assets/images/frontend/services/6739fca46ea611731853476.png',
             'sort_order' => 1,
-            'status' => true
+            'status' => true,
         ]);
 
         Service::create([
@@ -26,7 +25,7 @@ class ServiceSeeder extends Seeder
             'subtitle' => 'On All Order',
             'image' => 'assets/images/frontend/services/6739fcbe2422c1731853502.png',
             'sort_order' => 2,
-            'status' => true
+            'status' => true,
         ]);
 
         Service::create([
@@ -34,7 +33,7 @@ class ServiceSeeder extends Seeder
             'subtitle' => 'Technical 24/7',
             'image' => 'assets/images/frontend/services/6739f654a40241731851860.png',
             'sort_order' => 3,
-            'status' => true
+            'status' => true,
         ]);
 
         Service::create([
@@ -42,7 +41,7 @@ class ServiceSeeder extends Seeder
             'subtitle' => 'Weekend Sales',
             'image' => 'assets/images/frontend/services/6739f65c524471731851868.png',
             'sort_order' => 4,
-            'status' => true
+            'status' => true,
         ]);
     }
 }

@@ -21,7 +21,7 @@ class CourierEvent extends Model
     protected $guarded = [];
 
     protected $casts = [
-        'payload'    => 'array',
+        'payload' => 'array',
         'created_at' => 'datetime',
     ];
 

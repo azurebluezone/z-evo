@@ -60,8 +60,8 @@ class FreshCartTestDataSeeder extends Seeder
         $this->seedCollections($categories);
         $this->seedServices();
 
-        $this->command?->info('Done: ' . count($categories) . ' categories, '
-            . count($products) . ' products.');
+        $this->command?->info('Done: '.count($categories).' categories, '
+            .count($products).' products.');
     }
 
     // ------------------------------------------------------------------ brands
@@ -69,8 +69,8 @@ class FreshCartTestDataSeeder extends Seeder
     {
         $rows = [
             ['name' => 'Fresh Farm',   'image' => 'uploads/brand/1731219136-ecofresh-logo.webp'],
-            ['name' => 'Organic Valley','image' => 'uploads/brand/1731219306-indian.webp'],
-            ['name' => "Nature's Best",'image' => 'uploads/brand/1731219064-hi-pure-logo.webp'],
+            ['name' => 'Organic Valley', 'image' => 'uploads/brand/1731219306-indian.webp'],
+            ['name' => "Nature's Best", 'image' => 'uploads/brand/1731219064-hi-pure-logo.webp'],
         ];
 
         $out = [];
@@ -96,7 +96,7 @@ class FreshCartTestDataSeeder extends Seeder
             ['name' => 'Dairy & Eggs',           'image' => 'uploads/category/1783531225-img-20260708-wa0020.webp'],
             ['name' => 'Meat & Seafood',         'image' => 'uploads/category/1783531137-img-20260708-wa0017.webp'],
             ['name' => 'Bakery & Pantry',        'image' => 'uploads/category/1783531270-img-20260708-wa0018.webp'],
-            ['name' => 'Wild Raw Honey & Pantry','image' => 'uploads/category/1783531253-img-20260708-wa0019.webp'],
+            ['name' => 'Wild Raw Honey & Pantry', 'image' => 'uploads/category/1783531253-img-20260708-wa0019.webp'],
             ['name' => 'Grains & Pulses',        'image' => 'uploads/category/1783499227-img-20260708-wa0005.webp'],
         ];
 
@@ -109,16 +109,16 @@ class FreshCartTestDataSeeder extends Seeder
                 ['slug' => Str::slug($row['name'])],
                 $row + [
                     // categories.parent_id is NOT NULL; top level uses 0.
-                    'parent_id'  => 0,
+                    'parent_id' => 0,
                     'front_view' => 0,
-                    'status'     => 1,
+                    'status' => 1,
                     // These drive the homepage category rail, so they are all
                     // switched on and given a stable display order.
-                    'home_page'  => 1,
+                    'home_page' => 1,
                     'is_featured' => 1,
                     'featured_sort_order' => $index,
                     'meta_title' => $row['name'],
-                    'meta_description' => 'Shop ' . $row['name'] . ' at FreshCart BD. Fresh, local and delivered fast across Bangladesh.',
+                    'meta_description' => 'Shop '.$row['name'].' at FreshCart BD. Fresh, local and delivered fast across Bangladesh.',
                 ]
             );
         }
@@ -131,12 +131,12 @@ class FreshCartTestDataSeeder extends Seeder
     {
         $map = [
             'Fresh Farm Vegetables' => ['Leafy Greens', 'Root Vegetables', 'Green & Seasonal'],
-            'Fresh Fruits'          => ['Tropical Fruits', 'Imported Fruits'],
-            'Dairy & Eggs'          => ['Milk & Cream', 'Eggs', 'Ghee & Butter'],
-            'Meat & Seafood'        => ['Chicken', 'Mutton & Beef'],
-            'Bakery & Pantry'       => ['Breads', 'Artisan Bakery'],
+            'Fresh Fruits' => ['Tropical Fruits', 'Imported Fruits'],
+            'Dairy & Eggs' => ['Milk & Cream', 'Eggs', 'Ghee & Butter'],
+            'Meat & Seafood' => ['Chicken', 'Mutton & Beef'],
+            'Bakery & Pantry' => ['Breads', 'Artisan Bakery'],
             'Wild Raw Honey & Pantry' => ['Raw Honey', 'Cold Pressed Oils'],
-            'Grains & Pulses'       => ['Rice & Grains', 'Pulses'],
+            'Grains & Pulses' => ['Rice & Grains', 'Pulses'],
         ];
 
         $out = [];
@@ -148,15 +148,15 @@ class FreshCartTestDataSeeder extends Seeder
             foreach ($names as $name) {
                 $out["{$categoryName}::{$name}"] = Subcategory::updateOrCreate(
                     [
-                        'slug'        => Str::slug($name),
+                        'slug' => Str::slug($name),
                         'category_id' => $category->id,
                     ],
                     [
                         'subcategoryName' => $name,
-                        'image'           => 'uploads/category/default.png',
-                        'status'          => 1,
-                        'meta_title'      => $name,
-                        'meta_description'=> $name . ' under ' . $categoryName . '.',
+                        'image' => 'uploads/category/default.png',
+                        'status' => 1,
+                        'meta_title' => $name,
+                        'meta_description' => $name.' under '.$categoryName.'.',
                     ]
                 );
             }
@@ -171,25 +171,25 @@ class FreshCartTestDataSeeder extends Seeder
         // name => [file, category, subcategory, brand, new, old, unit, featured, topsale, recommended, sort]
         $rows = [
             ['Organic Hass Avocados', 'organic-hass-avocado.jpg', 'Fresh Farm Vegetables', null,       'Organic Valley',  499, 620, '1 kg',   1, 1, 1,  1],
-            ['Crisp Farm Broccoli',    'crispy-fresh-broccoli.jpg','Fresh Farm Vegetables', 'Green & Seasonal','Fresh Farm',      249, 310, '500 g',  1, 1, 1,  2],
-            ['Pure Organic Whole Milk','pure-organic-milk.jpg',    'Dairy & Eggs',           'Milk & Cream',  'Organic Valley',  420, 560, '1 litre',1, 1, 1,  3],
-            ['Artisan Raw Honey',      'artisan-raw-honey.jpg',    'Wild Raw Honey & Pantry','Raw Honey',    "Nature's Best",   680, 850, '500 g',  1, 1, 1,  4],
-            ['Farm Fresh Tomatoes',    'farm-fresh-tomatoes.jpg', 'Fresh Farm Vegetables', 'Green & Seasonal','Fresh Farm',      120, 150, '1 kg',   1, 1, 1,  5],
-            ['Organic Potatoes',       'organic-potatoes.jpg',     'Fresh Farm Vegetables', 'Root Vegetables','Organic Valley',   90, 120, '1 kg',   1, 0, 1,  6],
-            ['Organic Spinach',        'fresh-spinach-bundle.jpg', 'Fresh Farm Vegetables', 'Leafy Greens',  'Fresh Farm',      180, 230, '1 bunch',1, 1, 1,  7],
+            ['Crisp Farm Broccoli',    'crispy-fresh-broccoli.jpg', 'Fresh Farm Vegetables', 'Green & Seasonal', 'Fresh Farm',      249, 310, '500 g',  1, 1, 1,  2],
+            ['Pure Organic Whole Milk', 'pure-organic-milk.jpg',    'Dairy & Eggs',           'Milk & Cream',  'Organic Valley',  420, 560, '1 litre', 1, 1, 1,  3],
+            ['Artisan Raw Honey',      'artisan-raw-honey.jpg',    'Wild Raw Honey & Pantry', 'Raw Honey',    "Nature's Best",   680, 850, '500 g',  1, 1, 1,  4],
+            ['Farm Fresh Tomatoes',    'farm-fresh-tomatoes.jpg', 'Fresh Farm Vegetables', 'Green & Seasonal', 'Fresh Farm',      120, 150, '1 kg',   1, 1, 1,  5],
+            ['Organic Potatoes',       'organic-potatoes.jpg',     'Fresh Farm Vegetables', 'Root Vegetables', 'Organic Valley',   90, 120, '1 kg',   1, 0, 1,  6],
+            ['Organic Spinach',        'fresh-spinach-bundle.jpg', 'Fresh Farm Vegetables', 'Leafy Greens',  'Fresh Farm',      180, 230, '1 bunch', 1, 1, 1,  7],
             ['Farm Fresh Eggs',        'free-range-eggs.jpg',      'Dairy & Eggs',           'Eggs',         'Fresh Farm',      350, 460, '12 pcs', 1, 1, 1,  8],
-            ['Fresh Carrots',          'fresh-carrots.jpg',        'Fresh Farm Vegetables', 'Root Vegetables','Fresh Farm',      110, 150, '1 kg',   1, 0, 1,  9],
-            ['Red Apple',              'red-apple.jpg',            'Fresh Fruits',           'Imported Fruits','Organic Valley', 220, 280, '4 pcs',  1, 1, 1, 10],
+            ['Fresh Carrots',          'fresh-carrots.jpg',        'Fresh Farm Vegetables', 'Root Vegetables', 'Fresh Farm',      110, 150, '1 kg',   1, 0, 1,  9],
+            ['Red Apple',              'red-apple.jpg',            'Fresh Fruits',           'Imported Fruits', 'Organic Valley', 220, 280, '4 pcs',  1, 1, 1, 10],
             ['Skinless Chicken',       'skinless-chicken.jpg',     'Meat & Seafood',         'Chicken',      'Fresh Farm',      320, 380, '1 kg',   1, 1, 1, 11],
-            ['Artisan Sourdough Bread','artisan-sourdough-bread.jpg','Bakery & Pantry',      'Artisan Bakery',"Nature's Best",   160, 200, '400 g',  1, 1, 1, 12],
+            ['Artisan Sourdough Bread', 'artisan-sourdough-bread.jpg', 'Bakery & Pantry',      'Artisan Bakery', "Nature's Best",   160, 200, '400 g',  1, 1, 1, 12],
 
-            ['Fresh Bananas',          'fresh-banana.jpg',         'Fresh Fruits',           'Tropical Fruits','Fresh Farm',      95, null, '1 dozen',0, 1, 1, 13],
+            ['Fresh Bananas',          'fresh-banana.jpg',         'Fresh Fruits',           'Tropical Fruits', 'Fresh Farm',      95, null, '1 dozen', 0, 1, 1, 13],
             ['Desi Ghee',              'desi-ghee.jpg',            'Dairy & Eggs',           'Ghee & Butter', 'Fresh Farm',      540, 690, '500 g',  1, 1, 1, 14],
             ['Fresh Creamer Pack',     'fresh-creamer-pack.jpg',   'Dairy & Eggs',           'Milk & Cream',  'Fresh Farm',      210, 260, '200 ml', 0, 1, 0,  0],
-            ['Green Chilli',           'green-chili.jpg',          'Fresh Farm Vegetables', 'Green & Seasonal','Fresh Farm',      45, null, '500 g',  0, 1, 1, 15],
-            ['Cold Pressed Mustard Oil','mustard-oil.jpg',         'Wild Raw Honey & Pantry','Cold Pressed Oils',"Nature's Best",  380, 470, '1 litre',1, 0, 1, 16],
-            ['Red Onions',             'red-onion.jpg',            'Fresh Farm Vegetables', 'Root Vegetables','Fresh Farm',      70, 95,  '1 kg',   0, 1, 0,  0],
-            ['Red Rice',               'red-rice.jpg',             'Grains & Pulses',        'Rice & Grains','Organic Valley',  260, 330, '2 kg',   1, 1, 1, 17],
+            ['Green Chilli',           'green-chili.jpg',          'Fresh Farm Vegetables', 'Green & Seasonal', 'Fresh Farm',      45, null, '500 g',  0, 1, 1, 15],
+            ['Cold Pressed Mustard Oil', 'mustard-oil.jpg',         'Wild Raw Honey & Pantry', 'Cold Pressed Oils', "Nature's Best",  380, 470, '1 litre', 1, 0, 1, 16],
+            ['Red Onions',             'red-onion.jpg',            'Fresh Farm Vegetables', 'Root Vegetables', 'Fresh Farm',      70, 95,  '1 kg',   0, 1, 0,  0],
+            ['Red Rice',               'red-rice.jpg',             'Grains & Pulses',        'Rice & Grains', 'Organic Valley',  260, 330, '2 kg',   1, 1, 1, 17],
             ['Roasted Chickpeas',      'roasted-chickpeas.jpg',    'Grains & Pulses',        'Pulses',       "Nature's Best",   130, 165, '300 g',  0, 1, 1, 18],
         ];
 
@@ -200,16 +200,18 @@ class FreshCartTestDataSeeder extends Seeder
                 $category = $categories[$categoryName] ?? null;
                 if (! $category) {
                     $this->command?->warn("  ! missing category {$categoryName}, skipped {$name}");
+
                     continue;
                 }
 
                 $subcategory = $subName ? ($subcategories["{$categoryName}::{$subName}"] ?? null) : null;
-                $image = self::MEDIA . 'product/' . $file;
+                $image = self::MEDIA.'product/'.$file;
 
                 // Skip rather than create a row whose photo is missing, otherwise
                 // the card would ship a broken image in the demo data.
                 if (! $this->mediaExists($image)) {
                     $this->command?->warn("  ! missing image {$image}, skipped {$name}");
+
                     continue;
                 }
 
@@ -218,22 +220,22 @@ class FreshCartTestDataSeeder extends Seeder
                 $product = Product::updateOrCreate(
                     ['slug' => $slug],
                     [
-                        'name'         => $name,
-                        'category_id'  => $category->id,
+                        'name' => $name,
+                        'category_id' => $category->id,
                         'subcategory_id' => $subcategory?->id,
-                        'brand_id'     => $brands[$brandName]->id ?? null,
-                        'product_code' => 'FC-' . str_pad((string) (count($products) + 1), 4, '0', STR_PAD_LEFT),
+                        'brand_id' => $brands[$brandName]->id ?? null,
+                        'product_code' => 'FC-'.str_pad((string) (count($products) + 1), 4, '0', STR_PAD_LEFT),
                         'purchase_price' => (int) round($new * 0.78),
-                        'old_price'    => $old,
-                        'new_price'    => $new,
-                        'pro_unit'     => $unit,
-                        'description'  => $this->descriptionFor($name, $unit),
-                        'meta_description' => $name . ' - fresh ' . strtolower($unit) . ' pack, delivered across Bangladesh by FreshCart BD.',
-                        'topsale'      => $topsale,
+                        'old_price' => $old,
+                        'new_price' => $new,
+                        'pro_unit' => $unit,
+                        'description' => $this->descriptionFor($name, $unit),
+                        'meta_description' => $name.' - fresh '.strtolower($unit).' pack, delivered across Bangladesh by FreshCart BD.',
+                        'topsale' => $topsale,
                         'feature_product' => $featured,
-                        'is_recommended'   => $recommended,
+                        'is_recommended' => $recommended,
                         'recommended_sort_order' => $sort,
-                        'status'       => 1,
+                        'status' => 1,
                     ]
                 );
 
@@ -276,10 +278,10 @@ class FreshCartTestDataSeeder extends Seeder
             Banner::updateOrCreate(
                 ['image' => $banner['image'], 'category_id' => 1],
                 [
-                    'title'      => $banner['title'],
+                    'title' => $banner['title'],
                     'media_type' => 'image',
-                    'link'       => route('products.page'),
-                    'status'     => 1,
+                    'link' => route('products.page'),
+                    'status' => 1,
                 ]
             );
         }
@@ -301,10 +303,10 @@ class FreshCartTestDataSeeder extends Seeder
             PromoBanner::updateOrCreate(
                 ['title' => $row['title']],
                 [
-                    'image'      => $row['image'],
-                    'link'       => route('products.page'),
+                    'image' => $row['image'],
+                    'link' => route('products.page'),
                     'sort_order' => $index,
-                    'status'     => 1,
+                    'status' => 1,
                 ]
             );
         }
@@ -317,11 +319,11 @@ class FreshCartTestDataSeeder extends Seeder
             ['title' => 'FreshCart Flash Sale'],
             [
                 // Running now, so the homepage slider and its countdown render.
-                'start_time'   => Carbon::now()->subHour(),
-                'end_time'     => Carbon::now()->addDays(3),
+                'start_time' => Carbon::now()->subHour(),
+                'end_time' => Carbon::now()->addDays(3),
                 'banner_image' => 'uploads/banner/1701006127banner-1.webp',
-                'banner_link'  => route('products.page'),
-                'status'       => 1,
+                'banner_link' => route('products.page'),
+                'status' => 1,
             ]
         );
 
@@ -350,11 +352,11 @@ class FreshCartTestDataSeeder extends Seeder
             HomepageCollection::updateOrCreate(
                 ['title' => $row['title']],
                 [
-                    'category_id'  => $category->id,
+                    'category_id' => $category->id,
                     'banner_image' => 'uploads/category/default.png',
                     'product_limit' => 8,
-                    'sort_order'   => $index,
-                    'status'       => 1,
+                    'sort_order' => $index,
+                    'status' => 1,
                 ]
             );
         }
@@ -375,13 +377,14 @@ class FreshCartTestDataSeeder extends Seeder
         foreach ($rows as $index => $row) {
             if (! $this->mediaExists($row['image'])) {
                 $this->command?->warn("  ! missing service icon {$row['image']}, skipped {$row['title']}");
+
                 continue;
             }
             Service::updateOrCreate(
                 ['title' => $row['title']],
                 $row + [
                     'sort_order' => $index,
-                    'status'     => 1,
+                    'status' => 1,
                 ]
             );
         }

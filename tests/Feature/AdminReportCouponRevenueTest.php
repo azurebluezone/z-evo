@@ -48,7 +48,7 @@ class AdminReportCouponRevenueTest extends TestCase
     public function test_coupon_revenue_counts_an_order_once_when_the_same_coupon_is_used_twice(): void
     {
         $orderId = (int) DB::table('orders')->insertGetId([
-            'invoice_id' => 'COUPON-TEST-' . random_int(100000, 999999),
+            'invoice_id' => 'COUPON-TEST-'.random_int(100000, 999999),
             'customer_id' => (int) DB::table('customers')->value('id'),
             'amount' => 4321,
             'discount' => 10,
@@ -61,7 +61,7 @@ class AdminReportCouponRevenueTest extends TestCase
         $usage = (object) [
             'coupon_id' => (int) DB::table('coupons')->value('id'),
             'order_id' => $orderId,
-            'coupon_code' => 'DUP-TEST-' . random_int(1000, 9999),
+            'coupon_code' => 'DUP-TEST-'.random_int(1000, 9999),
             'source' => 'checkout',
             'created_at' => now(),
             'updated_at' => now(),

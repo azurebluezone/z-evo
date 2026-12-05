@@ -7,7 +7,7 @@
     <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
         <h5 class="mb-0 text-uppercase fw-bold">Manage Brands</h5>
         <div class="d-flex gap-2 align-items-center">
-            
+
             @if(isset($generalSetting) && $generalSetting->home_page_brands_section == 1)
             <form method="post" action="{{route('settings.toggle-brands-section')}}" class="d-inline mb-0">
                 @csrf
@@ -24,19 +24,28 @@
             </form>
             @endif
 
-            <a href="{{ route('brands.create') }}" class="btn btn-primary btn-square waves-effect">
+            <x-admin.button variant="primary" shape="square" ripple="true" href="{{ route('brands.create') }}">
                 <i class="ri ri-add-line me-1"></i> Create Brand
-            </a>
+            </x-admin.button>
         </div>
     </div>
 
     <div class="card-body p-0">
+        <div class="brand-list-toolbar bg-light px-3 py-2 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <span class="text-muted small">Search brands</span>
+            <form class="d-flex align-items-center gap-2" method="get" action="{{ route('brands.index') }}">
+                <input type="text" name="keyword" class="form-control form-control-sm rounded-0" placeholder="Search brand name" value="{{ request('keyword') }}" style="max-width: 220px;">
+                <x-admin.button variant="info" shape="square" size="sm" type="submit">Search</x-admin.button>
+            </form>
+        </div>
+
         {{-- Shared grid: columns and endpoint only (see backEnd/partials/datatable). --}}
         @include('backEnd.partials.datatable', [
             'id'      => 'brandTable',
             'url'     => route('brand.datatable'),
             'title'   => 'Brands',
             'empty'   => 'No brands yet.',
+            'search'  => false,
             'params'  => ['keyword' => request('keyword')],
             'order'   => [[1, 'asc']],
             'columns' => [
@@ -50,4 +59,3 @@
     </div>
 </div>
 @endsection
-

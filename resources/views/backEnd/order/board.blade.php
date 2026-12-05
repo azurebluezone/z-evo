@@ -4,21 +4,19 @@
 @section('content')
 <div class="container-fluid">
 
-    <!-- start page title -->
-    <div class="row">
-        <div class="col-12">
-            <div class="page-title-box d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-2">
-                <h4 class="page-title mb-0">Order Board</h4>
-                <div class="page-title-right d-flex gap-2">
-                    <a href="{{ route('admin.orders', ['slug' => 'all']) }}" class="btn btn-outline-secondary btn-square waves-effect">
+    <div class="card rounded-0 mb-4">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 bg-white border-bottom py-3">
+            <div>
+                <h5 class="mb-0 text-uppercase fw-bold">Order Board</h5>
+                <div class="text-muted small mt-1" data-admin-subtitle>Drag orders between status columns; the database is the truth.</div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+<x-admin.button variant="outline-secondary" shape="square" ripple="true" href="{{ route('admin.orders', ['slug' => 'all']) }}">
                         <i class="ri ri-list-check me-1"></i> List view
-                    </a>
-                </div>
+                    </x-admin.button>
             </div>
         </div>
     </div>
-    <!-- end page title -->
-
     {{--
         The library builds the boards itself from the JSON below, so the markup
         here is an empty host. A card's column is its order_status in the

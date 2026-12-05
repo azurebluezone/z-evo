@@ -16,7 +16,6 @@
 <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3" data-cohort-retention>
     <div>
         <h4 class="mb-0">Cohort Retention</h4>
-        <p class="text-muted mb-0 small">How many customers from each first-delivery month came back, month by month.</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
         <a href="{{ route('admin.reports.dashboard') }}" class="btn btn-sm btn-outline-secondary">Report Dashboard</a>

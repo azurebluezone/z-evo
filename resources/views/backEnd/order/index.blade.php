@@ -2,24 +2,15 @@
 @section('title', $order_status->name . ' Order Management')
 
 @section('content')
-<!-- Page Header -->
-<div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
-  <div>
-    <h4 class="fw-bold mb-1">{{ $order_status->name }} orders</h4>
-  </div>
-  <div class="d-flex flex-wrap gap-2">
-    <x-admin.button variant="primary" href="{{ route('admin.order.create') }}">
-      <i class="icon-base ri ri-add-line me-1"></i>Add order
-    </x-admin.button>
-  </div>
-</div>
-
 <!-- Order List -->
 <div class="card rounded-0">
   <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3">
-    <h5 class="mb-0 text-uppercase fw-bold">Manage Orders</h5>
-    <div class="d-flex gap-2 align-items-center flex-wrap"> 
-      
+    <h5 class="mb-0 text-uppercase fw-bold">{{ $order_status->name }} Orders</h5>
+    <div class="d-flex gap-2 align-items-center flex-wrap">
+      <x-admin.button variant="primary" shape="square" href="{{ route('admin.order.create') }}">
+        <i class="icon-base ri ri-add-line me-1"></i>Add order
+      </x-admin.button>
+
       <!-- Modern Bulk Actions Restoration -->
       <div class="dropdown">
         <x-admin.button variant="outline-secondary" shape="square" class="dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -53,14 +44,18 @@
       </x-admin.button>
       @endif
 
-      <form method="get" action="{{ route('admin.orders', ['slug' => request()->route('slug') ?? 'all']) }}" class="d-flex align-items-center gap-2 m-0">
-        <input type="text" name="keyword" class="form-control rounded-0" placeholder="Search invoice/phone" value="{{ request('keyword') }}" style="min-width: 220px;">
-        <x-admin.button variant="info" shape="square" type="submit">Search</x-admin.button>
-      </form>
     </div>
   </div>
-  
+
   <div class="card-body p-0">
+    <div class="order-list-toolbar bg-light px-3 py-2 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <span class="text-muted small">Search orders</span>
+      <form method="get" action="{{ route('admin.orders', ['slug' => request()->route('slug') ?? 'all']) }}" class="d-flex align-items-center gap-2 m-0">
+        <input type="text" name="keyword" class="form-control form-control-sm rounded-0" placeholder="Search invoice/phone" value="{{ request('keyword') }}" style="max-width: 220px;">
+        <x-admin.button variant="info" shape="square" size="sm" type="submit">Search</x-admin.button>
+      </form>
+    </div>
+
     <div class="offcanvas offcanvas-end" tabindex="-1" id="orderFilters" aria-labelledby="orderFiltersLabel">
       <div class="offcanvas-header border-bottom">
         <h5 id="orderFiltersLabel" class="offcanvas-title">Advanced Filters</h5>
@@ -101,6 +96,7 @@
         'url'     => route('admin.orders.datatable', ['slug' => request()->route('slug') ?? 'all']),
         'title'   => 'Orders',
         'empty'   => 'No orders yet.',
+        'search' => false,
             'selectable' => true,
         'params'  => ['status' => request('status'), 'keyword' => request('keyword')],
         'order'   => [[2, 'desc']],

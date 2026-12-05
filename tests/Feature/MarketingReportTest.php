@@ -28,6 +28,7 @@ class MarketingReportTest extends TestCase
     use DatabaseTransactions;
 
     private const FROM = '2037-03-01';
+
     private const TO = '2037-03-31';
 
     private function admin(): User

@@ -2,6 +2,7 @@
 
 namespace App\Services\Analytics;
 
+use App\Models\VisitorMaster;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -40,20 +41,20 @@ class VisitorFilter
     ];
 
     /**
-     * @param  Builder<\App\Models\VisitorMaster>  $query
-     * @return Builder<\App\Models\VisitorMaster>
+     * @param  Builder<VisitorMaster>  $query
+     * @return Builder<VisitorMaster>
      */
     public function apply(Builder $query, Request $request, bool $withDates = true): Builder
     {
         foreach (self::TEXT_COLUMNS as $column) {
             $value = $request->query($column);
 
-            if ($column === 'user_agent' && (!is_string($value) || trim($value) === '')) {
+            if ($column === 'user_agent' && (! is_string($value) || trim($value) === '')) {
                 $value = $request->query('agent');
             }
 
             if (is_string($value) && trim($value) !== '') {
-                $query->where($column, 'like', '%' . trim($value) . '%');
+                $query->where($column, 'like', '%'.trim($value).'%');
             }
         }
 
@@ -62,7 +63,7 @@ class VisitorFilter
             $query->where('status', (int) $status);
         }
 
-        if (!$withDates) {
+        if (! $withDates) {
             return $query;
         }
 
@@ -101,13 +102,13 @@ class VisitorFilter
 
     private function date($value): ?Carbon
     {
-        if (!is_string($value)) {
+        if (! is_string($value)) {
             return null;
         }
 
         $value = trim($value);
 
-        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+        if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
             return null;
         }
 

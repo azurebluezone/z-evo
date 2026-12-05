@@ -65,7 +65,7 @@
 
                   <div class="col-12 col-sm-6">
                     <div class="form-floating form-floating-outline">
-                      <input type="email" class="form-control rounded-0 @error('email') is-invalid @enderror" name="email" value="{{ old('email', $edit_data->email) }}" id="email" placeholder="Customer Email" required="" />
+                      <input type="email" class="form-control rounded-0 @error('email') is-invalid @enderror" name="email" value="{{ old('email', $edit_data->email) }}" id="email" required="" />
                       <label for="email">Customer Email *</label>
                     </div>
                     @error('email')
@@ -138,6 +138,3 @@
     </div>
   </div>
 @endsection
-
-
-

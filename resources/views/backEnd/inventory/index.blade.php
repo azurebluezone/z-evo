@@ -1,10 +1,15 @@
 @extends('backEnd.layouts.app')
+{{--
+    inventory pages use the shared admin font stack: Inter, loaded by
+    backEnd.layouts.app (Google Fonts) and set as --bs-font-sans-serif in
+    vendor/css/core.css. No inventory-specific font override exists.
+--}}
 @section('title','Inventory / Stock')
 
 @section('content')
 <div class="row mb-4">
     <div class="col-12 d-flex justify-content-between align-items-center">
-        <h4 class="mb-0 text-uppercase fw-bold">Inventory / Stock</h4>
+        <!-- <h4 class="mb-0 text-uppercase fw-bold">Inventory / Stock</h4> -->
         <div></div>
     </div>
 </div>

@@ -2,21 +2,23 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
-use Illuminate\Pagination\Paginator;
-use App\Models\GeneralSetting;
-use App\Models\Category;
 use App\Models\Brand;
-use App\Models\SocialMedia;
+use App\Models\Category;
 use App\Models\Contact;
 use App\Models\CreatePage;
-use App\Models\OrderStatus;
 use App\Models\EcomPixel;
+use App\Models\GeneralSetting;
 use App\Models\GoogleTagManager;
 use App\Models\Order;
+use App\Models\OrderStatus;
 use App\Models\PaymentGateway;
+use App\Models\SocialMedia;
+use App\Services\Admin\PageStats;
+use App\Support\AnalyticsCache;
+use App\Support\ThemeViewFinder;
 use Config;
-use Session;
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -36,7 +38,7 @@ class AppServiceProvider extends ServiceProvider
         // register them while their provider boots), so they are copied over
         // before the themed finder replaces it.
         $this->app->extend('view.finder', function ($finder, $app) {
-            $themed = new \App\Support\ThemeViewFinder($app['files'], $finder->getPaths());
+            $themed = new ThemeViewFinder($app['files'], $finder->getPaths());
 
             foreach ($finder->getHints() as $namespace => $paths) {
                 $themed->addNamespace($namespace, $paths);
@@ -60,8 +62,8 @@ class AppServiceProvider extends ServiceProvider
         // means every write path - checkout, admin edit, status change, bulk
         // action - invalidates the same cache without each controller having
         // to remember to do it.
-        Order::saved(fn () => \App\Support\AnalyticsCache::invalidate());
-        Order::deleted(fn () => \App\Support\AnalyticsCache::invalidate());
+        Order::saved(fn () => AnalyticsCache::invalidate());
+        Order::deleted(fn () => AnalyticsCache::invalidate());
 
         // The template set in resources/views/frontend/fm ships its own Blade
         // components, so it keeps its own namespace instead of competing with
@@ -78,6 +80,8 @@ class AppServiceProvider extends ServiceProvider
             // for a view folder, which shows up as "Unable to locate a class or
             // view for component [admin.button]" on the first render.
             $blade->component('backEnd.components.button', 'admin.button');
+            // backEnd/components/page-header.blade.php answers to <x-admin.page-header>
+            $blade->component('backEnd.components.page-header', 'admin.page-header');
 
             // The rest of the form language: one field, one dropdown, one
             // textarea, one switch. Each owns its label/for/id pairing, old()
@@ -87,6 +91,7 @@ class AppServiceProvider extends ServiceProvider
             $blade->component('backEnd.components.select', 'admin.select');
             $blade->component('backEnd.components.textarea', 'admin.textarea');
             $blade->component('backEnd.components.switch', 'admin.switch');
+            $blade->component('backEnd.components.media-picker', 'admin.media-picker');
         });
 
         // The admin header's four numbers. One service, bound to the layout, so
@@ -94,7 +99,7 @@ class AppServiceProvider extends ServiceProvider
         // inherits them. The closure is lazy: nothing is queried until a page
         // that actually extends backEnd.layouts.app is rendered.
         view()->composer('backEnd.layouts.app', function ($view) {
-            $view->with('adminStats', app(\App\Services\Admin\PageStats::class)->cards());
+            $view->with('adminStats', app(PageStats::class)->cards());
         });
 
         // Don't load data from database during console commands or when database isn't ready.
@@ -113,9 +118,9 @@ class AppServiceProvider extends ServiceProvider
             return; // Database not ready, skip loading data
         }
 
-       $shurjopay = PaymentGateway::where(['status' => 1, 'type' => 'shurjopay'])->first();
+        $shurjopay = PaymentGateway::where(['status' => 1, 'type' => 'shurjopay'])->first();
         if ($shurjopay) {
-            
+
             Config::set(['shurjopay.apiCredentials.username' => $shurjopay->username]);
             Config::set(['shurjopay.apiCredentials.password' => $shurjopay->password]);
             Config::set(['shurjopay.apiCredentials.prefix' => $shurjopay->prefix]);
@@ -123,14 +128,14 @@ class AppServiceProvider extends ServiceProvider
             Config::set(['shurjopay.apiCredentials.cancel_url' => $shurjopay->return_url]);
             Config::set(['shurjopay.apiCredentials.base_url' => $shurjopay->base_url]);
         }
-        $generalsetting = GeneralSetting::where('status',1)->limit(1)->first();
-        view()->share('generalsetting',$generalsetting); 
+        $generalsetting = GeneralSetting::where('status', 1)->limit(1)->first();
+        view()->share('generalsetting', $generalsetting);
 
-        $sidecategories = Category::where('parent_id','=','0')->where('status',1)->select('id','name','slug','status','image')->get();
-        view()->share('sidecategories',$sidecategories); 
-        
-        $menucategories = Category::where('status',1)
-            ->select('id','name','slug','status','image')
+        $sidecategories = Category::where('parent_id', '=', '0')->where('status', 1)->select('id', 'name', 'slug', 'status', 'image')->get();
+        view()->share('sidecategories', $sidecategories);
+
+        $menucategories = Category::where('status', 1)
+            ->select('id', 'name', 'slug', 'status', 'image')
             ->with(['subcategories' => function ($q) {
                 $q->select('id', 'slug', 'subcategoryName', 'category_id')->where('status', 1)
                     ->with(['childcategories' => function ($q2) {
@@ -138,38 +143,38 @@ class AppServiceProvider extends ServiceProvider
                     }]);
             }])
             ->get();
-        view()->share('menucategories',$menucategories); 
+        view()->share('menucategories', $menucategories);
 
-        $contact = Contact::where('status',1)->first();
-        view()->share('contact',$contact); 
+        $contact = Contact::where('status', 1)->first();
+        view()->share('contact', $contact);
 
-        $socialicons = SocialMedia::where('status',1)->get();
-        view()->share('socialicons',$socialicons);
+        $socialicons = SocialMedia::where('status', 1)->get();
+        view()->share('socialicons', $socialicons);
 
-        $pages = CreatePage::where('status',1)->limit(3)->get();
-        view()->share('pages',$pages);
+        $pages = CreatePage::where('status', 1)->limit(3)->get();
+        view()->share('pages', $pages);
 
-        $pagesright = CreatePage::where('status',1)->skip(3)->limit(10)->get();
-        view()->share('pagesright',$pagesright);
+        $pagesright = CreatePage::where('status', 1)->skip(3)->limit(10)->get();
+        view()->share('pagesright', $pagesright);
 
-        $cmnmenu = CreatePage::where('status',1)->get();
-        view()->share('cmnmenu',$cmnmenu);
+        $cmnmenu = CreatePage::where('status', 1)->get();
+        view()->share('cmnmenu', $cmnmenu);
 
-        $brands = Brand::where('status',1)->get();
-        view()->share('brands',$brands);
-        
-        $neworder = Order::where('order_status','1')->count();
-        view()->share('neworder',$neworder); 
-        
-        $pendingorder = Order::where('order_status','1')->latest()->limit(9)->get();
-        view()->share('pendingorder',$pendingorder); 
-        
+        $brands = Brand::where('status', 1)->get();
+        view()->share('brands', $brands);
+
+        $neworder = Order::where('order_status', '1')->count();
+        view()->share('neworder', $neworder);
+
+        $pendingorder = Order::where('order_status', '1')->latest()->limit(9)->get();
+        view()->share('pendingorder', $pendingorder);
+
         $orderstatus = OrderStatus::get();
-        view()->share('orderstatus',$orderstatus);
-        
-        $pixels = EcomPixel::where('status',1)->get();
-        view()->share('pixels',$pixels);
-        
+        view()->share('orderstatus', $orderstatus);
+
+        $pixels = EcomPixel::where('status', 1)->get();
+        view()->share('pixels', $pixels);
+
         $gtm_code = GoogleTagManager::where('status',1)->get();
         view()->share('gtm_code',$gtm_code);
     }

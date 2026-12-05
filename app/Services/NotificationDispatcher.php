@@ -17,8 +17,8 @@ use Illuminate\Support\Facades\Log;
 final class NotificationDispatcher
 {
     /**
-     * @param array<string, scalar|null> $variables
-     * @param iterable<int, object> $notifiables
+     * @param  array<string, scalar|null>  $variables
+     * @param  iterable<int, object>  $notifiables
      * @return int number of notifications dispatched
      */
     public function send(string $eventKey, array $variables = [], iterable $notifiables = []): int
@@ -41,9 +41,9 @@ final class NotificationDispatcher
      * Send a template to a set of notifiables. Used by the manual broadcast
      * screens as well as the event listeners.
      *
-     * @param array<string, scalar|null> $variables
-     * @param iterable<int, object> $notifiables
-     * @param array<string, mixed> $meta
+     * @param  array<string, scalar|null>  $variables
+     * @param  iterable<int, object>  $notifiables
+     * @param  array<string, mixed>  $meta
      * @return int number of notifications dispatched
      */
     public function sendTemplate(
@@ -65,6 +65,40 @@ final class NotificationDispatcher
             'template_id' => $template->id,
             'event_key' => $template->event_key,
         ]);
+
+        if (in_array('sms', $channels, true)) {
+            $phone = trim((string) ($variables['customer_phone'] ?? ''));
+
+            /*
+             * The recipient of an SMS here is always the customer number held in
+             * `customer_phone`. An `admin.*` template has no admin phone to
+             * resolve - the users table has no phone column - so sending its
+             * body would text the customer a copy of the internal note. Refuse
+             * the channel loudly instead of leaking it; the admin copy still
+             * reaches the inbox and mail.
+             */
+            if (str_starts_with((string) $template->event_key, 'admin.')) {
+                Log::info('SMS notification skipped: admin copy has no phone recipient.', [
+                    'event_key' => $template->event_key,
+                    'template_id' => $template->id,
+                ]);
+            } elseif ($phone === '') {
+                Log::info('SMS notification skipped: no customer_phone variable.', [
+                    'event_key' => $template->event_key,
+                    'template_id' => $template->id,
+                ]);
+            } else {
+                app(SmsGatewayService::class)->send($phone, $body, 'order');
+            }
+        }
+
+        // SMS is sent above, once per message; the queued job only delivers
+        // the inbox and mail channels.
+        $channels = array_values(array_diff($channels, ['sms']));
+
+        if ($channels === []) {
+            return 0;
+        }
 
         $dispatched = 0;
 

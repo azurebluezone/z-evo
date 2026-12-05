@@ -36,9 +36,9 @@
                         </td>
                         <td>
                             @if(($value->status ?? 0) == 1)
-                            <form method="post" action="{{route('colors.inactive')}}" class="d-inline"> 
+                            <form method="post" action="{{route('colors.inactive')}}" class="d-inline">
                                 @csrf
-                                <input type="hidden" value="{{$value->id}}" name="hidden_id">       
+                                <input type="hidden" value="{{$value->id}}" name="hidden_id">
                                 <div class="form-check form-switch custom-switch-sharp m-0">
                                     <input type="checkbox" class="form-check-input rounded-0 cursor-pointer js-auto-submit" checked title="Active">
                                 </div>
@@ -46,7 +46,7 @@
                             @else
                             <form method="post" action="{{route('colors.active')}}" class="d-inline">
                                 @csrf
-                                <input type="hidden" value="{{$value->id}}" name="hidden_id">        
+                                <input type="hidden" value="{{$value->id}}" name="hidden_id">
                                 <div class="form-check form-switch custom-switch-sharp m-0">
                                     <input type="checkbox" class="form-check-input rounded-0 cursor-pointer js-auto-submit" title="Inactive">
                                 </div>
@@ -73,7 +73,7 @@
                 </tbody>
             </table>
         </div>
-        
+
         @if(method_exists($show_data, 'links') && $show_data->hasPages())
         <div class="card-footer border-top bg-white py-3">
             <div class="d-flex justify-content-end pagination-rounded pagination-outline-primary mb-0">

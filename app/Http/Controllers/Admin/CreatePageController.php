@@ -3,29 +3,33 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\CreatePage;
+use App\Services\SeoMetaService;
+use Illuminate\Http\Request;
 use Toastr;
-use Str;
+
 class CreatePageController extends Controller
 {
-    function __construct()
+    public function __construct()
     {
-         $this->middleware('permission:page-list|page-create|page-edit|page-delete', ['only' => ['index','store']]);
-         $this->middleware('permission:page-create', ['only' => ['create','store']]);
-         $this->middleware('permission:page-edit', ['only' => ['edit','update']]);
-         $this->middleware('permission:page-delete', ['only' => ['destroy']]);
+        $this->middleware('permission:page-list|page-create|page-edit|page-delete', ['only' => ['index', 'store']]);
+        $this->middleware('permission:page-create', ['only' => ['create', 'store']]);
+        $this->middleware('permission:page-edit', ['only' => ['edit', 'update']]);
+        $this->middleware('permission:page-delete', ['only' => ['destroy']]);
     }
 
     public function index(Request $request)
     {
-        $show_data = CreatePage::orderBy('id','DESC')->get();
-        return view('backEnd.createpage.index',compact('show_data'));
+        $show_data = CreatePage::orderBy('id', 'DESC')->get();
+
+        return view('backEnd.createpage.index', compact('show_data'));
     }
+
     public function create()
     {
         return view('backEnd.createpage.create');
     }
+
     public function store(Request $request)
     {
         $this->validate($request, [
@@ -35,19 +39,23 @@ class CreatePageController extends Controller
             'status' => 'required',
         ]);
 
-        $input = $request->all();
+        $input = $request->except(['seo_meta']);
         $input['slug'] = strtolower(preg_replace('/\s+/', '-', $request->name));
-        CreatePage::create($input);
-        Toastr::success('Success','Data insert successfully');
+        $page = CreatePage::create($input);
+
+        app(SeoMetaService::class)->persist($page, $request);
+        Toastr::success('Success', 'Data insert successfully');
+
         return redirect()->route('pages.index');
     }
-    
+
     public function edit($id)
     {
         $edit_data = CreatePage::find($id);
-        return view('backEnd.createpage.edit',compact('edit_data'));
+
+        return view('backEnd.createpage.edit', compact('edit_data'));
     }
-    
+
     public function update(Request $request)
     {
         $this->validate($request, [
@@ -55,36 +63,44 @@ class CreatePageController extends Controller
             'title' => 'required',
             'description' => 'required',
         ]);
-        $input = $request->except('hidden_id');
+        $input = $request->except(['hidden_id', 'seo_meta']);
         $input['slug'] = strtolower(preg_replace('/\s+/', '-', $request->name));
         $update_data = CreatePage::find($request->hidden_id);
         $update_data->update($input);
 
-        Toastr::success('Success','Data update successfully');
+        app(SeoMetaService::class)->persist($update_data, $request);
+
+        Toastr::success('Success', 'Data update successfully');
+
         return redirect()->route('pages.index');
     }
- 
+
     public function inactive(Request $request)
     {
         $inactive = CreatePage::find($request->hidden_id);
         $inactive->status = 0;
         $inactive->save();
-        Toastr::success('Success','Data inactive successfully');
+        Toastr::success('Success', 'Data inactive successfully');
+
         return redirect()->back();
     }
+
     public function active(Request $request)
     {
         $active = CreatePage::find($request->hidden_id);
         $active->status = 1;
         $active->save();
-        Toastr::success('Success','Data active successfully');
+        Toastr::success('Success', 'Data active successfully');
+
         return redirect()->back();
     }
+
     public function destroy(Request $request)
     {
         $delete_data = CreatePage::find($request->hidden_id);
         $delete_data->delete();
-        Toastr::success('Success','Data delete successfully');
+        Toastr::success('Success', 'Data delete successfully');
+
         return redirect()->back();
     }
 }

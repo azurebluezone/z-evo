@@ -60,13 +60,13 @@ class CampaignContent
 
         foreach (self::ROW_FIELDS as $field => $keys) {
             $rows = $raw[$field] ?? [];
-            if (!is_array($rows)) {
+            if (! is_array($rows)) {
                 continue;
             }
 
             $kept = [];
             foreach ($rows as $row) {
-                if (!is_array($row)) {
+                if (! is_array($row)) {
                     continue;
                 }
 

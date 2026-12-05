@@ -1,26 +1,25 @@
 <?php
 
 namespace App\Http\Controllers\Frontend;
-use App\Http\Controllers\Controller;
-use App\Models\VariantStock;
-use Illuminate\Http\Request;
 
+use App\Http\Controllers\Controller;
 use App\Models\Campaign;
+use App\Models\GeneralSetting;
+use App\Models\PaymentGateway;
 use App\Models\Product;
+use App\Models\ShippingCharge;
+use App\Models\VariantStock;
+use App\Services\Analytics\CartActivityRecorder;
 use App\Services\CampaignPricing;
 use App\Services\FacebookTrackingService;
-use App\Services\TikTokTrackingService;
-use App\Models\ShippingCharge;
-use App\Models\PaymentGateway;
-use App\Models\GeneralSetting;
 use App\Services\GuestCheckoutAccountService;
 use App\Services\OrderPlacementService;
-use App\Services\Analytics\CartActivityRecorder;
-use App\Services\SmsGatewayService;
-use Illuminate\Support\Facades\Log;
-use Toastr;
+use App\Services\TikTokTrackingService;
 use Cart;
 use DB;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Toastr;
 
 class ShoppingController extends Controller
 {
@@ -29,12 +28,13 @@ class ShoppingController extends Controller
         $selectedValueIds = array_values(array_filter(array_map(function ($v) {
             $v = is_scalar($v) ? (string) $v : '';
             $v = trim($v);
+
             return ctype_digit($v) ? (int) $v : null;
         }, $selectedValueIds), function ($v) {
             return $v !== null;
         }));
 
-        if (!empty($selectedValueIds)) {
+        if (! empty($selectedValueIds)) {
             $variants = DB::table('product_variants')
                 ->where('product_id', (int) $productId)
                 ->orderBy('id', 'asc')
@@ -45,11 +45,11 @@ class ShoppingController extends Controller
 
             foreach ($variants as $variant) {
                 $json = $variant->attributes_json ?? null;
-                if (!$json) {
+                if (! $json) {
                     continue;
                 }
                 $decoded = json_decode((string) $json, true);
-                if (!is_array($decoded)) {
+                if (! is_array($decoded)) {
                     continue;
                 }
 
@@ -63,6 +63,7 @@ class ShoppingController extends Controller
                 $candidate = array_values(array_filter(array_map(function ($v) {
                     $v = is_scalar($v) ? (string) $v : '';
                     $v = trim($v);
+
                     return ctype_digit($v) ? (int) $v : null;
                 }, array_values($idsMap)), function ($v) {
                     return $v !== null;
@@ -86,12 +87,12 @@ class ShoppingController extends Controller
         // Raw query: the SoftDeletes scope does not apply, so a trashed
         // product must be rejected explicitly instead of being sellable.
         $product = DB::table('products')->where('id', (int) $productId)->whereNull('deleted_at')->first(['id', 'product_code']);
-        if (!$product) {
+        if (! $product) {
             return [null, []];
         }
 
         $code = (string) ($product->product_code ?? '');
-        $defaultSku = ($code !== '' ? $code : ('P' . $productId)) . '-DEFAULT';
+        $defaultSku = ($code !== '' ? $code : ('P'.$productId)).'-DEFAULT';
         $defaultVariant = DB::table('product_variants')
             ->where('product_id', (int) $productId)
             ->where('sku', $defaultSku)
@@ -138,6 +139,7 @@ class ShoppingController extends Controller
         if ($qty > $availableToPromise) {
             return ['ok' => false, 'message' => 'Not enough stock for this variant.', 'available' => $availableToPromise];
         }
+
         return ['ok' => true, 'message' => null, 'available' => $availableToPromise];
     }
 
@@ -221,17 +223,17 @@ class ShoppingController extends Controller
         // bookmarked add-to-cart URL still sells a product the admin removed.
         $productInfo = DB::table('products')->where('id', $id)->whereNull('deleted_at')->first();
         $productImage = DB::table('productimages')->where('product_id', $id)->first();
-        if (!$productInfo) {
+        if (! $productInfo) {
             return response()->json(['success' => false, 'message' => 'Product not found.'], 404);
         }
 
         // Variant support (expects query: ?variant[]=<attribute_value_id>...)
         $selectedValueIds = $request->query('variant', []);
-        if (!is_array($selectedValueIds)) {
+        if (! is_array($selectedValueIds)) {
             $selectedValueIds = [$selectedValueIds];
         }
         [$resolvedVariant, $selectedValueIds] = $this->resolveSelectedVariant((int) $id, (array) $selectedValueIds);
-        if (!empty($request->query('variant')) && !$resolvedVariant) {
+        if (! empty($request->query('variant')) && ! $resolvedVariant) {
             return response()->json([
                 'success' => false,
                 'message' => 'Variant not available.',
@@ -247,10 +249,10 @@ class ShoppingController extends Controller
         if ($resolvedVariant) {
             $variantId = (int) $resolvedVariant->id;
             $variantTitle = $resolvedVariant->title ?? null;
-            if (!empty($resolvedVariant->price_override)) {
+            if (! empty($resolvedVariant->price_override)) {
                 $cartPrice = (int) $resolvedVariant->price_override;
             }
-            if (!empty($resolvedVariant->image)) {
+            if (! empty($resolvedVariant->image)) {
                 $cartImage = (string) $resolvedVariant->image;
             }
 
@@ -261,9 +263,10 @@ class ShoppingController extends Controller
                     $parts = array_values(array_filter(array_map(function ($v) {
                         $v = is_scalar($v) ? (string) $v : '';
                         $v = trim($v);
+
                         return $v === '' ? null : $v;
                     }, $decoded['attrs'])));
-                    if (!empty($parts)) {
+                    if (! empty($parts)) {
                         $variantName = implode(' / ', $parts);
                     }
                 }
@@ -271,7 +274,7 @@ class ShoppingController extends Controller
             }
 
             $check = $this->enforceVariantStockOrFail($variantId, $qty);
-            if (!$check['ok']) {
+            if (! $check['ok']) {
                 return response()->json([
                     'success' => false,
                     'message' => $check['message'],
@@ -285,6 +288,7 @@ class ShoppingController extends Controller
         try {
             $existingItem = Cart::instance('shopping')->content()->filter(function ($cartItem) use ($id, $variantId) {
                 $sameVariant = (int) ($cartItem->options->variant_id ?? 0) === (int) ($variantId ?? 0);
+
                 return (int) $cartItem->id === (int) $id && $sameVariant;
             })->first();
         } catch (\Throwable $e) {
@@ -298,7 +302,7 @@ class ShoppingController extends Controller
             }
             if ($variantId) {
                 $check = $this->enforceVariantStockOrFail($variantId, $nextQty);
-                if (!$check['ok']) {
+                if (! $check['ok']) {
                     return response()->json([
                         'success' => false,
                         'message' => $check['message'],
@@ -324,9 +328,9 @@ class ShoppingController extends Controller
                     'variant_values' => $selectedValueIds,
                     'variant_name' => $variantName,
                     // Store marker into legacy fields so order_save can persist it without schema changes
-                    'product_size' => $variantId ? ('variant_id:' . (int) $variantId) : '',
+                    'product_size' => $variantId ? ('variant_id:'.(int) $variantId) : '',
                     'product_color' => $variantName ?: '',
-                ]
+                ],
             ]);
         }
 
@@ -352,10 +356,11 @@ class ShoppingController extends Controller
     public function cart_store(Request $request)
     {
         $product = Product::where('id', $request->id)->first();
-        if (!$product) {
+        if (! $product) {
             if ($request->wantsJson() || $request->ajax()) {
                 return response()->json(['success' => false, 'message' => 'Product not found.', 'cart_count' => $this->cartQuantitySum()], 404);
             }
+
             return redirect()->back()->with('error', 'Product not found.');
         }
 
@@ -365,31 +370,34 @@ class ShoppingController extends Controller
         }
 
         $variantQuery = $request->input('variant', []);
-        if (!is_array($variantQuery)) {
+        if (! is_array($variantQuery)) {
             $variantQuery = [$variantQuery];
         }
         [$resolvedVariant, $selectedValueIds] = $this->resolveSelectedVariant((int) $product->id, (array) $variantQuery);
 
         $variantId = $resolvedVariant ? (int) $resolvedVariant->id : null;
-        if (!empty($variantQuery) && !$resolvedVariant) {
+        if (! empty($variantQuery) && ! $resolvedVariant) {
             if ($request->wantsJson() || $request->ajax()) {
                 return response()->json(['success' => false, 'message' => 'Variant not available.', 'cart_count' => $this->cartQuantitySum()], 422);
             }
+
             return redirect()->back()->with('error', 'Variant not available.');
         }
 
         if ($variantId) {
             $check = $this->enforceVariantStockOrFail($variantId, $requestQty);
-            if (!$check['ok']) {
+            if (! $check['ok']) {
                 if ($request->wantsJson() || $request->ajax()) {
                     return response()->json(['success' => false, 'message' => $check['message'], 'available' => $check['available'], 'cart_count' => $this->cartQuantitySum()], 422);
                 }
+
                 return redirect()->back()->with('error', $check['message']);
             }
         }
 
         $cartItem = Cart::instance('shopping')->content()->filter(function ($cartItem) use ($request, $variantId) {
             $sameVariant = (int) ($cartItem->options->variant_id ?? 0) === (int) ($variantId ?? 0);
+
             return $cartItem->id == $request->id && $sameVariant;
         })->first();
 
@@ -397,10 +405,11 @@ class ShoppingController extends Controller
             $nextQty = (int) $cartItem->qty + $requestQty;
             if ($variantId) {
                 $check = $this->enforceVariantStockOrFail($variantId, $nextQty);
-                if (!$check['ok']) {
+                if (! $check['ok']) {
                     if ($request->wantsJson() || $request->ajax()) {
                         return response()->json(['success' => false, 'message' => $check['message'], 'available' => $check['available'], 'cart_count' => $this->cartQuantitySum()], 422);
                     }
+
                     return redirect()->back()->with('error', $check['message']);
                 }
             }
@@ -412,10 +421,10 @@ class ShoppingController extends Controller
             $variantName = null;
             if ($resolvedVariant) {
                 $variantTitle = $resolvedVariant->title ?? null;
-                if (!empty($resolvedVariant->price_override)) {
+                if (! empty($resolvedVariant->price_override)) {
                     $cartPrice = (float) $resolvedVariant->price_override;
                 }
-                if (!empty($resolvedVariant->image)) {
+                if (! empty($resolvedVariant->image)) {
                     $cartImage = (string) $resolvedVariant->image;
                 }
                 try {
@@ -424,9 +433,10 @@ class ShoppingController extends Controller
                         $parts = array_values(array_filter(array_map(function ($v) {
                             $v = is_scalar($v) ? (string) $v : '';
                             $v = trim($v);
+
                             return $v === '' ? null : $v;
                         }, $decoded['attrs'])));
-                        if (!empty($parts)) {
+                        if (! empty($parts)) {
                             $variantName = implode(' / ', $parts);
                         }
                     }
@@ -447,10 +457,10 @@ class ShoppingController extends Controller
                     'variant_title' => $variantTitle,
                     'variant_values' => $selectedValueIds,
                     'variant_name' => $variantName,
-                    'product_size' => $variantId ? ('variant_id:' . (int) $variantId) : ($request->product_size ?? ''),
+                    'product_size' => $variantId ? ('variant_id:'.(int) $variantId) : ($request->product_size ?? ''),
                     'product_color' => $variantName ?: ($request->product_color ?? ''),
                     'pro_unit' => $request->pro_unit ?? '',
-                ]
+                ],
             ]);
         }
 
@@ -464,7 +474,7 @@ class ShoppingController extends Controller
         ]);
 
         $this->recordCartActivity();
-        
+
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'success' => true,
@@ -472,13 +482,14 @@ class ShoppingController extends Controller
                 'cart_count' => $cart_count,
             ]);
         }
-        
+
         return redirect()->route('customer.checkout');
     }
 
     public function cart_show()
     {
         $data = Cart::instance('shopping')->content();
+
         return view('frontend.pages.cart', compact('data'));
     }
 
@@ -494,7 +505,24 @@ class ShoppingController extends Controller
     public function landingOrder(Request $request)
     {
         $bkashEnabled = PaymentGateway::where(['status' => 1, 'type' => 'bkash'])->exists();
-        $paymentMethods = $bkashEnabled ? ['Cash On Delivery', 'bkash'] : ['Cash On Delivery'];
+        $shurjopayEnabled = PaymentGateway::where(['status' => 1, 'type' => 'shurjopay'])->exists();
+
+        $codSetting = GeneralSetting::where('status', 1)->value('cod_enabled');
+        $codEnabled = $codSetting === null ? true : (bool) $codSetting;
+
+        $paymentMethods = [];
+        if ($codEnabled) {
+            $paymentMethods[] = 'Cash On Delivery';
+        }
+        if ($bkashEnabled) {
+            $paymentMethods[] = 'bkash';
+        }
+        if ($shurjopayEnabled) {
+            $paymentMethods[] = 'shurjopay';
+        }
+
+        // No silent fallback: if the admin disables every method the order form
+        // must refuse the payment method instead of quietly re-enabling COD.
 
         // The same field names and rules the storefront checkout uses, so the
         // saved order holds the values a normal product order holds.
@@ -503,7 +531,7 @@ class ShoppingController extends Controller
             'phone' => ['required', 'regex:/^01[3-9]\d{8}$/'],
             'address' => 'required|string|max:500',
             'area' => 'required|integer',
-            'payment_method' => 'required|in:' . implode(',', $paymentMethods),
+            'payment_method' => 'required|in:'.implode(',', $paymentMethods),
             'quantity' => 'nullable|integer|min:1|max:100',
         ]);
 
@@ -518,12 +546,12 @@ class ShoppingController extends Controller
         }
 
         $product = Product::with('image')->where('id', $productId)->first();
-        if (!$product) {
+        if (! $product) {
             return redirect()->back()->with('error', 'Product not found.')->withInput();
         }
 
         $shippingArea = ShippingCharge::where('status', 1)->find((int) $request->input('area'));
-        if (!$shippingArea) {
+        if (! $shippingArea) {
             return redirect()->back()->with('error', 'Select a delivery area.')->withInput();
         }
 
@@ -532,7 +560,7 @@ class ShoppingController extends Controller
         if ($campaignId > 0) {
             $campaign = Campaign::where('id', $campaignId)->where('status', 1)->first();
 
-            if (!$campaign) {
+            if (! $campaign) {
                 return redirect()->back()->with('error', 'This offer is no longer available.')->withInput();
             }
 
@@ -550,19 +578,19 @@ class ShoppingController extends Controller
         }
 
         $variantQuery = $request->input('variant', []);
-        if (!is_array($variantQuery)) {
+        if (! is_array($variantQuery)) {
             $variantQuery = [$variantQuery];
         }
         [$resolvedVariant, $selectedValueIds] = $this->resolveSelectedVariant((int) $product->id, (array) $variantQuery);
         $variantId = $resolvedVariant ? (int) $resolvedVariant->id : null;
 
-        if (!empty($variantQuery) && !$resolvedVariant) {
+        if (! empty($variantQuery) && ! $resolvedVariant) {
             return redirect()->back()->with('error', 'Variant not available.')->withInput();
         }
 
         if ($variantId) {
             $check = $this->enforceVariantStockOrFail($variantId, $qty);
-            if (!$check['ok']) {
+            if (! $check['ok']) {
                 return redirect()->back()->with('error', $check['message'])->withInput();
             }
         }
@@ -618,7 +646,7 @@ class ShoppingController extends Controller
             'regular_price' => $pricing['regular'],
             'purchase_price' => $product->purchase_price,
             'product_color' => $variantName ?: $variantTitle,
-            'product_size' => $variantId ? ('variant_id:' . (int) $variantId) : null,
+            'product_size' => $variantId ? ('variant_id:'.(int) $variantId) : null,
             'campaign_id' => $campaignApplies ? (int) $campaign->id : null,
             'variant_id' => $variantId,
         ]];
@@ -664,55 +692,49 @@ class ShoppingController extends Controller
             ],
         ]);
 
-        // OrderPlaced (fired inside place()) sends the customer receipt and the
-        // admin copy from the templates, so no hardcoded notification here.
+        // OrderPlaced (fired inside place()) sends the customer receipt, the
+        // admin copy and - when the order.placed template has the sms channel -
+        // the SMS, all from the admin-editable wording. The hardcoded send that
+        // used to live here was the second send path, so a landing order could
+        // text the customer twice with two different messages.
 
         Toastr::success('Thanks, Your order place successfully', 'Success!');
 
-        $siteSetting = GeneralSetting::where('status', 1)->first();
-        try {
-            app(SmsGatewayService::class)->send(
-                (string) $request->phone,
-                "Dear $request->name!\r\nYour order has been successfully placed. check your customer panel on our website to know more about your order. Thank you for using " . ($siteSetting->name ?? config('app.name')),
-                'order'
-            );
-        } catch (\Throwable $e) {
-            // no-op: a failed SMS must never fail the order
-        }
-
         if ($request->payment_method === 'bkash') {
-            return redirect('/bkash/checkout-url/create?order_id=' . $order->id);
+            return redirect('/bkash/checkout-url/create?order_id='.$order->id);
         }
 
         return redirect()->route('customer.order_success', ['id' => $order->id]);
     }
+
     public function cart_store_by_now(Request $request)
     {
         $product = Product::where(['id' => $request->id])->first();
-        if (!$product) {
+        if (! $product) {
             return redirect()->back()->with('error', 'Product not found.');
         }
 
         $variantQuery = $request->input('variant', []);
-        if (!is_array($variantQuery)) {
+        if (! is_array($variantQuery)) {
             $variantQuery = [$variantQuery];
         }
         [$resolvedVariant, $selectedValueIds] = $this->resolveSelectedVariant((int) $product->id, (array) $variantQuery);
         $variantId = $resolvedVariant ? (int) $resolvedVariant->id : null;
 
-        if (!empty($variantQuery) && !$resolvedVariant) {
+        if (! empty($variantQuery) && ! $resolvedVariant) {
             return redirect()->back()->with('error', 'Variant not available.');
         }
 
         if ($variantId) {
             $check = $this->enforceVariantStockOrFail($variantId, (int) $request->qty);
-            if (!$check['ok']) {
+            if (! $check['ok']) {
                 return redirect()->back()->with('error', $check['message']);
             }
         }
 
         $cartItem = Cart::instance('shopping')->content()->filter(function ($cartItem) use ($request, $variantId) {
             $sameVariant = (int) ($cartItem->options->variant_id ?? 0) === (int) ($variantId ?? 0);
+
             return $cartItem->id == $request->id && $sameVariant;
         })->first();
 
@@ -720,7 +742,7 @@ class ShoppingController extends Controller
             $nextQty = (int) $cartItem->qty + (int) $request->qty;
             if ($variantId) {
                 $check = $this->enforceVariantStockOrFail($variantId, $nextQty);
-                if (!$check['ok']) {
+                if (! $check['ok']) {
                     return redirect()->back()->with('error', $check['message']);
                 }
             }
@@ -732,10 +754,10 @@ class ShoppingController extends Controller
             $variantName = null;
             if ($resolvedVariant) {
                 $variantTitle = $resolvedVariant->title ?? null;
-                if (!empty($resolvedVariant->price_override)) {
+                if (! empty($resolvedVariant->price_override)) {
                     $cartPrice = (float) $resolvedVariant->price_override;
                 }
-                if (!empty($resolvedVariant->image)) {
+                if (! empty($resolvedVariant->image)) {
                     $cartImage = (string) $resolvedVariant->image;
                 }
                 try {
@@ -744,9 +766,10 @@ class ShoppingController extends Controller
                         $parts = array_values(array_filter(array_map(function ($v) {
                             $v = is_scalar($v) ? (string) $v : '';
                             $v = trim($v);
+
                             return $v === '' ? null : $v;
                         }, $decoded['attrs'])));
-                        if (!empty($parts)) {
+                        if (! empty($parts)) {
                             $variantName = implode(' / ', $parts);
                         }
                     }
@@ -768,10 +791,10 @@ class ShoppingController extends Controller
                     'variant_title' => $variantTitle,
                     'variant_values' => $selectedValueIds,
                     'variant_name' => $variantName,
-                    'product_size' => $variantId ? ('variant_id:' . (int) $variantId) : ($request->product_size ?? ''),
+                    'product_size' => $variantId ? ('variant_id:'.(int) $variantId) : ($request->product_size ?? ''),
                     'product_color' => $variantName ?: ($request->product_color ?? ''),
                     'pro_unit' => $request->pro_unit ?? '',
-                ]
+                ],
             ]);
         }
 
@@ -793,6 +816,7 @@ class ShoppingController extends Controller
         $this->recordCartActivity();
         if ($request->wantsJson() || $request->ajax()) {
             $cartHtml = view('frontend.layouts.ajax.cart')->render();
+
             return response()->json([
                 'success' => true,
                 'cart_count' => $this->cartQuantitySum(),
@@ -806,13 +830,14 @@ class ShoppingController extends Controller
     public function cart_increment(Request $request)
     {
         $item = Cart::instance('shopping')->get($request->id);
-        if (!$item) {
+        if (! $item) {
             if ($request->wantsJson() || $request->ajax()) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Cart item not found.',
                 ], 404);
             }
+
             return redirect()->back();
         }
 
@@ -821,7 +846,7 @@ class ShoppingController extends Controller
         $variantId = (int) ($item->options->variant_id ?? 0);
         if ($variantId > 0) {
             $check = $this->enforceVariantStockOrFail($variantId, $qty);
-            if (!$check['ok']) {
+            if (! $check['ok']) {
                 if ($request->wantsJson() || $request->ajax()) {
                     return response()->json([
                         'success' => false,
@@ -830,6 +855,7 @@ class ShoppingController extends Controller
                         'cart_count' => $this->cartQuantitySum(),
                     ], 422);
                 }
+
                 return redirect()->back()->with('error', $check['message']);
             }
         }
@@ -840,6 +866,7 @@ class ShoppingController extends Controller
 
         if ($request->wantsJson() || $request->ajax()) {
             $cartHtml = view('frontend.layouts.ajax.cart')->render();
+
             return response()->json([
                 'success' => true,
                 'cart_count' => $this->cartQuantitySum(),
@@ -859,6 +886,7 @@ class ShoppingController extends Controller
 
         if ($request->wantsJson() || $request->ajax()) {
             $cartHtml = view('frontend.layouts.ajax.cart')->render();
+
             return response()->json([
                 'success' => true,
                 'cart_count' => $this->cartQuantitySum(),

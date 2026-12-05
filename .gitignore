@@ -56,6 +56,13 @@
 /.mcp.json
 /.vscode/
 /.idea/
+# Other agent toolkits keep their session state beside the source: .ai/ and
+# .missionbarisal/ hold prompts and hand-off notes, and data/ holds the MCP
+# client registry plus a local models.db. None of it is application source or
+# needed by a clone, so it stays on the machine that produced it.
+/.ai/
+/.missionbarisal/
+/data/
 
 
 # ---------- files that are simply junk ----------

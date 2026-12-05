@@ -17,16 +17,16 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('visitors_master', function (Blueprint $table) {
-            if (!Schema::hasColumn('visitors_master', 'district')) {
+            if (! Schema::hasColumn('visitors_master', 'district')) {
                 $table->string('district', 100)->nullable()->after('division')->index();
             }
-            if (!Schema::hasColumn('visitors_master', 'latitude')) {
+            if (! Schema::hasColumn('visitors_master', 'latitude')) {
                 $table->string('latitude', 32)->nullable()->after('district');
             }
-            if (!Schema::hasColumn('visitors_master', 'longitude')) {
+            if (! Schema::hasColumn('visitors_master', 'longitude')) {
                 $table->string('longitude', 32)->nullable()->after('latitude');
             }
-            if (!Schema::hasColumn('visitors_master', 'timezone')) {
+            if (! Schema::hasColumn('visitors_master', 'timezone')) {
                 $table->string('timezone', 60)->nullable()->after('longitude');
             }
         });

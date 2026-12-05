@@ -19,8 +19,8 @@ class GenericDbNotification extends Notification
     use Queueable;
 
     /**
-     * @param array<string, mixed> $meta
-     * @param list<string> $channels
+     * @param  array<string, mixed>  $meta
+     * @param  list<string>  $channels
      */
     public function __construct(
         public string $title,
@@ -55,9 +55,9 @@ class GenericDbNotification extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        $message = (new MailMessage())
+        $message = (new MailMessage)
             ->subject($this->title)
-            ->greeting('Hello ' . ($notifiable->name ?? ''));
+            ->greeting('Hello '.($notifiable->name ?? ''));
 
         foreach (preg_split('/\r?\n/', $this->body) ?: [] as $line) {
             $message->line($line);

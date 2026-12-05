@@ -524,7 +524,7 @@
 
       <form action="{{ route('customer.ordersave') }}" method="POST" data-parsley-validate="">
         @csrf
-        
+
         <div class="bd-ck-form-group">
           <label class="bd-ck-label">Full Name <span>*</span></label>
           <input type="text" id="bdFullName" name="name" class="bd-ck-input @error('name') is-invalid @enderror" placeholder="MD. Rahim Uddin" value="{{ old('name') }}" required>
@@ -539,7 +539,7 @@
             <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
           @enderror
         </div>
-        
+
         <div class="bd-ck-form-group">
           <label class="bd-ck-label">Phone <span>*</span></label>
           <input type="tel" id="bdPhone" name="phone" class="bd-ck-input @error('phone') is-invalid @enderror" placeholder="01XXXXXXXXX" value="{{ old('phone') }}" minlength="11" maxlength="11" pattern="0[0-9]+" required>
@@ -547,7 +547,7 @@
             <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
           @enderror
         </div>
-        
+
         <div class="bd-ck-form-group">
           <label class="bd-ck-label">District / Area <span>*</span></label>
           <select id="bdDistrictSelect" name="district_id" class="bd-ck-select @error('district_id') is-invalid @enderror" required>
@@ -585,18 +585,18 @@
             <div class="bd-ck-payment-bar">
               <div class="bd-ck-radio-group" id="bdPaymentRadios">
                 <div class="bd-ck-radio-item selected" data-method="cod">
-                  <input type="radio" name="payment_method" value="Cash On Delivery" id="codRadio" checked> 
+                  <input type="radio" name="payment_method" value="Cash On Delivery" id="codRadio" checked>
                   <label for="codRadio">💵 Cash On Delivery</label>
                 </div>
                 @if(!empty($bkash_gateway))
                 <div class="bd-ck-radio-item" data-method="bkash">
-                  <input type="radio" name="payment_method" value="bkash" id="bkashRadio"> 
+                  <input type="radio" name="payment_method" value="bkash" id="bkashRadio">
                   <label for="bkashRadio">📱 bKash</label>
                 </div>
                 @endif
                 @if(!empty($shurjopay_gateway))
                 <div class="bd-ck-radio-item" data-method="shurjopay">
-                  <input type="radio" name="payment_method" value="shurjopay" id="shurjoRadio"> 
+                  <input type="radio" name="payment_method" value="shurjopay" id="shurjoRadio">
                   <label for="shurjoRadio">💳 Shurjopay</label>
                 </div>
                 @endif
@@ -716,7 +716,7 @@
           return;
         }
         const amount = Number(data.amount) || 0;
-        
+
         if (shippingFeeEl) {
           shippingFeeEl.textContent = '৳ ' + amount;
         }
@@ -904,7 +904,7 @@
       showToast('Please enter coupon code', true);
       return;
     }
-    
+
     const statusEl = document.getElementById('bdCouponStatus');
     const discountEl = document.getElementById('bdDiscountAmount');
 

@@ -51,7 +51,7 @@
                   </div>
 
                   <div class="col-12 col-sm-6">
-                    <label for="customer_id" class="form-label fw-semibold">Customer (optional)</label>
+                    <label for="customer_id" class="form-label fw-semibold">Customer</label>
                     <select
                       class="form-select rounded-0 select2-multiple @error('customer_id') is-invalid @enderror"
                       name="customer_id"
@@ -85,7 +85,7 @@
 
                   <div class="col-12 col-sm-6">
                     <div class="form-floating form-floating-outline">
-                      <input type="email" class="form-control rounded-0 @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" id="email" placeholder="Buyer Email" />
+                      <input type="email" class="form-control rounded-0 @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" id="email" />
                       <label for="email">Buyer Email</label>
                     </div>
                     @error('email')
@@ -161,6 +161,3 @@
     </div>
   </div>
 @endsection
-
-
-

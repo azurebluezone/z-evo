@@ -18,7 +18,12 @@ class CookiePage extends Model
         'title',
         'intro',
         'body',
+        'consent_enabled',
         'updated_by',
+    ];
+
+    protected $casts = [
+        'consent_enabled' => 'boolean',
     ];
 
     /**
@@ -34,6 +39,7 @@ class CookiePage extends Model
             'title' => 'Cookies, in plain language',
             'intro' => 'Necessary cookies keep the cart, the session and your login working. Everything else is your call, and changing it takes one click.',
             'body' => '<p>This page explains the cookies this shop sets and what each one is for. The categories below are tied to the code that actually runs: necessary storage keeps the cart and login working, analytics forwards funnel steps only after you allow it, and marketing loads the Meta and TikTok pixels only after you allow it.</p>',
+            'consent_enabled' => true,
         ];
     }
 

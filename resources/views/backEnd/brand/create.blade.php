@@ -35,7 +35,7 @@
                     </div>
 
                     <div class="col-12">
-                        <x-admin.input name="image" label="Brand Image" type="file" class="js-dropify" />
+                        <x-admin.media-picker name="image_media" label="Brand Image" />
                     </div>
 
                     <div class="col-12">

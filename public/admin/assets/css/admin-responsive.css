@@ -87,6 +87,20 @@
   flex: 0 0 auto;
 }
 
+/* ==========================================================================
+   3b. One square form for every admin control
+   The admin kit mixes Bootstrap's rounded defaults with `.rounded-0` on some
+   fields and not others, so two controls in the same row do not match. Pin the
+   radius to zero so every input, select and button is square everywhere.
+   ========================================================================== */
+.layout-page .form-control,
+.layout-page .form-select,
+.layout-page .form-check-input,
+.layout-page .input-group-text,
+.layout-page .btn {
+  border-radius: 0 !important;
+}
+
 /* Inventory search + action row: the input is fluid, never pinned to 320px. */
 .inventory-toolbar {
   display: flex;

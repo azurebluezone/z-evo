@@ -67,7 +67,7 @@ class DevShippingChargeSeeder extends Seeder
         $this->command?->info(sprintf(
             'Shipping rates: %s',
             implode(' · ', array_map(
-                fn ($name, $amount) => $name . ' ' . $amount,
+                fn ($name, $amount) => $name.' '.$amount,
                 array_keys(self::RATES),
                 array_values(self::RATES)
             ))

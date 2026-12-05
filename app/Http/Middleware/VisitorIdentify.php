@@ -36,16 +36,16 @@ class VisitorIdentify
 
     public function __construct()
     {
-        $this->geo = new GeoIpResolver();
-        $this->uaParser = new UserAgentParser();
-        $this->sourceResolver = new TrafficSourceResolver();
+        $this->geo = new GeoIpResolver;
+        $this->uaParser = new UserAgentParser;
+        $this->sourceResolver = new TrafficSourceResolver;
     }
 
     public function handle(Request $request, Closure $next)
     {
         $visitorId = $request->cookie('visitor_id');
 
-        if (empty($visitorId) || !Str::isUuid($visitorId)) {
+        if (empty($visitorId) || ! Str::isUuid($visitorId)) {
             $visitorId = (string) Str::uuid();
             Cookie::queue(cookie('visitor_id', $visitorId, 60 * 24 * 365));
         }
@@ -58,7 +58,7 @@ class VisitorIdentify
         // track token carries it to the collector instead.
         $sessionId = $request->cookie('session_id');
 
-        if (empty($sessionId) || !Str::isUuid($sessionId)) {
+        if (empty($sessionId) || ! Str::isUuid($sessionId)) {
             $sessionId = (string) Str::uuid();
         }
 
@@ -76,7 +76,7 @@ class VisitorIdentify
 
         // Geo is only resolved when we actually need it — a brand new visitor or
         // a record whose geo columns are still empty.
-        $needsGeo = !$visitor
+        $needsGeo = ! $visitor
             || empty($visitor->country)
             || (empty($visitor->latitude) && empty($visitor->division));
 
@@ -94,9 +94,9 @@ class VisitorIdentify
         }
 
         $currentUrl = $this->currentUrl($request);
-        $pagePath = '/' . ltrim($request->path(), '/');
+        $pagePath = '/'.ltrim($request->path(), '/');
 
-        if (!$visitor) {
+        if (! $visitor) {
             $channel = $this->sourceResolver->resolve(
                 $request->query(),
                 $request->headers->get('referer')
@@ -141,7 +141,7 @@ class VisitorIdentify
                 $dirty = true;
                 $ipChanged = true;
                 // A new IP means a new network: previous geo may no longer apply.
-                if ($geo === null && !empty($visitor->country)) {
+                if ($geo === null && ! empty($visitor->country)) {
                     $geo = $this->geo->resolve($ip);
                 }
             }
@@ -174,8 +174,8 @@ class VisitorIdentify
                     'timezone' => $geo['timezone'] ?? null,
                 ] as $column => $value) {
                     $shouldWrite = $ipChanged
-                        ? !empty($value)
-                        : (!empty($value) && empty($visitor->{$column}));
+                        ? ! empty($value)
+                        : (! empty($value) && empty($visitor->{$column}));
 
                     if ($shouldWrite) {
                         $visitor->{$column} = $value;
@@ -232,7 +232,7 @@ class VisitorIdentify
 
     private function clamp(?string $value, int $max = 190): ?string
     {
-        if (!is_string($value)) {
+        if (! is_string($value)) {
             return null;
         }
 

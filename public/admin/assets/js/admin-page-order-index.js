@@ -195,7 +195,7 @@
                data:{order_ids},
                success:function(res){
                    if(res.status=='success'){
-                       var myWindow = window.open("", "_blank");                   
+                       var myWindow = window.open("", "_blank");
                        myWindow.document.write(res.view);
                    } else {
                        if(typeof showLiveToast === 'function') showLiveToast('error', 'Error', 'Failed something wrong');
@@ -210,12 +210,12 @@
             var url = $(this).data('url') || $(this).attr('href');
             var order = $('input.checkbox:checked').map(function(){ return $(this).val(); });
             var order_ids = order.get();
-            
+
             if(order_ids.length == 0){
                 if(typeof showLiveToast === 'function') showLiveToast('warning', 'Warning', 'Please select at least one order.');
                 return;
             }
-            
+
             $.ajax({
                type:'POST',
                url:url,
@@ -255,5 +255,3 @@
             });
         });
     });
-
-  

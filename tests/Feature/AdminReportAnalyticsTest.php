@@ -168,7 +168,7 @@ class AdminReportAnalyticsTest extends TestCase
         DB::table('courier_shipments')->insert([
             'order_id' => $this->orderId(),
             'provider' => $provider,
-            'consignment_id' => 'TEST-' . random_int(1000, 9999),
+            'consignment_id' => 'TEST-'.random_int(1000, 9999),
             'current_status' => 'delivered',
             'status_normalized' => 'delivered',
             'shipping_cost' => $cost,
@@ -194,7 +194,7 @@ class AdminReportAnalyticsTest extends TestCase
         DB::table('coupon_usages')->insert([
             'coupon_id' => (int) DB::table('coupons')->value('id'),
             'order_id' => $this->orderId(),
-            'coupon_code' => 'TEST-' . random_int(100, 999),
+            'coupon_code' => 'TEST-'.random_int(100, 999),
             'source' => 'checkout',
             'discount_amount' => $discount,
             'created_at' => now(),

@@ -11,18 +11,12 @@
     discount is shown as a cost and never subtracted a second time.
 --}}
 
-<div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
-    <div>
-        <h4 class="mb-0">Coupon Impact Report</h4>
-        <p class="text-muted mb-0 small">Usage, discount given, revenue from coupon orders and limit health.</p>
-    </div>
-    <div class="d-flex flex-wrap gap-2">
-        <a href="{{ route('admin.reports.overview') }}" class="btn btn-sm btn-outline-secondary">Sales &amp; Profit</a>
-        <a href="{{ route('admin.reports.payments') }}" class="btn btn-sm btn-outline-secondary">Payments</a>
-        <a href="{{ route('admin.reports.couriers') }}" class="btn btn-sm btn-outline-secondary">Courier</a>
-        <a href="{{ route('admin.reports.returns') }}" class="btn btn-sm btn-outline-secondary">Returns</a>
-    </div>
-</div>
+<x-admin.page-header title="Coupon Impact Report">
+    <x-admin.button variant="outline-secondary" size="sm" href="{{ route('admin.reports.overview') }}">Sales &amp; Profit</x-admin.button>
+    <x-admin.button variant="outline-secondary" size="sm" href="{{ route('admin.reports.payments') }}">Payments</x-admin.button>
+    <x-admin.button variant="outline-secondary" size="sm" href="{{ route('admin.reports.couriers') }}">Courier</x-admin.button>
+    <x-admin.button variant="outline-secondary" size="sm" href="{{ route('admin.reports.returns') }}">Returns</x-admin.button>
+</x-admin.page-header>
 
 @include('backEnd.reports.analytics._filters', ['action' => route('admin.reports.coupons'), 'viewKey' => 'coupons'])
 
@@ -80,7 +74,7 @@
     <div class="card mb-4">
         <div class="card-header border-bottom">
             <h5 class="card-title mb-0">Discount by coupon</h5>
-            <p class="text-muted small mb-0">Sum of <code>coupon_usages.discount_amount</code> per code.</p>
+            <p class="text-muted small mb-0">Discount given per coupon code.</p>
         </div>
         <div class="card-body">
             <div id="couponChart" class="mb-4"></div>

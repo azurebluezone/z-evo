@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Concerns;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
@@ -59,7 +60,7 @@ trait InteractsWithDataTable
         if (count($cells) !== $expectedColumns) {
             throw new \RuntimeException(sprintf(
                 '%s rendered %d cells but its grid declares %d columns. '
-                . 'Fix the row partial or the grid\'s columns.',
+                .'Fix the row partial or the grid\'s columns.',
                 $partialName,
                 count($cells),
                 $expectedColumns
@@ -145,13 +146,13 @@ trait InteractsWithDataTable
      *
      * @param  array<int,array<int,string>>  $rows  one entry per row, one item per column
      */
-    protected function dtResponse(int $draw, int $total, int $filtered, array $rows): \Illuminate\Http\JsonResponse
+    protected function dtResponse(int $draw, int $total, int $filtered, array $rows): JsonResponse
     {
         return response()->json([
-            'draw'            => $draw,
-            'recordsTotal'    => $total,
+            'draw' => $draw,
+            'recordsTotal' => $total,
             'recordsFiltered' => $filtered,
-            'data'            => $rows,
+            'data' => $rows,
         ]);
     }
 }

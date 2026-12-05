@@ -46,8 +46,8 @@ class FlashSale extends Model
 
     public function isRunning()
     {
-        return $this->status 
-            && $this->start_time <= now() 
+        return $this->status
+            && $this->start_time <= now()
             && $this->end_time >= now();
     }
 }

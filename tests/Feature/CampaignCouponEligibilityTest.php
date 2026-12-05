@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\VerifyCsrfToken;
 use App\Models\Coupon;
 use App\Models\Customer;
 use App\Services\CourierFraudService;
@@ -28,19 +29,25 @@ use Tests\TestCase;
  */
 class CampaignCouponEligibilityTest extends TestCase
 {
-    use SeedsCampaignCartLines;
     use GrantsVariantStock;
+    use SeedsCampaignCartLines;
+
     private array $createdProductIds = [];
+
     private array $createdCampaignIds = [];
+
     private array $createdCouponIds = [];
+
     private array $createdOrderIds = [];
+
     private array $createdCustomerIds = [];
+
     private array $createdShippingChargeIds = [];
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
+        $this->withoutMiddleware(VerifyCsrfToken::class);
         Cart::instance('shopping')->destroy();
     }
 
@@ -48,10 +55,10 @@ class CampaignCouponEligibilityTest extends TestCase
     {
         Cart::instance('shopping')->destroy();
 
-        if (!empty($this->createdOrderIds)) {
+        if (! empty($this->createdOrderIds)) {
             foreach ($this->createdOrderIds as $orderId) {
                 DB::table('notifications')
-                    ->where('data', 'like', '%"order_id":' . (int) $orderId . '%')
+                    ->where('data', 'like', '%"order_id":'.(int) $orderId.'%')
                     ->delete();
             }
 
@@ -62,13 +69,13 @@ class CampaignCouponEligibilityTest extends TestCase
             DB::table('orders')->whereIn('id', $this->createdOrderIds)->delete();
         }
 
-        if (!empty($this->createdProductIds)) {
+        if (! empty($this->createdProductIds)) {
             $autoVariantIds = DB::table('product_variants')
                 ->whereIn('product_id', $this->createdProductIds)
                 ->pluck('id')
                 ->all();
 
-            if (!empty($autoVariantIds)) {
+            if (! empty($autoVariantIds)) {
                 DB::table('inventory_reservations')->whereIn('variant_id', $autoVariantIds)->delete();
                 DB::table('variant_stocks')->whereIn('variant_id', $autoVariantIds)->delete();
                 DB::table('inventory_movements')->whereIn('variant_id', $autoVariantIds)->delete();
@@ -79,21 +86,21 @@ class CampaignCouponEligibilityTest extends TestCase
             DB::table('products')->whereIn('id', $this->createdProductIds)->delete();
         }
 
-        if (!empty($this->createdCampaignIds)) {
+        if (! empty($this->createdCampaignIds)) {
             DB::table('campaigns')->whereIn('id', $this->createdCampaignIds)->delete();
         }
 
-        if (!empty($this->createdCouponIds)) {
+        if (! empty($this->createdCouponIds)) {
             DB::table('coupon_usages')->whereIn('coupon_id', $this->createdCouponIds)->delete();
             DB::table('coupon_products')->whereIn('coupon_id', $this->createdCouponIds)->delete();
             DB::table('coupons')->whereIn('id', $this->createdCouponIds)->delete();
         }
 
-        if (!empty($this->createdCustomerIds)) {
+        if (! empty($this->createdCustomerIds)) {
             DB::table('customers')->whereIn('id', $this->createdCustomerIds)->delete();
         }
 
-        if (!empty($this->createdShippingChargeIds)) {
+        if (! empty($this->createdShippingChargeIds)) {
             DB::table('shipping_charges')->whereIn('id', $this->createdShippingChargeIds)->delete();
         }
 
@@ -241,7 +248,7 @@ class CampaignCouponEligibilityTest extends TestCase
         $coupon = $this->createCoupon('percent', 10);
 
         $shippingChargeId = DB::table('shipping_charges')->insertGetId([
-            'name' => 'QA Coupon Area ' . Str::random(4),
+            'name' => 'QA Coupon Area '.Str::random(4),
             'amount' => 50,
             'status' => '1',
             'created_at' => now(),
@@ -251,9 +258,9 @@ class CampaignCouponEligibilityTest extends TestCase
 
         $customerId = DB::table('customers')->insertGetId([
             'name' => 'QA Coupon Customer',
-            'slug' => 'qa-coupon-customer-' . Str::random(6),
-            'phone' => '019' . random_int(10000000, 99999999),
-            'email' => 'qa_coupon_' . Str::random(6) . '@example.test',
+            'slug' => 'qa-coupon-customer-'.Str::random(6),
+            'phone' => '019'.random_int(10000000, 99999999),
+            'email' => 'qa_coupon_'.Str::random(6).'@example.test',
             'password' => bcrypt('secret123'),
             'verify' => 1,
             'image' => 'public/uploads/default/user.png',
@@ -283,11 +290,11 @@ class CampaignCouponEligibilityTest extends TestCase
     private function createProduct(float $newPrice): object
     {
         $id = DB::table('products')->insertGetId([
-            'name' => 'QA Coupon Product ' . Str::random(6),
-            'slug' => 'qa-coupon-product-' . Str::random(8),
+            'name' => 'QA Coupon Product '.Str::random(6),
+            'slug' => 'qa-coupon-product-'.Str::random(8),
             'category_id' => 1,
             'brand_id' => null,
-            'product_code' => 'QCP-' . strtoupper(Str::random(8)),
+            'product_code' => 'QCP-'.strtoupper(Str::random(8)),
             'purchase_price' => 800,
             'old_price' => 1500,
             'new_price' => $newPrice,
@@ -315,8 +322,8 @@ class CampaignCouponEligibilityTest extends TestCase
     private function createCampaign(int $productId, float $price, int $allowCoupon): object
     {
         $id = DB::table('campaigns')->insertGetId([
-            'name' => 'QA Coupon Campaign ' . Str::random(6),
-            'slug' => 'qa-coupon-campaign-' . Str::random(8),
+            'name' => 'QA Coupon Campaign '.Str::random(6),
+            'slug' => 'qa-coupon-campaign-'.Str::random(8),
             'date' => now()->toDateString(),
             'short_description' => 'QA coupon campaign',
             'review' => 'QA review',
@@ -341,7 +348,7 @@ class CampaignCouponEligibilityTest extends TestCase
     private function createCoupon(string $type, float $value): Coupon
     {
         $coupon = Coupon::create([
-            'code' => 'QCP-' . strtoupper(Str::random(8)),
+            'code' => 'QCP-'.strtoupper(Str::random(8)),
             'type' => $type,
             'value' => $value,
             'min_amount' => null,

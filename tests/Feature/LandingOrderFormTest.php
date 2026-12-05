@@ -33,19 +33,19 @@ class LandingOrderFormTest extends TestCase
             ->orderBy('id')
             ->first();
 
-        if (!$campaign || !$campaign->product || !$campaign->template) {
+        if (! $campaign || ! $campaign->product || ! $campaign->template) {
             $this->markTestSkipped('No active campaign with a product and a template is present in this database.');
         }
 
-        $response = $this->actingAs($this->admin())->get('/admin/campaign/' . $campaign->id . '/preview');
+        $response = $this->actingAs($this->admin())->get('/admin/campaign/'.$campaign->id.'/preview');
 
         $response->assertOk();
         $html = $response->getContent();
 
         $this->assertSame(1, preg_match_all('~action="[^"]*/landing-order"~', $html), 'The preview must contain exactly one landing order form.');
         $this->assertSame(1, substr_count($html, 'id="landing-order"'));
-        $this->assertStringContainsString('name="product_id" value="' . $campaign->product_id . '"', $html);
-        $this->assertStringContainsString('name="campaign_id" value="' . $campaign->id . '"', $html);
+        $this->assertStringContainsString('name="product_id" value="'.$campaign->product_id.'"', $html);
+        $this->assertStringContainsString('name="campaign_id" value="'.$campaign->id.'"', $html);
         $this->assertStringContainsString('name="quantity"', $html);
         $this->assertStringContainsString('name="_token"', $html);
     }
@@ -59,7 +59,7 @@ class LandingOrderFormTest extends TestCase
         }
 
         foreach ($campaigns as $view => $campaign) {
-            $response = $this->get('/campaign/' . $campaign->slug);
+            $response = $this->get('/campaign/'.$campaign->slug);
 
             $response->assertOk();
             $html = $response->getContent();
@@ -67,11 +67,11 @@ class LandingOrderFormTest extends TestCase
             $this->assertSame(
                 1,
                 preg_match_all('~action="[^"]*/landing-order"~', $html),
-                $view . ' must contain exactly one landing order form.'
+                $view.' must contain exactly one landing order form.'
             );
-            $this->assertSame(1, substr_count($html, 'id="landing-order"'), $view . ' order section id is missing or duplicated.');
-            $this->assertStringContainsString('name="product_id" value="' . $campaign->product_id . '"', $html);
-            $this->assertStringContainsString('name="campaign_id" value="' . $campaign->id . '"', $html);
+            $this->assertSame(1, substr_count($html, 'id="landing-order"'), $view.' order section id is missing or duplicated.');
+            $this->assertStringContainsString('name="product_id" value="'.$campaign->product_id.'"', $html);
+            $this->assertStringContainsString('name="campaign_id" value="'.$campaign->id.'"', $html);
         }
     }
 

@@ -7,22 +7,21 @@
     <div class="col-12">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
             <div>
-                <h4 class="fw-bold mb-1"><i class="icon-base ri ri-user-search-line me-2"></i>All Visitors</h4>
-                <p class="text-muted mb-0">Website visitor list and management</p>
+                <h4 class="fw-bold mb-0"><i class="icon-base ri ri-user-search-line me-2"></i>All Visitors</h4>
             </div>
             <div class="d-flex gap-2 flex-wrap">
-                <a href="{{ route('admin.visitors.blocked') }}" class="btn btn-outline-danger waves-effect">
+                <x-admin.button variant="outline-danger" href="{{ route('admin.visitors.blocked') }}">
                     <i class="icon-base ri ri-shield-cross-line me-2"></i>Blocked Visitors
-                </a>
-                <a href="{{ route('admin.visitors.phone-blocks') }}" class="btn btn-outline-warning waves-effect">
+                </x-admin.button>
+                <x-admin.button variant="outline-warning" href="{{ route('admin.visitors.phone-blocks') }}">
                     <i class="icon-base ri ri-shield-user-line me-2"></i>Phone Blocks
-                </a>
-                <a href="{{ route('admin.visitors.index') }}" class="btn btn-primary waves-effect">
+                </x-admin.button>
+                <x-admin.button variant="primary" href="{{ route('admin.visitors.index') }}">
                     <i class="icon-base ri ri-bar-chart-box-line me-2"></i>Analytics
-                </a>
-                <a href="{{ route('admin.visitors.list') }}" class="btn btn-secondary waves-effect">
+                </x-admin.button>
+                <x-admin.button variant="secondary" href="{{ route('admin.visitors.list') }}">
                     <i class="icon-base ri ri-list-check me-2"></i>Refresh
-                </a>
+                </x-admin.button>
             </div>
         </div>
     </div>
@@ -43,25 +42,25 @@
                     <!-- Row 1 -->
                     <div class="col-sm-6 col-md-3">
                         <div class="form-floating form-floating-outline">
-                            <input type="text" name="visitor_id" id="visitor_id" class="form-control" value="{{ request()->get('visitor_id') }}" placeholder="Visitor ID">
+                            <input type="text" name="visitor_id" id="visitor_id" class="form-control" value="{{ request()->get('visitor_id') }}">
                             <label for="visitor_id">Visitor ID</label>
                         </div>
                     </div>
                     <div class="col-sm-6 col-md-3">
                         <div class="form-floating form-floating-outline">
-                            <input type="text" name="ip" id="ip" class="form-control" value="{{ request()->get('ip') }}" placeholder="IP Address">
+                            <input type="text" name="ip" id="ip" class="form-control" value="{{ request()->get('ip') }}">
                             <label for="ip">IP Address</label>
                         </div>
                     </div>
                     <div class="col-sm-6 col-md-3">
                         <div class="form-floating form-floating-outline">
-                            <input type="text" name="country" id="country" class="form-control" value="{{ request()->get('country') }}" placeholder="Country">
+                            <input type="text" name="country" id="country" class="form-control" value="{{ request()->get('country') }}">
                             <label for="country">Country</label>
                         </div>
                     </div>
                     <div class="col-sm-6 col-md-3">
                         <div class="form-floating form-floating-outline">
-                            <input type="text" name="city" id="city" class="form-control" value="{{ request()->get('city') }}" placeholder="City">
+                            <input type="text" name="city" id="city" class="form-control" value="{{ request()->get('city') }}">
                             <label for="city">City</label>
                         </div>
                     </div>
@@ -69,25 +68,25 @@
                     <!-- Row 2 -->
                     <div class="col-sm-6 col-md-3">
                         <div class="form-floating form-floating-outline">
-                            <input type="text" name="isp" id="isp" class="form-control" value="{{ request()->get('isp') }}" placeholder="ISP">
+                            <input type="text" name="isp" id="isp" class="form-control" value="{{ request()->get('isp') }}">
                             <label for="isp">ISP</label>
                         </div>
                     </div>
                     <div class="col-sm-6 col-md-3">
                         <div class="form-floating form-floating-outline">
-                            <input type="text" name="division" id="division" class="form-control" value="{{ request()->get('division') }}" placeholder="Division">
+                            <input type="text" name="division" id="division" class="form-control" value="{{ request()->get('division') }}">
                             <label for="division">Division</label>
                         </div>
                     </div>
                     <div class="col-sm-6 col-md-3">
                         <div class="form-floating form-floating-outline">
-                            <input type="text" name="district" id="district" class="form-control" value="{{ request()->get('district') }}" placeholder="District">
+                            <input type="text" name="district" id="district" class="form-control" value="{{ request()->get('district') }}">
                             <label for="district">District</label>
                         </div>
                     </div>
                     <div class="col-sm-6 col-md-3">
                         <div class="form-floating form-floating-outline">
-                            <input type="text" name="device_type" id="device_type" class="form-control" value="{{ request()->get('device_type') }}" placeholder="Device Type">
+                            <input type="text" name="device_type" id="device_type" class="form-control" value="{{ request()->get('device_type') }}">
                             <label for="device_type">Device Type</label>
                         </div>
                     </div>
@@ -95,25 +94,25 @@
                     <!-- Row 3: browser fingerprint -->
                     <div class="col-sm-6 col-md-3">
                         <div class="form-floating form-floating-outline">
-                            <input type="text" name="browser" id="browser" class="form-control" value="{{ request()->get('browser') }}" placeholder="Browser">
+                            <input type="text" name="browser" id="browser" class="form-control" value="{{ request()->get('browser') }}">
                             <label for="browser">Browser</label>
                         </div>
                     </div>
                     <div class="col-sm-6 col-md-3">
                         <div class="form-floating form-floating-outline">
-                            <input type="text" name="os" id="os" class="form-control" value="{{ request()->get('os') }}" placeholder="Operating System">
+                            <input type="text" name="os" id="os" class="form-control" value="{{ request()->get('os') }}">
                             <label for="os">Operating System</label>
                         </div>
                     </div>
                     <div class="col-sm-6 col-md-3">
                         <div class="form-floating form-floating-outline">
-                            <input type="text" name="channel" id="channel" class="form-control" value="{{ request()->get('channel') }}" placeholder="Channel">
+                            <input type="text" name="channel" id="channel" class="form-control" value="{{ request()->get('channel') }}">
                             <label for="channel">Channel</label>
                         </div>
                     </div>
                     <div class="col-sm-6 col-md-3">
                         <div class="form-floating form-floating-outline">
-                            <input type="text" name="user_agent" id="user_agent" class="form-control" value="{{ request()->get('user_agent', request()->get('agent')) }}" placeholder="User Agent">
+                            <input type="text" name="user_agent" id="user_agent" class="form-control" value="{{ request()->get('user_agent', request()->get('agent')) }}">
                             <label for="user_agent">User Agent</label>
                         </div>
                     </div>
@@ -146,9 +145,9 @@
                             <x-admin.button variant="primary" ripple="true" type="submit">
                                 <i class="icon-base ri ri-search-line me-2"></i>Search
                             </x-admin.button>
-                            <a href="{{ route('admin.visitors.list') }}" class="btn btn-outline-secondary waves-effect">
+                            <x-admin.button variant="outline-secondary" href="{{ route('admin.visitors.list') }}">
                                 <i class="icon-base ri ri-refresh-line me-2"></i>Reset
-                            </a>
+                            </x-admin.button>
                         </div>
                     </div>
                 </div>

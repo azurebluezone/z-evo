@@ -37,7 +37,7 @@ class CourierSettingsController extends Controller
         ]);
 
         $limit = $request->input('limit', 50);
-        
+
         // Get orders that don't have fraud check data
         // The two "not scored yet" columns belong to ONE grouped condition.
         // Written as whereNull()->orWhereNull()->whereHas(), the OR escaped the
@@ -46,7 +46,7 @@ class CourierSettingsController extends Controller
         $orders = Order::query()
             ->where(function ($q) {
                 $q->whereNull('risk_label')
-                  ->orWhereNull('risk_score_percent');
+                    ->orWhereNull('risk_score_percent');
             })
             ->whereHas('shipping', function ($q) {
                 $q->whereNotNull('phone');
@@ -60,7 +60,7 @@ class CourierSettingsController extends Controller
 
         foreach ($orders as $order) {
             $phone = $order->shipping->phone ?? null;
-            if (!$phone) {
+            if (! $phone) {
                 continue;
             }
 

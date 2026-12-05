@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Courierapi;
 use App\Models\CourierFraudCheck;
 use App\Models\CourierShipment;
 use App\Models\Order;
@@ -97,8 +98,8 @@ class CourierFraudService
         // Get all shipments for this phone number
         $shipments = CourierShipment::query()
             ->whereHas('order.shipping', function ($q) use ($phone) {
-                $q->where('phone', 'like', '%' . $phone . '%')
-                  ->orWhere('phone', 'like', '%' . substr($phone, -10) . '%');
+                $q->where('phone', 'like', '%'.$phone.'%')
+                    ->orWhere('phone', 'like', '%'.substr($phone, -10).'%');
             })
             ->get();
 
@@ -147,8 +148,11 @@ class CourierFraudService
      */
     private function isDeliveredStatus(?string $status): bool
     {
-        if (!$status) return false;
+        if (! $status) {
+            return false;
+        }
         $deliveredStatuses = ['delivered', 'partial_delivered', 'delivered_approval_pending', 'partial_delivered_approval_pending'];
+
         return in_array(strtolower($status), $deliveredStatuses);
     }
 
@@ -157,8 +161,11 @@ class CourierFraudService
      */
     private function isCancelledStatus(?string $status): bool
     {
-        if (!$status) return false;
+        if (! $status) {
+            return false;
+        }
         $cancelledStatuses = ['cancelled', 'cancelled_approval_pending', 'cancel', 'canceled'];
+
         return in_array(strtolower($status), $cancelledStatuses);
     }
 
@@ -182,6 +189,7 @@ class CourierFraudService
         if ($successRate < 85) {
             return 'risky';
         }
+
         return 'normal';
     }
 
@@ -238,7 +246,7 @@ class CourierFraudService
     public function checkPhoneFromCourierHistory(string $phone): ?CourierFraudCheck
     {
         $phone = $this->normalizePhone($phone);
-        
+
         // Check cache first
         $cached = CourierFraudCheck::query()
             ->where('phone', $phone)
@@ -276,7 +284,7 @@ class CourierFraudService
 
         // Try SteadFast first
         $steadfastResult = $this->checkFromSteadFastAPI($phone);
-        
+
         // Try Pathao
         $pathaoResult = $this->checkFromPathaoAPI($phone);
 
@@ -378,23 +386,23 @@ class CourierFraudService
     private function checkFromSteadFastAPI(string $phone): ?array
     {
         try {
-            $config = \App\Models\Courierapi::where('type', 'steadfast')
+            $config = Courierapi::where('type', 'steadfast')
                 ->where('status', 1)
                 ->first();
 
-            if (!$config || !$config->isConfigured()) {
+            if (! $config || ! $config->isConfigured()) {
                 return null;
             }
 
             $base = rtrim((string) $config->url, '/');
             $base = preg_replace('#/(create_order|get_balance|fraud_check/score/.*)$#', '', $base) ?? $base;
 
-            $url = $base . '/fraud_check/score/' . rawurlencode($phone);
+            $url = $base.'/fraud_check/score/'.rawurlencode($phone);
 
             $response = Http::withHeaders([
-                'Api-Key'    => (string) $config->api_key,
+                'Api-Key' => (string) $config->api_key,
                 'Secret-Key' => (string) $config->secret_key,
-                'Accept'     => 'application/json',
+                'Accept' => 'application/json',
             ])->timeout(20)->get($url);
 
             $status = $response->status();
@@ -474,10 +482,10 @@ class CourierFraudService
         }
 
         return [
-            'total'     => (int) $total,
+            'total' => (int) $total,
             'delivered' => (int) $delivered,
             'cancelled' => (int) $cancelled,
-            'pending'   => max(0, (int) $total - (int) $delivered - (int) $cancelled),
+            'pending' => max(0, (int) $total - (int) $delivered - (int) $cancelled),
             // Kept so the admin screen can show WHY, not just a number.
             'score_payload' => $body,
         ];
@@ -513,7 +521,7 @@ class CourierFraudService
     private function checkFromPathaoAPI(string $phone): ?array
     {
         try {
-            $config = \App\Models\Courierapi::where('type', 'pathao')
+            $config = Courierapi::where('type', 'pathao')
                 ->where('status', 1)
                 ->first();
 
@@ -588,9 +596,9 @@ class CourierFraudService
      * Cached merchant token. One login per 50 minutes instead of one per
      * checkout, and a forced refresh on a 401.
      */
-    private function pathaoMerchantToken(\App\Models\Courierapi $config, bool $force = false): ?string
+    private function pathaoMerchantToken(Courierapi $config, bool $force = false): ?string
     {
-        $cacheKey = 'courier.pathao.merchant_token.' . $config->id;
+        $cacheKey = 'courier.pathao.merchant_token.'.$config->id;
 
         if (! $force) {
             $cached = Cache::get($cacheKey);
@@ -604,7 +612,7 @@ class CourierFraudService
             ->asJson()
             ->connectTimeout(5)
             ->timeout(10)
-            ->post(self::PATHAO_MERCHANT_BASE . '/api/v1/login', [
+            ->post(self::PATHAO_MERCHANT_BASE.'/api/v1/login', [
                 'username' => (string) $config->username,
                 'password' => (string) $config->password,
             ]);
@@ -641,7 +649,7 @@ class CourierFraudService
             ->asJson()
             ->connectTimeout(5)
             ->timeout(10)
-            ->post(self::PATHAO_MERCHANT_BASE . '/api/v1/user/success', [
+            ->post(self::PATHAO_MERCHANT_BASE.'/api/v1/user/success', [
                 'phone' => $phone,
             ]);
     }
@@ -651,9 +659,11 @@ class CourierFraudService
         try {
             $check = $this->checkPhone($phone, $provider, $cacheMinutes);
             $this->attachToOrder($order, $check, $source);
+
             return $check;
         } catch (\Throwable $e) {
             Log::error('Fraud check failed', ['error' => $e->getMessage(), 'phone' => $phone]);
+
             return null;
         }
     }
@@ -673,7 +683,7 @@ class CourierFraudService
     public function providerStatus(?string $phone = null, bool $fresh = false): array
     {
         $phone = $phone !== null ? $this->normalizePhone($phone) : '';
-        $cacheKey = 'courier.fraud.provider_status.v1.' . ($phone !== '' ? $phone : 'none');
+        $cacheKey = 'courier.fraud.provider_status.v1.'.($phone !== '' ? $phone : 'none');
 
         if ($fresh) {
             Cache::forget($cacheKey);
@@ -681,13 +691,13 @@ class CourierFraudService
 
         return Cache::remember($cacheKey, now()->addMinutes(10), function () use ($phone) {
             return [
-                'pathao'    => $this->probePathaoMerchant(),
+                'pathao' => $this->probePathaoMerchant(),
                 'steadfast' => $this->probeSteadfastFraud($phone !== '' ? $phone : null),
-                'local'     => [
-                    'label'      => 'Local history',
-                    'available'  => true,
-                    'reason'     => 'Always available: counts this shop\'s own courier_shipments rows.',
-                    'source'     => 'internal',
+                'local' => [
+                    'label' => 'Local history',
+                    'available' => true,
+                    'reason' => 'Always available: counts this shop\'s own courier_shipments rows.',
+                    'source' => 'internal',
                     'checked_at' => now()->format('d-m-Y h:i a'),
                 ],
             ];
@@ -705,7 +715,7 @@ class CourierFraudService
         $label = 'Pathao';
 
         try {
-            $config = \App\Models\Courierapi::where('type', 'pathao')
+            $config = Courierapi::where('type', 'pathao')
                 ->where('status', 1)
                 ->first();
 
@@ -717,7 +727,7 @@ class CourierFraudService
                 ->asJson()
                 ->connectTimeout(5)
                 ->timeout(12)
-                ->post(self::PATHAO_MERCHANT_BASE . '/api/v1/login', [
+                ->post(self::PATHAO_MERCHANT_BASE.'/api/v1/login', [
                     'username' => (string) $config->username,
                     'password' => (string) $config->password,
                 ]);
@@ -731,7 +741,7 @@ class CourierFraudService
                     return $this->providerStatusRow($label, true, 'Merchant login accepted; phone history checks can run.', 'live');
                 }
 
-                return $this->providerStatusRow($label, false, 'Merchant login answered HTTP ' . $status . ' without an access token.', 'live');
+                return $this->providerStatusRow($label, false, 'Merchant login answered HTTP '.$status.' without an access token.', 'live');
             }
 
             $body = trim(preg_replace('/\s+/', ' ', (string) $response->body()) ?? '');
@@ -739,11 +749,11 @@ class CourierFraudService
             return $this->providerStatusRow(
                 $label,
                 false,
-                'Merchant login failed (HTTP ' . $status . '): ' . mb_substr($body !== '' ? $body : 'no body returned', 0, 220),
+                'Merchant login failed (HTTP '.$status.'): '.mb_substr($body !== '' ? $body : 'no body returned', 0, 220),
                 'live'
             );
         } catch (\Throwable $e) {
-            return $this->providerStatusRow($label, false, 'Merchant login could not be reached: ' . $e->getMessage(), 'error');
+            return $this->providerStatusRow($label, false, 'Merchant login could not be reached: '.$e->getMessage(), 'error');
         }
     }
 
@@ -761,7 +771,7 @@ class CourierFraudService
         }
 
         try {
-            $config = \App\Models\Courierapi::where('type', 'steadfast')
+            $config = Courierapi::where('type', 'steadfast')
                 ->where('status', 1)
                 ->first();
 
@@ -771,12 +781,12 @@ class CourierFraudService
 
             $base = rtrim((string) $config->url, '/');
             $base = preg_replace('#/(create_order|get_balance|fraud_check/score/.*)$#', '', $base) ?? $base;
-            $url = $base . '/fraud_check/score/' . rawurlencode($phone);
+            $url = $base.'/fraud_check/score/'.rawurlencode($phone);
 
             $response = Http::withHeaders([
-                'Api-Key'    => (string) $config->api_key,
+                'Api-Key' => (string) $config->api_key,
                 'Secret-Key' => (string) $config->secret_key,
-                'Accept'     => 'application/json',
+                'Accept' => 'application/json',
             ])->connectTimeout(5)->timeout(12)->get($url);
 
             $status = $response->status();
@@ -785,7 +795,7 @@ class CourierFraudService
                 $parsed = $this->parseCourierFraudScore((array) $response->json());
 
                 if ($parsed === null) {
-                    return $this->providerStatusRow($label, false, 'The API answered HTTP ' . $status . ' but not in a recognisable score shape.', 'live');
+                    return $this->providerStatusRow($label, false, 'The API answered HTTP '.$status.' but not in a recognisable score shape.', 'live');
                 }
 
                 return $this->providerStatusRow($label, true, 'Fraud score available for this number.', 'live');
@@ -796,11 +806,11 @@ class CourierFraudService
             return $this->providerStatusRow(
                 $label,
                 false,
-                'Fraud check failed (HTTP ' . $status . '): ' . mb_substr($body !== '' ? $body : 'no body returned', 0, 220),
+                'Fraud check failed (HTTP '.$status.'): '.mb_substr($body !== '' ? $body : 'no body returned', 0, 220),
                 'live'
             );
         } catch (\Throwable $e) {
-            return $this->providerStatusRow($label, false, 'Fraud check could not be reached: ' . $e->getMessage(), 'error');
+            return $this->providerStatusRow($label, false, 'Fraud check could not be reached: '.$e->getMessage(), 'error');
         }
     }
 
@@ -808,15 +818,20 @@ class CourierFraudService
     private function providerStatusRow(string $label, ?bool $available, string $reason, string $source): array
     {
         return [
-            'label'      => $label,
-            'available'  => $available,
-            'reason'     => $reason,
-            'source'     => $source,
+            'label' => $label,
+            'available' => $available,
+            'reason' => $reason,
+            'source' => $source,
             'checked_at' => now()->format('d-m-Y h:i a'),
         ];
     }
 
-    private function normalizePhone(string $phone): string
+    /**
+     * Public so the admin search can match the same number shape the lookup
+     * stored. Typing +8801... used to return an empty table while the saved
+     * row was stored as 01...
+     */
+    public function normalizePhone(string $phone): string
     {
         $phone = trim($phone);
         $phone = preg_replace('/\s+/', '', $phone);
@@ -827,6 +842,7 @@ class CourierFraudService
         if (str_starts_with($phone, '+88')) {
             $phone = substr($phone, 3);
         }
+
         return $phone;
     }
 }

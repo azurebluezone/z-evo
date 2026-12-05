@@ -45,11 +45,7 @@
         ->toJson();
 @endphp
 
-<div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
-    <div>
-        <h4 class="mb-0">Website Footer</h4>
-    </div>
-</div>
+<x-admin.page-header title="Website Footer" subtitle="Links, payment badges and social icons shown in the storefront footer." data-admin-subtitle />
 
 @if($errors->any())
     <div class="alert alert-danger">
@@ -107,8 +103,7 @@
 
                 <div class="col-12 col-md-6">
                     <x-admin.input name="footer_payment_image" label="Payment image" type="file"
-                                   accept="image/*"
-                                   help="PNG, JPG, GIF or WebP up to 2 MB." />
+                                   accept="image/*" />
 
                     <div class="mt-2">
                         @if($payHasUpload)
@@ -144,8 +139,7 @@
                             </div>
                             <div class="col-12 col-md-4">
                                 <x-admin.input name="contact_email" label="Email" type="email"
-                                               :value="$contact->email ?? ''"
-                                               placeholder="info@example.com" />
+                                               :value="$contact->email ?? ''" />
                             </div>
                         </div>
                     </div>
@@ -153,9 +147,9 @@
             </div>
 
             <div class="mt-4">
-                <button type="submit" class="btn btn-primary">
+                <x-admin.button variant="primary" type="submit">
                     <i class="ri ri-save-line me-1"></i>Save footer content
-                </button>
+                </x-admin.button>
             </div>
         </form>
     </div>
@@ -227,7 +221,7 @@
                                            @checked((int) ($footerLinkRow['new_tab'] ?? 0) === 1)>
                                 </td>
                                 <td class="text-end">
-                                    <button type="button" class="btn btn-sm btn-icon btn-text-danger text-danger rounded-pill js-footer-link-remove"
+                                    <button type="button" class="btn btn-sm btn-icon btn-text-danger text-danger rounded-0 js-footer-link-remove"
                                             aria-label="Remove this link" title="Remove link">
                                         <i class="ri ri-delete-bin-line" aria-hidden="true"></i>
                                     </button>
@@ -248,12 +242,12 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
             <span class="form-text">Up to 30 links.</span>
             <div class="d-flex gap-2">
-                <button type="button" class="btn btn-outline-primary" id="footerLinkAdd">
+                <x-admin.button variant="outline-primary" type="button" id="footerLinkAdd">
                     <i class="ri ri-add-line me-1"></i>Add link
-                </button>
-                <button type="submit" form="footerContentAdminForm" class="btn btn-primary">
+                </x-admin.button>
+                <x-admin.button variant="primary" type="submit" form="footerContentAdminForm">
                     <i class="ri ri-save-line me-1"></i>Save links
-                </button>
+                </x-admin.button>
             </div>
         </div>
     </div>
@@ -283,7 +277,7 @@
                    form="footerContentAdminForm">
         </td>
         <td class="text-end">
-            <button type="button" class="btn btn-sm btn-icon btn-text-danger text-danger rounded-pill js-footer-link-remove"
+            <button type="button" class="btn btn-sm btn-icon btn-text-danger text-danger rounded-0 js-footer-link-remove"
                     aria-label="Remove this link" title="Remove link">
                 <i class="ri ri-delete-bin-line" aria-hidden="true"></i>
             </button>
@@ -342,9 +336,9 @@
             </div>
 
             <div class="col-12 col-md-4 d-flex align-items-end justify-content-md-end">
-                <button type="submit" class="btn btn-primary">
+                <x-admin.button variant="primary" type="submit">
                     <i class="ri ri-add-line me-1"></i>Add icon
-                </button>
+                </x-admin.button>
             </div>
         </form>
 
@@ -403,7 +397,7 @@
                             <td class="text-end">
                                 <div class="d-inline-flex align-items-center gap-1">
                                     <button type="button"
-                                            class="btn btn-sm btn-icon btn-text-secondary rounded-pill js-social-edit"
+                                            class="btn btn-sm btn-icon btn-text-secondary rounded-0 js-social-edit"
                                             data-bs-toggle="modal" data-bs-target="#socialEditModal"
                                             data-id="{{ $social->id }}"
                                             data-title="{{ $social->title }}"
@@ -421,7 +415,7 @@
                                             <input type="hidden" name="redirect_to" value="{{ url()->current() }}">
                                             <input type="hidden" name="hidden_id" value="{{ $social->id }}">
                                             <button type="submit"
-                                                    class="btn btn-sm btn-icon btn-text-secondary rounded-pill change-confirm"
+                                                    class="btn btn-sm btn-icon btn-text-secondary rounded-0 change-confirm"
                                                     data-confirm-title="Hide this icon?"
                                                     data-confirm-text="It stays saved but disappears from the footer."
                                                     title="Hide {{ $social->title }}" aria-label="Hide {{ $social->title }}">
@@ -434,7 +428,7 @@
                                             <input type="hidden" name="redirect_to" value="{{ url()->current() }}">
                                             <input type="hidden" name="hidden_id" value="{{ $social->id }}">
                                             <button type="submit"
-                                                    class="btn btn-sm btn-icon btn-text-secondary rounded-pill change-confirm"
+                                                    class="btn btn-sm btn-icon btn-text-secondary rounded-0 change-confirm"
                                                     title="Show {{ $social->title }}" aria-label="Show {{ $social->title }}">
                                                 <i class="ri ri-eye-line" aria-hidden="true"></i>
                                             </button>
@@ -446,7 +440,7 @@
                                         <input type="hidden" name="redirect_to" value="{{ url()->current() }}">
                                         <input type="hidden" name="hidden_id" value="{{ $social->id }}">
                                         <button type="submit"
-                                                class="btn btn-sm btn-icon btn-text-danger text-danger rounded-pill delete-confirm"
+                                                class="btn btn-sm btn-icon btn-text-danger text-danger rounded-0 delete-confirm"
                                                 data-confirm-title="Delete this social icon?"
                                                 data-confirm-text="The link is removed from the footer immediately."
                                                 title="Delete {{ $social->title }}" aria-label="Delete {{ $social->title }}">
@@ -517,8 +511,8 @@
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save icon</button>
+                    <x-admin.button variant="outline-secondary" type="button" data-bs-dismiss="modal">Cancel</x-admin.button>
+                    <x-admin.button variant="primary" type="submit">Save icon</x-admin.button>
                 </div>
             </form>
         </div>

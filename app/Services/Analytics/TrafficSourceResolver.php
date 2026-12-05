@@ -18,10 +18,15 @@ namespace App\Services\Analytics;
 class TrafficSourceResolver
 {
     public const CHANNEL_FACEBOOK = 'facebook';
+
     public const CHANNEL_GOOGLE = 'google';
+
     public const CHANNEL_TIKTOK = 'tiktok';
+
     public const CHANNEL_DIRECT = 'direct';
+
     public const CHANNEL_ORGANIC = 'organic';
+
     public const CHANNEL_REFERRAL = 'referral';
 
     /**
@@ -208,7 +213,7 @@ class TrafficSourceResolver
 
         // Compare on registrable-ish boundary to avoid example.com matching
         // notexample.com.
-        return !($host === $site || str_ends_with($host, '.' . $site));
+        return ! ($host === $site || str_ends_with($host, '.'.$site));
     }
 
     /**

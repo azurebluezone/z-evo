@@ -184,7 +184,7 @@
    dataType: "json",
    success: function (response) {
     if(response.status === 'success') {
-     cart_content(); 
+     cart_content();
      cart_details();
      if(window.toastr) {
       window.toastr.success(response.message, 'Success!');

@@ -16,7 +16,7 @@
     td{
         font-size: 16px;
     }
-   @page { 
+   @page {
     margin:0px;
     }
    @media print {

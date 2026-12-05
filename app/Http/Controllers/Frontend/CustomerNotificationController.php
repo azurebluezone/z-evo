@@ -32,6 +32,7 @@ class CustomerNotificationController extends Controller
         $notification->markAsRead();
 
         Toastr::success('Notification marked as read', 'Success!');
+
         return redirect()->back();
     }
 
@@ -42,6 +43,7 @@ class CustomerNotificationController extends Controller
         $customer->unreadNotifications()->update(['read_at' => now()]);
 
         Toastr::success('All notifications marked as read', 'Success!');
+
         return redirect()->back();
     }
 }

@@ -1,16 +1,15 @@
-@extends('backEnd.layouts.app') 
+@extends('backEnd.layouts.app')
 @section('title','SMS Gateway')
 @section('content')
 <div class="container-fluid">
-  <!-- start page title -->
-  <div class="row">
-    <div class="col-12">
-      <div class="page-title-box">
-        <h4 class="page-title">SMS Gateway</h4>
-      </div>
+    <div class="card rounded-0 mb-4">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 bg-white border-bottom py-3">
+            <div>
+                <h5 class="mb-0 text-uppercase fw-bold">SMS Gateway</h5>
+                <div class="text-muted small mt-1" data-admin-subtitle>The SMS provider used for order and OTP messages.</div>
+            </div>
+        </div>
     </div>
-  </div>
-  <!-- end page title -->
   <div class="row justify-content-center">
     <div class="col-lg-12">
       <div class="card">
@@ -18,7 +17,7 @@
           <form action="{{route('smsgeteway.update')}}" method="POST" class="row" data-parsley-validate="" enctype="multipart/form-data">
             @csrf
             <input type="hidden" name="id" value="{{$sms->id}}">
-            
+
             <div class="col-sm-4">
               <div class="form-group mb-3">
                 <label for="url" class="form-label">Url *</label>
@@ -43,8 +42,8 @@
               </div>
             </div>
             <!-- col-end -->
-            
-            
+
+
             <div class="col-sm-4">
               <div class="form-group mb-3">
                 <label for="serderid" class="form-label">Senderid *</label>
@@ -130,7 +129,7 @@
     <!-- end col-->
   </div>
   <!-------------new-start------------>
-  
-  
+
+
 </div>
 @endsection

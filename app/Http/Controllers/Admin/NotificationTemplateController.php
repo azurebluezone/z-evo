@@ -13,6 +13,7 @@ class NotificationTemplateController extends Controller
     public function index()
     {
         $templates = NotificationTemplate::query()->orderByDesc('id')->paginate(10);
+
         return view('backEnd.notifications.templates.index', compact('templates'));
     }
 
@@ -28,12 +29,14 @@ class NotificationTemplateController extends Controller
         NotificationTemplate::create($validated);
 
         Toastr::success('Template created', 'Success!');
+
         return redirect()->route('admin.notification-templates.index');
     }
 
     public function edit($id)
     {
         $template = NotificationTemplate::findOrFail($id);
+
         return view('backEnd.notifications.templates.edit', compact('template'));
     }
 
@@ -46,6 +49,7 @@ class NotificationTemplateController extends Controller
         $template->update($validated);
 
         Toastr::success('Template updated', 'Success!');
+
         return redirect()->route('admin.notification-templates.index');
     }
 
@@ -56,6 +60,7 @@ class NotificationTemplateController extends Controller
         $template->save();
 
         Toastr::success('Status updated', 'Success!');
+
         return redirect()->back();
     }
 
@@ -65,6 +70,7 @@ class NotificationTemplateController extends Controller
         $template->delete();
 
         Toastr::success('Template deleted', 'Success!');
+
         return redirect()->back();
     }
 
@@ -99,7 +105,7 @@ class NotificationTemplateController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'body' => ['required', 'string', 'max:5000'],
             'channels' => ['nullable', 'array'],
-            'channels.*' => ['string', 'in:database,mail'],
+            'channels.*' => ['string', 'in:database,mail,sms'],
             'variables' => ['nullable', 'string', 'max:1000'],
             'is_active' => ['nullable'],
         ]);

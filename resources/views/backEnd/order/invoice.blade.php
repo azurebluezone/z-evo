@@ -27,16 +27,20 @@
 
 <div class="row">
     <div class="col-12">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 no-print">
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                <a href="{{ route('admin.invoices.index') }}" class="btn btn-outline-secondary btn-sm">Invoice List</a>
-                <a href="{{ route('admin.orders', ['slug' => 'all']) }}" class="btn btn-outline-secondary btn-sm">Orders</a>
-            </div>
-            <div class="d-flex align-items-center gap-2">
-                <x-admin.button variant="primary" size="sm" type="button" onclick="window.print()">
-                    <i class="icon-base ri ri-printer-line icon-18px me-1"></i>
-                    Print
-                </x-admin.button>
+        <div class="card rounded-0 mb-4 no-print">
+            <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
+                <h5 class="mb-0 text-uppercase fw-bold">Order Invoice</h5>
+                <div class="d-flex align-items-center gap-2">
+                    <a href="{{ route('admin.invoices.index') }}" class="btn btn-outline-secondary btn-square waves-effect">
+                        <i class="ri ri-arrow-left-line me-1"></i> Manage
+                    </a>
+                    <a href="{{ route('admin.orders', ['slug' => 'all']) }}" class="btn btn-outline-secondary btn-square waves-effect">
+                        <i class="ri ri-list-check me-1"></i> Orders
+                    </a>
+                    <x-admin.button variant="primary" shape="square" ripple="true" type="button" onclick="window.print()">
+                        <i class="icon-base ri ri-printer-line icon-18px me-1"></i> Print
+                    </x-admin.button>
+                </div>
             </div>
         </div>
 

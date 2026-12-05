@@ -1,6 +1,16 @@
 {{-- Hero Banner Section --}}
+@once
+    {{-- Keep the long category list inside the template hero row (banner 510px /
+         slider 374px + featured row 123px) instead of stretching the whole hero. --}}
+    <style>
+        .hero-section .left-site-category {
+            max-height: 513px;
+            overflow-y: auto;
+        }
+    </style>
+@endonce
 <div class="container banner-container ">
- 
+
 <div class="hero-section mb-60">
     <div class="left-site-category active">
         <div class="category-dropdown">
@@ -39,7 +49,7 @@
                                         <source src="{{ $videoIsUrl ? $videoRaw : asset($videoPath) }}" type="video/mp4">
                                     </video>
                                 @else
-                                    <img src="{{ $bannerSrc }}" alt="{{ $banner->title ?? 'slider-image' }}" 
+                                    <img src="{{ $bannerSrc }}" alt="{{ $banner->title ?? 'slider-image' }}"
                                          width="1200" height="400" loading="eager" decoding="async">
                                 @endif
                             </a>
@@ -99,7 +109,15 @@
         </div>
     </div>
 
-   
+    {{-- Template right-side promo banner: 300x510, hidden below 1400px like the demo --}}
+    <div class="hero-banner">
+        <a href="{{ url('/products') }}" class="d-inline">
+            <img class="w-100 h-100"
+                 src="{{ asset('assets/images/frontend/banner/673099d36f6e71731238355.png') }}"
+                 alt="Promotion" loading="lazy" decoding="async">
+        </a>
+    </div>
+
 </div>
 
  </div>

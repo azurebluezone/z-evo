@@ -98,9 +98,9 @@ return new class extends Migration
 
         DB::statement(
             'UPDATE courier_shipments cs'
-            . ' JOIN orders o ON o.id = cs.order_id'
-            . ' SET cs.delivered_at = o.delivered_at'
-            . ' WHERE o.delivered_at IS NOT NULL AND cs.delivered_at IS NULL'
+            .' JOIN orders o ON o.id = cs.order_id'
+            .' SET cs.delivered_at = o.delivered_at'
+            .' WHERE o.delivered_at IS NOT NULL AND cs.delivered_at IS NULL'
         );
     }
 };

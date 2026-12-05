@@ -36,9 +36,9 @@
                         <td class="text-end">
                             <div class="d-inline-flex align-items-center gap-1">
                                 @if($value->status == 1)
-                                <form method="post" action="{{route('orderstatus.inactive')}}" class="d-inline"> 
+                                <form method="post" action="{{route('orderstatus.inactive')}}" class="d-inline">
                                     @csrf
-                                    <input type="hidden" value="{{$value->id}}" name="hidden_id">      
+                                    <input type="hidden" value="{{$value->id}}" name="hidden_id">
                                     <x-admin.button variant="text-warning" size="sm" shape="icon" ripple="true" type="submit" title="Set Inactive" data-bs-toggle="tooltip">
                                         <i class="icon-base ri ri-eye-off-line icon-22px"></i>
                                     </x-admin.button>
@@ -46,7 +46,7 @@
                                 @else
                                 <form method="post" action="{{route('orderstatus.active')}}" class="d-inline">
                                     @csrf
-                                    <input type="hidden" value="{{$value->id}}" name="hidden_id">        
+                                    <input type="hidden" value="{{$value->id}}" name="hidden_id">
                                     <x-admin.button variant="text-success" size="sm" shape="icon" ripple="true" type="submit" title="Set Active" data-bs-toggle="tooltip">
                                         <i class="icon-base ri ri-eye-line icon-22px"></i>
                                     </x-admin.button>
@@ -57,7 +57,7 @@
                                     <i class="icon-base ri ri-edit-box-line icon-22px"></i>
                                 </a>
 
-                                <form method="post" action="{{route('orderstatus.destroy')}}" class="d-inline">        
+                                <form method="post" action="{{route('orderstatus.destroy')}}" class="d-inline">
                                     @csrf
                                     <input type="hidden" value="{{$value->id}}" name="hidden_id">
                                     <x-admin.button variant="text-danger" size="sm" shape="icon" ripple="true" class="delete-confirm" type="submit" title="Delete" data-bs-toggle="tooltip">

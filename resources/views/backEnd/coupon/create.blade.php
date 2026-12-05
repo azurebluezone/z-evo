@@ -21,14 +21,6 @@
 
 <div class="app-ecommerce">
 <div class="card rounded-0">
-    <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
-        <h5 class="mb-0 text-uppercase fw-bold">Create New Coupon</h5>
-        <div class="d-flex gap-2 align-items-center">
-            <a href="{{ route('coupons.index') }}" class="btn btn-primary btn-square waves-effect">
-                <i class="ri ri-arrow-left-line"></i> Back to List
-            </a>
-        </div>
-    </div>
     <div class="card-body">
         <form action="{{ route('coupons.store') }}" method="post" class="row g-4" id="couponsForm">
             @csrf
@@ -133,7 +125,7 @@
             </div>
 
             <div class="col-12">
-                <label for="product_ids" class="form-label fw-semibold">Products (Optional)</label>
+                <label for="product_ids" class="form-label fw-semibold">Products</label>
                 <select name="product_ids[]" id="product_ids" class="form-select select2-ajax" data-select2-ajax-url="{{ route('flash-sales.products.ajax') }}" data-placeholder="Search for products..." data-close-on-select="true" multiple style="width: 100%;">
                     @if(is_array(old('product_ids')))
                         @foreach(old('product_ids') as $pid)
@@ -144,7 +136,6 @@
                 @error('product_ids')
                     <span class="text-danger small fw-semibold">{{ $message }}</span>
                 @enderror
-                <div class="form-text mt-2">Search and select products. Leave empty to apply coupon to all products.</div>
             </div>
 
             <div class="col-12 col-md-6">

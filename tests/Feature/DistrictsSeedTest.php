@@ -27,10 +27,10 @@ class DistrictsSeedTest extends TestCase
     {
         $chargesBefore = DB::table('shipping_charges')->count();
 
-        (new DistrictShippingSeeder())->districtsOnly()->run();
+        (new DistrictShippingSeeder)->districtsOnly()->run();
         $first = DB::table('districts')->count();
 
-        (new DistrictShippingSeeder())->districtsOnly()->run();
+        (new DistrictShippingSeeder)->districtsOnly()->run();
         $second = DB::table('districts')->count();
 
         $this->assertGreaterThan(400, $first, 'The vendored dataset must produce more than 400 district/area rows.');
@@ -44,7 +44,7 @@ class DistrictsSeedTest extends TestCase
 
     public function test_a_real_dataset_pair_is_present(): void
     {
-        (new DistrictShippingSeeder())->districtsOnly()->run();
+        (new DistrictShippingSeeder)->districtsOnly()->run();
 
         $hierarchy = json_decode((string) file_get_contents(database_path('data/bangladesh-geo.json')), true);
         $this->assertIsArray($hierarchy, 'The vendored geography file must decode.');

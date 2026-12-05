@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\VerifyCsrfToken;
 use App\Models\Customer;
 use App\Models\Template;
 use App\Models\User;
@@ -29,17 +30,23 @@ use Tests\TestCase;
 class CampaignEndToEndTest extends TestCase
 {
     use SeedsCampaignCartLines;
+
     private array $createdProductIds = [];
+
     private array $createdVariantIds = [];
+
     private array $createdCustomerIds = [];
+
     private array $createdShippingChargeIds = [];
+
     private array $createdCampaignIds = [];
+
     private array $createdOrderIds = [];
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
+        $this->withoutMiddleware(VerifyCsrfToken::class);
         Cart::instance('shopping')->destroy();
     }
 
@@ -47,10 +54,10 @@ class CampaignEndToEndTest extends TestCase
     {
         Cart::instance('shopping')->destroy();
 
-        if (!empty($this->createdOrderIds)) {
+        if (! empty($this->createdOrderIds)) {
             foreach ($this->createdOrderIds as $orderId) {
                 DB::table('notifications')
-                    ->where('data', 'like', '%"order_id":' . (int) $orderId . '%')
+                    ->where('data', 'like', '%"order_id":'.(int) $orderId.'%')
                     ->delete();
             }
 
@@ -61,20 +68,20 @@ class CampaignEndToEndTest extends TestCase
             DB::table('orders')->whereIn('id', $this->createdOrderIds)->delete();
         }
 
-        if (!empty($this->createdVariantIds)) {
+        if (! empty($this->createdVariantIds)) {
             DB::table('variant_stocks')->whereIn('variant_id', $this->createdVariantIds)->delete();
             DB::table('inventory_movements')->whereIn('variant_id', $this->createdVariantIds)->delete();
             DB::table('product_variants')->whereIn('id', $this->createdVariantIds)->delete();
         }
 
-        if (!empty($this->createdProductIds)) {
+        if (! empty($this->createdProductIds)) {
             // order_save may create a default variant for a product that had
             // none; delete those before the product row.
             $autoVariantIds = DB::table('product_variants')
                 ->whereIn('product_id', $this->createdProductIds)
                 ->pluck('id')
                 ->all();
-            if (!empty($autoVariantIds)) {
+            if (! empty($autoVariantIds)) {
                 DB::table('inventory_reservations')->whereIn('variant_id', $autoVariantIds)->delete();
                 DB::table('variant_stocks')->whereIn('variant_id', $autoVariantIds)->delete();
                 DB::table('inventory_movements')->whereIn('variant_id', $autoVariantIds)->delete();
@@ -85,15 +92,15 @@ class CampaignEndToEndTest extends TestCase
             DB::table('products')->whereIn('id', $this->createdProductIds)->delete();
         }
 
-        if (!empty($this->createdCampaignIds)) {
+        if (! empty($this->createdCampaignIds)) {
             DB::table('campaigns')->whereIn('id', $this->createdCampaignIds)->delete();
         }
 
-        if (!empty($this->createdCustomerIds)) {
+        if (! empty($this->createdCustomerIds)) {
             DB::table('customers')->whereIn('id', $this->createdCustomerIds)->delete();
         }
 
-        if (!empty($this->createdShippingChargeIds)) {
+        if (! empty($this->createdShippingChargeIds)) {
             DB::table('shipping_charges')->whereIn('id', $this->createdShippingChargeIds)->delete();
         }
 
@@ -122,14 +129,14 @@ class CampaignEndToEndTest extends TestCase
         $this->assertSame(1, (int) $campaign->campaign_price_enabled);
         $this->assertSame(0, (int) $campaign->allow_coupon);
 
-        $landing = $this->get('/campaign/' . $campaign->slug);
+        $landing = $this->get('/campaign/'.$campaign->slug);
         $landing->assertOk();
         $landing->assertSee((string) $product->name);
         $landing->assertSee('QA campaign product description');
         $landing->assertSee('900');
         $landing->assertSee('1200');
         $landing->assertSee('name="campaign_id"', false);
-        $landing->assertSee('value="' . $campaign->id . '"', false);
+        $landing->assertSee('value="'.$campaign->id.'"', false);
 
         // The landing page order form places the order directly now, so the
         // campaign line that has to sit IN the cart is seeded here with the
@@ -180,7 +187,7 @@ class CampaignEndToEndTest extends TestCase
 
         $this->assertSame(1200, (int) DB::table('products')->where('id', $product->id)->value('new_price'));
 
-        $productPage = $this->get('/products/show/' . $product->slug);
+        $productPage = $this->get('/products/show/'.$product->slug);
         $productPage->assertOk();
         $productPage->assertSee('1200');
 
@@ -202,7 +209,7 @@ class CampaignEndToEndTest extends TestCase
 
         $this->assertNotNull($admin, 'No admin user exists, so the campaign cannot be created through HTTP.');
 
-        $name = 'QA Campaign E2E ' . Str::random(6);
+        $name = 'QA Campaign E2E '.Str::random(6);
 
         $response = $this->actingAs($admin, 'web')->post('/admin/campaign/save', [
             'name' => $name,
@@ -238,11 +245,11 @@ class CampaignEndToEndTest extends TestCase
     private function createProduct(): object
     {
         $id = DB::table('products')->insertGetId([
-            'name' => 'QA Campaign Product ' . Str::random(6),
-            'slug' => 'qa-campaign-product-' . Str::random(8),
+            'name' => 'QA Campaign Product '.Str::random(6),
+            'slug' => 'qa-campaign-product-'.Str::random(8),
             'category_id' => 1,
             'brand_id' => null,
-            'product_code' => 'QAC-' . strtoupper(Str::random(8)),
+            'product_code' => 'QAC-'.strtoupper(Str::random(8)),
             'purchase_price' => 800,
             'old_price' => 1500,
             'new_price' => 1200,
@@ -276,7 +283,7 @@ class CampaignEndToEndTest extends TestCase
     {
         $variantId = DB::table('product_variants')->insertGetId([
             'product_id' => $productId,
-            'sku' => $productCode . '-DEFAULT',
+            'sku' => $productCode.'-DEFAULT',
             'title' => 'Default',
             'price_override' => null,
             'weight_gram' => null,
@@ -303,7 +310,7 @@ class CampaignEndToEndTest extends TestCase
     private function createShippingCharge(): int
     {
         $id = DB::table('shipping_charges')->insertGetId([
-            'name' => 'QA Campaign Area ' . Str::random(4),
+            'name' => 'QA Campaign Area '.Str::random(4),
             'amount' => 50,
             'status' => '1',
             'created_at' => now(),
@@ -319,9 +326,9 @@ class CampaignEndToEndTest extends TestCase
     {
         $id = DB::table('customers')->insertGetId([
             'name' => 'QA Campaign Customer',
-            'slug' => 'qa-campaign-customer-' . Str::random(6),
-            'phone' => '019' . random_int(10000000, 99999999),
-            'email' => 'qa_campaign_' . Str::random(6) . '@example.test',
+            'slug' => 'qa-campaign-customer-'.Str::random(6),
+            'phone' => '019'.random_int(10000000, 99999999),
+            'email' => 'qa_campaign_'.Str::random(6).'@example.test',
             'password' => bcrypt('secret123'),
             'verify' => 1,
             'image' => 'public/uploads/default/user.png',

@@ -2,6 +2,9 @@
 
 namespace App\Support;
 
+use App\Models\GeneralSetting;
+use Illuminate\Support\Facades\File;
+
 /**
  * MediaPath
  * --------
@@ -25,15 +28,15 @@ class MediaPath
 {
     /** Directory prefixes that legacy bare filenames are resolved against. */
     private const BARE_NAME_PREFIXES = [
-        ''                  => 'uploads/product/',
-        'product'           => 'uploads/product/',
-        'category'          => 'uploads/category/',
-        'subcategory'       => 'uploads/subcategory/',
-        'brand'             => 'uploads/brand/',
-        'banner'            => 'uploads/banner/',
-        'promo-banner'      => 'uploads/promo-banner/',
-        'settings'          => 'uploads/settings/',
-        'variant'           => 'uploads/variant/',
+        '' => 'uploads/product/',
+        'product' => 'uploads/product/',
+        'category' => 'uploads/category/',
+        'subcategory' => 'uploads/subcategory/',
+        'brand' => 'uploads/brand/',
+        'banner' => 'uploads/banner/',
+        'promo-banner' => 'uploads/promo-banner/',
+        'settings' => 'uploads/settings/',
+        'variant' => 'uploads/variant/',
     ];
 
     /** Used whenever a record has no usable image at all. */
@@ -69,18 +72,18 @@ class MediaPath
         }
 
         try {
-            $settings = \App\Models\GeneralSetting::query()
+            $settings = GeneralSetting::query()
                 ->where('status', 1)
                 ->orderBy('id')
                 ->first()
-                ?? \App\Models\GeneralSetting::query()->orderBy('id')->first();
+                ?? GeneralSetting::query()->orderBy('id')->first();
 
             $candidate = self::normalize($settings->frontend_empty_image ?? null, 'settings');
 
             if (
                 $candidate !== ''
                 && ! self::isRemote($candidate)
-                && \Illuminate\Support\Facades\File::exists(public_path($candidate))
+                && File::exists(public_path($candidate))
             ) {
                 return self::$fallbackPath = $candidate;
             }
@@ -127,7 +130,7 @@ class MediaPath
             $path === ''
             || self::isRemote($path)
             || in_array($path, self::PLACEHOLDER_NAMES, true)
-            || ! \Illuminate\Support\Facades\File::exists(public_path($path))
+            || ! File::exists(public_path($path))
         ) {
             return self::fallbackPath();
         }
@@ -167,9 +170,10 @@ class MediaPath
         }
 
         // A bare filename with no directory has to be qualified.
-        if (!str_contains($path, '/')) {
+        if (! str_contains($path, '/')) {
             $key = strtolower(trim($barePrefix, '/'));
-            return (self::BARE_NAME_PREFIXES[$key] ?? self::BARE_NAME_PREFIXES['']) . $path;
+
+            return (self::BARE_NAME_PREFIXES[$key] ?? self::BARE_NAME_PREFIXES['']).$path;
         }
 
         return $path;
@@ -178,9 +182,9 @@ class MediaPath
     /**
      * Build a fully qualified URL for a raw database value.
      *
-     * @param string|null $raw         value straight from the database column
-     * @param string      $barePrefix  which folder a bare filename belongs to
-     * @param string      $fallback    override the default placeholder
+     * @param  string|null  $raw  value straight from the database column
+     * @param  string  $barePrefix  which folder a bare filename belongs to
+     * @param  string  $fallback  override the default placeholder
      */
     public static function url(?string $raw, string $barePrefix = 'product', ?string $fallback = null): string
     {
@@ -204,7 +208,7 @@ class MediaPath
 
         // A local file that does not exist is a broken <img>; the uploaded
         // fallback answers instead, matching the missing-value case above.
-        if (! $fallback && ! \Illuminate\Support\Facades\File::exists(public_path($path))) {
+        if (! $fallback && ! File::exists(public_path($path))) {
             return self::fallbackUrl();
         }
 

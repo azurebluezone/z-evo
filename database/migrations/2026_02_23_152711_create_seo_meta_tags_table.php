@@ -28,7 +28,7 @@ return new class extends Migration
             $table->text('twitter_description')->nullable();
             $table->string('twitter_image')->nullable();
             $table->timestamps();
-            
+
             $table->index(['model_type', 'model_id']);
         });
     }

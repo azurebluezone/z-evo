@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!Schema::hasColumn('categories', 'front_view')) {
+        if (! Schema::hasColumn('categories', 'front_view')) {
             Schema::table('categories', function (Blueprint $table) {
                 $table->tinyInteger('front_view')->default(0)->comment('0=Hidden from front, 1=Show on front');
             });

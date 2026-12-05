@@ -72,11 +72,7 @@
                     </div>
 
                     <div class="col-md-6">
-                        <label for="banner_image" class="form-label fw-semibold">Banner Image</label>
-                        <input type="file" name="banner_image" id="banner_image" class="form-control rounded-0 @error('banner_image') is-invalid @enderror">
-                        @error('banner_image')
-                            <span class="invalid-feedback d-block fw-semibold" role="alert"><strong>{{ $message }}</strong></span>
-                        @enderror
+                        <x-admin.media-picker name="banner_image_media" label="Banner Image" />
                     </div>
 
                     <div class="col-md-6">

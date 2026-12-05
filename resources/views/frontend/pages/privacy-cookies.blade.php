@@ -43,11 +43,13 @@
         </div>
 
         @if(trim((string) $cookiePage->body) !== '')
-            <div class="cookie-card page-description">
+            <div class="cookie-card page-description" data-cookie-admin-content>
                 {!! $cookiePage->body !!}
             </div>
         @endif
 
+        @if($cookiePage->consent_enabled ?? true)
+        <div data-cookie-defaults>
         <div class="cookie-card cookie-card--locked" id="retention-notice">
             <h2>Data retention <span class="cookie-badge cookie-badge--fixed">Locked</span></h2>
             <p class="mb-0">{{ \App\Support\Consent::RETENTION_NOTICE }}</p>
@@ -130,6 +132,13 @@
             <strong>Changing your mind.</strong> Come back to this page any time and pick again.
             If you block cookies in your browser, the shop still works.
         </div>
+        </div>
+        @else
+        <div class="cookie-card">
+            <h2>Cookie consent is turned off</h2>
+            <p class="mb-0">This shop does not run analytics or marketing storage right now. Only the storage needed to keep the cart, session and login working is active. Turn consent back on from the admin panel to show the choices again.</p>
+        </div>
+        @endif
     </div>
 </main>
 

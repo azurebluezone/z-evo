@@ -220,7 +220,7 @@
 
                         @if(isset($products) && (is_object($products) ? $products->hasPages() : false))
                             <div class="text-center mt-4 mb-4">
-                                <a href="{{ request()->fullUrlWithQuery(['per_page' => 9999]) }}" 
+                                <a href="{{ request()->fullUrlWithQuery(['per_page' => 9999]) }}"
                                    class="btn btn-outline-primary"
                                    style="padding:8px 24px;border:1px solid #ef0000;background:#ef0000;color:#fff;border-radius:4px;font-weight:500;text-decoration:none;transition:all 0.3s ease;display:inline-flex;align-items:center;gap:6px;">
                                     <i class="las la-eye"></i>

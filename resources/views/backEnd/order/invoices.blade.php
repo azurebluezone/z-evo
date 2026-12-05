@@ -3,9 +3,6 @@
 @section('content')
 <div class="row">
     <div class="col-12">
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-            <h4 class="mb-0">Invoices</h4>
-        </div>
 
         <div class="card mb-3">
             <div class="card-widget-separator-wrapper">

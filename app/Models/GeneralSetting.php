@@ -2,15 +2,16 @@
 
 namespace App\Models;
 
+use App\Traits\HasSeoMeta;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Traits\HasSeoMeta;
 
 class GeneralSetting extends Model
 {
     use HasFactory;
     use HasSeoMeta;
-        /**
+
+    /**
      * Allow-list instead of `$guarded = []`.
      * This controller fed a request-derived array into create()/update();
      * with an open guard any posted key - including `id` - reached a column.
@@ -54,6 +55,10 @@ class GeneralSetting extends Model
         'contact_url',
         'header_links',
         'status',
+        'cod_enabled',
+        'review_auto_approve',
+        'review_require_delivered',
+        'review_show_rating_summary',
         'frontend_theme',
         'home_page_top_categories_section',
         'home_page_brands_section',

@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Brian2694\Toastr\Facades\Toastr;
+use App\Models\Customer;
+use App\Models\GeneralSetting;
 use App\Models\Product;
 use App\Models\Review;
-use App\Models\Customer;
+use Brian2694\Toastr\Facades\Toastr;
+use Illuminate\Http\Request;
+
 class ReviewController extends Controller
 {
     // function __construct()
@@ -23,18 +25,70 @@ class ReviewController extends Controller
         // The list has to name the product and the moderation state: without
         // them an admin cannot tell which product a row belongs to, or which
         // rows are already live on the storefront.
-        $show_data = Review::with('product:id,name')
-            ->orderByDesc('id')
-            ->paginate(20);
+        //
+        // Approved = active. Rejected = a review the moderator took off the
+        // storefront (status pending); there is no separate rejected column.
+        $filter = $request->route('status') ?: $request->query('status');
 
-        return view('backEnd.review.index',compact('show_data'));
+        $status = match ($filter) {
+            'approved', 'active' => 'active',
+            'rejected', 'pending' => 'pending',
+            default => null,
+        };
+
+        $query = Review::with('product:id,name')->orderByDesc('id');
+
+        if ($status !== null) {
+            $query->where('status', $status);
+        }
+
+        $show_data = $query->paginate(20);
+
+        $pageTitle = match ($status) {
+            'active' => 'Approved Reviews',
+            'pending' => 'Rejected / not approved reviews',
+            default => null,
+        };
+
+        return view('backEnd.review.index', compact('show_data', 'pageTitle'));
     }
+
+    public function settings()
+    {
+        $settings = GeneralSetting::first();
+
+        return view('backEnd.review.settings', compact('settings'));
+    }
+
+    public function updateSettings(Request $request)
+    {
+        $settings = GeneralSetting::first();
+
+        if (! $settings) {
+            Toastr::error('General settings not found.', 'Error');
+
+            return redirect()->back();
+        }
+
+        $settings->update([
+            'review_auto_approve' => $request->boolean('review_auto_approve') ? 1 : 0,
+            'review_require_delivered' => $request->boolean('review_require_delivered') ? 1 : 0,
+            'review_show_rating_summary' => $request->boolean('review_show_rating_summary') ? 1 : 0,
+        ]);
+
+        Toastr::success('Review settings saved', 'Success');
+
+        return redirect()->route('reviews.settings');
+    }
+
     public function create()
     {
-        $products = Product::where(['status'=>1])->select('id','name')->get();
+        $products = Product::where(['status' => 1])->select('id', 'name')->get();
         $customers = Customer::where('status', 'active')->get();
-        return view('backEnd.review.create',compact('products', 'customers'));
+
+        return view('backEnd.review.create', compact('products', 'customers'));
     }
+
     public function store(Request $request)
     {
         // customer_id is optional on purpose: the common case is a walk-in
@@ -57,23 +111,25 @@ class ReviewController extends Controller
         $input = $request->only(['ratting', 'review', 'product_id', 'customer_id', 'name', 'email']);
         $input['name'] = $customer->name ?? ($request->input('name') ?: 'N / A');
         $input['email'] = $customer->email ?? ($request->input('email') ?: 'N / A');
-        $input['status'] = $request->status==1?'active':'pending';
+        $input['status'] = $request->status == 1 ? 'active' : 'pending';
 
         Review::create($input);
-        Toastr::success('Success','Data insert successfully');
+        Toastr::success('Success', 'Data insert successfully');
+
         return redirect()->route('reviews.index');
     }
-    
+
     public function edit($id)
     {
         $edit_data = Review::find($id);
-        $products = Product::where(['status'=>1])->select('id','name')->get();
-        return view('backEnd.review.edit',compact('edit_data','products'));
+        $products = Product::where(['status' => 1])->select('id', 'name')->get();
+
+        return view('backEnd.review.edit', compact('edit_data', 'products'));
     }
-    
+
     public function update(Request $request)
     {
-        
+
         $this->validate($request, [
             'name' => 'required',
             'email' => 'required|email',
@@ -83,15 +139,17 @@ class ReviewController extends Controller
             'status' => 'nullable',
         ]);
         $input = $request->except('hidden_id');
-        $input['status'] = $request->status==1?'active':'pending';
+        $input['status'] = $request->status == 1 ? 'active' : 'pending';
         $update_data = Review::findOrFail($request->hidden_id);
         $update_data->update($input);
 
-        Toastr::success('Success','Data update successfully');
+        Toastr::success('Success', 'Data update successfully');
+
         return redirect()->route('reviews.index');
     }
- 
-    public function pending(){
+
+    public function pending()
+    {
         // The list names the product and the customer, so the moderator can
         // decide without opening each review. Eager-loaded to avoid one query
         // per row.
@@ -143,23 +201,27 @@ class ReviewController extends Controller
 
         if ($request->bulk_action === 'delete') {
             $count = Review::whereIn('id', $ids)->delete();
-            Toastr::success('Success', $count . ' review(s) deleted successfully');
+            Toastr::success('Success', $count.' review(s) deleted successfully');
         } else {
             $count = Review::whereIn('id', $ids)->update(['status' => $request->bulk_action]);
-            Toastr::success('Success', $count . ' review(s) marked ' . $request->bulk_action);
+            Toastr::success('Success', $count.' review(s) marked '.$request->bulk_action);
         }
 
         return redirect()->back();
     }
 
-    public function inactive(Request $request){
+    public function inactive(Request $request)
+    {
         $inactive = Review::findOrFail($request->hidden_id);
         $inactive->status = 'pending';
         $inactive->save();
-        Toastr::success('Success','Data inactive successfully');
+        Toastr::success('Success', 'Data inactive successfully');
+
         return redirect()->back();
     }
-    public function active(Request $request){
+
+    public function active(Request $request)
+    {
         // This used to increment products.ratting. That column does not exist
         // (Schema::getColumnType('products','ratting') throws), so every
         // approval was a 500. The storefront rating is AVG(reviews.ratting)
@@ -168,14 +230,17 @@ class ReviewController extends Controller
         $active->status = 'active';
         $active->save();
 
-        Toastr::success('Success','Data active successfully');
+        Toastr::success('Success', 'Data active successfully');
+
         return redirect()->back();
     }
+
     public function destroy(Request $request)
     {
         $delete_data = Review::findOrFail($request->hidden_id);
         $delete_data->delete();
-        Toastr::success('Success','Data delete successfully');
+        Toastr::success('Success', 'Data delete successfully');
+
         return redirect()->back();
     }
 }

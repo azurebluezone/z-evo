@@ -12,11 +12,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('general_settings', function (Blueprint $table) {
-            if (!Schema::hasColumn('general_settings', 'order_whatsapp_enabled')) {
+            if (! Schema::hasColumn('general_settings', 'order_whatsapp_enabled')) {
                 $table->boolean('order_whatsapp_enabled')->default(false)->after('support_phone');
             }
 
-            if (!Schema::hasColumn('general_settings', 'order_whatsapp_number')) {
+            if (! Schema::hasColumn('general_settings', 'order_whatsapp_number')) {
                 $table->string('order_whatsapp_number')->nullable()->after('order_whatsapp_enabled');
             }
         });

@@ -6,7 +6,6 @@ use App\Models\Courierapi;
 use App\Services\PathaoClient;
 use GuzzleHttp\Client;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Verify the saved courier credentials against the live API.
@@ -99,7 +98,7 @@ class CourierCheckCommand extends Command
         try {
             $config = Courierapi::where('type', $provider)->first();
         } catch (\Throwable $e) {
-            $this->error('  courier_apis is unreachable: ' . $e->getMessage());
+            $this->error('  courier_apis is unreachable: '.$e->getMessage());
 
             return false;
         }
@@ -112,7 +111,7 @@ class CourierCheckCommand extends Command
 
         if (! $config->isReady()) {
             $this->warn('  Not switched on, or credentials incomplete:');
-            $this->line('    ' . $config->label() . ' is not ready to use.');
+            $this->line('    '.$config->label().' is not ready to use.');
             $this->line('    Fill the fields in Admin > Courier API Settings and switch it on.');
 
             return false;
@@ -122,9 +121,9 @@ class CourierCheckCommand extends Command
             return $this->checkPathao($config);
         }
 
-        $this->line('    endpoint : ' . $this->balanceEndpoint($config));
-        $this->line('    key      : ' . $this->mask((string) $config->api_key));
-        $this->line('    secret   : ' . $this->mask((string) $config->secret_key));
+        $this->line('    endpoint : '.$this->balanceEndpoint($config));
+        $this->line('    key      : '.$this->mask((string) $config->api_key));
+        $this->line('    secret   : '.$this->mask((string) $config->secret_key));
 
         return $this->checkSteadfast($config);
     }
@@ -147,7 +146,7 @@ class CourierCheckCommand extends Command
         // Reduce any documented base shape down to the api/v1 root.
         $url = preg_replace('#/(create_order|get_balance)$#', '', $url) ?? $url;
 
-        return $url . '/ping';
+        return $url.'/ping';
     }
 
     /** Ask SteadFast whether the service is up. Read-only, no keys. */
@@ -163,7 +162,7 @@ class CourierCheckCommand extends Command
             $response = (new Client(['timeout' => 15, 'http_errors' => false]))
                 ->get($url, ['headers' => ['Accept' => 'application/json']]);
         } catch (\Throwable $e) {
-            $this->error('    service unreachable: ' . $e->getMessage());
+            $this->error('    service unreachable: '.$e->getMessage());
             $this->line('    Nothing below can succeed until this answers.');
 
             return;
@@ -172,47 +171,47 @@ class CourierCheckCommand extends Command
         $body = json_decode((string) $response->getBody(), true);
 
         if ((int) $response->getStatusCode() === 200 && is_array($body) && ($body['message'] ?? '') === 'pong') {
-            $this->info('    service reachable (' . ($body['service'] ?? 'steadfast-api')
-                . ' ' . ($body['version'] ?? '') . ')');
+            $this->info('    service reachable ('.($body['service'] ?? 'steadfast-api')
+                .' '.($body['version'] ?? '').')');
 
             return;
         }
 
         $this->warn('    answered but not the expected shape: '
-            . substr((string) $response->getBody(), 0, 120));
+            .substr((string) $response->getBody(), 0, 120));
     }
 
     private function checkSteadfast(Courierapi $config): bool
     {
         $client = new Client([
-            'timeout'         => self::TIMEOUT,
+            'timeout' => self::TIMEOUT,
             'connect_timeout' => 10,
             // We want the courier's own body even on 401/404, so HTTP errors
             // must not be thrown - that is the actual answer we are reading.
-            'http_errors'     => false,
+            'http_errors' => false,
         ]);
 
         try {
             $response = $client->get($this->balanceEndpoint($config), [
                 'headers' => [
-                    'Api-Key'    => (string) $config->api_key,
+                    'Api-Key' => (string) $config->api_key,
                     'Secret-Key' => (string) $config->secret_key,
-                    'Accept'     => 'application/json',
+                    'Accept' => 'application/json',
                 ],
             ]);
         } catch (\Throwable $e) {
-            $this->error('  Network failure: ' . $e->getMessage());
+            $this->error('  Network failure: '.$e->getMessage());
             $this->line('    Check the base URL and that this server can reach the internet.');
 
             return false;
         }
 
         $status = (int) $response->getStatusCode();
-        $body   = json_decode((string) $response->getBody(), true);
+        $body = json_decode((string) $response->getBody(), true);
 
         if ($status === 200 && is_array($body) && isset($body['current_balance'])) {
             $this->info('  OK - credentials accepted.');
-            $this->line('    account balance : ' . $body['current_balance']);
+            $this->line('    account balance : '.$body['current_balance']);
 
             return true;
         }
@@ -222,19 +221,19 @@ class CourierCheckCommand extends Command
         // a clean refusal, so it is called out separately.
         if ($status === 200) {
             $this->error('  Reached the host but the answer is not a SteadFast balance.');
-            $this->line('    body: ' . substr((string) $response->getBody(), 0, 200));
+            $this->line('    body: '.substr((string) $response->getBody(), 0, 200));
 
             return false;
         }
 
         $this->error("  Failed - HTTP {$status}.");
-        $this->line('    courier said: ' . (data_get($body, 'message') ?: substr((string) $response->getBody(), 0, 200)));
+        $this->line('    courier said: '.(data_get($body, 'message') ?: substr((string) $response->getBody(), 0, 200)));
 
         return match ($status) {
             401, 403 => $this->line('    That means the API key / secret key pair is wrong or inactive.'),
-            404      => $this->line('    The path is wrong. The base URL should be the api/v1 root, e.g. https://portal.packzy.com/api/v1'),
-            429      => $this->line('    Rate limited (60 requests per minute). Wait and retry.'),
-            default  => null,
+            404 => $this->line('    The path is wrong. The base URL should be the api/v1 root, e.g. https://portal.packzy.com/api/v1'),
+            429 => $this->line('    Rate limited (60 requests per minute). Wait and retry.'),
+            default => null,
         } ?? false;
     }
 
@@ -254,8 +253,8 @@ class CourierCheckCommand extends Command
 
         if ($token === null) {
             $this->error('  Failed'
-                . ($client->lastStatus !== null ? ' - HTTP ' . $client->lastStatus : ' - no answer') . '.');
-            $this->line('    ' . ($client->lastError ?? 'No token returned.'));
+                .($client->lastStatus !== null ? ' - HTTP '.$client->lastStatus : ' - no answer').'.');
+            $this->line('    '.($client->lastError ?? 'No token returned.'));
 
             if ($client->lastStatus === null) {
                 $this->line('    That is a transport problem (base URL / network / timeout), not a credential one.');
@@ -271,16 +270,16 @@ class CourierCheckCommand extends Command
         $stores = $client->stores();
 
         if (! $stores['ok']) {
-            $this->line('    Token works, but the store list could not be read: ' . $stores['message']);
+            $this->line('    Token works, but the store list could not be read: '.$stores['message']);
 
             return false;
         }
 
         $store = PathaoClient::preferredStore($stores['stores']);
 
-        $this->line('    stores: ' . count($stores['stores'])
-            . ($store
-                ? ' | pickup store: ' . ($store['store_name'] ?? '?') . ' (id ' . ($store['store_id'] ?? '?') . ')'
+        $this->line('    stores: '.count($stores['stores'])
+            .($store
+                ? ' | pickup store: '.($store['store_name'] ?? '?').' (id '.($store['store_id'] ?? '?').')'
                 : ' | no active store, so there is no pickup point'));
 
         return $store !== null;
@@ -299,7 +298,7 @@ class CourierCheckCommand extends Command
             return str_replace('/create_order', '/get_balance', $url);
         }
 
-        return $url . '/get_balance';
+        return $url.'/get_balance';
     }
 
     /** Show only enough of a secret to recognise it, never enough to use it. */
@@ -315,6 +314,6 @@ class CourierCheckCommand extends Command
             return str_repeat('*', strlen($value));
         }
 
-        return substr($value, 0, 4) . str_repeat('*', min(12, strlen($value) - 8)) . substr($value, -4);
+        return substr($value, 0, 4).str_repeat('*', min(12, strlen($value) - 8)).substr($value, -4);
     }
 }

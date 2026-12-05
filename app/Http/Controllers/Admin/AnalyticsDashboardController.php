@@ -10,8 +10,9 @@ use App\Services\Analytics\EventRecorder;
 use App\Services\Analytics\TrafficSourceResolver;
 use App\Support\AnalyticsCache;
 use Carbon\Carbon;
-use Carbon\CarbonPeriod;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -46,24 +47,24 @@ class AnalyticsDashboardController extends Controller
         $preset = (string) $request->get('preset', 'last7');
 
         $allowedPresets = ['today', 'yesterday', 'last7', 'last30', 'last90', 'custom'];
-        if (!in_array($preset, $allowedPresets, true)) {
+        if (! in_array($preset, $allowedPresets, true)) {
             $preset = 'last7';
         }
 
         [$from, $to] = $this->resolveRange($preset, $request);
 
         $channel = (string) $request->get('channel', '');
-        if (!in_array($channel, TrafficSourceResolver::CHANNEL_OPTIONS, true)) {
+        if (! in_array($channel, TrafficSourceResolver::CHANNEL_OPTIONS, true)) {
             $channel = '';
         }
 
         $method = (string) $request->get('method', '');
-        if (!in_array($method, ['browser', 'server', 'hybrid'], true)) {
+        if (! in_array($method, ['browser', 'server', 'hybrid'], true)) {
             $method = '';
         }
 
         $division = (string) $request->get('division', '');
-        if (!in_array($division, BangladeshGeo::DIVISIONS, true)) {
+        if (! in_array($division, BangladeshGeo::DIVISIONS, true)) {
             $division = '';
         }
 
@@ -153,7 +154,7 @@ class AnalyticsDashboardController extends Controller
      * only exists on the event table).
      *
      * @param  array<string, mixed>  $filters
-     * @return \Illuminate\Database\Eloquent\Builder<VisitorMaster>
+     * @return Builder<VisitorMaster>
      */
     private function visitorQuery(array $filters)
     {
@@ -173,7 +174,7 @@ class AnalyticsDashboardController extends Controller
             // fragment so an admin can hunt by partial IP.
             $query->where(function ($q) use ($filters) {
                 $q->where('visitor_id', $filters['search'])
-                    ->orWhere('ip', 'like', '%' . $filters['search'] . '%');
+                    ->orWhere('ip', 'like', '%'.$filters['search'].'%');
             });
         }
 
@@ -186,7 +187,7 @@ class AnalyticsDashboardController extends Controller
      * always joining `visitors_master`.
      *
      * @param  array<string, mixed>  $filters
-     * @return \Illuminate\Database\Eloquent\Builder<EventLog>
+     * @return Builder<EventLog>
      */
     private function eventQuery(array $filters)
     {
@@ -227,7 +228,7 @@ class AnalyticsDashboardController extends Controller
             if ($filters['search'] !== '') {
                 $query->where(function ($q) use ($filters) {
                     $q->where('visitors_master.visitor_id', $filters['search'])
-                        ->orWhere('visitors_master.ip', 'like', '%' . $filters['search'] . '%');
+                        ->orWhere('visitors_master.ip', 'like', '%'.$filters['search'].'%');
                 });
             }
         }
@@ -662,7 +663,7 @@ class AnalyticsDashboardController extends Controller
                     continue;
                 }
 
-                $key = $source . '>' . $target;
+                $key = $source.'>'.$target;
                 $linkMap[$key]['source'] = $source;
                 $linkMap[$key]['target'] = $target;
                 $linkMap[$key]['value'] = ($linkMap[$key]['value'] ?? 0) + 1;
@@ -719,15 +720,15 @@ class AnalyticsDashboardController extends Controller
         if ($name === 'Outbound_Click' || str_starts_with($name, 'Outbound_')) {
             $host = $this->shortHost($row->outbound_host);
 
-            return $host === null ? null : ['node' => 'Outbound:' . $host, 'rank' => 90];
+            return $host === null ? null : ['node' => 'Outbound:'.$host, 'rank' => 90];
         }
 
         if (str_starts_with($name, 'Scroll_')) {
-            return ['node' => 'Scroll ' . substr($name, 7) . '%', 'rank' => 20];
+            return ['node' => 'Scroll '.substr($name, 7).'%', 'rank' => 20];
         }
 
         if (str_starts_with($name, 'Click_')) {
-            return ['node' => 'Click ' . str_replace('_', ' ', substr($name, 6)), 'rank' => 30];
+            return ['node' => 'Click '.str_replace('_', ' ', substr($name, 6)), 'rank' => 30];
         }
 
         return match ($name) {
@@ -808,7 +809,7 @@ class AnalyticsDashboardController extends Controller
 
         $rows = $this->eventQuery($filters)
             ->select([
-                DB::raw($groupExpr . ' as bucket'),
+                DB::raw($groupExpr.' as bucket'),
                 DB::raw('COUNT(*) as total'),
                 DB::raw('COUNT(DISTINCT visitor_id) as visitors'),
                 DB::raw('SUM(CASE WHEN tracking_method = "server" THEN 1 ELSE 0 END) as server_total'),
@@ -869,7 +870,7 @@ class AnalyticsDashboardController extends Controller
      * "what is happening right now" table.
      *
      * @param  array<string, mixed>  $filters
-     * @return \Illuminate\Database\Eloquent\Builder<EventLog>
+     * @return Builder<EventLog>
      */
     private function liveQuery(array $filters)
     {
@@ -918,7 +919,7 @@ class AnalyticsDashboardController extends Controller
         if ($filters['search'] !== '') {
             $query->where(function ($q) use ($filters) {
                 $q->where('event_logs.visitor_id', $filters['search'])
-                    ->orWhere('visitors_master.ip', 'like', '%' . $filters['search'] . '%');
+                    ->orWhere('visitors_master.ip', 'like', '%'.$filters['search'].'%');
             });
         }
 
@@ -934,7 +935,7 @@ class AnalyticsDashboardController extends Controller
         return [
             'id' => $row->id,
             'visitor_id' => $row->visitor_id,
-            'short_uuid' => 'usr_' . substr(str_replace('-', '', (string) $row->visitor_id), 0, 8),
+            'short_uuid' => 'usr_'.substr(str_replace('-', '', (string) $row->visitor_id), 0, 8),
             'ip' => $row->ip,
             'isp' => $row->isp,
             'location' => trim(implode(', ', array_filter([
@@ -1127,7 +1128,7 @@ class AnalyticsDashboardController extends Controller
     }
 
     /**
-     * @return \Illuminate\Support\Collection<int, object>
+     * @return Collection<int, object>
      */
     private function divisionCounts(array $filters, Carbon $from)
     {
@@ -1180,7 +1181,7 @@ class AnalyticsDashboardController extends Controller
     {
         $visitor = VisitorMaster::where('visitor_id', $visitorId)->first();
 
-        if (!$visitor) {
+        if (! $visitor) {
             abort(404, 'Visitor not found');
         }
 

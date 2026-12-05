@@ -214,7 +214,7 @@
                             </div>
                         </div>
                     </div>
-                    
+
                     <ul class="menu d-none d-lg-flex">
                         <li><a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">Home</a></li>
                         <li><a href="{{ url('/products') }}" class="{{ request()->is('products*') ? 'active' : '' }}">Products</a></li>
@@ -244,7 +244,7 @@
                         @endforeach
                         <li><a href="{{ url('/categories') }}">All Categories</a></li>
                     </ul>
-                    
+
                     <div class="action-btn-inner d-flex">
                         <div class="cart-icon-design">
                             <button class="button cart-button flex-shrink-0">

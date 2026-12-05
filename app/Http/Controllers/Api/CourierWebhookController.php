@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\CourierEvent;
 use App\Models\CourierShipment;
 use App\Models\Order;
 use App\Models\OrderStatus;
+use App\Services\OrderLifecycle;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -77,7 +79,7 @@ class CourierWebhookController extends Controller
         }
 
         $consignmentId = trim((string) data_get($payload, 'consignment_id', ''));
-        $invoice       = trim((string) data_get($payload, 'invoice', ''));
+        $invoice = trim((string) data_get($payload, 'invoice', ''));
 
         // SteadFast's human-facing status string, e.g. "Delivered".
         $status = trim((string) data_get($payload, 'status', ''));
@@ -111,8 +113,8 @@ class CourierWebhookController extends Controller
         $payload = $request->all();
 
         $merchantOrderId = trim((string) data_get($payload, 'merchant_order_id', ''));
-        $consignmentId   = trim((string) data_get($payload, 'consignment_id', ''));
-        $status          = trim((string) (data_get($payload, 'order_status') ?? data_get($payload, 'status') ?? ''));
+        $consignmentId = trim((string) data_get($payload, 'consignment_id', ''));
+        $status = trim((string) (data_get($payload, 'order_status') ?? data_get($payload, 'status') ?? ''));
 
         $shipment = $this->findShipment('pathao', $consignmentId, $invoice = '', $request, $merchantOrderId);
 
@@ -201,20 +203,20 @@ class CourierWebhookController extends Controller
          * leaving only the last one.
          */
         try {
-            \App\Models\CourierEvent::create([
-                'shipment_id'       => (int) $shipment->id,
-                'order_id'          => (int) $shipment->order_id,
-                'provider'          => $provider,
-                'consignment_id'    => $shipment->consignment_id,
-                'courier_status'    => $raw !== '' ? $raw : null,
+            CourierEvent::create([
+                'shipment_id' => (int) $shipment->id,
+                'order_id' => (int) $shipment->order_id,
+                'provider' => $provider,
+                'consignment_id' => $shipment->consignment_id,
+                'courier_status' => $raw !== '' ? $raw : null,
                 'order_status_slug' => $slug,
-                'payload'           => $payload,
-                'message'           => $message !== '' ? mb_substr($message, 0, 255) : null,
+                'payload' => $payload,
+                'message' => $message !== '' ? mb_substr($message, 0, 255) : null,
             ]);
         } catch (\Throwable $e) {
             Log::warning('Courier event log write failed', [
                 'shipment_id' => $shipment->id,
-                'error'       => $e->getMessage(),
+                'error' => $e->getMessage(),
             ]);
         }
 
@@ -273,12 +275,12 @@ class CourierWebhookController extends Controller
             // used to write order_status directly, which left the inventory
             // untouched and made the delivered revenue impossible to reconcile.
             try {
-                app(\App\Services\OrderLifecycle::class)->transition(
+                app(OrderLifecycle::class)->transition(
                     $order,
                     (string) $status->slug,
                     Carbon::now(),
                     null,
-                    'Courier ' . $provider . ' reported: ' . $raw
+                    'Courier '.$provider.' reported: '.$raw
                 );
             } catch (\Throwable $e) {
                 // A stock inconsistency must not answer the courier with a 500:

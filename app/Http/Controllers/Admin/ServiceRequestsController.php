@@ -37,12 +37,14 @@ class ServiceRequestsController extends Controller
     public function show($id)
     {
         $requestItem = ServiceRequest::findOrFail($id);
+
         return view('backEnd.user-submissions.service-requests.show', compact('requestItem'));
     }
 
     public function edit($id)
     {
         $requestItem = ServiceRequest::findOrFail($id);
+
         return view('backEnd.user-submissions.service-requests.edit', compact('requestItem'));
     }
 
@@ -68,6 +70,7 @@ class ServiceRequestsController extends Controller
         }
 
         Toastr::success('Service request updated', 'Success!');
+
         return redirect()->route('admin.user-submissions.service-requests.index');
     }
 
@@ -88,6 +91,7 @@ class ServiceRequestsController extends Controller
         }
 
         Toastr::success('Status updated', 'Success!');
+
         return redirect()->back();
     }
 
@@ -116,7 +120,7 @@ class ServiceRequestsController extends Controller
 
         try {
             $variables = array_merge(NotificationVariables::base(), [
-                'customer_name' => (string) ($customer->name ?: trim($requestItem->first_name . ' ' . $requestItem->last_name)),
+                'customer_name' => (string) ($customer->name ?: trim($requestItem->first_name.' '.$requestItem->last_name)),
                 'customer_phone' => (string) $requestItem->phone,
                 'service_type' => (string) $requestItem->service_type,
                 'support_note' => '',
@@ -138,6 +142,7 @@ class ServiceRequestsController extends Controller
         $requestItem->delete();
 
         Toastr::success('Service request deleted', 'Success!');
+
         return redirect()->back();
     }
 }

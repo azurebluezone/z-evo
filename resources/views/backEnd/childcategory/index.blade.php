@@ -3,23 +3,19 @@
 
 @section('content')
 
-<div class="card rounded-0">
-    <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
-        <h5 class="mb-0 text-uppercase fw-bold">Manage Childcategories</h5>
-        <div class="d-flex flex-wrap gap-2 align-items-center">
-            
-            <form id="childcategoriesBulkDeleteForm" method="post" action="{{ route('childcategories.bulk-destroy') }}" class="d-inline mb-0 text-nowrap">
-                @csrf
-                <x-admin.button variant="outline-danger" shape="square" ripple="true" class="delete-confirm" type="submit" title="Delete selected childcategories">
-                    <i class="ri ri-delete-bin-line me-1"></i> Delete Selected
-                </x-admin.button>
-            </form>
+<x-admin.page-header title="Manage Childcategories">
+    <form id="childcategoriesBulkDeleteForm" method="post" action="{{ route('childcategories.bulk-destroy') }}" class="d-inline mb-0 text-nowrap">
+        @csrf
+        <x-admin.button variant="outline-danger" shape="square" ripple="true" class="delete-confirm" type="submit" title="Delete selected childcategories">
+            <i class="ri ri-delete-bin-line me-1"></i> Delete Selected
+        </x-admin.button>
+    </form>
+    <x-admin.button variant="primary" shape="square" ripple="true" href="{{ route('childcategories.create') }}">
+        <i class="ri ri-add-line me-1"></i> Create Childcategory
+    </x-admin.button>
+</x-admin.page-header>
 
-            <a href="{{ route('childcategories.create') }}" class="btn btn-primary btn-square waves-effect">
-                <i class="ri ri-add-line me-1"></i> Create Childcategory
-            </a>
-        </div>
-    </div>
+<div class="card rounded-0">
 
     <div class="card-body p-0">
         <div class="card-datatable table-responsive">
@@ -69,13 +65,13 @@
                         </td>
                         <td class="text-end">
                             <div class="d-inline-flex justify-content-end align-items-center gap-1">
-                                <a href="{{ route('childcategories.edit', $value->id) }}" class="btn btn-icon btn-text-secondary btn-sm btn-square waves-effect" title="Edit">
+                                <x-admin.button variant="text-secondary" size="sm" shape="icon square" ripple="true" href="{{ route('childcategories.edit', $value->id) }}" title="Edit">
                                     <i class="icon-base ri ri-edit-box-line"></i>
-                                </a>
+                                </x-admin.button>
                                 <form method="post" action="{{ route('childcategories.destroy') }}" class="d-inline" id="deleteForm-{{ $value->id }}">
                                     @csrf
                                     <input type="hidden" value="{{ $value->id }}" name="hidden_id">
-                                    <x-admin.button variant="text-danger" size="sm" shape="icon square" ripple="true" type="button" title="Delete" onclick="triggerDeleteModal('deleteForm-{{ $value->id }}')">
+                                    <x-admin.button variant="text-danger" size="sm" shape="icon square" ripple="true" type="submit" class="delete-confirm" title="Delete">
                                         <i class="icon-base ri ri-delete-bin-7-line"></i>
                                     </x-admin.button>
                                 </form>
@@ -86,11 +82,23 @@
                 </tbody>
             </table>
         </div>
-        
+
         @if(method_exists($data, 'links'))
         <div class="card-footer border-top bg-white py-3">
-            <div class="d-flex justify-content-end pagination-rounded pagination-outline-primary">
-                {{ $data->links('pagination::bootstrap-4') }}
+            <div class="row g-2 align-items-center">
+                <div class="col-12 col-md-4">
+                    <form method="get" action="{{ route('childcategories.index') }}" class="d-flex align-items-center gap-2" data-admin-per-page>
+                        <label class="small text-muted mb-0" for="childcategoriesPerPage">Rows</label>
+                        <select id="childcategoriesPerPage" name="per_page" class="form-select form-select-sm w-auto js-auto-submit">
+                            @foreach([20, 40, 30] as $size)
+                                <option value="{{ $size }}" @selected((int) request('per_page', 20) === $size)>{{ $size }}</option>
+                            @endforeach
+                        </select>
+                    </form>
+                </div>
+                <div class="col-12 col-md-8 d-flex justify-content-end">
+                    {{ $data->links('pagination::bootstrap-5') }}
+                </div>
             </div>
         </div>
         @endif

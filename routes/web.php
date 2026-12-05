@@ -1,95 +1,113 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-
-use App\Http\Controllers\Frontend\FrontendController;
-use App\Http\Controllers\Frontend\ShoppingController;
-use App\Http\Controllers\Frontend\CustomerController;
-use App\Http\Controllers\Frontend\BkashController;
-use App\Http\Controllers\Admin\RoleController;
-use App\Http\Controllers\Admin\OrderController;
-use App\Http\Controllers\Admin\ReportOverviewController;
-use App\Http\Controllers\Admin\ReportAnalyticsController;
-use App\Http\Controllers\Admin\ReportStockAlertController;
-use App\Http\Controllers\Admin\ReportHealthController;
-use App\Http\Controllers\Admin\ReportDashboardController;
-use App\Http\Controllers\Admin\ReportSettingsController;
-use App\Http\Controllers\Admin\ReportViewController;
-use App\Http\Controllers\Admin\ReportExportController;
-use App\Http\Controllers\Admin\CohortRetentionController;
 use App\Http\Controllers\Admin\AbandonedCartController;
-use App\Http\Controllers\Admin\ExpenseController;
-use App\Http\Controllers\Admin\ExpenseCategoryController;
-use App\Http\Controllers\Admin\MarketingReportController;
-use App\Http\Controllers\Admin\MarketingSpendController;
-use App\Http\Controllers\Admin\AuditLogController;
-use App\Http\Controllers\Admin\CourierDashboardController;
-use App\Http\Controllers\Admin\OrderCourierController;
-use App\Http\Controllers\Admin\OrderBoardController;
-use App\Http\Controllers\Admin\UserController;
-use App\Http\Controllers\Admin\PermissionController;
-use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\CategoryController;
-use App\Http\Controllers\Admin\SubcategoryController;
-use App\Http\Controllers\Admin\ChildcategoryController;
-use App\Http\Controllers\Admin\OrderStatusController;
-use App\Http\Controllers\Admin\PixelsController;
-use App\Http\Controllers\Admin\BrandController;
-use App\Http\Controllers\Admin\ProductController;
-use App\Http\Controllers\Admin\ProductRecommendationController;
-use App\Http\Controllers\Admin\InventoryController;
-use App\Http\Controllers\Admin\ReturnsRefundsController;
-use App\Http\Controllers\Admin\VariantController;
-use App\Http\Controllers\Admin\AttributeController;
+use App\Http\Controllers\Admin\AnalyticsDashboardController;
 use App\Http\Controllers\Admin\ApiIntegrationController;
-use App\Http\Controllers\Admin\CourierFraudCheckerController;
-use App\Http\Controllers\Admin\CourierController;
-use App\Http\Controllers\Admin\CourierSettingsController;
-use App\Http\Controllers\Admin\GeneralSettingController;
-use App\Http\Controllers\Admin\SocialMediaController;
-use App\Http\Controllers\Admin\ContactController;
+use App\Http\Controllers\Admin\AttributeController;
+use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\BackgroundRemovalController;
 use App\Http\Controllers\Admin\BannerCategoryController;
 use App\Http\Controllers\Admin\BannerController;
-use App\Http\Controllers\Admin\PromoBannerController;
-use App\Http\Controllers\Admin\CreatePageController;
-use App\Http\Controllers\Admin\CookiePageController;
+use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CampaignController;
-use App\Http\Controllers\Admin\ReviewController;
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ChildcategoryController;
+use App\Http\Controllers\Admin\CohortRetentionController;
+use App\Http\Controllers\Admin\ColorController;
+use App\Http\Controllers\Admin\ContactController;
+use App\Http\Controllers\Admin\CookiePageController;
+use App\Http\Controllers\Admin\CouponController as AdminCouponController;
+use App\Http\Controllers\Admin\CourierController;
+use App\Http\Controllers\Admin\CourierDashboardController;
+use App\Http\Controllers\Admin\CourierFraudCheckerController;
+use App\Http\Controllers\Admin\CourierSettingsController;
+use App\Http\Controllers\Admin\CreatePageController;
 use App\Http\Controllers\Admin\CustomerManageController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\EditorUploadController;
+use App\Http\Controllers\Admin\ExpenseCategoryController;
+use App\Http\Controllers\Admin\ExpenseController;
+use App\Http\Controllers\Admin\FacebookTrackingController;
+use App\Http\Controllers\Admin\FlashSaleController as AdminFlashSaleController;
+use App\Http\Controllers\Admin\FrontendThemeController;
+use App\Http\Controllers\Admin\GeneralSettingController;
+use App\Http\Controllers\Admin\HomepageCollectionController;
+use App\Http\Controllers\Admin\HomepageSettingsController;
+use App\Http\Controllers\Admin\InventoryController;
+use App\Http\Controllers\Admin\LandingPageController;
+use App\Http\Controllers\Admin\MarketingReportController;
+use App\Http\Controllers\Admin\MarketingSpendController;
+use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\NotificationTemplateController;
+use App\Http\Controllers\Admin\OrderBoardController;
+use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\OrderCourierController;
+use App\Http\Controllers\Admin\OrderStatusController;
+use App\Http\Controllers\Admin\PermissionController;
+use App\Http\Controllers\Admin\PhoneBlockController;
+use App\Http\Controllers\Admin\PixelsController;
+use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ProductRecommendationController;
+use App\Http\Controllers\Admin\PromoBannerController;
+use App\Http\Controllers\Admin\ReportAnalyticsController;
+use App\Http\Controllers\Admin\ReportDashboardController;
+use App\Http\Controllers\Admin\ReportExportController;
+use App\Http\Controllers\Admin\ReportHealthController;
+use App\Http\Controllers\Admin\ReportOverviewController;
+use App\Http\Controllers\Admin\ReportSettingsController;
+use App\Http\Controllers\Admin\ReportStockAlertController;
+use App\Http\Controllers\Admin\ReportViewController;
+use App\Http\Controllers\Admin\ReturnsRefundsController;
+use App\Http\Controllers\Admin\ReviewController;
+use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\ServiceRequestsController;
 use App\Http\Controllers\Admin\ShippingChargeController;
 use App\Http\Controllers\Admin\ShippingVerificationController;
-use App\Http\Controllers\Admin\ColorController;
 use App\Http\Controllers\Admin\SizeController;
-use App\Http\Controllers\Admin\TagManagerController;
-use App\Http\Controllers\Admin\FacebookTrackingController;
-use App\Http\Controllers\Admin\LandingPageController;
-use App\Http\Controllers\Admin\HomepageCollectionController;
+use App\Http\Controllers\Admin\SmsGatewayController;
 use App\Http\Controllers\Admin\SocialEventController;
 use App\Http\Controllers\Admin\SocialEventDashboardController;
-use App\Http\Controllers\Admin\AnalyticsDashboardController;
 use App\Http\Controllers\Admin\SocialEventPlatformController;
-use App\Http\Controllers\Admin\UserSubmissionsController;
-use App\Http\Controllers\Admin\ServiceRequestsController;
-use App\Http\Controllers\Admin\VisitorManageController;
-use App\Http\Controllers\Admin\PhoneBlockController;
-use App\Http\Controllers\Admin\UiDemoController;
-use App\Http\Controllers\Admin\EditorUploadController;
-use App\Http\Controllers\Admin\FrontendThemeController;
-use App\Http\Controllers\Frontend\EventCollectController;
-use App\Http\Controllers\Frontend\ServiceRequestController;
-use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\Frontend\CouponController as FrontendCouponController;
-use App\Http\Controllers\Admin\CouponController as AdminCouponController;
-use App\Http\Controllers\Admin\FlashSaleController as AdminFlashSaleController;
-use App\Http\Controllers\Admin\WebsiteSetupController;
-use App\Http\Controllers\Admin\HomepageSettingsController;
+use App\Http\Controllers\Admin\SocialMediaController;
+use App\Http\Controllers\Admin\SubcategoryController;
+use App\Http\Controllers\Admin\TagManagerController;
 use App\Http\Controllers\Admin\TikTokTestController;
+use App\Http\Controllers\Admin\UiDemoController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\UserSubmissionBulkActionController;
+use App\Http\Controllers\Admin\UserSubmissionsController;
+use App\Http\Controllers\Admin\VariantController;
+use App\Http\Controllers\Admin\VisitorManageController;
+use App\Http\Controllers\Admin\WatermarkController;
+use App\Http\Controllers\Admin\WebsiteSetupController;
 use App\Http\Controllers\Admin\WishlistController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Frontend\BkashController;
+use App\Http\Controllers\Frontend\ConsentController;
+use App\Http\Controllers\Frontend\CouponController as FrontendCouponController;
+use App\Http\Controllers\Frontend\CustomerController;
+use App\Http\Controllers\Frontend\CustomerNotificationController;
+use App\Http\Controllers\Frontend\EventCollectController;
+use App\Http\Controllers\Frontend\FormController;
+use App\Http\Controllers\Frontend\FrontendController;
+use App\Http\Controllers\Frontend\ServiceRequestController;
+use App\Http\Controllers\Frontend\ShoppingController;
+use App\Http\Middleware\LockAccount;
+use App\Models\Brand;
+use App\Models\Category;
+use App\Models\GeneralSetting;
+use App\Models\Product;
+use App\Models\Wishlist;
+use App\Support\FrontendTheme;
+use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 
 // -----------------Landing Page------------------
 
-Route::get('/landing-pages', [\App\Http\Controllers\Frontend\LandingPageController::class, 'index'])->name('landing.index');
-Route::get('/landing-pages/{slug}', [\App\Http\Controllers\Frontend\LandingPageController::class, 'show'])->name('landing.show');
+Route::get('/landing-pages', [App\Http\Controllers\Frontend\LandingPageController::class, 'index'])->name('landing.index');
+Route::get('/landing-pages/{slug}', [App\Http\Controllers\Frontend\LandingPageController::class, 'show'])->name('landing.show');
 
 // -----------------Landing Page------------------
 
@@ -115,8 +133,8 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
 
     // Temporary design preview. Session scoped: it changes nothing for anyone
     // else, and it keeps the query string free for real filters such as brand=.
-    Route::get('/site/theme/{theme}/preview', function (string $theme, \Illuminate\Http\Request $request) {
-        if (! \App\Support\FrontendTheme::startPreview($theme)) {
+    Route::get('/site/theme/{theme}/preview', function (string $theme, Request $request) {
+        if (! FrontendTheme::startPreview($theme)) {
             return redirect()->route('home');
         }
 
@@ -130,7 +148,7 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
     })->name('site.theme.preview');
 
     Route::get('/site/theme/clear', function () {
-        \App\Support\FrontendTheme::clearPreview();
+        FrontendTheme::clearPreview();
 
         $back = request()->query('back', '/');
 
@@ -158,7 +176,7 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
     Route::get('track-order', [CustomerController::class, 'order_track'])->name('track.order');
     Route::get('track-order/result', [CustomerController::class, 'order_track_result'])->name('track.order.result');
     Route::get('language/{locale}', function ($locale) {
-        if (!in_array($locale, ['en', 'bn', 'hi'], true)) {
+        if (! in_array($locale, ['en', 'bn', 'hi'], true)) {
             $locale = 'en';
         }
 
@@ -172,7 +190,7 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
         $sortBy = (string) request('sort_by', '');
         $type = (string) request('type', '');
 
-        $query = \App\Models\Product::where('status', 1)
+        $query = Product::where('status', 1)
             ->with('image')
             ->withCount('reviews')
             ->withAvg('reviews', 'ratting');
@@ -230,7 +248,7 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
         if ($categorySlug !== '') {
             $query->whereIn(
                 'category_id',
-                \App\Models\Category::where('slug', $categorySlug)->select('id')
+                Category::where('slug', $categorySlug)->select('id')
             );
         }
 
@@ -238,7 +256,7 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
         if ($brandSlugs !== []) {
             $query->whereIn(
                 'brand_id',
-                \App\Models\Brand::whereIn('slug', $brandSlugs)->select('id')
+                Brand::whereIn('slug', $brandSlugs)->select('id')
             );
         }
 
@@ -263,7 +281,7 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
         if ($perPage >= 9999) {
             $allProducts = $query->get();
             // Create a paginator-like object for consistency
-            $products = new \Illuminate\Pagination\LengthAwarePaginator(
+            $products = new LengthAwarePaginator(
                 $allProducts,
                 count($allProducts),
                 $perPage,
@@ -277,24 +295,24 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
         // Sidebar counters for the modern listing page: how many active
         // products each category and brand holds. Unfiltered totals, so the
         // numbers stay stable while the visitor narrows the result down.
-        $categoryCounts = \App\Models\Product::where('status', 1)
+        $categoryCounts = Product::where('status', 1)
             ->selectRaw('category_id, COUNT(*) as total')
             ->groupBy('category_id')
             ->pluck('total', 'category_id');
 
-        $brandCounts = \App\Models\Product::where('status', 1)
+        $brandCounts = Product::where('status', 1)
             ->whereNotNull('brand_id')
             ->selectRaw('brand_id, COUNT(*) as total')
             ->groupBy('brand_id')
             ->pluck('total', 'brand_id');
 
         // Upper bound of the price slider in the sidebar filter.
-        $priceCeiling = (int) ceil((float) \App\Models\Product::where('status', 1)->max('new_price'));
+        $priceCeiling = (int) ceil((float) Product::where('status', 1)->max('new_price'));
 
         // The rating block of the sidebar only renders while at least one
         // published product carries a review, so a control that could only
         // ever return "no results" is never shown to a visitor.
-        $hasReviewData = \App\Models\Product::where('status', 1)->whereHas('reviews')->exists();
+        $hasReviewData = Product::where('status', 1)->whereHas('reviews')->exists();
 
         // Departments and brands the sidebar actually loops over. They are
         // derived from the counts above rather than listed wholesale: an
@@ -302,12 +320,12 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
         // to `?? collect()` the department list rendered as nothing at all.
         // Filtering to the categories and brands that own a published product
         // also keeps the twelve empty baby departments out of a grocery shop.
-        $sidecategories = \App\Models\Category::where('status', 1)
+        $sidecategories = Category::where('status', 1)
             ->whereIn('id', $categoryCounts->keys())
             ->orderBy('name')
             ->get(['id', 'name', 'slug']);
 
-        $filterBrands = \App\Models\Brand::where('status', 1)
+        $filterBrands = Brand::where('status', 1)
             ->whereIn('id', $brandCounts->keys())
             ->orderBy('name')
             ->get(['id', 'name', 'slug']);
@@ -333,13 +351,13 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
         $cartSubtotal = 0;
         $wishlistCount = 0;
         try {
-            $cart = \Cart::instance('shopping');
+            $cart = Cart::instance('shopping');
             $cartCount = (int) $cart->content()->sum(function ($item) {
                 return (int) ($item->qty ?? 0);
             });
-            $subtotalRaw = (string) \Cart::instance('shopping')->subtotal();
+            $subtotalRaw = (string) Cart::instance('shopping')->subtotal();
             $cartSubtotal = (float) str_replace([','], [''], $subtotalRaw);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             $cartCount = 0;
             $cartSubtotal = 0;
         }
@@ -353,11 +371,11 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
             if ($customer) {
                 $wishlist = array_merge(
                     $wishlist,
-                    \App\Models\Wishlist::where('customer_id', $customer->id)->pluck('product_id')->all()
+                    Wishlist::where('customer_id', $customer->id)->pluck('product_id')->all()
                 );
             }
             $wishlistCount = count(array_unique(array_map('intval', $wishlist)));
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             $wishlistCount = 0;
         }
 
@@ -383,14 +401,15 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
             if ($customer) {
                 $wishlist = array_merge(
                     $wishlist,
-                    \App\Models\Wishlist::where('customer_id', $customer->id)->pluck('product_id')->all()
+                    Wishlist::where('customer_id', $customer->id)->pluck('product_id')->all()
                 );
             }
             $wishlistCount = count(array_unique(array_map('intval', $wishlist)));
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             $wishlistCount = 0;
         }
         session()->put('wishlist_count', $wishlistCount);
+
         return response()->json($wishlistCount);
     });
 
@@ -405,19 +424,19 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
             if ($customer) {
                 $wishlist = array_merge(
                     $wishlist,
-                    \App\Models\Wishlist::where('customer_id', $customer->id)->pluck('product_id')->all()
+                    Wishlist::where('customer_id', $customer->id)->pluck('product_id')->all()
                 );
             }
             $wishlistIds = array_values(array_unique(array_map('intval', $wishlist)));
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             $wishlistIds = [];
         }
 
         $products = collect();
-        if (!empty($wishlistIds)) {
+        if (! empty($wishlistIds)) {
             try {
-                $products = \App\Models\Product::whereIn('id', $wishlistIds)->with('image')->get();
-            } catch (\Throwable $e) {
+                $products = Product::whereIn('id', $wishlistIds)->with('image')->get();
+            } catch (Throwable $e) {
                 $products = collect();
             }
         }
@@ -429,39 +448,39 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
             $imgRaw = '';
             try {
                 $imgRaw = (string) ($p->image?->image ?? '');
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 $imgRaw = '';
             }
-            $img = !empty($imgRaw) ? asset($imgRaw) : asset('uploads/default/placeholder.png');
-            $url = !empty($slug) ? route('product', $slug) : 'javascript:void(0)';
+            $img = ! empty($imgRaw) ? asset($imgRaw) : asset('uploads/default/placeholder.png');
+            $url = ! empty($slug) ? route('product', $slug) : 'javascript:void(0)';
             $pid = (int) ($p->id ?? 0);
 
             $html .= '<div class="wishlistItem" style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.06);">';
-            $html .= '<a href="' . e($url) . '" style="display:block;width:56px;height:56px;flex:0 0 56px;overflow:hidden;border-radius:6px;background:#fff;">';
-            $html .= '<img src="' . e($img) . '" alt="" style="width:100%;height:100%;object-fit:contain;" />';
+            $html .= '<a href="'.e($url).'" style="display:block;width:56px;height:56px;flex:0 0 56px;overflow:hidden;border-radius:6px;background:#fff;">';
+            $html .= '<img src="'.e($img).'" alt="" style="width:100%;height:100%;object-fit:contain;" />';
             $html .= '</a>';
             $html .= '<div style="flex:1;min-width:0;">';
-            $html .= '<a href="' . e($url) . '" style="display:block;color:inherit;text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' . e($name) . '</a>';
+            $html .= '<a href="'.e($url).'" style="display:block;color:inherit;text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'.e($name).'</a>';
             $html .= '</div>';
-            $html .= '<button type="button" class="removeWishlist" data-id="' . e((string) $pid) . '" data-pid="' . e((string) $pid) . '" data-page="1" style="border:0;background:transparent;color:#dc3545;font-size:14px;">Remove</button>';
+            $html .= '<button type="button" class="removeWishlist" data-id="'.e((string) $pid).'" data-pid="'.e((string) $pid).'" data-page="1" style="border:0;background:transparent;color:#dc3545;font-size:14px;">Remove</button>';
             $html .= '</div>';
         }
 
         return response($html);
     });
 
-    Route::post('add-to-wishlist/{productId}', function (\Illuminate\Http\Request $request, $productId) {
+    Route::post('add-to-wishlist/{productId}', function (Request $request, $productId) {
         $pid = (int) $productId;
         if ($pid < 1) {
             return response()->json(['status' => 'error', 'message' => 'Invalid product']);
         }
 
         $wishlist = session()->get('wishlist', []);
-        if (!is_array($wishlist)) {
+        if (! is_array($wishlist)) {
             $wishlist = [];
         }
 
-        if (!in_array($pid, $wishlist, true)) {
+        if (! in_array($pid, $wishlist, true)) {
             $wishlist[] = $pid;
         }
 
@@ -474,13 +493,13 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
         $count = count($wishlist);
         $customer = auth('customer')->user();
         if ($customer) {
-            \App\Models\Wishlist::firstOrCreate([
+            Wishlist::firstOrCreate([
                 'customer_id' => $customer->id,
                 'product_id' => $pid,
             ]);
             $count = count(array_unique(array_map('intval', array_merge(
                 $wishlist,
-                \App\Models\Wishlist::where('customer_id', $customer->id)->pluck('product_id')->all()
+                Wishlist::where('customer_id', $customer->id)->pluck('product_id')->all()
             ))));
             session()->put('wishlist_count', $count);
         }
@@ -492,10 +511,10 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
         ]);
     });
 
-    Route::post('remove-from-wishlist/{productId}', function (\Illuminate\Http\Request $request, $productId) {
+    Route::post('remove-from-wishlist/{productId}', function (Request $request, $productId) {
         $pid = (int) $productId;
         $wishlist = session()->get('wishlist', []);
-        if (!is_array($wishlist)) {
+        if (! is_array($wishlist)) {
             $wishlist = [];
         }
 
@@ -506,7 +525,7 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
         // Mirror the removal into the durable row for logged-in customers.
         $customer = auth('customer')->user();
         if ($customer) {
-            \App\Models\Wishlist::where('customer_id', $customer->id)
+            Wishlist::where('customer_id', $customer->id)
                 ->where('product_id', $pid)
                 ->delete();
         }
@@ -518,7 +537,7 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
         if ($customer) {
             $count = count(array_unique(array_map('intval', array_merge(
                 $wishlist,
-                \App\Models\Wishlist::where('customer_id', $customer->id)->pluck('product_id')->all()
+                Wishlist::where('customer_id', $customer->id)->pluck('product_id')->all()
             ))));
             session()->put('wishlist_count', $count);
         }
@@ -530,14 +549,14 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
         ]);
     });
 
-    Route::post('cart-update/{rowId}', function (\Illuminate\Http\Request $request, $rowId) {
+    Route::post('cart-update/{rowId}', function (Request $request, $rowId) {
         $quantity = (int) $request->input('quantity', 1);
         if ($quantity < 1) {
             $quantity = 1;
         }
 
         try {
-            if (!class_exists('Cart')) {
+            if (! class_exists('Cart')) {
                 return response()->json([
                     'status' => 'error',
                     'message' => 'Cart is not available',
@@ -545,14 +564,14 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
                 ], 400);
             }
 
-            $cart = \Cart::instance('shopping');
+            $cart = Cart::instance('shopping');
             $sumQty = function ($cartInstance) {
                 return (int) $cartInstance->content()->sum(function ($item) {
                     return (int) ($item->qty ?? 0);
                 });
             };
             $existing = $cart->get($rowId);
-            if (!$existing) {
+            if (! $existing) {
                 return response()->json([
                     'status' => 'error',
                     'message' => 'Cart item not found',
@@ -564,21 +583,21 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
             $variantId = null;
             try {
                 $variantId = isset($existing->options) && isset($existing->options->variant_id) ? (int) $existing->options->variant_id : null;
-                if (!$variantId && isset($existing->options) && isset($existing->options->product_size)) {
+                if (! $variantId && isset($existing->options) && isset($existing->options->product_size)) {
                     $ps = (string) $existing->options->product_size;
                     if (preg_match('/variant_id\s*:\s*(\d+)/i', $ps, $m)) {
                         $variantId = (int) $m[1];
                     }
                 }
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 $variantId = null;
             }
 
             // Stock validation
             $available = null;
             try {
-                if (!empty($variantId)) {
-                    $available = \Illuminate\Support\Facades\DB::table('variant_stocks')
+                if (! empty($variantId)) {
+                    $available = DB::table('variant_stocks')
                         ->where('variant_id', (int) $variantId)
                         ->value('available');
                     if ($available !== null) {
@@ -587,14 +606,14 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
                 }
 
                 if ($available === null && $productId > 0) {
-                    $productStock = \Illuminate\Support\Facades\DB::table('products')
+                    $productStock = DB::table('products')
                         ->where('id', (int) $productId)
                         ->value('stock');
                     if ($productStock !== null) {
                         $available = (int) $productStock;
                     }
                 }
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 $available = null;
             }
 
@@ -636,21 +655,21 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
                 'remaining' => $remaining,
                 'cart_count' => $sumQty($cart),
             ]);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             $fallbackQty = $quantity;
             $fallbackCount = 0;
             try {
-                $existing = class_exists('Cart') ? \Cart::instance('shopping')->get($rowId) : null;
+                $existing = class_exists('Cart') ? Cart::instance('shopping')->get($rowId) : null;
                 if ($existing && isset($existing->qty)) {
                     $fallbackQty = (int) $existing->qty;
                 }
                 if (class_exists('Cart')) {
-                    $cart = \Cart::instance('shopping');
+                    $cart = Cart::instance('shopping');
                     $fallbackCount = (int) $cart->content()->sum(function ($item) {
                         return (int) ($item->qty ?? 0);
                     });
                 }
-            } catch (\Throwable $ignored) {
+            } catch (Throwable $ignored) {
             }
 
             return response()->json([
@@ -662,9 +681,9 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
         }
     })->name('cart.update.compat');
 
-    Route::post('remove-from-cart/{rowId}', function (\Illuminate\Http\Request $request, $rowId) {
+    Route::post('remove-from-cart/{rowId}', function (Request $request, $rowId) {
         try {
-            if (!class_exists('Cart')) {
+            if (! class_exists('Cart')) {
                 return response()->json([
                     'status' => 'error',
                     'message' => 'Cart is not available',
@@ -672,14 +691,14 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
                 ], 400);
             }
 
-            $cart = \Cart::instance('shopping');
+            $cart = Cart::instance('shopping');
             $sumQty = function ($cartInstance) {
                 return (int) $cartInstance->content()->sum(function ($item) {
                     return (int) ($item->qty ?? 0);
                 });
             };
             $existing = $cart->get($rowId);
-            if (!$existing) {
+            if (! $existing) {
                 return response()->json([
                     'status' => 'error',
                     'message' => 'Cart item not found',
@@ -694,16 +713,16 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
                 'message' => 'Removed from cart',
                 'cartItemCount' => $sumQty($cart),
             ]);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             $count = 0;
             try {
                 if (class_exists('Cart')) {
-                    $cart = \Cart::instance('shopping');
+                    $cart = Cart::instance('shopping');
                     $count = (int) $cart->content()->sum(function ($item) {
                         return (int) ($item->qty ?? 0);
                     });
                 }
-            } catch (\Throwable $ignored) {
+            } catch (Throwable $ignored) {
             }
 
             return response()->json([
@@ -715,7 +734,7 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
     })->name('cart.remove.compat');
 
     Route::get('categories', function () {
-        $categories = \App\Models\Category::where('status', 1)
+        $categories = Category::where('status', 1)
             ->where('parent_id', 0)
             ->with(['categories' => function ($q) {
                 $q->where('status', 1)->with(['categories' => function ($qq) {
@@ -746,13 +765,13 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
     // brand directory at all. It now renders the directory, in the same design
     // language as the /categories page.
     Route::get('brands', function () {
-        $brands = \App\Models\Brand::where('status', 1)
+        $brands = Brand::where('status', 1)
             ->orderBy('name')
             ->get(['id', 'name', 'slug', 'image']);
 
         return view('frontend.fm.pages.brands', [
-            'generalsetting' => \App\Models\GeneralSetting::first(),
-            'brands'         => $brands,
+            'generalsetting' => GeneralSetting::first(),
+            'brands' => $brands,
         ]);
     })->name('brands.page');
 
@@ -766,7 +785,7 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
 
     // Cookie page + preference panel. ThemeViewFinder resolves the fm view when
     // the modern template is active, so both themes get a page in their own skin.
-    Route::get('privacy/cookies', [\App\Http\Controllers\Frontend\ConsentController::class, 'show'])
+    Route::get('privacy/cookies', [ConsentController::class, 'show'])
         ->name('consent.page');
 
     Route::get('cart', function () {
@@ -781,7 +800,7 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
         return redirect()->route('home');
     })->name('compare.products');
 
-    Route::post('newsletter/subscribe', [\App\Http\Controllers\Frontend\FormController::class, 'newsletterSubscribe'])
+    Route::post('newsletter/subscribe', [FormController::class, 'newsletterSubscribe'])
         ->name('newsletter.subscribe');
 
     Route::get('policy/cookie', function () {
@@ -834,7 +853,7 @@ Route::group(['namespace' => 'Frontend', 'middleware' => ['ipcheck', 'check_refe
     // older links used; a permanent redirect keeps both working without a
     // second controller action.
     Route::redirect('contact', '/site/contact-us', 301);
-    Route::post('contact-submit', [\App\Http\Controllers\Frontend\FormController::class, 'contactSubmit'])
+    Route::post('contact-submit', [FormController::class, 'contactSubmit'])
         ->name('contact.submit');
     Route::get('/page/{slug}', [FrontendController::class, 'page'])->name('page');
     Route::get('districts', [FrontendController::class, 'districts'])->name('districts');
@@ -907,9 +926,9 @@ Route::group(['prefix' => 'customer', 'namespace' => 'Frontend', 'middleware' =>
     // so this is an alias rather than a move.
     Route::get('/dashboard', [CustomerController::class, 'account'])->name('customer.dashboard');
 
-    Route::get('/notifications', [\App\Http\Controllers\Frontend\CustomerNotificationController::class, 'index'])->name('customer.notifications.index');
-    Route::post('/notifications/read-all', [\App\Http\Controllers\Frontend\CustomerNotificationController::class, 'readAll'])->name('customer.notifications.readAll');
-    Route::post('/notifications/{id}/read', [\App\Http\Controllers\Frontend\CustomerNotificationController::class, 'read'])->name('customer.notifications.read');
+    Route::get('/notifications', [CustomerNotificationController::class, 'index'])->name('customer.notifications.index');
+    Route::post('/notifications/read-all', [CustomerNotificationController::class, 'readAll'])->name('customer.notifications.readAll');
+    Route::post('/notifications/{id}/read', [CustomerNotificationController::class, 'read'])->name('customer.notifications.read');
 
     Route::get('/orders', [CustomerController::class, 'orders'])->name('customer.orders');
     Route::get('/invoice', [CustomerController::class, 'invoice'])->name('customer.invoice');
@@ -951,23 +970,52 @@ Route::group(['namespace' => 'Admin', 'middleware' => ['auth', 'lock', 'check_re
      */
     Route::post('locked', [DashboardController::class, 'locked'])
         ->name('locked')
-        ->withoutMiddleware([\App\Http\Middleware\LockAccount::class]);
+        ->withoutMiddleware([LockAccount::class]);
 
     Route::post('unlocked', [DashboardController::class, 'unlocked'])
         ->name('unlocked')
-        ->withoutMiddleware([\App\Http\Middleware\LockAccount::class]);
+        ->withoutMiddleware([LockAccount::class]);
 
     // Admin logout (separate from customer logout)
     Route::post('logout', function () {
         Auth::logout();
         request()->session()->invalidate();
         request()->session()->regenerateToken();
+
         return redirect()->route('admin.login');
     })->name('admin.logout');
 
     Route::get('ui-demo', [UiDemoController::class, 'index'])->name('admin.ui-demo');
+    Route::get('ui-demo/datatable', [UiDemoController::class, 'datatable'])->name('admin.ui-demo.datatable');
 
     Route::post('quill/upload', [EditorUploadController::class, 'quill'])->name('admin.quill.upload');
+
+    // Media library: one place images are uploaded, searched and reused.
+    // Phase 2 (a second metadata mirror) is deliberately not wired in.
+    Route::get('media', [MediaController::class, 'index'])->name('admin.media.index');
+    Route::get('media/create', [MediaController::class, 'create'])->name('admin.media.create');
+    Route::get('media/picker', [MediaController::class, 'picker'])->name('admin.media.picker');
+    Route::get('media/{media}/preview', [MediaController::class, 'preview'])->name('admin.media.preview');
+    Route::post('media/upload', [MediaController::class, 'store'])->name('admin.media.store');
+    Route::post('media/bulk-delete', [MediaController::class, 'bulkDestroy'])->name('admin.media.bulk');
+    Route::post('media/{media}/details', [MediaController::class, 'details'])->name('admin.media.details');
+    Route::post('media/{media}/delete', [MediaController::class, 'destroy'])->name('admin.media.destroy');
+
+    // Shop-wide watermark: one settings row, no preview button.
+    // The page polls admin.watermark.preview every three seconds and renders
+    // the server output of the saved columns.
+    Route::get('watermark', [WatermarkController::class, 'edit'])->name('admin.watermark.edit');
+    Route::post('watermark', [WatermarkController::class, 'update'])->name('admin.watermark.update');
+    Route::post('watermark/preview', [WatermarkController::class, 'preview'])->name('admin.watermark.preview');
+    Route::post('watermark/image', [WatermarkController::class, 'image'])->name('admin.watermark.image');
+
+    // Background removal: PHP first, provider only below the threshold, and the
+    // authentic original is kept when every route is too weak.
+    Route::get('background-removal', [BackgroundRemovalController::class, 'index'])->name('admin.background-removal.index');
+    Route::post('background-removal', [BackgroundRemovalController::class, 'update'])->name('admin.background-removal.update');
+    Route::post('background-removal/test', [BackgroundRemovalController::class, 'test'])->name('admin.background-removal.test');
+    Route::post('background-removal/import', [BackgroundRemovalController::class, 'import'])->name('admin.background-removal.import');
+    Route::post('background-removal/{media}/apply', [BackgroundRemovalController::class, 'apply'])->name('admin.background-removal.apply');
 
     Route::get('inventory', [InventoryController::class, 'index'])->name('admin.inventory.index');
     Route::get('inventory/ledger', [InventoryController::class, 'ledger'])->name('admin.inventory.ledger');
@@ -1029,7 +1077,7 @@ Route::group(['namespace' => 'Admin', 'middleware' => ['auth', 'lock', 'check_re
     Route::get('change-password', [DashboardController::class, 'changepassword'])->name('change_password');
     Route::post('new-password', [DashboardController::class, 'newpassword'])->name('new_password');
 
-    // users route 
+    // users route
     Route::get('users/manage', [UserController::class, 'index'])->name('users.index');
     Route::get('users/create', [UserController::class, 'create'])->name('users.create');
     Route::post('users/save', [UserController::class, 'store'])->name('users.store');
@@ -1098,9 +1146,23 @@ Route::group(['namespace' => 'Admin', 'middleware' => ['auth', 'lock', 'check_re
     // paymentgeteway
     Route::get('paymentgeteway/manage', [ApiIntegrationController::class, 'pay_manage'])->name('paymentgeteway.manage');
     Route::post('paymentgeteway/save', [ApiIntegrationController::class, 'pay_update'])->name('paymentgeteway.update');
+    Route::get('paymentgeteway/methods', [ApiIntegrationController::class, 'payment_methods'])->name('paymentgeteway.methods');
+    Route::post('paymentgeteway/methods', [ApiIntegrationController::class, 'payment_methods_update'])->name('paymentgeteway.methods.update');
 
-    // smsgeteway
-    Route::get('smsgeteway/manage', [ApiIntegrationController::class, 'sms_manage'])->name('smsgeteway.manage');
+    // sms gateways: one row per provider, a sidebar index and a form in the
+    // same shape as the product create screen. `priority` is the fallback
+    // order (smallest first) that SmsGatewayService walks.
+    Route::get('sms', [SmsGatewayController::class, 'index'])->name('admin.sms.index');
+    Route::get('sms/create', [SmsGatewayController::class, 'create'])->name('admin.sms.create');
+    Route::post('sms', [SmsGatewayController::class, 'store'])->name('admin.sms.store');
+    Route::get('sms/{sms}/edit', [SmsGatewayController::class, 'edit'])->name('admin.sms.edit');
+    Route::post('sms/{sms}/toggle', [SmsGatewayController::class, 'toggle'])->name('admin.sms.toggle');
+    Route::post('sms/{sms}/destroy', [SmsGatewayController::class, 'destroy'])->name('admin.sms.destroy');
+    Route::post('sms/{sms}', [SmsGatewayController::class, 'update'])->name('admin.sms.update');
+
+    // The legacy single-row screen is kept as a redirect so an old bookmark
+    // lands on the list instead of a second, divergent editor.
+    Route::get('smsgeteway/manage', fn () => redirect()->route('admin.sms.index'))->name('smsgeteway.manage');
     Route::post('smsgeteway/save', [ApiIntegrationController::class, 'sms_update'])->name('smsgeteway.update');
 
     // Courier API credentials live in exactly one screen: Courier -> API
@@ -1237,16 +1299,16 @@ Route::group(['namespace' => 'Admin', 'middleware' => ['auth', 'lock', 'check_re
     Route::post('user-submissions/contacts/{id}/destroy', [UserSubmissionsController::class, 'destroyContact'])->name('admin.user-submissions.contacts.destroy');
 
     // notifications: templates + bulk actions
-    Route::get('notification-templates', [\App\Http\Controllers\Admin\NotificationTemplateController::class, 'index'])->name('admin.notification-templates.index');
-    Route::get('notification-templates/create', [\App\Http\Controllers\Admin\NotificationTemplateController::class, 'create'])->name('admin.notification-templates.create');
-    Route::post('notification-templates/store', [\App\Http\Controllers\Admin\NotificationTemplateController::class, 'store'])->name('admin.notification-templates.store');
-    Route::get('notification-templates/{id}/edit', [\App\Http\Controllers\Admin\NotificationTemplateController::class, 'edit'])->name('admin.notification-templates.edit');
-    Route::post('notification-templates/{id}/update', [\App\Http\Controllers\Admin\NotificationTemplateController::class, 'update'])->name('admin.notification-templates.update');
-    Route::post('notification-templates/{id}/toggle', [\App\Http\Controllers\Admin\NotificationTemplateController::class, 'toggle'])->name('admin.notification-templates.toggle');
-    Route::post('notification-templates/{id}/destroy', [\App\Http\Controllers\Admin\NotificationTemplateController::class, 'destroy'])->name('admin.notification-templates.destroy');
+    Route::get('notification-templates', [NotificationTemplateController::class, 'index'])->name('admin.notification-templates.index');
+    Route::get('notification-templates/create', [NotificationTemplateController::class, 'create'])->name('admin.notification-templates.create');
+    Route::post('notification-templates/store', [NotificationTemplateController::class, 'store'])->name('admin.notification-templates.store');
+    Route::get('notification-templates/{id}/edit', [NotificationTemplateController::class, 'edit'])->name('admin.notification-templates.edit');
+    Route::post('notification-templates/{id}/update', [NotificationTemplateController::class, 'update'])->name('admin.notification-templates.update');
+    Route::post('notification-templates/{id}/toggle', [NotificationTemplateController::class, 'toggle'])->name('admin.notification-templates.toggle');
+    Route::post('notification-templates/{id}/destroy', [NotificationTemplateController::class, 'destroy'])->name('admin.notification-templates.destroy');
 
-    Route::post('user-submissions/bulk-delete', [\App\Http\Controllers\Admin\UserSubmissionBulkActionController::class, 'bulkDelete'])->name('admin.user-submissions.bulk-delete');
-    Route::post('user-submissions/bulk-notify', [\App\Http\Controllers\Admin\UserSubmissionBulkActionController::class, 'bulkNotify'])->name('admin.user-submissions.bulk-notify');
+    Route::post('user-submissions/bulk-delete', [UserSubmissionBulkActionController::class, 'bulkDelete'])->name('admin.user-submissions.bulk-delete');
+    Route::post('user-submissions/bulk-notify', [UserSubmissionBulkActionController::class, 'bulkNotify'])->name('admin.user-submissions.bulk-notify');
 
     Route::get('user-submissions/service-requests', [ServiceRequestsController::class, 'index'])->name('admin.user-submissions.service-requests.index');
     Route::get('user-submissions/service-requests/{id}/show', [ServiceRequestsController::class, 'show'])->name('admin.user-submissions.service-requests.show');
@@ -1280,7 +1342,6 @@ Route::group(['namespace' => 'Admin', 'middleware' => ['auth', 'lock', 'check_re
     Route::post('size/inactive', [SizeController::class, 'inactive'])->name('sizes.inactive');
     Route::post('size/active', [SizeController::class, 'active'])->name('sizes.active');
     Route::post('size/destroy', [SizeController::class, 'destroy'])->name('sizes.destroy');
-
 
     // product
     Route::get('products/manage', [ProductController::class, 'index'])->name('products.index');
@@ -1319,7 +1380,7 @@ Route::group(['namespace' => 'Admin', 'middleware' => ['auth', 'lock', 'check_re
     Route::post('campaign/destroy', [CampaignController::class, 'destroy'])->name('campaign.destroy')->middleware('permission:campaign-delete');
     Route::post('campaign/image/destroy', [CampaignController::class, 'imgdestroy'])->name('campaign.image.destroy')->middleware('permission:campaign-edit');
 
-    // Landing Pages route 
+    // Landing Pages route
     Route::get('landing-pages/manage', [LandingPageController::class, 'index'])->name('landing-pages.index');
     Route::get('landing-pages/create', [LandingPageController::class, 'create'])->name('landing-pages.create');
     Route::post('landing-pages/save', [LandingPageController::class, 'store'])->name('landing-pages.store');
@@ -1334,7 +1395,7 @@ Route::group(['namespace' => 'Admin', 'middleware' => ['auth', 'lock', 'check_re
     Route::get('landing-pages/{id}/template-variables', [LandingPageController::class, 'templateVariables'])->name('landing-pages.template-variables');
     Route::post('landing-pages/{id}/template-variables', [LandingPageController::class, 'updateTemplateVariables'])->name('landing-pages.template-variables.update');
 
-    // settings route 
+    // settings route
     Route::get('settings/manage', [GeneralSettingController::class, 'index'])->name('settings.index');
     Route::get('settings/create', [GeneralSettingController::class, 'create'])->name('settings.create');
     Route::post('settings/save', [GeneralSettingController::class, 'store'])->name('settings.store');
@@ -1347,7 +1408,7 @@ Route::group(['namespace' => 'Admin', 'middleware' => ['auth', 'lock', 'check_re
     Route::post('settings/toggle-hot-deal-section', [GeneralSettingController::class, 'toggleHotDealSection'])->name('settings.toggle-hot-deal-section');
     Route::post('settings/destroy', [GeneralSettingController::class, 'destroy'])->name('settings.destroy');
 
-    // Facebook Tracking route 
+    // Facebook Tracking route
     Route::get('facebook-tracking', [FacebookTrackingController::class, 'index'])->name('facebook-tracking.index');
     Route::post('facebook-tracking/update', [FacebookTrackingController::class, 'update'])->name('facebook-tracking.update');
     Route::post('facebook-tracking/test', [FacebookTrackingController::class, 'test'])->name('facebook-tracking.test');
@@ -1358,7 +1419,7 @@ Route::group(['namespace' => 'Admin', 'middleware' => ['auth', 'lock', 'check_re
     Route::post('tiktok-test/connection', [TikTokTestController::class, 'testConnection'])->name('admin.tiktok-test.connection');
     Route::post('tiktok-test/send-event', [TikTokTestController::class, 'sendTestEvent'])->name('admin.tiktok-test.send-event');
 
-    // settings route 
+    // settings route
     Route::get('social-media/manage', [SocialMediaController::class, 'index'])->name('socialmedias.index');
     Route::get('social-media/create', [SocialMediaController::class, 'create'])->name('socialmedias.create');
     Route::post('social-media/save', [SocialMediaController::class, 'store'])->name('socialmedias.store');
@@ -1368,7 +1429,7 @@ Route::group(['namespace' => 'Admin', 'middleware' => ['auth', 'lock', 'check_re
     Route::post('social-media/active', [SocialMediaController::class, 'active'])->name('socialmedias.active');
     Route::post('social-media/destroy', [SocialMediaController::class, 'destroy'])->name('socialmedias.destroy');
 
-    // contact route 
+    // contact route
     Route::get('contact/manage', [ContactController::class, 'index'])->name('contact.index');
     Route::get('contact/create', [ContactController::class, 'create'])->name('contact.create');
     Route::post('contact/save', [ContactController::class, 'store'])->name('contact.store');
@@ -1378,7 +1439,7 @@ Route::group(['namespace' => 'Admin', 'middleware' => ['auth', 'lock', 'check_re
     Route::post('contact/active', [ContactController::class, 'active'])->name('contact.active');
     Route::post('contact/destroy', [ContactController::class, 'destroy'])->name('contact.destroy');
 
-    // banner category route 
+    // banner category route
     Route::get('banner-category/manage', [BannerCategoryController::class, 'index'])->name('banner_category.index');
     Route::get('banner-category/create', [BannerCategoryController::class, 'create'])->name('banner_category.create');
     Route::post('banner-category/save', [BannerCategoryController::class, 'store'])->name('banner_category.store');
@@ -1388,7 +1449,7 @@ Route::group(['namespace' => 'Admin', 'middleware' => ['auth', 'lock', 'check_re
     Route::post('banner-category/active', [BannerCategoryController::class, 'active'])->name('banner_category.active');
     Route::post('banner-category/destroy', [BannerCategoryController::class, 'destroy'])->name('banner_category.destroy');
 
-    // banner  route 
+    // banner  route
     Route::get('banner/manage', [BannerController::class, 'index'])->name('banners.index');
 
     // DataTables feed for the grid this screen shows.
@@ -1438,10 +1499,11 @@ Route::group(['namespace' => 'Admin', 'middleware' => ['auth', 'lock', 'check_re
     Route::post('flash-sale/destroy', [AdminFlashSaleController::class, 'destroy'])->name('flash-sales.destroy');
     Route::get('flash-sale/products/ajax', [AdminFlashSaleController::class, 'getProductsAjax'])->name('flash-sales.products.ajax');
 
-    // contact route 
+    // contact route
     Route::get('page/manage', [CreatePageController::class, 'index'])->name('pages.index');
     Route::get('cookie-page', [CookiePageController::class, 'edit'])->name('cookie-page.edit');
     Route::post('cookie-page', [CookiePageController::class, 'update'])->name('cookie-page.update');
+    Route::post('cookie-page/consent', [CookiePageController::class, 'toggleConsent'])->name('cookie-page.consent');
     Route::get('page/create', [CreatePageController::class, 'create'])->name('pages.create');
     Route::post('page/save', [CreatePageController::class, 'store'])->name('pages.store');
     Route::get('page/{id}/edit', [CreatePageController::class, 'edit'])->name('pages.edit');
@@ -1475,7 +1537,7 @@ Route::group(['namespace' => 'Admin', 'middleware' => ['auth', 'lock', 'check_re
     Route::get('order/cart-shipping', [OrderController::class, 'cart_shipping'])->name('admin.order.cart_shipping');
     Route::get('order/cart-clear', [OrderController::class, 'cart_clear'])->name('admin.order.cart_clear');
 
-    // Order route 
+    // Order route
     Route::get('order/{slug}', [OrderController::class, 'index'])->name('admin.orders');
 
     // DataTables server-side feed for the orders list.
@@ -1659,9 +1721,13 @@ Route::group(['namespace' => 'Admin', 'middleware' => ['auth', 'lock', 'check_re
     Route::get('/pathao-city', [OrderController::class, 'pathaocity'])->name('pathaocity');
     Route::get('/pathao-zone', [OrderController::class, 'pathaozone'])->name('pathaozone');
 
-    // Order route 
+    // Order route
     Route::get('reviews', [ReviewController::class, 'index'])->name('reviews.index');
     Route::get('review/pending', [ReviewController::class, 'pending'])->name('reviews.pending');
+    Route::get('review/approved', [ReviewController::class, 'index'])->name('reviews.approved')->defaults('status', 'approved');
+    Route::get('review/rejected', [ReviewController::class, 'index'])->name('reviews.rejected')->defaults('status', 'rejected');
+    Route::get('review/settings', [ReviewController::class, 'settings'])->name('reviews.settings');
+    Route::post('review/settings', [ReviewController::class, 'updateSettings'])->name('reviews.settings.update');
     Route::post('review/inactive', [ReviewController::class, 'inactive'])->name('reviews.inactive');
     Route::post('review/active', [ReviewController::class, 'active'])->name('reviews.active');
     Route::get('review/create', [ReviewController::class, 'create'])->name('reviews.create');
@@ -1691,7 +1757,7 @@ Route::group(['namespace' => 'Admin', 'middleware' => ['auth', 'lock', 'check_re
     Route::get('shipping/verification', [ShippingVerificationController::class, 'index'])->name('admin.shipping.verification');
     Route::post('shipping/verification/save', [ShippingVerificationController::class, 'save'])->name('admin.shipping.verification.save');
 
-    // backend customer route 
+    // backend customer route
     Route::get('customer', [CustomerManageController::class, 'index'])->name('customers.index');
 
     // DataTables feed for the grid this screen shows.

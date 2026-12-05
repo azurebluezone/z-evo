@@ -31,7 +31,7 @@ final class TrackToken
         $payload = self::base64UrlEncode((string) json_encode(['e' => $exp]));
 
         return [
-            'token' => $payload . '.' . self::sign($visitorId, $sessionId, $exp),
+            'token' => $payload.'.'.self::sign($visitorId, $sessionId, $exp),
             'exp' => $exp,
         ];
     }
@@ -41,12 +41,12 @@ final class TrackToken
      */
     public static function verify(?string $token, ?string $visitorId, ?string $sessionId): bool
     {
-        if (!is_string($token) || $token === '' || strlen($token) > 512) {
+        if (! is_string($token) || $token === '' || strlen($token) > 512) {
             return false;
         }
 
-        if (!is_string($visitorId) || $visitorId === ''
-            || !is_string($sessionId) || $sessionId === '') {
+        if (! is_string($visitorId) || $visitorId === ''
+            || ! is_string($sessionId) || $sessionId === '') {
             return false;
         }
 
@@ -60,7 +60,7 @@ final class TrackToken
 
         $decoded = json_decode((string) self::base64UrlDecode($payload), true);
 
-        if (!is_array($decoded) || !isset($decoded['e'])) {
+        if (! is_array($decoded) || ! isset($decoded['e'])) {
             return false;
         }
 
@@ -76,7 +76,7 @@ final class TrackToken
     private static function sign(string $visitorId, string $sessionId, int $exp): string
     {
         return self::base64UrlEncode(
-            hash_hmac('sha256', $visitorId . '|' . $sessionId . '|' . $exp, self::key(), true)
+            hash_hmac('sha256', $visitorId.'|'.$sessionId.'|'.$exp, self::key(), true)
         );
     }
 

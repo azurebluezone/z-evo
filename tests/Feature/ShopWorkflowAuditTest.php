@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\VerifyCsrfToken;
+use App\Models\GeneralSetting;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use App\Services\CourierOrderSender;
 use App\Services\OrderPlacementService;
+use App\Support\FrontendTheme;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -35,35 +38,39 @@ class ShopWorkflowAuditTest extends TestCase
 
     /** Value id stored in the fixture variant's attributes_json. */
     private const ATTRIBUTE_VALUE_ID = 910001;
+
     private const SECOND_ATTRIBUTE_VALUE_ID = 910002;
 
     private int $productId;
+
     private int $variantId;
+
     private string $slug;
+
     private User $admin;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
+        $this->withoutMiddleware(VerifyCsrfToken::class);
 
         // The storefront contract this audit checks is the modern (fm) template
         // set. An admin can switch the live site to classic, so pin the theme
         // for this test and clear the memoised answer instead of depending on
         // that mutable row. DatabaseTransactions rolls the update back.
-        $themeSetting = \App\Models\GeneralSetting::query()
+        $themeSetting = GeneralSetting::query()
             ->where('status', 1)
             ->orderBy('id')
             ->first()
-            ?? \App\Models\GeneralSetting::query()->orderBy('id')->first();
+            ?? GeneralSetting::query()->orderBy('id')->first();
 
         if ($themeSetting) {
             $themeSetting->frontend_theme = 'modern';
             $themeSetting->save();
         }
 
-        \App\Support\FrontendTheme::forget();
+        FrontendTheme::forget();
 
         try {
             \Cart::instance('shopping')->destroy();
@@ -75,13 +82,13 @@ class ShopWorkflowAuditTest extends TestCase
         $categoryId = (int) DB::table('categories')->orderBy('id')->value('id');
         $this->assertGreaterThan(0, $categoryId, 'The audit needs at least one category.');
 
-        $this->slug = 'zc-audit-romper-' . Str::lower(Str::random(8));
+        $this->slug = 'zc-audit-romper-'.Str::lower(Str::random(8));
 
         $this->productId = (int) DB::table('products')->insertGetId([
             'name' => 'ZC Audit Romper',
             'slug' => $this->slug,
             'category_id' => $categoryId,
-            'product_code' => 'ZCA-' . Str::upper(Str::random(8)),
+            'product_code' => 'ZCA-'.Str::upper(Str::random(8)),
             'purchase_price' => 200,
             'old_price' => 500,
             'new_price' => 400,
@@ -97,7 +104,7 @@ class ShopWorkflowAuditTest extends TestCase
 
         $this->variantId = (int) DB::table('product_variants')->insertGetId([
             'product_id' => $this->productId,
-            'sku' => 'ZCA-' . Str::upper(Str::random(10)),
+            'sku' => 'ZCA-'.Str::upper(Str::random(10)),
             'title' => 'Audit Size',
             'price_override' => null,
             'status' => 1,
@@ -232,7 +239,7 @@ class ShopWorkflowAuditTest extends TestCase
         // The active home renders the fm v2 card. Its stock contract is the
         // sold-out pill plus a disabled action, not the old data-in-stock
         // attribute the legacy card carried.
-        $marker = 'class="fm-product-card" data-product-id="' . $this->productId . '"';
+        $marker = 'class="fm-product-card" data-product-id="'.$this->productId.'"';
         $this->assertStringContainsString($marker, $html);
 
         $start = (int) strpos($html, $marker);
@@ -248,7 +255,7 @@ class ShopWorkflowAuditTest extends TestCase
         DB::table('product_variants')->insert([
             'id' => $this->variantId + 100000,
             'product_id' => $this->productId,
-            'sku' => 'ZCA-SECOND-' . Str::upper(Str::random(6)),
+            'sku' => 'ZCA-SECOND-'.Str::upper(Str::random(6)),
             'title' => 'Audit Second Size',
             'status' => 1,
             'attributes_json' => json_encode([
@@ -285,7 +292,7 @@ class ShopWorkflowAuditTest extends TestCase
         $home = $this->get('/')->assertOk();
         $html = $home->getContent();
 
-        $marker = 'class="fm-product-card" data-product-id="' . $this->productId . '"';
+        $marker = 'class="fm-product-card" data-product-id="'.$this->productId.'"';
         $this->assertStringContainsString($marker, $html);
 
         $start = (int) strpos($html, $marker);

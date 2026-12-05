@@ -1,4 +1,4 @@
-{{-- 
+{{--
     Classic user dashboard table design: Orders
     Source: work/Classic u db/dashboard.html, orders.html (2 occurrence(s))
     Extracted columns: Order ID / Items / Payment / Order / Action

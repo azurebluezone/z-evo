@@ -17,8 +17,7 @@ class DailyReportMail extends Mailable
     public function __construct(
         public array $summary,
         public string $label
-    ) {
-    }
+    ) {}
 
     public function build()
     {

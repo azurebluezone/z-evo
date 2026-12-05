@@ -52,11 +52,7 @@
                     </div>
 
                     <div class="col-12">
-                        <label for="image" class="form-label">Image</label>
-                        <input type="file" class="form-control js-dropify @error('image') is-invalid @enderror" name="image" id="image">
-                        @error('image')
-                            <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
-                        @enderror
+                        <x-admin.media-picker name="image_media" label="Image" />
                     </div>
 
                     <div class="col-12 col-md-6">

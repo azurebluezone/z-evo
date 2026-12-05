@@ -2,16 +2,23 @@
 
 namespace App\Services;
 
+use App\Models\GeneralSetting;
+use App\Services\Analytics\EventRecorder;
+use App\Support\Consent;
+use App\Support\PhoneNormalizer;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use App\Models\GeneralSetting;
 
 class TikTokTrackingService
 {
     protected $pixelId;
+
     protected $accessToken;
+
     protected $enabled;
+
     protected $testMode;
+
     protected $testEventCode;
 
     public function __construct()
@@ -33,13 +40,15 @@ class TikTokTrackingService
      */
     public function sendEvent($eventName, $eventData = [], $userData = [], ?string $eventId = null)
     {
-        if (!$this->enabled || !$this->pixelId || !$this->accessToken) {
+        if (! $this->enabled || ! $this->pixelId || ! $this->accessToken) {
             Log::info('TikTok Server-Side Tracking disabled or not configured');
+
             return false;
         }
 
-        if (!\App\Support\Consent::marketing()) {
+        if (! Consent::marketing()) {
             Log::info('TikTok Events API skipped: marketing consent not granted', ['event' => $eventName]);
+
             return false;
         }
 
@@ -125,7 +134,7 @@ class TikTokTrackingService
                 'event' => $eventName,
                 'error' => $e->getMessage(),
             ]);
-            
+
             return false;
         }
     }
@@ -139,11 +148,11 @@ class TikTokTrackingService
         try {
             $visitorId = request()->cookie('visitor_id') ?: request()->input('visitor_id');
 
-            if (!is_string($visitorId) || $visitorId === '') {
+            if (! is_string($visitorId) || $visitorId === '') {
                 return;
             }
 
-            app(\App\Services\Analytics\EventRecorder::class)->recordBatch(
+            app(EventRecorder::class)->recordBatch(
                 $visitorId,
                 [[
                     'name' => $eventName,
@@ -153,7 +162,7 @@ class TikTokTrackingService
                     'event_data' => $eventData,
                     'channel' => 'tiktok',
                 ]],
-                \App\Services\Analytics\EventRecorder::METHOD_SERVER
+                EventRecorder::METHOD_SERVER
             );
         } catch (\Throwable $e) {
             // Analytics bookkeeping must never break the actual API call.
@@ -169,7 +178,7 @@ class TikTokTrackingService
      */
     private function normaliseEventId(?string $eventId): ?string
     {
-        if (!is_string($eventId)) {
+        if (! is_string($eventId)) {
             return null;
         }
 
@@ -319,17 +328,17 @@ class TikTokTrackingService
     {
         $prepared = [];
 
-        if (!empty($userData['email'])) {
+        if (! empty($userData['email'])) {
             $prepared['email'] = hash('sha256', strtolower(trim((string) $userData['email'])));
         }
 
-        $phone = \App\Support\PhoneNormalizer::e164($userData['phone'] ?? null);
+        $phone = PhoneNormalizer::e164($userData['phone'] ?? null);
 
         if ($phone !== '') {
             $prepared['phone'] = hash('sha256', $phone);
         }
 
-        if (!empty($userData['external_id'])) {
+        if (! empty($userData['external_id'])) {
             $prepared['external_id'] = hash('sha256', trim((string) $userData['external_id']));
         }
 
@@ -359,7 +368,7 @@ class TikTokTrackingService
             $prepared['user_agent'] = $userAgent;
         }
 
-        if (!empty($userData['locale'])) {
+        if (! empty($userData['locale'])) {
             $prepared['locale'] = str_replace('_', '-', trim((string) $userData['locale']));
         }
 
@@ -407,7 +416,7 @@ class TikTokTrackingService
      */
     protected function prepareContents($productIds)
     {
-        if (!is_array($productIds)) {
+        if (! is_array($productIds)) {
             return [];
         }
 
@@ -437,11 +446,12 @@ class TikTokTrackingService
                     $line['price'] = $price;
                 }
 
-                if (!empty($item['content_name'])) {
+                if (! empty($item['content_name'])) {
                     $line['content_name'] = (string) $item['content_name'];
                 }
 
                 $normalised[] = $line;
+
                 continue;
             }
 
@@ -463,7 +473,7 @@ class TikTokTrackingService
      */
     protected function generateEventId()
     {
-        return 'evt_' . uniqid() . '_' . time();
+        return 'evt_'.uniqid().'_'.time();
     }
 
     /**
@@ -491,7 +501,7 @@ class TikTokTrackingService
      */
     public function testConnection()
     {
-        if (!$this->pixelId || !$this->accessToken) {
+        if (! $this->pixelId || ! $this->accessToken) {
             return ['success' => false, 'message' => 'Pixel ID or Access Token missing'];
         }
 
@@ -502,7 +512,7 @@ class TikTokTrackingService
             ];
 
             // Try to get pixel info
-            $endpoint = "https://business-api.tiktok.com/open_api/v1.3/pixel/get/";
+            $endpoint = 'https://business-api.tiktok.com/open_api/v1.3/pixel/get/';
             $payload = [
                 'pixel_codes' => [$this->pixelId],
             ];
@@ -512,10 +522,10 @@ class TikTokTrackingService
             if ($response->successful()) {
                 return ['success' => true, 'message' => 'Connection successful', 'response' => $response->json()];
             } else {
-                return ['success' => false, 'message' => 'Connection failed: ' . $response->body()];
+                return ['success' => false, 'message' => 'Connection failed: '.$response->body()];
             }
         } catch (\Exception $e) {
-            return ['success' => false, 'message' => 'Error: ' . $e->getMessage()];
+            return ['success' => false, 'message' => 'Error: '.$e->getMessage()];
         }
     }
 }

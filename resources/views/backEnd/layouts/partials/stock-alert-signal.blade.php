@@ -3,7 +3,7 @@
 @endphp
 @if ($stockSignal['active'])
 <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-4 me-xl-1" data-stock-signal="navbar">
-    <a class="nav-link dropdown-toggle hide-arrow btn btn-icon btn-text-danger rounded-pill" href="javascript:void(0);" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="Low stock">
+    <a class="nav-link dropdown-toggle hide-arrow btn btn-icon btn-text-danger rounded-0" href="javascript:void(0);" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="Low stock">
         <i class="icon-base ri ri-error-warning-line icon-22px"></i>
         <span class="position-absolute top-0 start-50 translate-middle-y badge badge-dot bg-danger mt-2 border"></span>
     </a>
@@ -11,7 +11,7 @@
         <li class="dropdown-menu-header border-bottom py-50">
             <div class="dropdown-header d-flex align-items-center py-2">
                 <h6 class="mb-0 me-auto">Low stock</h6>
-                <div class="badge rounded-pill bg-label-danger">{{ number_format($stockSignal['count'], 0) }} products</div>
+                <div class="badge rounded-0 bg-label-danger">{{ number_format($stockSignal['count'], 0) }} products</div>
             </div>
         </li>
         <li class="dropdown-notifications-list scrollable-container">

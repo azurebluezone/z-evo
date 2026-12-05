@@ -1,18 +1,7 @@
 @extends('frontend.layouts.app')
 @section('title', 'Campaigns - Special Offers')
-@push('seo')
-<meta name="app-url" content="" />
-<meta name="robots" content="index, follow" />
-<meta name="description" content="Discover our exclusive campaigns and limited-time offers" />
-<meta name="keywords" content="campaigns, offers, deals, special offers" />
-
-<!-- Open Graph data -->
-<meta property="og:title" content="Campaigns - Special Offers" />
-<meta property="og:type" content="website" />
-<meta property="og:url" content="" />
-<meta property="og:image" content="{{ asset($generalsetting->white_logo ?? 'default-logo.png') }}" />
-<meta property="og:description" content="Discover our exclusive campaigns and limited-time offers" />
-@endpush
+@section('meta_description', 'Discover our exclusive campaigns and limited-time offers')
+@section('meta_keywords', 'campaigns, offers, deals, special offers')
 
 @push('css')
 <link rel="stylesheet" href="{{ asset('frontEnd/css/owl.carousel.min.css') }}" />

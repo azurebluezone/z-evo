@@ -20,7 +20,7 @@ class PhoneBlockController extends Controller
 
         if ($normalized !== null) {
             $customers = Customer::query()
-                ->where('phone', 'like', '%' . $normalized . '%')
+                ->where('phone', 'like', '%'.$normalized.'%')
                 ->orderByDesc('id')
                 ->limit(20)
                 ->get();
@@ -28,7 +28,7 @@ class PhoneBlockController extends Controller
             $orders = Order::query()
                 ->with(['shipping', 'customer'])
                 ->whereHas('shipping', function ($query) use ($normalized) {
-                    $query->where('phone', 'like', '%' . $normalized . '%');
+                    $query->where('phone', 'like', '%'.$normalized.'%');
                 })
                 ->orderByDesc('id')
                 ->limit(20)
@@ -40,8 +40,8 @@ class PhoneBlockController extends Controller
             ->when($search !== '', function ($query) use ($search, $normalized) {
                 $needle = $normalized ?? $search;
                 $query->where(function ($sub) use ($needle) {
-                    $sub->where('phone', 'like', '%' . $needle . '%')
-                        ->orWhere('original_phone', 'like', '%' . $needle . '%');
+                    $sub->where('phone', 'like', '%'.$needle.'%')
+                        ->orWhere('original_phone', 'like', '%'.$needle.'%');
                 });
             })
             ->orderByDesc('is_active')
@@ -90,7 +90,7 @@ class PhoneBlockController extends Controller
 
         return redirect()
             ->route('admin.visitors.phone-blocks', ['phone' => $normalized])
-            ->with('success', 'Phone ' . $normalized . ' is blocked on every frontend order form.');
+            ->with('success', 'Phone '.$normalized.' is blocked on every frontend order form.');
     }
 
     public function destroy(Request $request)
@@ -112,8 +112,8 @@ class PhoneBlockController extends Controller
             ->with(
                 $updated > 0 ? 'success' : 'error',
                 $updated > 0
-                    ? 'Phone ' . $normalized . ' is unblocked.'
-                    : 'No block found for ' . $normalized . '.'
+                    ? 'Phone '.$normalized.' is unblocked.'
+                    : 'No block found for '.$normalized.'.'
             );
     }
 }

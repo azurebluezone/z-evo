@@ -52,7 +52,7 @@ class Chapter2AnalyticsAndEventsTest extends TestCase
 
         app(EventRecorder::class)->recordBatch($visitorId, [[
             'name' => 'PageView',
-            'event_id' => 'evt_' . Str::random(16),
+            'event_id' => 'evt_'.Str::random(16),
             'url' => 'http://127.0.0.1:8010/products',
             'ts' => time(),
         ]], EventRecorder::METHOD_BROWSER);
@@ -68,8 +68,8 @@ class Chapter2AnalyticsAndEventsTest extends TestCase
         for ($i = 0; $i < 25; $i++) {
             $events[] = [
                 'event_name' => 'ViewContent',
-                'event_id' => 'evt_' . $visitorId . '_' . $i,
-                'url' => 'http://127.0.0.1:8010/products?page=' . $i,
+                'event_id' => 'evt_'.$visitorId.'_'.$i,
+                'url' => 'http://127.0.0.1:8010/products?page='.$i,
                 'event_time' => time(),
                 'event_data' => ['position' => $i],
             ];

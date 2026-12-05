@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\VerifyCsrfToken;
 use Cart;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -23,14 +24,17 @@ class SampleTemplateOrderTest extends TestCase
     use GrantsVariantStock;
 
     private array $createdProductIds = [];
+
     private array $createdCampaignIds = [];
+
     private array $createdOrderIds = [];
+
     private array $createdPhones = [];
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
+        $this->withoutMiddleware(VerifyCsrfToken::class);
         Cart::instance('shopping')->destroy();
     }
 
@@ -38,7 +42,7 @@ class SampleTemplateOrderTest extends TestCase
     {
         Cart::instance('shopping')->destroy();
 
-        if (!empty($this->createdOrderIds)) {
+        if (! empty($this->createdOrderIds)) {
             DB::table('order_details')->whereIn('order_id', $this->createdOrderIds)->delete();
             DB::table('inventory_reservations')->whereIn('order_id', $this->createdOrderIds)->delete();
             DB::table('payments')->whereIn('order_id', $this->createdOrderIds)->delete();
@@ -46,21 +50,21 @@ class SampleTemplateOrderTest extends TestCase
             DB::table('orders')->whereIn('id', $this->createdOrderIds)->delete();
         }
 
-        if (!empty($this->createdPhones)) {
+        if (! empty($this->createdPhones)) {
             DB::table('customers')->whereIn('phone', $this->createdPhones)->delete();
         }
 
-        if (!empty($this->createdCampaignIds)) {
+        if (! empty($this->createdCampaignIds)) {
             DB::table('campaigns')->whereIn('id', $this->createdCampaignIds)->delete();
         }
 
-        if (!empty($this->createdProductIds)) {
+        if (! empty($this->createdProductIds)) {
             $variantIds = DB::table('product_variants')
                 ->whereIn('product_id', $this->createdProductIds)
                 ->pluck('id')
                 ->all();
 
-            if (!empty($variantIds)) {
+            if (! empty($variantIds)) {
                 DB::table('variant_stocks')->whereIn('variant_id', $variantIds)->delete();
                 DB::table('inventory_movements')->whereIn('variant_id', $variantIds)->delete();
                 DB::table('inventory_reservations')->whereIn('variant_id', $variantIds)->delete();
@@ -78,33 +82,33 @@ class SampleTemplateOrderTest extends TestCase
     {
         [$product, $campaign] = $this->createCampaignPage();
 
-        $response = $this->get('/campaign/' . $campaign->slug);
+        $response = $this->get('/campaign/'.$campaign->slug);
 
         $response->assertOk();
         $response->assertSee('method="POST"', false);
-        $response->assertSee('action="' . route('landing.order') . '"', false);
+        $response->assertSee('action="'.route('landing.order').'"', false);
         $response->assertSee('name="product_id"', false);
-        $response->assertSee('value="' . $product->id . '"', false);
+        $response->assertSee('value="'.$product->id.'"', false);
         $response->assertSee('name="campaign_id"', false);
-        $response->assertSee('value="' . $campaign->id . '"', false);
+        $response->assertSee('value="'.$campaign->id.'"', false);
         $response->assertSee('name="quantity"', false);
 
         // The dead CTA was a GET anchor to the POST-only route.
-        $response->assertDontSee('href="' . route('landing.order') . '"', false);
+        $response->assertDontSee('href="'.route('landing.order').'"', false);
     }
 
     public function test_sample_template_form_fields_place_the_campaign_order(): void
     {
         [$product, $campaign] = $this->createCampaignPage();
 
-        $this->get('/campaign/' . $campaign->slug)->assertOk();
+        $this->get('/campaign/'.$campaign->slug)->assertOk();
 
         // The landing form places the order directly now (OrderPlacementService);
         // it no longer parks a line in the cart for a later checkout.
         $area = DB::table('shipping_charges')->where('status', 1)->orderBy('id')->first();
         $this->assertNotNull($area, 'Checkout needs at least one active shipping area.');
 
-        $phone = '018' . str_pad((string) random_int(0, 99999999), 8, '0', STR_PAD_LEFT);
+        $phone = '018'.str_pad((string) random_int(0, 99999999), 8, '0', STR_PAD_LEFT);
         $this->createdPhones[] = $phone;
 
         $response = $this->post('/landing-order', [
@@ -146,11 +150,11 @@ class SampleTemplateOrderTest extends TestCase
         $this->assertNotNull($templateId, 'The ht2 template row is missing from the templates table.');
 
         $productId = DB::table('products')->insertGetId([
-            'name' => 'Sample Template Product ' . Str::random(6),
-            'slug' => 'sample-template-product-' . Str::random(8),
+            'name' => 'Sample Template Product '.Str::random(6),
+            'slug' => 'sample-template-product-'.Str::random(8),
             'category_id' => 1,
             'brand_id' => null,
-            'product_code' => 'STP-' . strtoupper(Str::random(8)),
+            'product_code' => 'STP-'.strtoupper(Str::random(8)),
             'purchase_price' => 800,
             'old_price' => 1500,
             'new_price' => 1200,
@@ -168,8 +172,8 @@ class SampleTemplateOrderTest extends TestCase
         $this->grantDefaultStock($product);
 
         $campaignId = DB::table('campaigns')->insertGetId([
-            'name' => 'Sample Template Campaign ' . Str::random(6),
-            'slug' => 'sample-template-campaign-' . Str::random(8),
+            'name' => 'Sample Template Campaign '.Str::random(6),
+            'slug' => 'sample-template-campaign-'.Str::random(8),
             'date' => now()->toDateString(),
             'short_description' => 'Sample template short description',
             'review' => 'Sample review',

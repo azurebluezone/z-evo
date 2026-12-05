@@ -5,7 +5,7 @@
     <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3">
         <h5 class="mb-0 text-uppercase fw-bold">Manage Pages</h5>
         <div class="d-flex gap-2 align-items-center flex-wrap">
-            <a href="{{route('pages.create')}}" class="btn btn-primary btn-square waves-effect">Create</a>
+            <x-admin.button variant="primary" shape="square" ripple="true" href="{{route('pages.create')}}">Create</x-admin.button>
         </div>
     </div>
 
@@ -21,8 +21,8 @@
                             <th>Action</th>
                         </tr>
                     </thead>
-                
-                
+
+
                     <tbody>
                         @foreach($show_data as $key=>$value)
                         <tr>
@@ -33,20 +33,20 @@
                             <td>
                                 <div class="d-inline-flex align-items-center gap-1">
                                     @if($value->status == 1)
-                                    <form method="post" action="{{route('pages.inactive')}}" class="d-inline"> 
+                                    <form method="post" action="{{route('pages.inactive')}}" class="d-inline">
                                     @csrf
-                                    <input type="hidden" value="{{$value->id}}" name="hidden_id">       
+                                    <input type="hidden" value="{{$value->id}}" name="hidden_id">
                                     <x-admin.button variant="text-warning" size="sm" shape="icon square" ripple="true" class="change-confirm" type="button" title="Make Inactive" data-bs-toggle="tooltip" data-bs-title="Make Inactive"><i class="icon-base ri ri-thumb-down-line"></i></x-admin.button></form>
                                     @else
                                     <form method="post" action="{{route('pages.active')}}" class="d-inline">
                                         @csrf
-                                    <input type="hidden" value="{{$value->id}}" name="hidden_id">        
+                                    <input type="hidden" value="{{$value->id}}" name="hidden_id">
                                     <x-admin.button variant="text-success" size="sm" shape="icon square" ripple="true" class="change-confirm" type="button" title="Make Active" data-bs-toggle="tooltip" data-bs-title="Make Active"><i class="icon-base ri ri-thumb-up-line"></i></x-admin.button></form>
                                     @endif
 
-                                    <a href="{{route('pages.edit',$value->id)}}" class="btn btn-icon btn-text-secondary btn-sm btn-square waves-effect" title="Edit" data-bs-toggle="tooltip" data-bs-title="Edit"><i class="icon-base ri ri-edit-box-line"></i></a>
+                                    <x-admin.button variant="text-secondary" size="sm" shape="icon square" ripple="true" href="{{route('pages.edit',$value->id)}}" title="Edit" data-bs-toggle="tooltip" data-bs-title="Edit"><i class="icon-base ri ri-edit-box-line"></i></x-admin.button>
 
-                                    <form method="post" action="{{route('pages.destroy')}}" class="d-inline">        
+                                    <form method="post" action="{{route('pages.destroy')}}" class="d-inline">
                                         @csrf
                                     <input type="hidden" value="{{$value->id}}" name="hidden_id">
                                     <x-admin.button variant="text-danger" size="sm" shape="icon square" ripple="true" class="delete-confirm" type="submit" title="Delete" data-bs-toggle="tooltip" data-bs-title="Delete"><i class="icon-base ri ri-delete-bin-7-line"></i></x-admin.button></form>

@@ -6,8 +6,16 @@ use App\Http\Controllers\Controller;
 use App\Models\Contact;
 use App\Models\GeneralSetting;
 use App\Models\SocialMedia;
+use App\Services\MediaStoreService;
+use App\Services\SeoMetaService;
+use App\Support\HtmlSanitizer;
+use App\Support\ImageUsage;
+use App\Support\MediaPath;
+use App\Support\SocialIcons;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 use Image;
 use Toastr;
 
@@ -31,26 +39,26 @@ class WebsiteSetupController extends Controller
             return $settings;
         }
 
-        return new GeneralSetting();
+        return new GeneralSetting;
     }
 
     private function storeImageAsWebp($file, string $relativeDir): string
     {
-        $uploadDir = public_path(trim($relativeDir, '/') . '/');
-        if (!file_exists($uploadDir)) {
+        $uploadDir = public_path(trim($relativeDir, '/').'/');
+        if (! file_exists($uploadDir)) {
             mkdir($uploadDir, 0755, true);
         }
 
-        $originalName = time() . '-' . $file->getClientOriginalName();
+        $originalName = time().'-'.$file->getClientOriginalName();
         $originalName = preg_replace('/[^a-zA-Z0-9\-\.]/', '', $originalName);
         $originalName = strtolower($originalName);
 
         $webpName = preg_replace('/\.(jpg|jpeg|png|gif|webp)$/i', '.webp', $originalName);
-        $webpRelativePath = trim($relativeDir, '/') . '/' . $webpName;
+        $webpRelativePath = trim($relativeDir, '/').'/'.$webpName;
         $webpFullPath = public_path($webpRelativePath);
 
         try {
-            if (!extension_loaded('gd')) {
+            if (! extension_loaded('gd')) {
                 throw new \RuntimeException('GD extension not available');
             }
 
@@ -60,7 +68,7 @@ class WebsiteSetupController extends Controller
 
             return $webpRelativePath;
         } catch (\Throwable $e) {
-            $fallbackRelativePath = trim($relativeDir, '/') . '/' . $originalName;
+            $fallbackRelativePath = trim($relativeDir, '/').'/'.$originalName;
             $fallbackFullPath = public_path($fallbackRelativePath);
 
             $file->move($uploadDir, $originalName);
@@ -69,17 +77,19 @@ class WebsiteSetupController extends Controller
         }
     }
 
-    public function header(): \Illuminate\View\View
+    public function header(): View
     {
         $settings = $this->getSettings();
+
         return view('backEnd.website-setup.header', compact('settings'));
     }
 
     public function updateHeader(Request $request): RedirectResponse
     {
         $settings = GeneralSetting::first();
-        if (!$settings) {
+        if (! $settings) {
             Toastr::error('Error', 'General settings not found. Please create General Settings first.');
+
             return redirect()->back();
         }
 
@@ -123,28 +133,30 @@ class WebsiteSetupController extends Controller
                     'url' => $url,
                 ];
             }
-            $input['header_links'] = !empty($normalized) ? json_encode($normalized) : null;
+            $input['header_links'] = ! empty($normalized) ? json_encode($normalized) : null;
         }
 
         if ($request->file('white_logo')) {
-            $input['white_logo'] = 'public/' . $this->storeImageAsWebp($request->file('white_logo'), 'uploads/settings');
+            $input['white_logo'] = 'public/'.$this->storeImageAsWebp($request->file('white_logo'), 'uploads/settings');
         }
         if ($request->file('dark_logo')) {
-            $input['dark_logo'] = 'public/' . $this->storeImageAsWebp($request->file('dark_logo'), 'uploads/settings');
+            $input['dark_logo'] = 'public/'.$this->storeImageAsWebp($request->file('dark_logo'), 'uploads/settings');
         }
         if ($request->file('favicon')) {
-            $input['favicon'] = 'public/' . $this->storeImageAsWebp($request->file('favicon'), 'uploads/settings');
+            $input['favicon'] = 'public/'.$this->storeImageAsWebp($request->file('favicon'), 'uploads/settings');
         }
 
-        if (!empty($input)) {
+        if (! empty($input)) {
             $settings->update($input);
+            MediaStoreService::importModelImages($settings, 'general_settings.image');
         }
 
         Toastr::success('Success', 'Header settings updated successfully');
+
         return redirect()->back();
     }
 
-    public function footer(): \Illuminate\View\View
+    public function footer(): View
     {
         $settings = $this->getSettings();
         $socials = SocialMedia::orderBy('id', 'DESC')->get();
@@ -154,7 +166,7 @@ class WebsiteSetupController extends Controller
         // One catalog for the add form, the edit modal and both storefronts.
         // The admin renders the ri class (its icon set), the storefront uses
         // fa (classic) / bi (fm), all from this same list.
-        $socialPresets = \App\Support\SocialIcons::all();
+        $socialPresets = SocialIcons::all();
         $socialPresetMap = collect($socialPresets)->keyBy('fa');
 
         return view('backEnd.website-setup.footer', compact(
@@ -169,8 +181,9 @@ class WebsiteSetupController extends Controller
     public function updateFooter(Request $request): RedirectResponse
     {
         $settings = GeneralSetting::first();
-        if (!$settings) {
+        if (! $settings) {
             Toastr::error('Error', 'General settings not found. Please create General Settings first.');
+
             return redirect()->back();
         }
 
@@ -190,10 +203,10 @@ class WebsiteSetupController extends Controller
             'footer_links.*.new_tab' => 'nullable|in:0,1',
         ]);
 
-        $aboutHtml = \App\Support\HtmlSanitizer::inline($request->input('footer_about_text'));
+        $aboutHtml = HtmlSanitizer::inline($request->input('footer_about_text'));
 
-        if (\App\Support\HtmlSanitizer::visibleLength($aboutHtml) > 400) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
+        if (HtmlSanitizer::visibleLength($aboutHtml) > 400) {
+            throw ValidationException::withMessages([
                 'footer_about_text' => 'The footer about text must be 400 visible characters or fewer.',
             ]);
         }
@@ -215,6 +228,7 @@ class WebsiteSetupController extends Controller
         }
 
         $settings->update($input);
+        MediaStoreService::importModelImages($settings, 'general_settings.image');
 
         // The storefront footer reads address/phone/email from the active
         // Contact row (AppServiceProvider shares it as $contact). Before
@@ -222,7 +236,7 @@ class WebsiteSetupController extends Controller
         // separate Contact Manager, so the footer silently showed fallback
         // placeholder text. Save the row here so the footer form owns the
         // values it displays.
-        $contact = Contact::where('status', 1)->orderBy('id')->first() ?? new Contact();
+        $contact = Contact::where('status', 1)->orderBy('id')->first() ?? new Contact;
         // phone/email/address are NOT NULL in the 2023 migration, so empty
         // inputs are saved as '' rather than NULL; the storefront falls
         // back to its placeholder text for blank values.
@@ -235,6 +249,7 @@ class WebsiteSetupController extends Controller
         $contact->save();
 
         Toastr::success('Success', 'Footer settings updated successfully');
+
         return redirect()->back();
     }
 
@@ -288,7 +303,7 @@ class WebsiteSetupController extends Controller
         return $clean;
     }
 
-    public function appearance(): \Illuminate\View\View
+    public function appearance(): View
     {
         $settings = $this->getSettings();
 
@@ -296,9 +311,9 @@ class WebsiteSetupController extends Controller
         // the scanner found in each template set. The screen shows both
         // previews (storefront card + admin table cell) from this URL, so the
         // admin can see exactly what visitors and staff will get.
-        $fallbackUrl = \App\Support\MediaPath::fallbackUrl();
-        $fallbackPath = \App\Support\MediaPath::fallbackPath();
-        $usage = \App\Support\ImageUsage::counts();
+        $fallbackUrl = MediaPath::fallbackUrl();
+        $fallbackPath = MediaPath::fallbackPath();
+        $usage = ImageUsage::counts();
 
         return view('backEnd.website-setup.appearance', compact(
             'settings',
@@ -311,8 +326,9 @@ class WebsiteSetupController extends Controller
     public function updateAppearance(Request $request): RedirectResponse
     {
         $settings = GeneralSetting::first();
-        if (!$settings) {
+        if (! $settings) {
             Toastr::error('Error', 'General settings not found. Please create General Settings first.');
+
             return redirect()->back();
         }
 
@@ -338,43 +354,41 @@ class WebsiteSetupController extends Controller
         ];
 
         if ($request->file('frontend_empty_image')) {
-            $input['frontend_empty_image'] = 'public/' . $this->storeImageAsWebp($request->file('frontend_empty_image'), 'uploads/settings');
+            $input['frontend_empty_image'] = 'public/'.$this->storeImageAsWebp($request->file('frontend_empty_image'), 'uploads/settings');
         }
 
         $settings->update($input);
+        MediaStoreService::importModelImages($settings, 'general_settings.image');
 
         // The fallback path was memoised while this request rendered the
         // screen; drop it so a replaced upload answers immediately.
-        \App\Support\MediaPath::forgetFallback();
+        MediaPath::forgetFallback();
 
         Toastr::success('Success', 'Appearance settings updated successfully');
+
         return redirect()->back();
     }
 
-    public function seo(): \Illuminate\View\View
+    public function seo(): View
     {
         $settings = $this->getSettings();
+
         return view('backEnd.website-setup.seo', compact('settings'));
     }
 
     public function updateSeo(Request $request): RedirectResponse
     {
         $settings = GeneralSetting::first();
-        if (!$settings) {
+        if (! $settings) {
             Toastr::error('Error', 'General settings not found. Please create General Settings first.');
+
             return redirect()->back();
         }
 
-        $seoMeta = (array) $request->input('seo_meta', []);
-        $seoImage = $request->file('seo_meta.meta_image');
-        if ($seoImage) {
-            $relativePath = $this->storeImageAsWebp($seoImage, 'uploads/seo');
-            $seoMeta['meta_image'] = $relativePath;
-        }
-
-        $settings->updateSeoMeta($seoMeta);
+        app(SeoMetaService::class)->persist($settings, $request);
 
         Toastr::success('Success', 'SEO settings updated successfully');
+
         return redirect()->back();
     }
 }

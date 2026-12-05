@@ -3,10 +3,11 @@
 
 @section('content')
 <div class="container-fluid">
-  <div class="row">
-    <div class="col-12">
-      <div class="page-title-box">
-        <h4 class="page-title">Returns</h4>
+  <div class="card rounded-0 mb-4">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 bg-white border-bottom py-3">
+      <div>
+        <h5 class="mb-0 text-uppercase fw-bold">Returns</h5>
+        <div class="text-muted small mt-1" data-admin-subtitle>Return requests, their state and restocking.</div>
       </div>
     </div>
   </div>
