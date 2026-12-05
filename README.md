@@ -18,11 +18,11 @@ cd z-evo-commerce
 | --- | --- |
 | Framework | Laravel 12.74.0 |
 | PHP at build time | 8.4.27 (Composer dependency floor: 8.4.1) |
-| Route definitions | 592 (573 in `routes/web.php`, 19 in `routes/api.php`) |
-| Controllers | 105 PHP files (including `Concerns` traits) under `app/Http/Controllers` |
-| Eloquent models | 70 classes under `app/Models` |
-| Blade views | 477 files under `resources/views` |
-| Migrations | 163 files under `database/migrations` |
+| Route definitions | 624 (605 in `routes/web.php`, 19 in `routes/api.php`) |
+| Controllers | 109 PHP files (including `Concerns` traits) under `app/Http/Controllers` |
+| Eloquent models | 73 classes under `app/Models` |
+| Blade views | 489 files under `resources/views` |
+| Migrations | 175 files under `database/migrations` |
 | Default local database | MySQL, database name `z_evo` |
 
 The numbers above are counted from the tree, not copied from a design document.
@@ -248,13 +248,13 @@ only**:
 ```
 app/
   Http/Controllers/
-    Admin/       64 back-office controllers
+    Admin/       86 back-office controllers
     Api/          4 JSON endpoints
     Auth/         login, register, password reset, verification
     Frontend/     storefront, cart, checkout, payments, landing pages
-  Models/        63 Eloquent models
+  Models/        73 Eloquent models
 database/
-  migrations/   148 schema migrations
+  migrations/   175 schema migrations
   seeders/      settings, roles, demo catalogue, campaigns, CMS pages
 resources/views/
   backEnd/      admin screens
@@ -262,7 +262,7 @@ resources/views/
     fm/         126 views: current theme (sections, partials, components)
     pages/      static and landing pages
 routes/
-  web.php       539 route definitions
+  web.php       605 route definitions
   api.php        19 route definitions
 public/         assets and uploads (product images under uploads/product/)
 tools/verify/   release gates and environment checks
