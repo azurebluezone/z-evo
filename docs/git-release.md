@@ -86,8 +86,15 @@ so a release note should quote the gate that passed.
 `scripts/check-git-release.sh` is the fast repository gate: it verifies the
 branch and upstream, that `HEAD` matches `origin/main`, that the worktree is
 clean, and that no secret, uploaded media, agent state or database dump is
-tracked. It prints `GIT_RELEASE_OK` on success and one `FAIL` line per broken
-rule otherwise.
+tracked. Its output is split on purpose: stdout carries exactly one line,
+`GIT_RELEASE_OK` or `GIT_RELEASE_FAILED`, and every diagnostic line (`OK`/`FAIL`
+plus the offending paths) goes to stderr. CI can therefore assert on stdout
+without filtering noise:
+
+```bash
+marker=$(bash scripts/check-git-release.sh 2>/dev/null)
+[ "$marker" = "GIT_RELEASE_OK" ] || exit 1
+```
 
 ## 5. Deploy notes
 

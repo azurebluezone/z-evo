@@ -7,6 +7,10 @@
 #
 #   bash scripts/check-git-release.sh
 #
+# Output contract: stdout carries exactly one line, GIT_RELEASE_OK on success or
+# GIT_RELEASE_FAILED on failure, so CI can parse it without filtering. Every
+# diagnostic line (OK/FAIL plus the offending paths) goes to stderr.
+#
 # Prints GIT_RELEASE_OK on success and exits 0. On failure it prints one
 # FAIL line per broken rule and exits 1.
 
@@ -17,7 +21,7 @@ fail=0
 report() {
     local status=$1
     local message=$2
-    printf '%s %s\n' "$status" "$message"
+    printf '%s %s\n' "$status" "$message" >&2
 }
 
 if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
@@ -61,7 +65,7 @@ if [ -z "$dirty" ]; then
     report OK "worktree=clean"
 else
     report FAIL "worktree has uncommitted changes"
-    printf '%s\n' "$dirty" | head -10 | sed 's/^/  /'
+    printf '%s\n' "$dirty" | head -10 | sed 's/^/  /' >&2
     fail=1
 fi
 
