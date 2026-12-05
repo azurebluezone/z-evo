@@ -83,6 +83,29 @@ git ls-files --error-unmatch .env                # must fail: .env is untracked
 area being released. This repository keeps the storefront audit scripts there,
 so a release note should quote the gate that passed.
 
+`scripts/check-git-release.sh` is the fast repository gate: it verifies the
+branch and upstream, that `HEAD` matches `origin/main`, that the worktree is
+clean, and that no secret, uploaded media, agent state or database dump is
+tracked. It prints `GIT_RELEASE_OK` on success and one `FAIL` line per broken
+rule otherwise.
+
+## 5. Deploy notes
+
+The deploy target needs what git deliberately does not carry:
+
+```bash
+composer install --no-dev --optimize-autoloader
+npm install && npm run build
+cp .env.example .env && php artisan key:generate
+php artisan migrate --force
+php artisan storage:link           # recreates public/storage, which is ignored
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+```
+
+Uploaded media under `public/uploads` and the report output under
+`storage/app/reports` are server-side data: back them up beforrison should include the server.
+
+
 ## 5. Deploy notes
 
 The deploy target needs what git deliberately does not carry:

@@ -92,6 +92,10 @@ Thumbs.db
 # source, so they stay on the machine that made them.
 /backups/
 /database/seeders/.db-backup-*.sql.gz
+# MySQL dumps that release scripts drop beside their gates. The products dump
+# under tools/verify/backups carries real catalogue rows, so it stays on the
+# machine that produced it even though the directory is tracked.
+/tools/verify/backups/*.sql
 
 # One-off export scratch (LibreOffice/CSV probes) and generated table counts.
 /docs/.tmp-*/
