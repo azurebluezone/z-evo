@@ -288,7 +288,10 @@
               purchase: read('variant_purchase_price[]'),
               sale: read('variant_sale_price[]'),
               discount: read('variant_discount_price[]'),
-              stock: read('variant_initial_stock[]')
+              stock: read('variant_initial_stock[]'),
+              // Library selection survives the row rebuild triggered by a
+              // change in the attribute values; file inputs cannot.
+              media: read('variant_media_ids[]')
             };
           });
         }
@@ -371,16 +374,40 @@
               + '<td><input type="number" min="0" step="1" class="form-control rounded-0" name="variant_purchase_price[]" value="' + (prev.purchase || '') + '" placeholder="0"></td>'
               + '<td><input type="number" min="0" step="1" class="form-control rounded-0" name="variant_sale_price[]" value="' + (prev.sale || '') + '" placeholder="0"></td>'
               + '<td><input type="number" min="0" step="1" class="form-control rounded-0" name="variant_discount_price[]" value="' + (prev.discount || '') + '" placeholder="0"></td>'
-              // Keyed by row so the second combination's photo cannot land on
-              // the first row when an earlier file input is empty and the
-              // WAF hook removes its name before submit.
-              + '<td><input type="file" class="form-control rounded-0" name="variant_image[' + idx + ']" accept="image/*"></td>'
+              // The media library sits next to the optional upload, so a
+              // variant image can come from the shared library or a file.
+              // Keyed by row so a photo cannot land on the wrong combination.
+              + '<td class="variant-image-cell">'
+              + '  <div class="variant-media-host"></div>'
+              + '  <input type="file" class="form-control form-control-sm rounded-0 mt-1" name="variant_image[' + idx + ']" accept="image/*">'
+              + '</td>'
               + '<td><input type="number" min="0" step="1" class="form-control rounded-0" name="variant_initial_stock[]" value="' + (prev.stock || '') + '" placeholder="0"></td>';
+
+            var pickerTemplate = document.getElementById('variantMediaPickerTemplate');
+            if (pickerTemplate && pickerTemplate.content && pickerTemplate.content.firstElementChild) {
+              var picker = pickerTemplate.content.firstElementChild.cloneNode(true);
+              var fieldId = 'variant_media_' + idx;
+              picker.setAttribute('data-field', '#' + fieldId);
+
+              var mediaInput = picker.querySelector('input[name="variant_media_ids[]"]');
+              if (mediaInput) {
+                mediaInput.id = fieldId;
+                mediaInput.value = prev.media || '';
+              }
+
+              tr.querySelector('.variant-media-host').appendChild(picker);
+            }
 
             tbody.appendChild(tr);
           });
 
           tableWrap.style.display = '';
+
+          // The shared picker initialises on page load; rows added later ask
+          // it to render their saved thumbnail.
+          if (window.ZCMediaPicker && window.ZCMediaPicker.refreshPreviews) {
+            window.ZCMediaPicker.refreshPreviews();
+          }
         }
 
         attrsSelect.addEventListener('change', function () {

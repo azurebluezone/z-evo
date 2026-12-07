@@ -161,6 +161,35 @@
                       <textarea class="d-none" id="variant_attributes_json">@json(isset($attributes) ? $attributes : [])</textarea>
                       <textarea class="d-none" id="variant_attribute_values_json">@json(isset($attributeValues) ? $attributeValues : [])</textarea>
 
+                      {{-- One reusable media picker per variant row. The row
+                           script clones this, rewrites the id and data-field,
+                           and posts variant_media_ids[] next to the optional
+                           file upload. Kept in a <template> so nothing is
+                           initialised before a row exists. --}}
+                      <template id="variantMediaPickerTemplate">
+                        <div class="media-picker variant-media-picker"
+                             data-media-picker
+                             data-mode="single"
+                             data-field="#variant_media_placeholder"
+                             data-selected=""
+                             data-picker-url="{{ route('admin.media.picker') }}"
+                             data-upload-url="{{ route('admin.media.store') }}"
+                             data-media-recent="15"
+                             data-media-watermark="{{ \App\Models\WatermarkSetting::current()->auto_apply ? '1' : '0' }}"
+                             data-media-bgremove="{{ \App\Models\BackgroundRemovalSetting::current()->auto_apply ? '1' : '0' }}"
+                             data-media-bgremove-active="{{ \App\Models\BackgroundRemovalSetting::current()->isActive() ? '1' : '0' }}"
+                             data-csrf="{{ csrf_token() }}">
+                          <input type="text" id="variant_media_placeholder" name="variant_media_ids[]" value="" class="form-control form-control-sm rounded-0 mb-1" readonly>
+                          <div class="btn-group btn-group-sm w-100">
+                            <button type="button" class="btn btn-outline-primary rounded-0" data-media-picker-open>
+                              <i class="ri ri-image-line me-1"></i> Library
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary rounded-0" data-media-picker-clear>Clear</button>
+                          </div>
+                          <div class="media-picker-selected d-flex flex-wrap gap-1 mt-1" data-media-picker-selected></div>
+                        </div>
+                      </template>
+
                       <div class="row mt-3">
                         <div class="col-12" id="variants_table" style="display:none">
                           <div class="table-responsive">

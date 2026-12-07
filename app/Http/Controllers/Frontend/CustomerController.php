@@ -22,6 +22,7 @@ use App\Services\CampaignCartRevalidator;
 use App\Services\FacebookTrackingService;
 use App\Services\GuestCheckoutAccountService;
 use App\Services\OrderPlacementService;
+use App\Services\ShippingDistrictResolver;
 use App\Services\SmsGatewayService;
 use App\Services\TikTokTrackingService;
 use App\Support\EventId;
@@ -358,13 +359,6 @@ class CustomerController extends Controller
     public function checkout()
     {
         $shippingcharge = ShippingCharge::where('status', 1)->get();
-        // Geography is chosen once, at checkout: the districts reference row
-        // carries both the district and its division, so the order stores a
-        // real district_id instead of only the free-text shipping zone name.
-        $districts = District::query()
-            ->orderBy('district')
-            ->orderBy('area_name')
-            ->get(['id', 'district', 'area_name']);
         $select_charge = ShippingCharge::where('status', 1)->first();
         $bkash_gateway = PaymentGateway::where(['status' => 1, 'type' => 'bkash'])->first();
         $shurjopay_gateway = PaymentGateway::where(['status' => 1, 'type' => 'shurjopay'])->first();
@@ -421,7 +415,7 @@ class CustomerController extends Controller
         }
 
         //  return redirect()->back();
-        return view('frontend.layouts.customer.checkout', compact('shippingcharge', 'districts', 'bkash_gateway', 'shurjopay_gateway', 'checkoutEventId'));
+        return view('frontend.layouts.customer.checkout', compact('shippingcharge', 'bkash_gateway', 'shurjopay_gateway', 'checkoutEventId'));
     }
 
     public function order_save(Request $request)
@@ -435,10 +429,10 @@ class CustomerController extends Controller
             'phone' => ['required', 'regex:/^01[3-9]\d{8}$/'],
             'address' => 'required',
             'area' => 'required',
-            // Phase 2 item 2: the district is the geography the report layer
-            // groups by. A free-text shipping zone alone cannot answer "where",
-            // so the checkout refuses an order without a real districts row.
-            'district_id' => 'required|integer|exists:districts,id',
+            // The district is no longer a customer decision: it is derived
+            // from the delivery address below. A legacy caller may still send
+            // one, so it stays accepted but optional.
+            'district_id' => 'nullable|integer|exists:districts,id',
         ]);
         if (Cart::instance('shopping')->count() <= 0) {
             Toastr::error('Your shopping empty', 'Failed!');
@@ -480,12 +474,16 @@ class CustomerController extends Controller
             return redirect()->back();
         }
 
-        $district = District::query()->find((int) $request->input('district_id'));
-        if (! $district) {
-            Toastr::error('Invalid district selected', 'Failed!');
-
-            return redirect()->back();
-        }
+        /*
+         * Geography comes from the address the courier will deliver to, not
+         * from a dropdown the customer has to interpret. A legacy or admin
+         * caller can still pass district_id explicitly; otherwise the address
+         * is matched against the districts reference table and an unknown
+         * address stays NULL (never an invented report bucket).
+         */
+        $district = $request->filled('district_id')
+            ? District::query()->find((int) $request->input('district_id'))
+            : app(ShippingDistrictResolver::class)->fromAddress((string) $request->address);
         $shippingfee = (float) $shipping_area->amount;
         Session::put('shipping', $shippingfee);
         Session::put('shipping_area_id', (int) $shipping_area->id);
@@ -578,7 +576,7 @@ class CustomerController extends Controller
                 'phone' => (string) $request->phone,
                 'address' => (string) $request->address,
                 'area' => $shipping_area->name,
-                'district_id' => (int) $district->id,
+                'district_id' => $district ? (int) $district->id : null,
                 'payment_method' => (string) $request->payment_method,
             ],
             [

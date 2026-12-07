@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Events\PaymentStatusChanged;
 use App\Http\Controllers\Admin\Concerns\BuildsReportQueries;
 use App\Http\Controllers\Admin\Concerns\InteractsWithDataTable;
 use App\Http\Controllers\Controller;
@@ -132,6 +133,44 @@ class OrderController extends Controller
     }
 
     /**
+     * Phone spellings one number can be stored under.
+     *
+     * 01710000002, 1710000002, 8801710000002 and +8801710000002 are the same
+     * number. The search used the raw string, so a number saved with the
+     * country code was invisible to a local-number query. Only a phone-shaped
+     * input (10+ digits) gets the extra variants; invoice ids and names keep
+     * their exact search.
+     *
+     * @return array<int,string>
+     */
+    private function phoneSearchVariants(string $search): array
+    {
+        $variants = [$search];
+        $digits = preg_replace('/\D+/', '', $search) ?? '';
+
+        if (strlen($digits) >= 10) {
+            if (str_starts_with($digits, '880')) {
+                $digits = substr($digits, 3);
+            } elseif (str_starts_with($digits, '88')) {
+                $digits = substr($digits, 2);
+            }
+
+            if (strlen($digits) === 10) {
+                $digits = '0'.$digits;
+            }
+
+            if (strlen($digits) === 11 && str_starts_with($digits, '0')) {
+                $variants[] = $digits;
+                $variants[] = substr($digits, 1);
+                $variants[] = '88'.$digits;
+                $variants[] = '+88'.$digits;
+            }
+        }
+
+        return array_values(array_unique(array_filter($variants, static fn (string $variant): bool => $variant !== '')));
+    }
+
+    /**
      * Add the high-risk highlight (and its percentage) to each order.
      *
      * Accepts either a paginator, as the blade page passes, or a plain
@@ -259,7 +298,10 @@ class OrderController extends Controller
         $length = $length > 0 ? min($length, 200) : 20;
 
         $search = $this->dtSearch($request);
-        $status = $request->input('status') ?: $request->input('keyword');
+        // ?keyword= is the orders page's search term, not a status id. It used
+        // to be read as the status whenever ?status= was empty, so searching a
+        // phone number ran `order_status = 1710000002` and returned nothing.
+        $status = $request->input('status');
 
         // courierShipments is eager loaded because backEnd/order/_row.blade.php
         // checks it to decide whether the "Send to courier" button belongs on
@@ -285,15 +327,25 @@ class OrderController extends Controller
         }
 
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
+            $phoneVariants = $this->phoneSearchVariants($search);
+
+            $query->where(function ($q) use ($search, $phoneVariants) {
                 $q->where('invoice_id', 'LIKE', "%{$search}%")
-                    ->orWhereHas('shipping', function ($sub) use ($search) {
+                    ->orWhereHas('shipping', function ($sub) use ($search, $phoneVariants) {
                         $sub->where('name', 'LIKE', "%{$search}%")
-                            ->orWhere('phone', 'LIKE', "%{$search}%");
+                            ->orWhere(function ($phone) use ($phoneVariants) {
+                                foreach ($phoneVariants as $variant) {
+                                    $phone->orWhere('phone', 'LIKE', "%{$variant}%");
+                                }
+                            });
                     })
-                    ->orWhereHas('customer', function ($sub) use ($search) {
+                    ->orWhereHas('customer', function ($sub) use ($search, $phoneVariants) {
                         $sub->where('name', 'LIKE', "%{$search}%")
-                            ->orWhere('phone', 'LIKE', "%{$search}%");
+                            ->orWhere(function ($phone) use ($phoneVariants) {
+                                foreach ($phoneVariants as $variant) {
+                                    $phone->orWhere('phone', 'LIKE', "%{$variant}%");
+                                }
+                            });
                     });
             });
         }
@@ -605,8 +657,72 @@ class OrderController extends Controller
     public function invoice($invoice_id)
     {
         $order = Order::where(['invoice_id' => $invoice_id])->with('orderdetails', 'payment', 'shipping', 'customer')->firstOrFail();
+        $paymentMethods = Payment::query()->whereNotNull('payment_method')->distinct()->orderBy('payment_method')->pluck('payment_method');
 
-        return view('backEnd.order.invoice', compact('order'));
+        return view('backEnd.order.invoice', compact('order', 'paymentMethods'));
+    }
+
+    /**
+     * Complete or correct the payment behind an order.
+     *
+     * The admin order screens had no write path for payments at all: the
+     * invoice page only printed payment_method, and the edit page's summary
+     * was read-only, so a COD/bKash payment could never be marked paid from
+     * the panel. Both screens now post here.
+     *
+     * A status change dispatches PaymentStatusChanged, the same event the
+     * bKash callback fires, so the customer's payment.paid notification keeps
+     * working from this path too.
+     */
+    public function updatePayment(Request $request, $invoice_id)
+    {
+        $validated = $request->validate([
+            'payment_status' => 'required|in:pending,paid,failed,refunded,cancelled',
+            'payment_method' => 'required|string|max:55',
+            'amount' => 'required|numeric|min:0',
+            'trx_id' => 'nullable|string|max:55',
+            'sender_number' => 'nullable|string|max:55',
+        ]);
+
+        $order = Order::query()->where('invoice_id', $invoice_id)->firstOrFail();
+
+        $payment = Payment::query()->where('order_id', $order->id)->first();
+        $from = $payment ? (string) $payment->payment_status : 'pending';
+
+        if (! $payment) {
+            $payment = new Payment;
+            $payment->order_id = $order->id;
+            $payment->customer_id = (int) $order->customer_id;
+            $payment->payment_status = 'pending';
+        }
+
+        $payment->payment_method = $validated['payment_method'];
+        $payment->amount = $validated['amount'];
+        $payment->payment_status = $validated['payment_status'];
+        $payment->trx_id = $validated['trx_id'] ?? null;
+        $payment->sender_number = $validated['sender_number'] ?? null;
+        $payment->save();
+
+        if ($from !== (string) $payment->payment_status) {
+            event(new PaymentStatusChanged($order, $payment, $from, (string) $payment->payment_status));
+        }
+
+        app(AuditLogger::class)->record('payment.updated', [
+            'subject_type' => 'order',
+            'subject_id' => $order->id,
+            'description' => 'Payment '.$from.' -> '.$payment->payment_status.' for invoice '.$order->invoice_id,
+            'before' => ['payment_status' => $from],
+            'after' => [
+                'payment_status' => $payment->payment_status,
+                'payment_method' => $payment->payment_method,
+                'amount' => (float) $payment->amount,
+                'trx_id' => $payment->trx_id,
+            ],
+        ]);
+
+        Toastr::success('Payment updated for invoice '.$order->invoice_id, 'Success!');
+
+        return redirect()->back();
     }
 
     public function invoicesIndex(Request $request)
@@ -615,11 +731,17 @@ class OrderController extends Controller
 
         if ($request->keyword) {
             $kw = trim((string) $request->keyword);
-            $query->where(function ($q) use ($kw) {
+            $phoneVariants = $this->phoneSearchVariants($kw);
+
+            $query->where(function ($q) use ($kw, $phoneVariants) {
                 $q->where('invoice_id', 'LIKE', '%'.$kw.'%')
-                    ->orWhereHas('shipping', function ($sq) use ($kw) {
-                        $sq->where('phone', 'LIKE', '%'.$kw.'%')
-                            ->orWhere('name', 'LIKE', '%'.$kw.'%');
+                    ->orWhereHas('shipping', function ($sq) use ($kw, $phoneVariants) {
+                        $sq->where('name', 'LIKE', '%'.$kw.'%')
+                            ->orWhere(function ($phone) use ($phoneVariants) {
+                                foreach ($phoneVariants as $variant) {
+                                    $phone->orWhere('phone', 'LIKE', '%'.$variant.'%');
+                                }
+                            });
                     });
             });
         }
@@ -2196,8 +2318,10 @@ class OrderController extends Controller
             }
         }
         $cartinfo = Cart::instance('pos_shopping')->content();
+        $order->loadMissing('payment');
+        $paymentMethods = Payment::query()->whereNotNull('payment_method')->distinct()->orderBy('payment_method')->pluck('payment_method');
 
-        return view('backEnd.order.edit', compact('products', 'cartinfo', 'shippingcharge', 'shippinginfo', 'order', 'orderstatus'));
+        return view('backEnd.order.edit', compact('products', 'cartinfo', 'shippingcharge', 'shippinginfo', 'order', 'orderstatus', 'paymentMethods'));
     }
 
     public function order_update(Request $request)
@@ -2401,13 +2525,22 @@ class OrderController extends Controller
             $shipping->area = $shippingfee->name;
             $shipping->save();
 
-            // payment data save
-            $payment = Payment::where('order_id', $request->order_id)->first();
-            $payment->order_id = $order->id;
+            // Payment data save.
+            //
+            // This block used to create-or-overwrite the row as COD/pending on
+            // every order edit, so a payment completed from the admin payment
+            // form was silently reopened by the next "Save Order Changes".
+            // The payment form owns payment_status/payment_method/trx_id; this
+            // path only keeps the amount in step and fills a missing row.
+            $payment = Payment::where('order_id', $order->id)->first();
+            if (! $payment) {
+                $payment = new Payment;
+                $payment->order_id = $order->id;
+                $payment->payment_method = 'Cash On Delivery';
+                $payment->payment_status = 'pending';
+            }
             $payment->customer_id = $customer_id;
-            $payment->payment_method = 'Cash On Delivery';
             $payment->amount = $order->amount;
-            $payment->payment_status = 'pending';
             $payment->save();
 
             // order details data save

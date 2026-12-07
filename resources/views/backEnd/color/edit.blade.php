@@ -22,13 +22,6 @@
 <div class="row">
     <div class="col-12">
         <div class="card rounded-0">
-            <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
-                <h5 class="mb-0 text-uppercase fw-bold">Edit Color</h5>
-                <a href="{{ route('colors.index') }}" class="btn btn-outline-secondary btn-square waves-effect">
-                    <i class="ri ri-arrow-left-line me-1"></i> Back to Manage
-                </a>
-            </div>
-
             <div class="card-body">
                 <form action="{{ route('colors.update') }}" method="POST" class="row g-4" data-parsley-validate="" enctype="multipart/form-data" id="colorsForm">
                     @csrf

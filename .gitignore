@@ -52,6 +52,8 @@
 # root-anchored rule never matched. Keep this unanchored so every copy is
 # ignored, then `git status` cannot pick a nested state directory up again.
 .zombiecoder/
+# Older plugin releases wrote SSOT/syllabus state to .zombie/ instead; same rule.
+.zombie/
 .opencode/
 /.mcp.json
 /.vscode/

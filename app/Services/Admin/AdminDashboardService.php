@@ -270,16 +270,18 @@ class AdminDashboardService
     public function getLowStockAlertCount(): int
     {
         return (int) Cache::remember('admin_dashboard.low_stock_alert', 120, function () {
-            $threshold = 5;
+            $settings = \App\Models\ReportSetting::current();
+            $warning = (int) $settings->stock_warning_threshold;
 
+            // Use available stock (sellable) and configurable threshold, same as StockAlertSignal
+            // Include out-of-stock (available <= 0) and low stock (available > 0 and <= threshold)
             return (int) DB::table('variant_stocks as s')
                 ->join('product_variants as v', 'v.id', '=', 's.variant_id')
                 ->join('products as p', 'p.id', '=', 'v.product_id')
                 ->whereNull('p.deleted_at')
                 ->where('p.status', 1)
                 ->where('v.status', 1)
-                ->where('s.on_hand', '<', $threshold)
-                ->where('s.on_hand', '>', 0)
+                ->whereRaw('s.available <= GREATEST(COALESCE(NULLIF(s.low_stock_threshold, 0), ?), ?)', [$warning, $warning])
                 ->distinct()
                 ->count('p.id');
         });

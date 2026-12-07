@@ -33,6 +33,8 @@
 
             @if(!$cardInStock)
                 <span class="zombie-out-of-stock">Out of Stock</span>
+            @elseif($cardHasVariants)
+                <span class="zombie-in-stock">In Stock</span>
             @endif
         </div>
 

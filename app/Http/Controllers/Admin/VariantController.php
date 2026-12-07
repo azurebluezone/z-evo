@@ -78,6 +78,7 @@ class VariantController extends Controller
              */
             'image' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:2048',
             'image_media' => 'nullable|integer|exists:media_items,id',
+            'media_ids' => 'nullable|string', // comma-separated media item IDs
             'purchase_price' => 'nullable|integer|min:0',
             'sale_price' => 'nullable|integer|min:0',
             'discount_price' => 'nullable|integer|min:0',
@@ -92,9 +93,13 @@ class VariantController extends Controller
 
         $attributes = app(VariantAttributes::class);
 
+        $mediaIds = $request->input('media_ids');
+        $mediaIds = $mediaIds ? implode(',', array_filter(array_map('trim', explode(',', $mediaIds)))) : null;
+
         $variantId = DB::table('product_variants')->insertGetId([
             'image' => $this->storeVariantImage($request)
                 ?: MediaStoreService::pathForId($request->input('image_media')),
+            'media_ids' => $mediaIds,
             'product_id' => (int) $request->product_id,
             'sku' => $request->sku,
             'title' => $request->title,
@@ -162,6 +167,7 @@ class VariantController extends Controller
             'status' => 'nullable|in:0,1',
             'image' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:2048',
             'image_media' => 'nullable|integer|exists:media_items,id',
+            'media_ids' => 'nullable|string', // comma-separated media item IDs
             'purchase_price' => 'nullable|integer|min:0',
             'sale_price' => 'nullable|integer|min:0',
             'discount_price' => 'nullable|integer|min:0',
@@ -174,6 +180,9 @@ class VariantController extends Controller
             return back()->withInput()->with('error', 'Invalid product selected');
         }
 
+        $mediaIds = $request->input('media_ids');
+        $mediaIds = $mediaIds ? implode(',', array_filter(array_map('trim', explode(',', $mediaIds)))) : null;
+
         DB::table('product_variants')->where('id', $variantId)->update([
             'product_id' => (int) $request->product_id,
             'sku' => $request->sku,
@@ -185,6 +194,7 @@ class VariantController extends Controller
             'discount_price' => $this->blankToNull($request->input('discount_price')),
             'status' => $request->status !== null ? (int) $request->status : 1,
             'attributes_json' => app(VariantAttributes::class)->buildFromRequest($request),
+            'media_ids' => $mediaIds,
             'updated_at' => now(),
         ]);
 

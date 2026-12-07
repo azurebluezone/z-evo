@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\CourierShipment;
+use App\Models\District;
 use App\Models\Order;
 use Illuminate\Support\Facades\Log;
 
@@ -288,7 +289,22 @@ class PathaoOrderSender
             return ['city_id' => null, 'zone_id' => null, 'area_id' => null];
         }
 
-        $detected = $this->detectLocation($client, $address);
+        /*
+         * The checkout no longer asks for a district, so the order carries the
+         * district derived from its address. When the address text names no
+         * Pathao city on its own, that saved district's division is the
+         * correct hint: Pathao city ids are division-level, and the free-text
+         * address still decides the zone/area inside it.
+         */
+        $divisionHint = null;
+
+        if (! empty($order->shipping->district_id)) {
+            $divisionHint = District::query()
+                ->whereKey((int) $order->shipping->district_id)
+                ->value('division');
+        }
+
+        $detected = $this->detectLocation($client, $address, $divisionHint);
 
         if ($detected === null) {
             Log::warning('Pathao location could not be detected; booking without city/zone/area so Pathao resolves the address.', [
@@ -311,7 +327,7 @@ class PathaoOrderSender
      *
      * @return array{city_id: ?int, zone_id: ?int, area_id: ?int}|null
      */
-    private function detectLocation(PathaoClient $client, string $address): ?array
+    private function detectLocation(PathaoClient $client, string $address, ?string $divisionHint = null): ?array
     {
         $cityKeywords = [
             'dhaka' => 1,
@@ -335,6 +351,26 @@ class PathaoOrderSender
 
                 break;
             }
+        }
+
+        if ($cityId === null && $divisionHint !== null) {
+            // The districts table spells the south-eastern division
+            // "Chattagram"; accept both spellings plus Chittagong.
+            $divisionCityIds = [
+                'dhaka' => 1,
+                'chittagong' => 2,
+                'chattogram' => 2,
+                'chattagram' => 2,
+                'sylhet' => 3,
+                'rajshahi' => 4,
+                'khulna' => 5,
+                'barishal' => 6,
+                'barisal' => 6,
+                'rangpur' => 7,
+                'mymensingh' => 8,
+            ];
+
+            $cityId = $divisionCityIds[mb_strtolower(trim($divisionHint))] ?? null;
         }
 
         if ($cityId === null) {

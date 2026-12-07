@@ -5,7 +5,7 @@
     <style>
         .hero-section .left-site-category {
             max-height: 513px;
-            overflow-y: auto;
+            overflow: visible;
         }
     </style>
 @endonce

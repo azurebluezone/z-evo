@@ -13,8 +13,8 @@ use Tests\TestCase;
 
 /**
  * Admin order create/edit: the internal note must be visible and saved, the
- * header Save button must submit the order form, and the edit page's three
- * stepper panes must be real siblings.
+ * header Save button must submit the order form, and the edit page must stay a
+ * single page.
  *
  * What was wrong:
  *  - orders.admin_note existed and order_process() wrote it, but neither the
@@ -23,9 +23,10 @@ use Tests\TestCase;
  *  - The header submit button used form="adminForm", and adminForm was the
  *    Cart Clear GET form, so clicking "Update"/"Submit" in the header reloaded
  *    the page through admin.order.cart_clear and emptied the till cart.
- *  - On the edit page #stepper-2 opened inside #stepper-1 and #stepper-3 inside
- *    #stepper-2; the products column closed immediately, so the page rendered
- *    an empty first step and hid the customer/summary panes.
+ *  - An old test expected #stepper-1/2/3 on the edit page, but that view never
+ *    contained a stepper. The shopkeeper edits on one page, so the stepper is
+ *    now explicitly forbidden and the card order is payment, admin note,
+ *    courier.
  *
  * The last line prints ORDER_ADMIN_NOTE_LAYOUT_OK only after every assertion
  * in this test passes, so a shell check can use it as a gate marker.
@@ -78,7 +79,9 @@ class AdminOrderNoteLayoutTest extends TestCase
         $this->assertNotNull($cartClear, "{$label}: the Cart Clear form needs its own id cartClearForm");
         $this->assertStringContainsString('cart-clear', $cartClear->getAttribute('action'), "{$label}: cartClearForm must post to cart-clear");
 
-        $buttons = $xpath->query('//button[@form]');
+        // Header buttons live outside any <form>; a control inside one form may
+        // legitimately point at another (the embedded payment card does).
+        $buttons = $xpath->query('//button[@form and not(ancestor::form)]');
         $this->assertGreaterThan(0, $buttons->length, "{$label}: header submit button lost its form attribute");
         foreach ($buttons as $button) {
             $this->assertSame(
@@ -112,32 +115,28 @@ class AdminOrderNoteLayoutTest extends TestCase
         $edit->assertOk();
         $xpath = $this->assertOrderScreen($edit->getContent(), 'admin/order/update', 'edit');
 
+        // Single-page edit: the old three-pane stepper is gone for good. The
+        // shopkeeper edits and saves on one screen, never one/two/three.
         foreach ([1, 2, 3] as $n) {
-            $pane = $xpath->query("//*[@id='stepper-{$n}']")->item(0);
-            $this->assertNotNull($pane, "edit: stepper-{$n} pane is missing");
-            $this->assertStringContainsString(
-                'bs-stepper-content',
-                (string) $pane->parentNode->getAttribute('class'),
-                "edit: stepper-{$n} must be a direct child of bs-stepper-content"
+            $this->assertSame(
+                0,
+                $xpath->query("//*[@id='stepper-{$n}']")->length,
+                "edit: stepper-{$n} must not exist on the single-page edit"
             );
         }
 
-        $this->assertSame(0, $xpath->query("//*[@id='stepper-1']//*[@id='stepper-2']")->length, 'edit: stepper-2 is still nested inside stepper-1');
-        $this->assertSame(0, $xpath->query("//*[@id='stepper-2']//*[@id='stepper-3']")->length, 'edit: stepper-3 is still nested inside stepper-2');
+        $this->assertSame(1, $xpath->query("//*[@id='orderForm']//*[@id='cart_add']")->length, 'edit: product picker belongs to the order form');
+        $this->assertSame(1, $xpath->query("//*[@id='orderForm']//input[@name='name']")->length, 'edit: customer fields belong to the order form');
+        $this->assertSame(1, $xpath->query("//*[@id='orderForm']//*[@id='cart_details']")->length, 'edit: the summary belongs to the order form');
 
-        // The pane order on screen must be the order the shopkeeper fills in.
-        $content = $xpath->query("//*[@id='stepper-1']/parent::*")->item(0);
-        $ids = [];
-        foreach ($content->childNodes as $child) {
-            if ($child instanceof \DOMElement && $child->hasAttribute('id')) {
-                $ids[] = $child->getAttribute('id');
-            }
-        }
-        $this->assertSame(['stepper-1', 'stepper-2', 'stepper-3'], $ids, 'edit: panes are out of order');
+        // The payment card is inside #orderForm visually, but its controls must
+        // post to #orderPaymentForm instead of the order update route.
+        $this->assertSame(0, $xpath->query("//*[@id='paymentCompletionCard']//form")->length, 'edit: the payment card must not nest a form inside the order form');
+        $this->assertSame(1, $xpath->query("//form[@id='orderPaymentForm']")->length, 'edit: the external payment form is missing');
 
-        $this->assertSame(1, $xpath->query("//*[@id='stepper-1']//*[@id='cart_add']")->length, 'edit: product picker belongs in the Products pane');
-        $this->assertSame(1, $xpath->query("//*[@id='stepper-2']//input[@name='name']")->length, 'edit: customer fields belong in the Customer pane');
-        $this->assertSame(1, $xpath->query("//*[@id='stepper-3']//*[@id='cart_details']")->length, 'edit: the summary belongs in the Payment pane');
+        $paymentStatus = $xpath->query("//*[@id='paymentCompletionCard']//*[@name='payment_status']")->item(0);
+        $this->assertNotNull($paymentStatus, 'edit: payment status control is missing');
+        $this->assertSame('orderPaymentForm', $paymentStatus->getAttribute('form'), 'edit: payment controls must belong to the payment form');
 
         // The note is not just markup: the update route must persist it.
         $this->actingAs($admin)->get(route('admin.order.edit', ['invoice_id' => $order->invoice_id]))->assertOk();
@@ -165,5 +164,37 @@ class AdminOrderNoteLayoutTest extends TestCase
         $this->assertGreaterThanOrEqual(2, substr_count($source, "'admin_note' => 'nullable|string|max:5000'"), 'create and edit must both validate admin_note');
 
         fwrite(STDOUT, PHP_EOL.'ORDER_ADMIN_NOTE_LAYOUT_OK'.PHP_EOL);
+    }
+
+    /**
+     * The edit page's card order: payment, admin note, courier last.
+     *
+     * The shopkeeper asked for this sequence explicitly. It is checked in the
+     * rendered HTML rather than by eyeballing a screenshot.
+     */
+    public function test_edit_page_orders_payment_admin_note_courier(): void
+    {
+        $admin = $this->admin();
+
+        $order = Order::query()->whereIn('id', Shipping::query()->select('order_id'))->first();
+        $this->assertNotNull($order, 'Need at least one order with a shipping row.');
+
+        $html = $this->actingAs($admin)
+            ->get(route('admin.order.edit', ['invoice_id' => $order->invoice_id]))
+            ->assertOk()
+            ->getContent();
+
+        $paymentAt = strpos($html, 'id="paymentCompletionCard"');
+        $noteAt = strpos($html, 'id="adminNoteCard"');
+        $courierAt = strpos($html, 'id="courierCard"');
+
+        $this->assertNotFalse($paymentAt, 'edit: payment card is missing');
+        $this->assertNotFalse($noteAt, 'edit: admin note card is missing');
+        $this->assertNotFalse($courierAt, 'edit: courier card is missing');
+
+        $this->assertTrue($paymentAt < $noteAt, 'edit: payment must come before the admin note');
+        $this->assertTrue($noteAt < $courierAt, 'edit: courier must be the last card, after the admin note');
+
+        fwrite(STDOUT, PHP_EOL.'ORDER_SECTION_ORDER_OK'.PHP_EOL);
     }
 }

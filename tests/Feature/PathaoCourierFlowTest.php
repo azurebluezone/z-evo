@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Courierapi;
 use App\Models\CourierFraudCheck;
 use App\Models\CourierShipment;
+use App\Models\District;
 use App\Models\Order;
 use App\Models\OrderDetails;
 use App\Models\Shipping;
@@ -215,7 +216,7 @@ class PathaoCourierFlowTest extends TestCase
             $client->lastStatus,
             'No HTTP status means Pathao never answered - that is not an authentication verdict.'
         );
-        $this->assertStringContainsString('Could not reach Pathao', (string) $client->lastError);
+        $this->assertStringContainsString('Pathao could not be reached', (string) $client->lastError);
 
         $result = app(CourierConnectionTester::class)->test($this->pathaoConfig());
 
@@ -330,6 +331,75 @@ class PathaoCourierFlowTest extends TestCase
 
         $this->assertFalse($again['ok']);
         $this->assertStringContainsString('already has a Pathao consignment', $again['message']);
+    }
+
+    /**
+     * The checkout no longer asks for a district, so the saved district comes
+     * from the address. When the address text itself names no Pathao city, the
+     * district's division supplies it instead of omitting the city entirely.
+     */
+    public function test_pathao_uses_the_saved_district_when_the_address_has_no_city(): void
+    {
+        $this->configurePathao();
+
+        $district = District::query()
+            ->where('division', 'Chattagram')
+            ->orderBy('id')
+            ->first();
+
+        $this->assertNotNull($district, 'Need a Chattagram districts row.');
+
+        // No city name in the address on purpose.
+        $order = $this->makeOrder(self::PHONE_PATH, 'House 12, Road 4, Block C');
+
+        Shipping::query()->where('order_id', $order->id)->update([
+            'district_id' => $district->id,
+            'division' => $district->division,
+        ]);
+
+        $order = $order->fresh(['shipping', 'orderdetails']);
+
+        Http::fake([
+            self::SANDBOX.'/aladdin/api/v1/issue-token' => Http::response([
+                'access_token' => 'tok-test',
+                'expires_in' => 7776000,
+            ], 200),
+            self::SANDBOX.'/aladdin/api/v1/stores' => Http::response([
+                'data' => [
+                    'data' => [
+                        ['store_id' => 22, 'store_name' => 'Main Store', 'is_active' => 1, 'is_default_store' => 1],
+                    ],
+                ],
+            ], 200),
+            // A zone the address does not name: the city comes from the saved
+            // district's division, and zone/area stay unresolved.
+            self::SANDBOX.'/aladdin/api/v1/cities/2/zone-list' => Http::response([
+                'data' => [
+                    'data' => [
+                        ['zone_id' => 99, 'zone_name' => 'Some Other Zone'],
+                    ],
+                ],
+            ], 200),
+            self::SANDBOX.'/aladdin/api/v1/orders' => Http::response([
+                'message' => 'Order has been placed successfully.',
+                'type' => 'success',
+                'code' => 200,
+                'data' => [
+                    'consignment_id' => 'DS14112673DIST',
+                    'order_status' => 'Pending',
+                    'delivery_fee' => 60,
+                ],
+            ], 200),
+        ]);
+
+        $result = app(PathaoOrderSender::class)->send($order);
+
+        $this->assertTrue($result['ok'], (string) $result['message']);
+        $this->assertSame(2, $result['payload']['recipient_city'], 'The saved district division must supply the Pathao city.');
+        $this->assertArrayNotHasKey('recipient_zone', $result['payload'], 'An unresolved zone must be omitted, not guessed.');
+        $this->assertArrayNotHasKey('recipient_area', $result['payload'], 'An unresolved area must be omitted, not guessed.');
+
+        fwrite(STDOUT, PHP_EOL.'COURIER_DISTRICT_OK'.PHP_EOL);
     }
 
     // -----------------------------------------------------------------------

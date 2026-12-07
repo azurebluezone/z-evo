@@ -440,6 +440,14 @@
     });
   }
 
+  /*
+   * Rows built after page load (the variant table) clone this control, so the
+   * page script asks for a preview refresh once the new row exists.
+   */
+  window.ZCMediaPicker = {
+    refreshPreviews: initPreviews
+  };
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initPreviews);
   } else {

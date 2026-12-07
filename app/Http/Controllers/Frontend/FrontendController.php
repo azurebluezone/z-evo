@@ -504,7 +504,13 @@ class FrontendController extends Controller
             $formattedPrice .= ' <del>৳ '.$oldPrice.'</del>';
         }
 
-        $gallery = $this->variantGalleryPayload($product, $matched->image ? (string) $matched->image : null);
+        // Get variant's media_ids (comma-separated)
+        $variantMediaIds = [];
+        if (!empty($matched->media_ids)) {
+            $variantMediaIds = array_filter(array_map('trim', explode(',', $matched->media_ids)));
+        }
+
+        $gallery = $this->variantGalleryPayload($product, $matched->image ? (string) $matched->image : null, $variantMediaIds);
 
         return response()->json([
             'found' => true,
@@ -521,6 +527,7 @@ class FrontendController extends Controller
                 'stock_quantity' => $availableToPromise,
                 'in_stock' => $availableToPromise > 0,
                 'attributes' => $attrs,
+                'media_ids' => $variantMediaIds,
             ],
             // The gallery travels with the price and the stock, so one swatch
             // click is ONE request. Two calls meant the photo could land after
@@ -538,9 +545,10 @@ class FrontendController extends Controller
      * storefront's xzoom initialiser binds to these ids and classes. One
      * builder keeps the two endpoints from drifting apart.
      *
+     * @param  array<int,string>  $variantMediaIds  Additional media IDs from variant.media_ids
      * @return array{images:string,media_ids:array<int,string>}
      */
-    private function variantGalleryPayload(Product $product, ?string $variantImage): array
+    private function variantGalleryPayload(Product $product, ?string $variantImage, array $variantMediaIds = []): array
     {
         $mainImageRaw = $variantImage ?: (string) ($product->thumbnail_image ?? optional($product->image)->image ?? '');
 
@@ -554,9 +562,13 @@ class FrontendController extends Controller
             .'<img class="xzoom5" id="xzoom-magnific" src="'.e($mainImageUrl).'" xoriginal="'.e($mainImageUrl).'" onerror="'.e($mainImageOnError).'" width="600" height="600" style="width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;" />'
             .'</div>';
 
+        // Combine variant's media_ids with the main image
+        $allMediaIds = array_merge($variantMediaIds, [$variantImage ? md5($variantImage) : 'default']);
+        $allMediaIds = array_unique($allMediaIds);
+
         return [
             'images' => $imagesHtml,
-            'media_ids' => [$variantImage ? md5($variantImage) : 'default'],
+            'media_ids' => array_values($allMediaIds),
         ];
     }
 
@@ -592,6 +604,7 @@ class FrontendController extends Controller
             ->get(['id', 'image', 'attributes_json']);
 
         $matchedImage = null;
+        $matchedMediaIds = [];
         foreach ($variants as $v) {
             if (empty($v->attributes_json)) {
                 continue;
@@ -612,11 +625,14 @@ class FrontendController extends Controller
             sort($variantIds);
             if ($variantIds === $idsSorted) {
                 $matchedImage = $v->image ? (string) $v->image : null;
+                if (!empty($v->media_ids)) {
+                    $matchedMediaIds = array_filter(array_map('trim', explode(',', $v->media_ids)));
+                }
                 break;
             }
         }
 
-        return response()->json(['error' => false] + $this->variantGalleryPayload($product, $matchedImage));
+        return response()->json(['error' => false] + $this->variantGalleryPayload($product, $matchedImage, $matchedMediaIds));
     }
 
     /**
@@ -1753,11 +1769,74 @@ class FrontendController extends Controller
             }
         }
 
+        // Build a map of variant_id -> available stock for efficient lookup
+        $variantStocks = [];
+        $productVariantIds = [];
+        foreach ($productVariants as $v) {
+            $productVariantIds[] = $v->id;
+        }
+        if (!empty($productVariantIds)) {
+            $stockRows = DB::table('variant_stocks')
+                ->whereIn('variant_id', $productVariantIds)
+                ->get(['variant_id', 'available']);
+            foreach ($stockRows as $sr) {
+                $variantStocks[$sr->variant_id] = (int) ($sr->available ?? 0);
+            }
+        }
+
+        // Build a map of attribute_value_id -> list of variant_ids that have this value
+        $valueToVariants = [];
+        foreach ($productVariants as $v) {
+            if (empty($v->attributes_json)) {
+                continue;
+            }
+            $decoded = json_decode((string) $v->attributes_json, true);
+            if (! is_array($decoded)) {
+                continue;
+            }
+            $ids = $decoded['ids'] ?? [];
+            if (! is_array($ids)) {
+                continue;
+            }
+            foreach ($ids as $slug => $valueId) {
+                $valueId = (int) $valueId;
+                if ($valueId > 0) {
+                    $valueToVariants[$valueId][] = $v->id;
+                }
+            }
+        }
+
+        // Add stock status to each variant attribute value
         foreach ($variantAttributes as $k => $attr) {
             $uniq = [];
             foreach ($attr['values'] as $val) {
                 $uniqKey = ($val['id'] !== null ? ('id:'.$val['id']) : ('label:'.$val['label']));
-                $uniq[$uniqKey] = $val;
+                if (!isset($uniq[$uniqKey])) {
+                    // Calculate available stock for this attribute value
+                    $valueId = $val['id'];
+                    $totalAvailable = 0;
+                    if (isset($valueToVariants[$valueId])) {
+                        foreach ($valueToVariants[$valueId] as $variantId) {
+                            $totalAvailable += $variantStocks[$variantId] ?? 0;
+                        }
+                    }
+                    
+                    // Determine stock status
+                    $stockStatus = 'out';
+                    $stockText = 'Out of stock';
+                    if ($totalAvailable > 0) {
+                        $stockStatus = 'in';
+                        $stockText = 'In stock';
+                        if ($totalAvailable <= 5) {
+                            $stockText = 'Only ' . $totalAvailable . ' left';
+                        }
+                    }
+                    
+                    $val['stock_status'] = $stockStatus;
+                    $val['stock_text'] = $stockText;
+                    $val['stock_quantity'] = $totalAvailable;
+                    $uniq[$uniqKey] = $val;
+                }
             }
             $variantAttributes[$k]['values'] = array_values($uniq);
         }

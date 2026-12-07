@@ -22,13 +22,6 @@
 <div class="row">
     <div class="col-12">
         <div class="card rounded-0">
-            <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
-                <h5 class="mb-0 text-uppercase fw-bold">Edit Variant</h5>
-                <a href="{{ route('admin.variants.index') }}" class="btn btn-outline-secondary btn-square waves-effect">
-                    <i class="ri ri-arrow-left-line me-1"></i> Back to Manage
-                </a>
-            </div>
-
             <div class="card-body">
                 <form method="POST" enctype="multipart/form-data" action="{{ route('admin.variants.update', $variant->id) }}" id="edit-variantForm" class="row g-4">
                     @csrf
@@ -116,8 +109,13 @@
                                  class="rounded-0 mb-2"
                                  style="max-height:120px;max-width:100%;object-fit:contain;border:1px solid #e5e9e0;">
                         @endif
-                        <x-admin.media-picker name="image_media" label="Variant photo"
+                        <x-admin.media-picker name="image_media" label="Variant photo (main)"
                             :value="\App\Models\MediaItem::idForPath($variant->image)" />
+                        
+                        {{-- Multiple images from media library --}}
+                        <x-admin.media-picker name="media_ids" label="Additional variant images (multiple)"
+                            :multiple="true"
+                            :value="$variant->media_ids" />
                     </div>
 
                     <div class="col-md-6">

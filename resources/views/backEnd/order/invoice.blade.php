@@ -44,6 +44,12 @@
             </div>
         </div>
 
+        @include('backEnd.order._payment_form', [
+            'order' => $order,
+            'paymentMethods' => $paymentMethods ?? [],
+            'paymentCardClass' => 'no-print',
+        ])
+
         <div class="card">
             <div class="card-body">
                 <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
@@ -62,6 +68,10 @@
                         <div class="text-muted">Invoice ID: <span class="fw-semibold">#{{ $order->invoice_id }}</span></div>
                         <div class="text-muted">Invoice Date: <span class="fw-semibold">{{ $order->created_at ? $order->created_at->format('d-m-Y') : '' }}</span></div>
                         <div class="text-muted">Payment Method: <span class="fw-semibold text-uppercase">{{ $order->payment ? ($order->payment->payment_method ?? '') : '' }}</span></div>
+                        <div class="text-muted">Payment Status: <span class="fw-semibold text-uppercase">{{ $order->payment ? ($order->payment->payment_status ?? '') : '' }}</span></div>
+                        @if($order->payment && $order->payment->trx_id)
+                            <div class="text-muted">Transaction ID: <span class="fw-semibold">{{ $order->payment->trx_id }}</span></div>
+                        @endif
                     </div>
                 </div>
 

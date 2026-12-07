@@ -283,6 +283,8 @@ class ProductController extends Controller
             'variant_initial_stock.*' => 'nullable|integer|min:0',
             'variant_image' => 'array',
             'variant_image.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'variant_media_ids' => 'array',
+            'variant_media_ids.*' => 'nullable|string', // comma-separated media item IDs per variant
             'new_price' => 'required',
             'purchase_price' => 'required',
             'stock' => 'nullable|integer|min:0',
@@ -534,6 +536,7 @@ class ProductController extends Controller
             $variantDiscountPrices = (array) $request->input('variant_discount_price', []);
             $variantWeights = (array) $request->input('variant_weight_gram', []);
             $variantInitialStocks = (array) $request->input('variant_initial_stock', []);
+            $variantMediaIdsArray = (array) $request->input('variant_media_ids', []);
 
             $rowsCount = max(
                 count($variantAttrsIds),
@@ -629,11 +632,18 @@ class ProductController extends Controller
                         $priceOverride = (int) $variantPrices[$i];
                     }
 
+                    // Handle variant media_ids (comma-separated media item IDs)
+                    $variantMediaIds = null;
+                    if (isset($variantMediaIdsArray[$i]) && $variantMediaIdsArray[$i] !== null && $variantMediaIdsArray[$i] !== '') {
+                        $variantMediaIds = implode(',', array_filter(array_map('trim', explode(',', $variantMediaIdsArray[$i]))));
+                    }
+
                     $newVariantId = DB::table('product_variants')->insertGetId([
                         'product_id' => $save_data->id,
                         'sku' => $sku,
                         'title' => $title,
                         'image' => $imagePath,
+                        'media_ids' => $variantMediaIds,
                         'price_override' => $priceOverride,
                         'purchase_price' => $purchasePrice,
                         'sale_price' => $salePrice,

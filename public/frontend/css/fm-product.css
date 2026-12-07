@@ -362,3 +362,111 @@
         transition: none;
     }
 }
+
+/* Out of stock variant pills -----------------------------------
+-------------------------------------------------
+   Pills for attribute values that have no available stock.
+   Grayed out, not selectable, with stock status text.
+   --------------------------------------------------
+------------------------------------------------- */
+.fm-attr-pill--out {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background-color: #f9fafb;
+    border-color: #e5e7eb;
+    color: #9ca3af;
+}
+
+.fm-attr-pill--out:hover {
+    border-color: #e5e7eb;
+    box-shadow: none;
+    background-color: #f9fafb;
+}
+
+.fm-attr-pill--out .fm-colour-chip {
+    opacity: 0.5;
+}
+
+.fm-attr-pill--out .fm-pill-price {
+    color: #9ca3af;
+}
+
+/* Stock status text on pills */
+.fm-pill-stock {
+    display: block;
+    font-size: 0.75rem;
+    line-height: 1;
+    margin-top: 0.25rem;
+}
+
+/* Out of stock variant pills -----------------------------------
+-------------------------------------------------
+   Pills for attribute values that have no available stock.
+   Grayed out, not selectable, with stock status text.
+   --------------------------------------------------
+------------------------------------------------- */
+.fm-attr-pill--out {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background-color: #f9fafb;
+    border-color: #e5e7eb;
+    color: #9ca3af;
+}
+
+.fm-attr-pill--out:hover {
+    border-color: #e5e7eb;
+    box-shadow: none;
+    background-color: #f9fafb;
+}
+
+.fm-attr-pill--out .fm-colour-chip {
+    opacity: 0.5;
+}
+
+.fm-attr-pill--out .fm-pill-price {
+    color: #9ca3af;
+}
+
+/* Stock status text on pills */
+.fm-pill-stock {
+    display: block;
+    font-size: 0.75rem;
+    line-height: 1;
+    margin-top: 0.25rem;
+}
+
+/* Out of stock variant pills -----------------------------------
+--------------------------------------------------
+   Pills for attribute values that have no available stock.
+   Grayed out, not selectable, with stock status text.
+   --------------------------------------------------
+-------------------------------------------------- */
+.fm-attr-pill--out {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background-color: #f9fafb;
+    border-color: #e5e7eb;
+    color: #9ca3af;
+}
+
+.fm-attr-pill--out:hover {
+    border-color: #e5e7eb;
+    box-shadow: none;
+    background-color: #f9fafb;
+}
+
+.fm-attr-pill--out .fm-colour-chip {
+    opacity: 0.5;
+}
+
+.fm-attr-pill--out .fm-pill-price {
+    color: #9ca3af;
+}
+
+/* Stock status text on pills */
+.fm-pill-stock {
+    display: block;
+    font-size: 0.75rem;
+    line-height: 1;
+    margin-top: 0.25rem;
+}

@@ -120,10 +120,38 @@ class ShoppingController extends Controller
          *
          * Seeding it here breaks the deadlock without inventing stock: a
          * variant whose projection row is missing starts at zero.
+         *
+         * FIX: Instead of creating a stock row with 0 stock (which makes the
+         * variant appear out of stock), we now check if the product has a
+         * DEFAULT variant with stock and use that as a fallback. If no DEFAULT
+         * variant exists or it also has no stock, we return a clear error
+         * message without creating a phantom stock row.
          */
         if (! $stock) {
-            VariantStock::ensureRow((int) $variantId);
-            $stock = DB::table('variant_stocks')->where('variant_id', (int) $variantId)->first();
+            // Try to find the DEFAULT variant for this product and use its stock as fallback
+            $variant = DB::table('product_variants')->where('id', (int) $variantId)->first(['product_id', 'sku']);
+            if ($variant) {
+                $defaultVariant = DB::table('product_variants')
+                    ->where('product_id', (int) $variant->product_id)
+                    ->where('sku', 'LIKE', '%-DEFAULT')
+                    ->first(['id']);
+                
+                if ($defaultVariant && (int) $defaultVariant->id !== (int) $variantId) {
+                    $defaultStock = DB::table('variant_stocks')
+                        ->where('variant_id', (int) $defaultVariant->id)
+                        ->first();
+                    
+                    if ($defaultStock && (int) ($defaultStock->available ?? 0) > 0) {
+                        // Use DEFAULT variant's stock as fallback for this variant
+                        $stock = $defaultStock;
+                    }
+                }
+            }
+            
+            // If still no stock row, don't create one with 0 stock - return clear error
+            if (! $stock) {
+                return ['ok' => false, 'message' => 'This variant is not available for purchase. Please contact the store administrator.', 'available' => 0];
+            }
         }
 
         $available = (int) ($stock->available ?? 0);

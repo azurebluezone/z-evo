@@ -130,13 +130,27 @@
                         // shade the shop does not actually sell.
                         $fmHasColour = !empty($fmVal['colour']);
                         $fmPillClass = 'fm-attr-pill' . ($fmHasColour ? ' fm-attr-pill--colour' : '');
+                        
+                        // Stock status
+                        $fmStockStatus = $fmVal['stock_status'] ?? 'out';
+                        $fmStockText = $fmVal['stock_text'] ?? 'Out of stock';
+                        $fmStockQty = $fmVal['stock_quantity'] ?? 0;
+                        $fmIsOutOfStock = $fmStockStatus === 'out';
+                        
+                        if ($fmIsOutOfStock) {
+                            $fmPillClass .= ' fm-attr-pill--out';
+                        }
                     @endphp
                     <button type="button"
                             class="{{ $fmPillClass }}"
                             data-attr-id="{{ $fmVal['id'] }}"
                             data-label="{{ $fmVal['label'] }}"
+                            data-stock-status="{{ $fmStockStatus }}"
+                            data-stock-text="{{ $fmStockText }}"
+                            data-stock-qty="{{ $fmStockQty }}"
                             @if($fmHasColour) data-colour="{{ $fmVal['colour'] }}" @endif
-                            @if($fmVal['price'] !== null) data-price="{{ $fmVal['price'] }}" @endif>
+                            @if($fmVal['price'] !== null) data-price="{{ $fmVal['price'] }}" @endif
+                            @if($fmIsOutOfStock) disabled @endif>
                         @if($fmHasColour)
                             <span class="fm-colour-chip" style="--fm-chip: {{ $fmVal['colour'] }};" aria-hidden="true"></span>
                         @endif
@@ -146,6 +160,13 @@
                         </span>
                         @if($fmVal['price'] !== null)
                             <span class="fm-pill-price text-sm font-bold text-emerald-800 mt-2">Tk {{ $fmVal['price'] }}</span>
+                        @endif
+                        @if($fmIsOutOfStock)
+                            <span class="fm-pill-stock text-xs text-gray-500 mt-1">{{ $fmStockText }}</span>
+                        @elseif($fmStockQty > 0 && $fmStockQty <= 5)
+                            <span class="fm-pill-stock text-xs text-amber-600 mt-1">{{ $fmStockText }}</span>
+                        @else
+                            <span class="fm-pill-stock text-xs text-emerald-600 mt-1">{{ $fmStockText }}</span>
                         @endif
                     </button>
                 @endforeach
