@@ -136,5 +136,9 @@ replaces the document root.
   public history alone is not a fix.
 - `git push --force` is never used against `main`. If local and remote diverge,
   fetch, inspect the diff and merge.
+- QA scripts that log into the admin panel read the credential from the shell:
+  `ADMIN_AUDIT_PASSWORD` for the Playwright audits under `scripts/`, and
+  `ADMIN_PASSWORD` for the authenticated Python checks. Never put the literal
+  back in a tracked file, and rotate the password if one ever reaches a commit.
 - Keep `STATUS.md` for the release record and this file for the process; do not
   duplicate the same note in three places.
