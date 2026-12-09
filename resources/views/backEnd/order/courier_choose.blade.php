@@ -17,9 +17,9 @@
         {{-- ==================== order context ==================== --}}
         <div class="col-12">
             <div class="card rounded-0">
-                <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3 gap-2">
+                <div class="card-header header-elements" data-admin-header>
                     <div>
-                        <h5 class="mb-0 text-uppercase fw-bold">
+                        <h5 class="mb-0">
                             <i class="ri ri-truck-line me-2"></i>Send order #{{ $order->invoice_id }}
                         </h5>
                         <small class="text-muted">Pick one courier.</small>

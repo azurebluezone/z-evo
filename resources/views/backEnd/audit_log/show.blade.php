@@ -8,8 +8,8 @@
     <div class="col-12 col-xl-8">
 
         <div class="card rounded-0 mb-4">
-            <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
-                <h5 class="mb-0 text-uppercase fw-bold">{{ $log->action }}</h5>
+            <div class="card-header header-elements" data-admin-header>
+                <h5 class="mb-0">{{ $log->action }}</h5>
                 <a href="{{ route('admin.audit-log.index') }}" class="btn btn-sm btn-outline-secondary btn-square waves-effect">
                     <i class="ri ri-arrow-left-line me-1"></i>Back
                 </a>
@@ -32,8 +32,8 @@
 
         @foreach(['before' => 'Before', 'after' => 'After'] as $key => $label)
             <div class="card rounded-0 mb-4">
-                <div class="card-header bg-white border-bottom py-3">
-                    <h5 class="mb-0 text-uppercase fw-bold">{{ $label }}</h5>
+                <div class="card-header header-elements" data-admin-header>
+                    <h5 class="mb-0">{{ $label }}</h5>
                 </div>
                 <div class="card-body">
                     @if(! empty($log->{$key}))

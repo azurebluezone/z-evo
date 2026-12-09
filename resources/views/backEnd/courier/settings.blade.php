@@ -72,11 +72,11 @@
             @endphp
 
             <div class="card mb-4" id="{{ $elementId }}">
-                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2 py-3">
+                <div class="card-header header-elements" data-admin-header>
                     <h5 class="mb-0">
                         <i class="ri {{ $icon }} me-2"></i>{{ $courier->label() }}
                     </h5>
-                    <div class="d-flex flex-wrap align-items-center gap-2">
+                    <div class="card-header-elements ms-auto">
                         <span class="badge {{ $courier->isConfigured() ? 'bg-label-success' : 'bg-label-warning' }}">
                             {{ $courier->isConfigured() ? 'Configured' : 'Incomplete' }}
                         </span>

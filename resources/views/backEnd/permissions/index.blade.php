@@ -3,9 +3,9 @@
 
 @section('content')
 <div class="card rounded-0">
-    <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3">
-        <h5 class="mb-0 text-uppercase fw-bold">Manage Permissions</h5>
-        <div class="d-flex gap-2 align-items-center flex-wrap">
+    <div class="card-header header-elements" data-admin-header>
+        <h5 class="mb-0">Manage Permissions</h5>
+        <div class="card-header-elements ms-auto">
             <x-admin.button variant="primary" shape="square" ripple="true" href="{{route('permissions.create')}}">
                 <i class="icon-base ri ri-add-line me-1"></i> Create
             </x-admin.button>

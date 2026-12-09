@@ -9,7 +9,7 @@
 @section('content')
 <div class="row mb-4">
     <div class="col-12 d-flex justify-content-between align-items-center">
-        <!-- <h4 class="mb-0 text-uppercase fw-bold">Inventory / Stock</h4> -->
+        <!-- <h4 class="mb-0">Inventory / Stock</h4> -->
         <div></div>
     </div>
 </div>
@@ -93,11 +93,11 @@
 </div>
 
 <div class="card rounded-0">
-    <div class="card-header bg-white border-bottom py-3">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <h5 class="mb-0 text-uppercase fw-bold">Variants</h5>
-            <form method="GET" action="{{ route('admin.inventory.index') }}" class="inventory-toolbar">
-                <input type="text" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control rounded-0 inventory-search" placeholder="Search product / sku / variant / id" />
+    <div class="card-header header-elements" data-admin-header>
+        <h5 class="mb-0">Variants</h5>
+        <div class="card-header-elements ms-auto">
+            <form method="GET" action="{{ route('admin.inventory.index') }}" class="admin-search-form">
+                <input type="text" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control rounded-0" placeholder="Search product / sku / variant / id" />
                 <a href="{{ route('admin.inventory.adjustment') }}" class="btn btn-primary btn-square waves-effect">
                     <i class="ri ri-settings-4-line me-1"></i> Adjustment
                 </a>

@@ -11,9 +11,15 @@
 </form>
 
 <div class="card rounded-0">
-    <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
-        <h5 class="mb-0 text-uppercase fw-bold">Manage Categories</h5>
-        <div class="d-flex gap-2 align-items-center flex-wrap">
+    <div class="card-header header-elements" data-admin-header>
+        <h5 class="mb-0">Manage Categories</h5>
+        <div class="card-header-elements ms-auto">
+            @include('backEnd.partials.search-form', [
+                'action' => route('categories.index'),
+                'placeholder' => 'Search category name',
+                'label' => 'Search categories',
+            ])
+
             <form method="post" action="{{ route('settings.toggle-top-categories-section') }}" class="m-0">
                 @csrf
                 <div class="form-check form-switch custom-switch-sharp m-0">
@@ -37,13 +43,6 @@
     </div>
 
   <div class="card-body p-0">
-        <div class="category-list-toolbar bg-light px-3 py-2 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <span class="text-muted small">Search categories</span>
-            <form class="d-flex align-items-center gap-2" method="get" action="{{ route('categories.index') }}">
-                <input type="text" name="keyword" class="form-control form-control-sm rounded-0" placeholder="Search category name" value="{{ request('keyword') }}" style="max-width: 220px;">
-                <x-admin.button variant="info" shape="square" size="sm" type="submit">Search</x-admin.button>
-            </form>
-        </div>
 
         {{-- Shared grid: columns and endpoint only (see backEnd/partials/datatable). --}}
         @include('backEnd.partials.datatable', [

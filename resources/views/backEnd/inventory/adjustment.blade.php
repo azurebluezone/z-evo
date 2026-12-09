@@ -4,12 +4,12 @@
 <div class="row">
     <div class="col-12">
         <div class="card rounded-0">
-            <div class="card-header bg-white border-bottom py-3">
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                    <h5 class="mb-0 text-uppercase fw-bold">Inventory Adjustment</h5>
-                    <div class="inventory-toolbar">
-                        <form method="GET" action="{{ route('admin.inventory.adjustment') }}" class="inventory-toolbar">
-                            <input type="text" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control rounded-0 inventory-search" placeholder="Search product / sku / variant" />
+            <div class="card-header header-elements" data-admin-header>
+                <h5 class="mb-0">Inventory Adjustment</h5>
+                <div class="card-header-elements ms-auto">
+                    <div class="admin-search-form">
+                        <form method="GET" action="{{ route('admin.inventory.adjustment') }}" class="admin-search-form">
+                            <input type="text" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control rounded-0" placeholder="Search product / sku / variant" />
                             @if(!empty($filters['variant_id']))
                                 <input type="hidden" name="variant_id" value="{{ $filters['variant_id'] }}" />
                             @endif

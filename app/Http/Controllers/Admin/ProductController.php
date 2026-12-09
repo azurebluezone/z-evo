@@ -109,6 +109,10 @@ class ProductController extends Controller
             $query->where('category_id', (int) $request->input('category'));
         }
 
+        if ($request->filled('status')) {
+            $query->where('status', (int) $request->input('status'));
+        }
+
         $filtered = (clone $query)->count();
 
         // By column index, matching the <thead> the grid partial prints.

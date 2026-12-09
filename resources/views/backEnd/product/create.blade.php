@@ -9,16 +9,6 @@
 @section('content')
   <div class="row">
     <div class="col-12">
-      <div class="card rounded-0 mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
-          <h5 class="mb-0 text-uppercase fw-bold">Create Product</h5>
-          <div class="d-flex align-items-center gap-2">
-            <x-admin.button variant="outline-secondary" shape="square" ripple="true" href="{{ route('products.index') }}">
-                <i class="ri ri-arrow-left-line me-1"></i> All Products
-            </x-admin.button>
-          </div>
-        </div>
-      </div>
 
 
       <div class="app-ecommerce">

@@ -28,9 +28,9 @@
 <div class="row">
     <div class="col-12">
         <div class="card rounded-0 mb-4 no-print">
-            <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
-                <h5 class="mb-0 text-uppercase fw-bold">Order Invoice</h5>
-                <div class="d-flex align-items-center gap-2">
+            <div class="card-header header-elements" data-admin-header>
+                <h5 class="mb-0">Order Invoice</h5>
+                <div class="card-header-elements ms-auto">
                     <a href="{{ route('admin.invoices.index') }}" class="btn btn-outline-secondary btn-square waves-effect">
                         <i class="ri ri-arrow-left-line me-1"></i> Manage
                     </a>

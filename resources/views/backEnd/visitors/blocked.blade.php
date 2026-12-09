@@ -4,10 +4,9 @@
 @section('content')
 <div class="container-fluid">
     <div class="card rounded-0 mb-4">
-        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 bg-white border-bottom py-3">
+        <div class="card-header header-elements" data-admin-header>
             <div>
-                <h5 class="mb-0 text-uppercase fw-bold">Blocked Visitors</h5>
-                <div class="text-muted small mt-1" data-admin-subtitle>Visitors and IPs blocked from the storefront.</div>
+                <h5 class="mb-0">Blocked Visitors</h5>
             </div>
         </div>
     </div>

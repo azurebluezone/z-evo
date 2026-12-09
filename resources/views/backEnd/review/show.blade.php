@@ -18,7 +18,7 @@
 <div class="row g-4">
     <div class="col-12 col-lg-8">
         <div class="card rounded-0 h-100">
-            <div class="card-header border-bottom bg-white py-3 d-flex justify-content-between align-items-center">
+            <div class="card-header header-elements" data-admin-header>
                 <h5 class="card-title mb-0 fw-semibold">Review #{{ $review->id }}</h5>
                 @if($review->status === 'active')
                     <span class="badge bg-label-success">Active</span>
@@ -45,7 +45,7 @@
         </div>
 
         <div class="card rounded-0 mt-4">
-            <div class="card-header border-bottom bg-white py-3">
+            <div class="card-header header-elements" data-admin-header>
                 <h5 class="card-title mb-0 fw-semibold">Moderation</h5>
             </div>
             <div class="card-body d-flex flex-wrap gap-2">
@@ -80,7 +80,7 @@
 
     <div class="col-12 col-lg-4">
         <div class="card rounded-0 mb-4">
-            <div class="card-header border-bottom bg-white py-3">
+            <div class="card-header header-elements" data-admin-header>
                 <h5 class="card-title mb-0 fw-semibold">Product</h5>
             </div>
             <div class="card-body">
@@ -114,18 +114,18 @@
         </div>
 
         <div class="card rounded-0 mb-4">
-            <div class="card-header border-bottom bg-white py-3">
+            <div class="card-header header-elements" data-admin-header>
                 <h5 class="card-title mb-0 fw-semibold">Customer</h5>
             </div>
             <div class="card-body">
                 @if($review->customer)
                     <h6 class="mb-1">{{ $review->customer->name }}</h6>
                     <div class="text-muted small mb-2">{{ $review->customer->email }}</div>
-                    <div class="d-flex justify-content-between">
+                    <div class="card-header-elements ms-auto">
                         <span class="text-muted">Phone</span>
                         <span class="fw-medium">{{ $review->customer->phone ?: '—' }}</span>
                     </div>
-                    <div class="d-flex justify-content-between">
+                    <div class="card-header-elements ms-auto">
                         <span class="text-muted">Account</span>
                         <span class="badge bg-label-success">{{ ucfirst((string) $review->customer->status) }}</span>
                     </div>
@@ -138,13 +138,13 @@
         </div>
 
         <div class="card rounded-0">
-            <div class="card-header border-bottom bg-white py-3">
+            <div class="card-header header-elements" data-admin-header>
                 <h5 class="card-title mb-0 fw-semibold">Product rating</h5>
             </div>
             <div class="card-body">
                 @php($activeTotal = (int) ($productRating->total ?? 0))
                 @if($activeTotal > 0)
-                    <div class="d-flex align-items-baseline gap-2">
+                    <div class="card-header-elements ms-auto">
                         <span class="h3 mb-0">{{ number_format((float) ($productRating->average ?? 0), 1) }}</span>
                         <span class="text-muted">/ 5</span>
                     </div>

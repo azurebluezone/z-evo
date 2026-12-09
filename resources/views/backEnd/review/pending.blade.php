@@ -2,12 +2,12 @@
 @section('title','Pending Reviews')
 @section('content')
 <div class="card rounded-0">
-    <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3">
+    <div class="card-header header-elements" data-admin-header>
         <div>
-            <h5 class="mb-0 text-uppercase fw-bold">Pending reviews</h5>
+            <h5 class="mb-0">Pending reviews</h5>
             <p class="text-muted small mb-0">Reviews waiting for approval. Nothing here is visible on the storefront yet.</p>
         </div>
-        <div class="d-flex gap-2 align-items-center flex-wrap">
+        <div class="card-header-elements ms-auto">
             <x-admin.button variant="primary" href="{{ route('reviews.create') }}">
                 <i class="ri ri-add-line me-1"></i>Add review
             </x-admin.button>

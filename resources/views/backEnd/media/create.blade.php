@@ -7,9 +7,9 @@
 
 @section('content')
 <div class="card rounded-0">
-    <div class="card-header bg-white border-bottom py-3">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <h5 class="mb-0 text-uppercase fw-bold">Add Media</h5>
+    <div class="card-header header-elements" data-admin-header>
+        <h5 class="mb-0">Add Media</h5>
+        <div class="card-header-elements ms-auto">
             <a href="{{ route('admin.media.index') }}" class="btn btn-outline-secondary btn-square">
                 <i class="ri ri-arrow-left-line me-1"></i> Back to library
             </a>

@@ -5,12 +5,11 @@
 <div class="container-fluid">
 
     <div class="card rounded-0 mb-4">
-        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 bg-white border-bottom py-3">
+        <div class="card-header header-elements" data-admin-header>
             <div>
-                <h5 class="mb-0 text-uppercase fw-bold">Order Board</h5>
-                <div class="text-muted small mt-1" data-admin-subtitle>Drag orders between status columns; the database is the truth.</div>
+                <h5 class="mb-0">Order Board</h5>
             </div>
-            <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="card-header-elements ms-auto">
 <x-admin.button variant="outline-secondary" shape="square" ripple="true" href="{{ route('admin.orders', ['slug' => 'all']) }}">
                         <i class="ri ri-list-check me-1"></i> List view
                     </x-admin.button>

@@ -16,7 +16,7 @@
     overview cards. They now live beside the table they describe.
 
     The page title uses the template's card-header pattern (card rounded-0 +
-    card-header + text-uppercase fw-bold), which is the house style already
+    card-header +), which is the house style already
     used by order/index.blade.php and the other backEnd screens.
 
     Fixes carried over from the previous version of this file:
@@ -132,9 +132,9 @@
 
 {{-- ============================ REPORT TABLE ============================ --}}
 <div class="card rounded-0" id="print-area">
-    <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3 no-print">
-        <h5 class="mb-0 text-uppercase fw-bold">Order Report</h5>
-        <div class="d-flex flex-wrap gap-2 text-nowrap">
+    <div class="card-header header-elements" data-admin-header>
+        <h5 class="mb-0">Order Report</h5>
+        <div class="card-header-elements ms-auto">
             {{-- Grain toggle: same filters, same cards, one row per LINE or one
                  row per ORDER. The active grain is the filled button; both are
                  plain GET links so the filter form and the toggle cannot drift

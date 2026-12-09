@@ -33,12 +33,11 @@
 
         {{-- Canonical admin header: one title, one short subtitle, square actions. --}}
         <div class="card rounded-0">
-            <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3 gap-2">
+            <div class="card-header header-elements" data-admin-header>
                 <div>
-                    <h5 class="mb-0 text-uppercase fw-bold">
+                    <h5 class="mb-0">
                         <i class="ri ri-shield-check-line me-2"></i>Fraud checker
                     </h5>
-                    <div class="text-muted small mt-1" data-admin-subtitle>Look up a number, save a risk label, or check the courier.</div>
                 </div>
                 @if($phone !== '')
                     <x-admin.button variant="outline-secondary" size="sm" shape="square" ripple="true"
@@ -89,7 +88,7 @@
                  saved local row below is then labelled as local history, never
                  dressed up as a courier score. --}}
             <div class="card mb-3 rounded-0" id="fraud-provider-status">
-                <div class="card-header py-3">
+                <div class="card-header header-elements" data-admin-header>
                     <h5 class="mb-0"><i class="ri ri-live-line me-2"></i>Can the couriers check this number?</h5>
                 </div>
                 <div class="card-body">
@@ -145,7 +144,7 @@
 
         {{-- Search reads saved rows only: one field, one GET, no side effects. --}}
         <div class="card mb-3 rounded-0">
-            <div class="card-header py-3">
+            <div class="card-header header-elements" data-admin-header>
                 <h5 class="mb-0"><i class="ri ri-search-line me-2"></i>Search a number</h5>
             </div>
             <div class="card-body">
@@ -168,7 +167,7 @@
 
         {{-- Save a manual label, or ask the couriers live. --}}
         <div class="card mb-3 rounded-0">
-            <div class="card-header py-3">
+            <div class="card-header header-elements" data-admin-header>
                 <h5 class="mb-0"><i class="ri ri-shield-check-line me-2"></i>Save risk or check courier</h5>
             </div>
             <div class="card-body">
@@ -215,7 +214,7 @@
         </div>
 
         <div class="card mb-3 rounded-0">
-            <div class="card-header py-3">
+            <div class="card-header header-elements" data-admin-header>
                 <h5 class="mb-0"><i class="ri ri-refresh-line me-2"></i>Sync order risk</h5>
             </div>
             <div class="card-body">
@@ -237,7 +236,7 @@
         </div>
 
         <div class="card rounded-0">
-            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2 py-3">
+            <div class="card-header header-elements" data-admin-header>
                 <h5 class="mb-0">Recent checks</h5>
 
                 @if($phone !== '')

@@ -1,6 +1,28 @@
     document.addEventListener('DOMContentLoaded', function () {
         // DataTable disabled - using server-side pagination (10 items per page)
 
+        // --- Filter Offcanvas Handling ---
+        var filterStatusSelect = document.getElementById('filterStatus');
+        var applyFiltersBtn = document.getElementById('applyFilters');
+        var productTable = document.getElementById('productTable');
+
+        if (applyFiltersBtn && filterStatusSelect && productTable && productTable.__fmDataTable) {
+            applyFiltersBtn.addEventListener('click', function () {
+                var status = filterStatusSelect.value;
+                var dt = productTable.__fmDataTable;
+                var params = dt.ajax.params() || {};
+
+                if (status === '') {
+                    delete params.status;
+                } else {
+                    params.status = status;
+                }
+
+                dt.ajax.params(params);
+                dt.ajax.reload(null, false); // false = keep current page
+            });
+        }
+
         function toastSuccess(message) {
             if (window.toastr && typeof window.toastr.success === 'function') {
                 window.toastr.success(message);

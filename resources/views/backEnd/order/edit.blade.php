@@ -7,9 +7,9 @@
 
         {{-- Page header: one title, actions on the right. --}}
         <div class="card rounded-0 mb-4">
-            <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
-                <h5 class="mb-0 text-uppercase fw-bold">Edit Order #{{ $order->invoice_id }}</h5>
-                <div class="d-flex align-items-center gap-2">
+            <div class="card-header header-elements" data-admin-header>
+                <h5 class="mb-0">Edit Order #{{ $order->invoice_id }}</h5>
+                <div class="card-header-elements ms-auto">
                     <x-admin.button variant="outline-secondary" shape="square" ripple="true" href="{{ url('/admin/order/all') }}">
                         <i class="ri ri-arrow-left-line me-1"></i> Manage
                     </x-admin.button>

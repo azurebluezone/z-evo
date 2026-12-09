@@ -7,12 +7,12 @@
 
 @section('content')
 <div class="card rounded-0" id="mediaLibrary" data-destroy-base="{{ url('admin/media') }}">
-    <div class="card-header bg-white border-bottom py-3">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div class="card-header header-elements" data-admin-header>
+        <div class="card-header-elements ms-auto">
             <div>
-                <h5 class="mb-0 text-uppercase fw-bold">Media Library</h5>
+                <h5 class="mb-0">Media Library</h5>
             </div>
-            <div class="d-flex flex-wrap gap-2">
+            <div class="card-header-elements ms-auto">
                 <a href="{{ route('admin.media.create') }}" class="btn btn-primary btn-square">
                     <i class="ri ri-add-line me-1"></i> Add Media File
                 </a>

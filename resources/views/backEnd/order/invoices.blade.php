@@ -78,7 +78,7 @@
                         </div>
 
                         <form class="d-flex align-items-center gap-2" method="get" action="{{ route('admin.invoices.index') }}">
-                            <input type="text" name="keyword" class="form-control form-control-sm" placeholder="Search invoice/phone/name" value="{{ request('keyword') }}" style="min-width: 0; width: 100%; max-width: 320px;">
+                            <input type="text" name="keyword" class="form-control form-control-sm" placeholder="Search invoice/phone/name" value="{{ request('keyword') }}">
                             <x-admin.button variant="info" size="sm" type="submit">Search</x-admin.button>
                         </form>
                     </div>

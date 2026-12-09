@@ -4,10 +4,9 @@
 @section('content')
 <div class="container-fluid">
     <div class="card rounded-0 mb-4">
-        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 bg-white border-bottom py-3">
+        <div class="card-header header-elements" data-admin-header>
             <div>
-                <h5 class="mb-0 text-uppercase fw-bold">Social Events Dashboard</h5>
-                <div class="text-muted small mt-1" data-admin-subtitle>Event counts, conversion and the last synced activity.</div>
+                <h5 class="mb-0">Social Events Dashboard</h5>
             </div>
             <form method="GET" action="{{ route('admin.social-events.dashboard') }}" class="d-flex gap-2">
                 <select name="days" class="form-control form-control-sm rounded-0">

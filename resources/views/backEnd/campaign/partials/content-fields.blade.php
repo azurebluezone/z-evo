@@ -96,7 +96,7 @@
 
 <div class="col-12" id="landingContentPanel" data-template-fields='@json($templateFieldMap)'>
     <div class="border rounded p-3 mb-3">
-        <h6 class="text-uppercase fw-bold mb-3"><i class="ri ri-layout-masonry-line me-1"></i> Landing Content</h6>
+        <h6 class="fw-semibold mb-3"><i class="ri ri-layout-masonry-line me-1"></i> Landing Content</h6>
 
         <div class="row g-3 mb-2">
             @foreach($textDefinitions as $field => $definition)

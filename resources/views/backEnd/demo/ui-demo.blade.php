@@ -57,8 +57,8 @@
 <div class="container-fluid ui-page" data-admin-ui-demo>
 
     <div class="card rounded-0 mb-4" data-ui-section="page-header">
-        <div class="card-header ui-card-header d-flex flex-column flex-lg-row justify-content-between align-items-stretch align-items-lg-center bg-white border-bottom py-3">
-            <h5 class="mb-0 text-uppercase fw-bold">Admin UI Kit</h5>
+        <div class="card-header header-elements" data-admin-header>
+            <h5 class="mb-0">Admin UI Kit</h5>
             <div class="ui-actions d-flex flex-wrap align-items-center gap-2">
                 <x-admin.button variant="outline-secondary" shape="square" href="{{ route('dashboard') }}">
                     <i class="ri ri-arrow-left-line me-1"></i> Dashboard
@@ -71,8 +71,8 @@
     </div>
 
     <div class="card rounded-0 mb-4" data-ui-section="data-table">
-        <div class="card-header ui-card-header d-flex flex-column flex-lg-row justify-content-between align-items-stretch align-items-lg-center bg-white border-bottom py-3">
-            <h5 class="mb-0 text-uppercase fw-bold">Records</h5>
+        <div class="card-header header-elements" data-admin-header>
+            <h5 class="mb-0">Records</h5>
             <div class="ui-actions d-flex flex-wrap align-items-center gap-2">
                 <form class="ui-search d-flex align-items-center gap-2 m-0" method="get" action="{{ route('admin.ui-demo') }}">
                     <input type="search" name="keyword" class="form-control rounded-0 flex-grow-1"

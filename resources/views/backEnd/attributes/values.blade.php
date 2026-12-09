@@ -4,9 +4,9 @@
 <div class="row">
     <div class="col-12">
         <div class="card rounded-0 mb-4">
-            <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
+            <div class="card-header header-elements" data-admin-header>
                 <div>
-                    <h5 class="mb-0 text-uppercase fw-bold">Values: {{ $attribute->name ?? 'N/A' }}</h5>
+                    <h5 class="mb-0">Values: {{ $attribute->name ?? 'N/A' }}</h5>
                     <div class="text-muted small mt-1">{{ $attribute->slug ?? 'N/A' }}</div>
                 </div>
                 <a href="{{ route('admin.attributes.index') }}" class="btn btn-outline-secondary btn-square waves-effect">

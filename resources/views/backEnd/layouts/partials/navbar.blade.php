@@ -18,20 +18,6 @@
         <!-- /Search -->
 
         <ul class="navbar-nav flex-row align-items-center ms-md-auto">
-            <!-- Language -->
-            <li class="nav-item dropdown-language dropdown me-2 me-xl-0">
-                <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
-                    <i class="icon-base ri ri-translate-2 icon-md"></i>
-                </a>
-                <ul class="dropdown-menu dropdown-menu-end">
-                    <li>
-                        <a class="dropdown-item" href="javascript:void(0);" data-language="en" data-text-direction="ltr">
-                            <span>English</span>
-                        </a>
-                    </li>
-                </ul>
-            </li>
-            <!--/ Language -->
 
             <!-- Style Switcher -->
             <li class="nav-item dropdown me-sm-2 me-xl-0">

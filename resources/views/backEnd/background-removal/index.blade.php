@@ -9,12 +9,12 @@
 
 <div id="bgRemovePage" data-bgremove-page data-test-url="{{ route('admin.background-removal.test') }}">
     <div class="card rounded-0 mb-4">
-        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 bg-white border-bottom py-3">
+        <div class="card-header header-elements" data-admin-header>
             <div>
-                <h5 class="mb-0 text-uppercase fw-bold">Background Removal</h5>
+                <h5 class="mb-0">Background Removal</h5>
                 <div class="text-muted small mt-1">PHP first, provider only below {{ $settings->php_threshold }}%; the authentic original stays when every route is weak.</div>
             </div>
-            <div class="d-flex flex-wrap gap-2">
+            <div class="card-header-elements ms-auto">
                 <a href="{{ route('admin.media.create') }}" class="btn btn-outline-secondary btn-square btn-sm">
                     <i class="ri ri-upload-cloud-line me-1"></i> Add media
                 </a>
@@ -58,7 +58,7 @@
         <div class="row g-4">
             <div class="col-12 col-xl-5">
                 <div class="card h-100">
-                    <div class="card-header"><span class="text-uppercase fw-bold">Settings</span></div>
+                    <div class="card-header"><span class="fw-semibold">Settings</span></div>
                     <div class="card-body">
                         <form method="POST" action="{{ route('admin.background-removal.update') }}">
                             @csrf
@@ -104,7 +104,7 @@
 
             <div class="col-12 col-xl-7">
                 <div class="card mb-4">
-                    <div class="card-header"><span class="text-uppercase fw-bold">Import and remove</span></div>
+                    <div class="card-header"><span class="fw-semibold">Import and remove</span></div>
                     <div class="card-body">
                         <form method="POST" action="{{ route('admin.background-removal.test') }}" enctype="multipart/form-data" data-bgremove-test-form>
                             @csrf
@@ -159,7 +159,7 @@
 
                 @if($preview)
                     <div class="card mb-4">
-                        <div class="card-header"><span class="text-uppercase fw-bold">Last test</span></div>
+                        <div class="card-header"><span class="fw-semibold">Last test</span></div>
                         <div class="card-body">
                             <div class="row g-3">
                                 <div class="col-6">
@@ -180,7 +180,7 @@
                 @endif
 
                 <div class="card">
-                    <div class="card-header"><span class="text-uppercase fw-bold">Library images</span></div>
+                    <div class="card-header"><span class="fw-semibold">Library images</span></div>
                     <div class="card-body">
                         @if($library->isEmpty())
                             <div class="text-muted">No images in the library yet.</div>
@@ -226,7 +226,7 @@
 
         @if($recent->isNotEmpty())
             <div class="card mt-4">
-                <div class="card-header"><span class="text-uppercase fw-bold">Recent removals</span></div>
+                <div class="card-header"><span class="fw-semibold">Recent removals</span></div>
                 <div class="card-body">
                     <div class="d-flex flex-wrap gap-3">
                         @foreach($recent as $item)

@@ -24,7 +24,7 @@
 
 <!-- Filters -->
 <div class="card rounded-0 mb-4">
-    <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3">
+    <div class="card-header header-elements" data-admin-header>
         <h5 class="mb-0"><i class="icon-base ri ri-filter-3-line me-2"></i>Filter</h5>
         <x-admin.button variant="outline-secondary" size="sm" type="button" data-bs-toggle="collapse"
                 data-bs-target="#analyticsFilterBody" aria-expanded="true" aria-controls="analyticsFilterBody">
@@ -260,7 +260,7 @@
 <div class="row g-3 mb-4">
     <div class="col-12">
         <div class="card rounded-0">
-            <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3 gap-2">
+            <div class="card-header header-elements" data-admin-header>
                 <div>
                     <h5 class="mb-0">Traffic Overview</h5>
                     <small class="text-muted" id="trafficChartSummary">
@@ -287,7 +287,7 @@
 <div class="row g-3 mb-4">
     <div class="col-lg-6">
         <div class="card rounded-0 h-100">
-            <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3">
+            <div class="card-header header-elements" data-admin-header>
                 <h5 class="mb-0">Top Landing Pages</h5>
                 <span class="badge bg-label-primary">By first visit</span>
             </div>
@@ -324,7 +324,7 @@
 
     <div class="col-lg-6">
         <div class="card rounded-0 h-100">
-            <div class="card-header bg-white border-bottom py-3">
+            <div class="card-header header-elements" data-admin-header>
                 <h5 class="mb-0">Device Statistics</h5>
             </div>
             <div class="card-body">
@@ -373,7 +373,7 @@
 <div class="row g-3 mb-4">
     <div class="col-12">
         <div class="card rounded-0">
-            <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3 gap-2">
+            <div class="card-header header-elements" data-admin-header>
                 <div>
                     <h5 class="mb-0">Geographic Distribution</h5>
                     <small class="text-muted" id="visitorMapSummary">
@@ -433,7 +433,7 @@
 
 <!-- Real-time Active Users -->
 <div class="card rounded-0">
-    <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3">
+    <div class="card-header header-elements" data-admin-header>
         <h5 class="mb-0">Real-time Active Users</h5>
         <span class="badge bg-success"><i class="icon-base ri ri-radio-button-line me-1"></i>Last 5 minutes</span>
     </div>

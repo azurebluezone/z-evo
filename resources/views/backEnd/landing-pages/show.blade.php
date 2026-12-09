@@ -4,9 +4,9 @@
 <div class="row">
     <div class="col-12">
         <div class="card rounded-0 mb-4">
-            <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3">
-                <h5 class="mb-0 text-uppercase fw-bold">Landing Page Detail</h5>
-                <div class="d-flex align-items-center gap-2">
+            <div class="card-header header-elements" data-admin-header>
+                <h5 class="mb-0 me-2">Landing Page Detail</h5>
+                <div class="card-header-elements ms-auto">
                     <x-admin.button variant="outline-secondary" shape="square" ripple="true" href="{{ route('landing-pages.index') }}">
                         <i class="ri ri-arrow-left-line me-1"></i> Manage
                     </x-admin.button>
@@ -22,7 +22,7 @@
 <div class="row g-4">
     <div class="col-12 col-lg-8">
         <div class="card rounded-0 h-100">
-            <div class="card-header border-bottom bg-white py-3 d-flex justify-content-between align-items-center">
+            <div class="card-header header-elements" data-admin-header>
                 <h5 class="card-title mb-0 fw-semibold">{{ $landingPage->title }}</h5>
                 @if($landingPage->status)
                     <span class="badge bg-label-success rounded-0">Active</span>
@@ -48,7 +48,7 @@
         </div>
 
         <div class="card rounded-0 mt-4">
-            <div class="card-header border-bottom bg-white py-3">
+            <div class="card-header header-elements" data-admin-header>
                 <h5 class="card-title mb-0 fw-semibold">Extra fields</h5>
             </div>
             <div class="card-body p-0">
@@ -89,7 +89,7 @@
 
     <div class="col-12 col-lg-4">
         <div class="card rounded-0 mb-4">
-            <div class="card-header border-bottom bg-white py-3">
+            <div class="card-header header-elements" data-admin-header>
                 <h5 class="card-title mb-0 fw-semibold">Template</h5>
             </div>
             <div class="card-body">
@@ -102,23 +102,23 @@
         </div>
 
         <div class="card rounded-0 mb-4">
-            <div class="card-header border-bottom bg-white py-3">
+            <div class="card-header header-elements" data-admin-header>
                 <h5 class="card-title mb-0 fw-semibold">Page details</h5>
             </div>
             <div class="card-body">
-                <div class="d-flex justify-content-between mb-2">
+                <div class="card-header-elements ms-auto">
                     <span class="text-muted">Slug</span>
                     <span class="fw-medium text-break text-end">{{ $landingPage->slug ?: '—' }}</span>
                 </div>
-                <div class="d-flex justify-content-between mb-2">
+                <div class="card-header-elements ms-auto">
                     <span class="text-muted">Sort order</span>
                     <span class="fw-medium">{{ $landingPage->sort_order }}</span>
                 </div>
-                <div class="d-flex justify-content-between mb-2">
+                <div class="card-header-elements ms-auto">
                     <span class="text-muted">CTA text</span>
                     <span class="fw-medium">{{ $landingPage->cta_text ?: '—' }}</span>
                 </div>
-                <div class="d-flex justify-content-between">
+                <div class="card-header-elements ms-auto">
                     <span class="text-muted">CTA link</span>
                     @if($landingPage->cta_link)
                         <a href="{{ $landingPage->cta_link }}" class="fw-medium text-break text-end" target="_blank" rel="noopener">
@@ -133,7 +133,7 @@
 
         @if($landingPage->image_url)
             <div class="card rounded-0 mb-4">
-                <div class="card-header border-bottom bg-white py-3">
+                <div class="card-header header-elements" data-admin-header>
                     <h5 class="card-title mb-0 fw-semibold">Hero image</h5>
                 </div>
                 <div class="card-body">
@@ -143,7 +143,7 @@
         @endif
 
         <div class="card rounded-0">
-            <div class="card-header border-bottom bg-white py-3">
+            <div class="card-header header-elements" data-admin-header>
                 <h5 class="card-title mb-0 fw-semibold">Actions</h5>
             </div>
             <div class="card-body d-flex flex-wrap gap-2">

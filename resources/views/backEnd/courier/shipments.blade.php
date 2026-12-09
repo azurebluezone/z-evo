@@ -15,8 +15,8 @@
              title, exactly like Manage Orders / Inventory, instead of a second
              card whose last column stretched the Filter button. --}}
         <div class="card rounded-0">
-            <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3 gap-2">
-                <h5 class="mb-0 text-uppercase fw-bold">
+            <div class="card-header header-elements" data-admin-header>
+                <h5 class="mb-0">
                     Courier shipments
                     <span class="badge bg-label-primary ms-1">{{ $shipments->total() }}</span>
                 </h5>

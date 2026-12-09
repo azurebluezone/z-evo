@@ -2,48 +2,6 @@
 @section('title','Variant Ledger')
 
 @section('content')
-<div class="row mb-4">
-  <div class="col-12 d-flex justify-content-between align-items-center">
-    <h4 class="mb-0 text-uppercase fw-bold">Variant Ledger</h4>
-    <div class="d-flex gap-2">
-      <a href="{{ route('admin.inventory.adjustment', ['variant_id' => $variant->id]) }}" class="btn btn-primary btn-square waves-effect">
-        <i class="ri ri-settings-4-line me-1"></i> Adjust
-      </a>
-      <a href="{{ route('admin.inventory.index') }}" class="btn btn-outline-secondary btn-square waves-effect">
-        <i class="ri ri-arrow-left-line me-1"></i> Back
-      </a>
-    </div>
-  </div>
-</div>
-
-<div class="row mb-4">
-  <div class="col-12">
-    <div class="card rounded-0">
-      <div class="card-body">
-        <div class="d-flex flex-wrap justify-content-between gap-3">
-          <div>
-            <div class="fw-semibold">Variant</div>
-            <div class="text-muted">#{{ $variant->id }} — {{ $variant->sku ?? 'N/A' }} — {{ $variant->product_name ?? 'N/A' }}{{ $variant->title ? ' / ' . $variant->title : '' }}</div>
-          </div>
-          <div class="d-flex flex-wrap gap-3">
-            <div>
-              <div class="fw-semibold">On Hand</div>
-              <div class="fw-bold">{{ (int) ($stock->on_hand ?? 0) }}</div>
-            </div>
-            <div>
-              <div class="fw-semibold">Available</div>
-              <div class="fw-bold">{{ (int) ($stock->available ?? 0) }}</div>
-            </div>
-            <div>
-              <div class="fw-semibold">Damaged</div>
-              <div class="fw-bold text-danger">{{ (int) ($stock->damaged ?? 0) }}</div>
-            </div>
-            <div>
-              <div class="fw-semibold">Reserved (Active TTL)</div>
-              <div class="fw-bold text-warning">{{ (int) ($activeReserved ?? 0) }}</div>
-            </div>
-          </div>
-        </div>
 
         <form method="GET" action="{{ route('admin.inventory.ledger') }}" class="row g-3 mt-3">
           <input type="hidden" name="variant_id" value="{{ $variant->id }}" />
@@ -73,7 +31,7 @@
             <input type="number" name="created_by" value="{{ $filters['created_by'] ?? '' }}" class="form-control rounded-0" placeholder="e.g. 1" />
           </div>
           <div class="col-12">
-            <x-admin.button variant="success" shape="square" ripple="true" type="submit">
+            <x-admin.button variant="primary" shape="square" ripple="true" type="submit">
               <i class="ri ri-search-line me-1"></i> Filter
             </x-admin.button>
           </div>
@@ -89,8 +47,6 @@
           </div>
         </div>
         @endif
-      </div>
-    </div>
   </div>
 </div>
 

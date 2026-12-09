@@ -2,9 +2,9 @@
 @section('title', $pageTitle ?? 'All Review')
 @section('content')
 <div class="card rounded-0">
-    <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3">
-        <h5 class="mb-0 text-uppercase fw-bold">{{ $pageTitle ?? 'Manage Reviews' }}</h5>
-        <div class="d-flex gap-2 align-items-center flex-wrap">
+    <div class="card-header header-elements" data-admin-header>
+        <h5 class="mb-0">{{ $pageTitle ?? 'Manage Reviews' }}</h5>
+        <div class="card-header-elements ms-auto">
             <div class="dropdown">
                 <button class="btn btn-outline-secondary btn-square dropdown-toggle waves-effect" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                     <i class="ri ri-list-check-2 me-1"></i>Bulk action

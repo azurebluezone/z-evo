@@ -19,16 +19,14 @@
 
 <!-- Product List Card -->
 <div class="card rounded-0">
-  <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
-    <h5 class="mb-0 text-uppercase fw-bold">Recommended Products</h5>
-    <div class="d-flex gap-2 align-items-center">
-      <form class="d-flex align-items-center gap-2" method="get" action="{{ route('admin.recommendations.index') }}">
-        <div class="input-group">
-          <span class="input-group-text"><i class="ri ri-search-line"></i></span>
-          <input type="text" name="keyword" class="form-control" placeholder="Search products..." value="{{ request('keyword') }}" style="min-width: 200px;">
-        </div>
-        <x-admin.button variant="outline-primary" type="submit">Search</x-admin.button>
-      </form>
+  <div class="card-header header-elements" data-admin-header>
+    <h5 class="mb-0">Recommended Products</h5>
+    <div class="card-header-elements ms-auto">
+      @include('backEnd.partials.search-form', [
+          'action' => route('admin.recommendations.index'),
+          'placeholder' => 'Search products',
+          'label' => 'Search recommendations',
+      ])
       <x-admin.button variant="primary" data-bs-toggle="modal" data-bs-target="#addProductModal">
         <i class="ri ri-add-line me-1"></i>Add product
       </x-admin.button>

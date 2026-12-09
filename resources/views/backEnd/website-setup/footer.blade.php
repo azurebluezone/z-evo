@@ -45,7 +45,6 @@
         ->toJson();
 @endphp
 
-<x-admin.page-header title="Website Footer" subtitle="Links, payment badges and social icons shown in the storefront footer." data-admin-subtitle />
 
 @if($errors->any())
     <div class="alert alert-danger">

@@ -4,9 +4,9 @@
 @section('content')
 <!-- Order List -->
 <div class="card rounded-0">
-  <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3">
-    <h5 class="mb-0 text-uppercase fw-bold">{{ $order_status->name }} Orders</h5>
-    <div class="d-flex gap-2 align-items-center flex-wrap">
+  <div class="card-header header-elements" data-admin-header>
+    <h5 class="mb-0">{{ $order_status->name }} Orders</h5>
+    <div class="card-header-elements ms-auto">
       <x-admin.button variant="primary" shape="square" href="{{ route('admin.order.create') }}">
         <i class="icon-base ri ri-add-line me-1"></i>Add order
       </x-admin.button>
@@ -44,18 +44,15 @@
       </x-admin.button>
       @endif
 
+      @include('backEnd.partials.search-form', [
+          'action' => route('admin.orders', ['slug' => request()->route('slug') ?? 'all']),
+          'placeholder' => 'Search invoice or phone',
+          'label' => 'Search orders',
+      ])
     </div>
   </div>
 
   <div class="card-body p-0">
-    <div class="order-list-toolbar bg-light px-3 py-2 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
-      <span class="text-muted small">Search orders</span>
-      <form method="get" action="{{ route('admin.orders', ['slug' => request()->route('slug') ?? 'all']) }}" class="d-flex align-items-center gap-2 m-0">
-        <input type="text" name="keyword" class="form-control form-control-sm rounded-0" placeholder="Search invoice/phone" value="{{ request('keyword') }}" style="max-width: 220px;">
-        <x-admin.button variant="info" shape="square" size="sm" type="submit">Search</x-admin.button>
-      </form>
-    </div>
-
     <div class="offcanvas offcanvas-end" tabindex="-1" id="orderFilters" aria-labelledby="orderFiltersLabel">
       <div class="offcanvas-header border-bottom">
         <h5 id="orderFiltersLabel" class="offcanvas-title">Advanced Filters</h5>

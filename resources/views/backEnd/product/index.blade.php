@@ -23,11 +23,9 @@
      Deals count stays visible in the card-header badge below. --}}
 
 <div class="card rounded-0">
-    <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3">
-        <div class="d-flex align-items-center gap-2">
-            <h5 class="mb-0 text-uppercase fw-bold">Manage Products</h5>
-        </div>
-        <div class="d-flex gap-2 align-items-center flex-wrap">
+    <div class="card-header header-elements" data-admin-header>
+        <h5 class="mb-0">Manage Products</h5>
+        <div class="card-header-elements ms-auto">
 
             <x-admin.button variant="primary" shape="square" ripple="true" class="{{ (isset($generalSetting) && $generalSetting->home_page_hot_deal_section == 1) ? 'btn-outline-success' : 'btn-outline-warning' }} change-confirm" type="button" onclick="document.getElementById('hotDealToggleForm').submit();">
                 <i class="ri ri-fire-line me-1"></i> {{ (isset($generalSetting) && $generalSetting->home_page_hot_deal_section == 1) ? 'Hide Hot Deals' : 'Show Hot Deals' }}
@@ -66,9 +64,12 @@
                 </x-admin.button>
             </div>
 
-            <form class="d-flex align-items-center gap-2" method="get" action="{{ route('products.index') }}">
-                <input type="text" name="keyword" class="form-control rounded-0" placeholder="Search sku, name..." value="{{ request('keyword') }}" style="min-width: 220px;">
-                <x-admin.button variant="info" shape="square" type="submit">Search</x-admin.button>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                @include('backEnd.partials.search-form', [
+                    'action' => route('products.index'),
+                    'placeholder' => 'Search SKU or name',
+                    'label' => 'Search products',
+                ])
                 <div class="dropdown">
                     <x-admin.button variant="outline-secondary" shape="square" class="dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                         Export
@@ -79,7 +80,7 @@
                         <li><a class="dropdown-item" href="javascript:void(0)">PDF</a></li>
                     </ul>
                 </div>
-            </form>
+            </div>
         </div>
 
         {{-- Same shared grid the orders screen uses: columns and endpoint only. --}}
@@ -89,7 +90,7 @@
             'title'   => 'Products',
             'empty'   => 'No products yet.',
             'search'  => false,
-            'params'  => ['keyword' => request('keyword')],
+            'params'  => ['keyword' => request('keyword'), 'status' => request('status')],
             'order'   => [[1, 'desc']],
             // Price and Stock cells are click-to-edit; this loads the handler
             // that swaps them for inputs and saves via products.quick_update.
@@ -118,14 +119,14 @@
     <div class="offcanvas-body">
         <div class="mb-4">
             <label class="form-label fw-semibold">Status</label>
-            <select class="form-select rounded-0">
+            <select class="form-select rounded-0" id="filterStatus" name="status">
                 <option value="">All</option>
                 <option value="1">Active</option>
                 <option value="0">Inactive</option>
             </select>
         </div>
         <div class="d-flex gap-2">
-            <x-admin.button variant="primary" shape="square" class="w-50" type="button" data-bs-dismiss="offcanvas">Apply</x-admin.button>
+            <x-admin.button variant="primary" shape="square" class="w-50" type="button" id="applyFilters">Apply</x-admin.button>
             <x-admin.button variant="outline-secondary" shape="square" class="w-50" type="button" data-bs-dismiss="offcanvas">Close</x-admin.button>
         </div>
     </div>

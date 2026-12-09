@@ -2,8 +2,8 @@
 @section('title','General Setting Manage')
 @section('content')
 <div class="card rounded-0">
-    <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3">
-        <h5 class="mb-0 text-uppercase fw-bold">Manage General Settings</h5>
+    <div class="card-header header-elements" data-admin-header>
+        <h5 class="mb-0">Manage General Settings</h5>
     </div>
 
     <div class="card-body p-0">

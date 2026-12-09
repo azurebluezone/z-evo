@@ -293,3 +293,142 @@
     display: none;
   }
 }
+
+/* ==========================================================================
+   11. Canonical admin search (one input-group on every list screen)
+   The partial backEnd/partials/search-form emits this markup. Keeping the
+   rules here means a new list page gets the same field, icon and button
+   without copying a view.
+   ========================================================================== */
+.admin-search-form {
+  flex: 0 0 18rem;
+  width: 18rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.admin-search-form .admin-search {
+  flex-wrap: nowrap;
+  width: 100%;
+  min-width: 0;
+}
+
+.admin-search-form .form-control {
+  min-width: 0;
+}
+
+.admin-search-form .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* Title left, search + actions right: both sides wrap instead of clipping. */
+.card-header[data-admin-header] {
+  row-gap: 0.5rem;
+}
+
+.card-header[data-admin-header] > .d-flex {
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+@media (max-width: 575.98px) {
+  .card-header[data-admin-header] {
+    align-items: stretch !important;
+  }
+
+  .card-header[data-admin-header] > .d-flex {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .admin-search-form {
+    flex: 1 1 100%;
+    max-width: none;
+    width: 100%;
+  }
+}
+
+/* The table scrolls inside its card, never the document. */
+.card-datatable.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* A data row (label + value) stays on one line; the full value is in the
+   title attribute, so no second small line is rendered under it. */
+.ledger-variant-line {
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.ledger-variant-line .text-truncate {
+  min-width: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   admin-panel-canonical
+   One header, one search, one action slot. Class names come from work/db and
+   are compiled in public/admin/assets/vendor/css/core.css
+   (.card-header.header-elements / .card-header-elements). This block only
+   adds the responsive behaviour the template does not ship:
+   desktop 2-3 columns, mobile 2 when a card fits, no horizontal overflow.
+   --------------------------------------------------------------------------- */
+.card-header.header-elements {
+  gap: 0.5rem;
+}
+
+.card-header.header-elements > .card-header-elements {
+  margin-inline-start: auto;
+}
+
+/* Actions hug the right edge, in one order: search, secondary, primary. */
+.card-header.header-elements > .card-header-elements:last-child {
+  justify-content: flex-end;
+}
+
+/* One search width on every page: fixed 18rem on desktop, full width on a phone. */
+.card-header.header-elements .admin-search-form {
+  flex: 0 0 18rem;
+  width: 18rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Two cards side by side on a phone when each one still has room. */
+.admin-two-up > [class*="col-"] {
+  flex: 0 0 auto;
+  width: 50%;
+  min-width: 0;
+}
+
+@media (max-width: 575.98px) {
+  .card-header.header-elements {
+    align-items: stretch;
+  }
+
+  .card-header.header-elements > .card-header-elements {
+    width: 100%;
+    margin-inline-start: 0;
+    justify-content: flex-start;
+  }
+
+  /* Two per row on a phone, edges aligned; the search takes the full row. */
+  .card-header.header-elements > .card-header-elements {
+    gap: 0.5rem;
+  }
+
+  .card-header.header-elements > .card-header-elements > * {
+    flex: 1 1 calc(50% - 0.25rem);
+    min-width: 0;
+    margin-inline-start: 0;
+  }
+
+  .card-header.header-elements .admin-search-form {
+    flex: 1 1 100%;
+    max-width: none;
+    width: 100%;
+  }
+}

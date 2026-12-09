@@ -3,9 +3,9 @@
 
 @section('content')
 <div class="card rounded-0">
-  <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3">
-    <h5 class="mb-0 text-uppercase fw-bold">Refunds</h5>
-    <div class="d-flex flex-wrap align-items-center gap-2">
+  <div class="card-header header-elements" data-admin-header>
+    <h5 class="mb-0">Refunds</h5>
+    <div class="card-header-elements ms-auto">
       <a href="{{ route('admin.orders', ['slug' => 'all']) }}" class="btn btn-outline-secondary btn-square waves-effect">Orders</a>
       <a href="{{ route('admin.returns.index') }}" class="btn btn-outline-secondary btn-square waves-effect">Returns</a>
     </div>
@@ -14,7 +14,10 @@
   <div class="card-body p-0">
     <div class="sticky-top bg-white" style="top: 0; z-index: 9;">
       <div class="px-3 py-2">
-        <div class="alert alert-info mb-0 rounded-0">Approved returns list. Mark refunded after verifying payment.</div>
+        <div class="alert alert-info d-flex align-items-center gap-2 mb-0 rounded-0" role="alert">
+          <i class="icon-base ri ri-information-line" aria-hidden="true"></i>
+          <span>Approved returns list. Mark refunded after verifying payment.</span>
+        </div>
       </div>
       <hr class="my-0">
     </div>

@@ -15,10 +15,9 @@
 
 <div class="container-fluid">
     <div class="card rounded-0 mb-4">
-        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 bg-white border-bottom py-3">
+        <div class="card-header header-elements" data-admin-header>
             <div>
-                <h5 class="mb-0 text-uppercase fw-bold">{{ $platformLabel }}</h5>
-                <div class="text-muted small mt-1" data-admin-subtitle>Tracking overview, configuration and logs.</div>
+                <h5 class="mb-0">{{ $platformLabel }}</h5>
             </div>
             <form method="GET" action="{{ $baseRoute }}" class="d-flex gap-2">
                 <input type="hidden" name="event" value="{{ $event ?? '' }}">

@@ -4,8 +4,8 @@
 @section('content')
 
 <div class="card rounded-0">
-    <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
-        <h5 class="mb-0 text-uppercase fw-bold">Manage Attributes</h5>
+    <div class="card-header header-elements" data-admin-header>
+        <h5 class="mb-0">Manage Attributes</h5>
         <x-admin.button variant="primary" shape="square" ripple="true" href="{{ route('admin.attributes.create') }}">
             <i class="ri ri-add-line me-1"></i> Create Attribute
         </x-admin.button>

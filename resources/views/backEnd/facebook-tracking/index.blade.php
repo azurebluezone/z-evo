@@ -6,10 +6,9 @@
 @section('content')
 <div class="container-fluid">
     <div class="card rounded-0 mb-4">
-        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 bg-white border-bottom py-3">
+        <div class="card-header header-elements" data-admin-header>
             <div>
-                <h5 class="mb-0 text-uppercase fw-bold">Facebook Server-Side Tracking Configuration</h5>
-                <div class="text-muted small mt-1" data-admin-subtitle>Pixel, Conversion API token and event settings.</div>
+                <h5 class="mb-0">Facebook Server-Side Tracking Configuration</h5>
             </div>
         </div>
     </div>

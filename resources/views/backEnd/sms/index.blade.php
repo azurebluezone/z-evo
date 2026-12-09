@@ -12,9 +12,9 @@
 {{-- Same index shape as Flash Sale Manage: one header row, a plain table, a
      status switch per row and icon-only row actions. --}}
 <div class="card rounded-0">
-    <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
-        <h5 class="mb-0 text-uppercase fw-bold">SMS Gateways</h5>
-        <div class="d-flex gap-2 align-items-center">
+    <div class="card-header header-elements" data-admin-header>
+        <h5 class="mb-0">SMS Gateways</h5>
+        <div class="card-header-elements ms-auto">
             <span class="badge bg-label-secondary">{{ $gateways->count() }} configured</span>
             <x-admin.button variant="primary" shape="square" ripple="true" href="{{ route('admin.sms.create') }}">
                 <i aria-hidden="true" class="ri ri-add-line me-1"></i> Add Gateway

@@ -3,11 +3,11 @@
 
 @section('content')
 <div class="card rounded-0">
-    <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3 gap-2">
+    <div class="card-header header-elements" data-admin-header>
         <div>
-            <h5 class="mb-0 text-uppercase fw-bold">Campaign Manager</h5>
+            <h5 class="mb-0">Campaign Manager</h5>
         </div>
-        <div class="d-flex gap-2 align-items-center flex-wrap">
+        <div class="card-header-elements ms-auto">
             <a href="{{ route('campaign.create') }}" class="btn btn-primary btn-square waves-effect">
                 <i aria-hidden="true" class="ri ri-add-line me-1"></i> Create Campaign
             </a>

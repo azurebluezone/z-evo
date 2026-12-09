@@ -5,20 +5,6 @@
 
 <div class="row">
   <div class="col-12">
-          <div class="card rounded-0 mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
-          <h5 class="mb-0 text-uppercase fw-bold">Tag Manager Edit</h5>
-          <div class="text-muted small mt-1" data-admin-subtitle>Container snippet injected into the storefront head.</div>
-          <div class="d-flex align-items-center gap-2">
-            <a href="{{ route('tagmanagers.index') }}" class="btn btn-outline-secondary btn-square waves-effect">
-              <i class="ri ri-arrow-left-line me-1"></i> Manage
-            </a>
-            <x-admin.button variant="primary" shape="square" ripple="true" type="submit" form="tagmanagersForm">
-              <i class="ri ri-save-line me-1"></i> Update
-            </x-admin.button>
-          </div>
-        </div>
-      </div>
 
 <div class="app-ecommerce">
 <div class="container-fluid">
@@ -27,7 +13,7 @@
     <div class="col-lg-8">
         <div class="card">
             <div class="card-body">
-                <form action="{{route('tagmanagers.update')}}" method="POST" class=row data-parsley-validate=""  enctype="multipart/form-data" id="tagmanagersForm">
+                <form action="{{route('tagmanagers.update')}}" method="POST" class="row g-4" data-parsley-validate=""  enctype="multipart/form-data" id="tagmanagersForm">
                     @csrf
                     <input type="hidden" value="{{$edit_data->id}}" name="id">
                     <div class="col-sm-12">
@@ -61,7 +47,12 @@
                         <x-admin.button variant="success" type="submit">Submit</x-admin.button>
                     </div>
 
-                </form>
+                        <div class="d-flex justify-content-end gap-2 mb-4">
+          <x-admin.button variant="primary" shape="square" ripple="true" type="submit" form="tagmanagersForm">
+            <i class="ri ri-save-line me-1"></i> Save
+          </x-admin.button>
+        </div>
+      </form>
 
             </div> <!-- end card-body-->
         </div> <!-- end card-->

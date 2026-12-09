@@ -88,9 +88,9 @@
 
 {{-- ============================ REPORT TABLE ============================ --}}
 <div class="card rounded-0">
-    <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3 no-print">
-        <h5 class="mb-0 text-uppercase fw-bold">Stock Report</h5>
-        <div class="d-flex flex-wrap gap-2">
+    <div class="card-header header-elements" data-admin-header>
+        <h5 class="mb-0">Stock Report</h5>
+        <div class="card-header-elements ms-auto">
             <x-admin.button variant="outline-secondary" size="sm" type="button" id="print-report"
                             title="Print the filtered table; the browser print dialog can save it as PDF">
                 <i class="icon-base ri ri-printer-line me-1"></i>Print / PDF

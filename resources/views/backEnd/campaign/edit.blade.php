@@ -10,17 +10,14 @@
 <div class="row">
   <div class="col-12">
     <div class="card rounded-0 mb-4">
-      <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
-        <h5 class="mb-0 text-uppercase fw-bold">Landing Page Edit</h5>
-        <div class="d-flex align-items-center gap-2">
-          <a href="{{ route('campaign.index') }}" class="btn btn-outline-secondary btn-square waves-effect">
+      <div class="card-header header-elements" data-admin-header>
+        <h5 class="mb-0 me-2">Landing Page Edit</h5>
+        <div class="card-header-elements ms-auto">
+          <x-admin.button variant="outline-secondary" shape="square" ripple="true" href="{{ route('campaign.index') }}">
             <i class="ri ri-arrow-left-line me-1"></i> Manage
-          </a>
-          <a href="{{ route('campaign.preview', $edit_data->id) }}" class="btn btn-outline-primary btn-square waves-effect" target="_blank" rel="noopener">
+          </x-admin.button>
+          <x-admin.button variant="outline-primary" shape="square" ripple="true" href="{{ route('campaign.preview', $edit_data->id) }}" target="_blank" rel="noopener">
             <i class="ri ri-eye-line me-1"></i> Preview
-          </a>
-          <x-admin.button variant="primary" shape="square" ripple="true" type="submit" form="campaignForm">
-            <i class="ri ri-save-line me-1"></i> Update
           </x-admin.button>
         </div>
       </div>
@@ -102,7 +99,7 @@
 
                   <div class="col-sm-12">
                     <div class="border rounded p-3 mb-3">
-                      <h6 class="text-uppercase fw-bold mb-3"><i class="ri ri-play-circle-line me-1"></i> Video Section</h6>
+                      <h6 class="fw-semibold mb-3"><i class="ri ri-play-circle-line me-1"></i> Video Section</h6>
                       <div class="row g-3">
                         <div class="col-md-8">
                           <label for="extra_video_url" class="form-label">YouTube Video URL</label>
@@ -124,7 +121,7 @@
 
                   <div class="col-sm-12">
                     <div class="border rounded p-3 mb-3">
-                      <h6 class="text-uppercase fw-bold mb-3"><i class="ri ri-price-tag-3-line me-1"></i> Campaign Pricing</h6>
+                      <h6 class="fw-semibold mb-3"><i class="ri ri-price-tag-3-line me-1"></i> Campaign Pricing</h6>
                       <div class="row g-3">
                         <div class="col-md-4">
                           <label for="campaign_price" class="form-label">Offer price (BDT)</label>
@@ -365,7 +362,12 @@
                     <x-admin.button variant="success" type="submit"><i class="ri ri-save-line me-1"></i> Submit</x-admin.button>
                   </div>
 
-                </form>
+                        <div class="d-flex justify-content-end gap-2 mb-4">
+          <x-admin.button variant="primary" shape="square" ripple="true" type="submit" form="campaignForm">
+            <i class="ri ri-save-line me-1"></i> Save
+          </x-admin.button>
+        </div>
+      </form>
 
                 {{-- POST + CSRF delete forms live outside the edit form: the
                      old remove control was a GET <a href>, which a third-party

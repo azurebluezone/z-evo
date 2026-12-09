@@ -24,12 +24,12 @@
     @csrf
 
     <div class="card rounded-0">
-        <div class="card-header bg-white border-bottom py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="card-header header-elements" data-admin-header>
             <div>
                 <h5 class="mb-1 fw-bold">{{ $displayName }}</h5>
                 <div class="text-muted small">{{ count($enabled) }} of {{ $totalVariables }} variables enabled</div>
             </div>
-            <div class="d-flex align-items-center gap-2">
+            <div class="card-header-elements ms-auto">
                 <a href="{{ route('landing-pages.index') }}" class="btn btn-outline-secondary btn-sm">Back</a>
                 <button type="submit" class="btn btn-primary btn-sm">
                     <i class="ri ri-save-line me-1"></i> Save

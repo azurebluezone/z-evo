@@ -17,7 +17,7 @@
     HOUSE STYLE
     ---------------------------------------------------------------------------
     Matches the rest of this admin panel (see backEnd/childcategory/edit.blade.php):
-      card rounded-0, header bg-white border-bottom py-3, h5 text-uppercase fw-bold,
+      card rounded-0, card-header header-elements, h5,
       btn-square waves-effect, x-admin.button for primary actions, `app-ecommerce`
       wrapper for the grid. No bespoke CSS - Materialize's own responsive
       utilities do the layout, so the screen cannot drift from the rest.
@@ -68,8 +68,8 @@
 
       {{-- ================= 1. CHOOSE THE COURIER ================= --}}
       <div class="card rounded-0 mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
-          <h5 class="mb-0 text-uppercase fw-bold">1 · Choose the courier</h5>
+        <div class="card-header header-elements" data-admin-header>
+          <h5 class="mb-0">1 · Choose the courier</h5>
         </div>
         <div class="card-body">
           <div class="row g-3">
@@ -146,8 +146,8 @@
 
       {{-- ================= 2. WHAT WILL BE SENT ================= --}}
       <div class="card rounded-0 mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
-          <h5 class="mb-0 text-uppercase fw-bold">2 · Check what will be sent</h5>
+        <div class="card-header header-elements" data-admin-header>
+          <h5 class="mb-0">2 · Check what will be sent</h5>
         </div>
         <div class="card-body">
 
@@ -209,8 +209,8 @@
 
       {{-- ================= 3. CONFIRM ================= --}}
       <div class="card rounded-0 mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
-          <h5 class="mb-0 text-uppercase fw-bold">3 · Send it</h5>
+        <div class="card-header header-elements" data-admin-header>
+          <h5 class="mb-0">3 · Send it</h5>
         </div>
         <div class="card-body">
 
@@ -290,8 +290,8 @@
     {{-- ==================== RIGHT: order context ==================== --}}
     <div class="col-12 col-xl-4">
       <div class="card rounded-0 mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
-          <h5 class="mb-0 text-uppercase fw-bold">Order</h5>
+        <div class="card-header header-elements" data-admin-header>
+          <h5 class="mb-0">Order</h5>
         </div>
         <div class="card-body">
           <div class="table-responsive">

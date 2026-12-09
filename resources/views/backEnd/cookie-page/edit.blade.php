@@ -21,14 +21,14 @@
 <div class="row">
     <div class="col-12">
         <div class="card rounded-0 mb-4">
-            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 bg-white border-bottom py-3">
+            <div class="card-header header-elements" data-admin-header>
                 <div>
-                    <h5 class="mb-0 text-uppercase fw-bold">Cookie Page</h5>
+                    <h5 class="mb-0">Cookie Page</h5>
                     <div class="text-muted small mt-1">
                         Your copy renders first. The default retention, consent controls and cookie table below it come from code and always stay.
                     </div>
                 </div>
-                <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="card-header-elements ms-auto">
                     <button type="button"
                             class="btn btn-sm btn-square {{ $consentOn ? 'btn-outline-success' : 'btn-outline-danger' }}"
                             data-bs-toggle="modal" data-bs-target="#cookieConsentModal"

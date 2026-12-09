@@ -77,7 +77,7 @@
 </div>
 
 <div class="card">
-    <div class="card-header d-flex align-items-center justify-content-between bg-white border-bottom py-3">
+    <div class="card-header header-elements" data-admin-header>
         <h5 class="mb-0">Recent uses</h5>
         <span class="badge bg-label-secondary">{{ number_format($recent->count()) }} shown</span>
     </div>

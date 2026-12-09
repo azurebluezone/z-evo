@@ -4,7 +4,7 @@
 <div class="row g-3">
     <div class="col-12">
         <!-- Quick Actions -->
-        <div class="d-flex flex-column flex-md-row flex-wrap justify-content-between align-items-start align-items-md-center gap-2 mb-3 no-print">
+        <div class="d-flex flex-column flex-md-row flex-wrap justify-content-between align-items-start align-items-md-center gap-2 mb-3 no-print" data-admin-header>
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <h4 class="mb-0">Dashboard</h4>
             </div>
@@ -199,13 +199,12 @@
                             $liveVisitorsCount = (int) (($live_visitors_summary['live'] ?? 0));
                         @endphp
                         <div class="d-flex justify-content-between mb-1">
-                            <h5 class="mb-0">Live Visitors</h5>
+                            <h5 class="mb-0">Live Visitors <span class="badge bg-label-primary ms-1">{{ number_format($liveVisitorsCount) }} live</span></h5>
                             <div class="d-flex align-items-center {{ $liveVisitorsGrowthUp ? 'text-success' : 'text-danger' }}">
                                 <p class="mb-0 me-2">{{ $liveVisitorsGrowthUp ? '+' : '' }}{{ number_format($liveVisitorsGrowth, 1) }}%</p>
                                 <i class="icon-base ri {{ $liveVisitorsGrowthUp ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line' }} mt-n1"></i>
                             </div>
                         </div>
-                        <p class="card-subtitle mb-0">Total {{ number_format($liveVisitorsCount) }} Visitors Are Live</p>
                     </div>
                     <div class="card-body">
                         <div id="liveVisitors" style="min-height: 200px;"></div>
@@ -241,17 +240,17 @@
                                 <li class="timeline-item timeline-item-transparent">
                                     <span class="timeline-point timeline-point-{{ $pointColor }}"></span>
                                     <div class="timeline-event">
-                                        <div class="timeline-header mb-1 align-items-start justify-content-between d-flex flex-nowrap gap-2">
-                                            <h6 class="mb-0">
+                                        <div class="timeline-header mb-0 align-items-center justify-content-between d-flex flex-nowrap gap-2">
+                                            <h6 class="mb-0 d-flex align-items-center gap-1 min-w-0">
                                                 <span class="badge bg-label-{{ $pointColor }} rounded-3 me-1"
                                                       aria-hidden="true"><i class="icon-base ri {{ $eventIcon }}"></i></span>
-                                                <span>{{ $eventName }}</span>
+                                                <span class="text-truncate">{{ $eventName }}</span>
+                                                @if($url)
+                                                    <span class="small text-body-secondary text-truncate d-none d-sm-inline" title="{{ $url }}">{{ \Illuminate\Support\Str::limit($url, 40) }}</span>
+                                                @endif
                                             </h6>
                                             <small class="text-body-secondary text-nowrap">{{ $created }}</small>
                                         </div>
-                                        @if($url)
-                                            <p class="mb-0 small text-body-secondary text-break">{{ $url }}</p>
-                                        @endif
                                     </div>
                                 </li>
                             @empty
@@ -271,7 +270,7 @@
                 <div class="card h-100">
                     <div class="card-header">
                         <div class="d-flex justify-content-between">
-                            <h5 class="mb-1">Weekly Sales</h5>
+                            <h5 class="mb-1">Weekly Sales <span class="badge bg-label-success ms-1">৳{{ number_format((float) ($weekly_sales_widget['total_revenue'] ?? 0)) }}</span></h5>
                             <div class="dropdown">
                                 <x-admin.button variant="text-secondary" ripple="true" class="rounded-pill text-body-secondary border-0 p-1" type="button" id="weeklySalesDropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     <i class="icon-base ri ri-more-2-line"></i>
@@ -283,7 +282,6 @@
                                 </div>
                             </div>
                         </div>
-                        <p class="mb-0 card-subtitle">Total ৳{{ number_format((float) ($weekly_sales_widget['total_revenue'] ?? 0)) }} Sales</p>
                     </div>
                     <div class="card-body">
                         <div class="row mb-3">
@@ -399,11 +397,9 @@
                                     <i class="ri ri-lock-unlock-line {{ $failed_login_attempts > 0 ? 'text-dark' : 'text-white' }}"></i>
                                 </span>
                             </div>
-                            <div class="flex-grow-1">
+                            <div class="flex-grow-1 d-flex flex-wrap align-items-center gap-2">
                                 <h6 class="mb-0">Failed Login Attempts (1h)</h6>
-                                <small class="{{ $failed_login_attempts > 5 ? 'text-danger' : 'text-muted' }}">
-                                    {{ $failed_login_attempts }} failed attempts detected
-                                </small>
+                                <span class="badge {{ $failed_login_attempts > 0 ? 'bg-label-warning' : 'bg-label-success' }}">{{ $failed_login_attempts }} detected</span>
                             </div>
                             @if($failed_login_attempts > 5)
                                 <span class="badge bg-danger">Warning</span>
@@ -417,11 +413,9 @@
                                     <i class="ri ri-shopping-cart-2-line text-white"></i>
                                 </span>
                             </div>
-                            <div class="flex-grow-1">
+                            <div class="flex-grow-1 d-flex flex-wrap align-items-center gap-2">
                                 <h6 class="mb-0">Abnormal Orders (5min)</h6>
-                                <small class="{{ count($abnormal_orders ?? []) > 0 ? 'text-danger' : 'text-muted' }}">
-                                    {{ count($abnormal_orders ?? []) }} suspicious patterns detected
-                                </small>
+                                <span class="badge {{ count($abnormal_orders ?? []) > 0 ? 'bg-label-danger' : 'bg-label-success' }}">{{ count($abnormal_orders ?? []) }} detected</span>
                             </div>
                             @if(count($abnormal_orders ?? []) > 0)
                                 <span class="badge bg-danger">Alert</span>

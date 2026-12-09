@@ -5,25 +5,9 @@
 
 <div class="row">
   <div class="col-12">
-    <div class="card rounded-0 mb-4">
-      <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
-        <h5 class="mb-0 text-uppercase fw-bold">Category Create</h5>
-        <div class="d-flex align-items-center gap-2">
-          <x-admin.button variant="outline-secondary" shape="square" ripple="true" href="{{ route('categories.index') }}">
-            <i class="ri ri-arrow-left-line me-1"></i> Manage
-          </x-admin.button>
-          <x-admin.button variant="primary" shape="square" ripple="true" type="submit" form="categoryForm">
-            <i class="ri ri-save-line me-1"></i> Submit
-          </x-admin.button>
-        </div>
-      </div>
-    </div>
 
     <div class="app-ecommerce">
       <div class="card rounded-0">
-        <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
-          <h5 class="mb-0 text-uppercase fw-bold">Create New Category</h5>
-        </div>
         <div class="card-body">
           <form action="{{ route('categories.store') }}" method="POST" class="row g-4" data-parsley-validate="" enctype="multipart/form-data" id="categoryForm">
             @csrf
@@ -54,7 +38,12 @@
                 <x-admin.switch name="front_view" label="Front View (Visible)" :checked="(bool) old('front_view')" />
             </div>
 
-          </form>
+                  <div class="d-flex justify-content-end gap-2 mb-4">
+          <x-admin.button variant="primary" shape="square" ripple="true" type="submit" form="categoryForm">
+            <i class="ri ri-save-line me-1"></i> Save
+          </x-admin.button>
+        </div>
+      </form>
         </div>
       </div>
     </div>

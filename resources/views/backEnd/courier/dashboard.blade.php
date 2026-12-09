@@ -21,14 +21,14 @@
     {{-- ==================== page header ==================== --}}
     <div class="col-12">
         <div class="card rounded-0">
-            <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3 gap-2">
+            <div class="card-header header-elements" data-admin-header>
                 <div>
-                    <h5 class="mb-0 text-uppercase fw-bold">
+                    <h5 class="mb-0">
                         <i class="ri ri-truck-line me-2"></i>Courier Dashboard
                         <span class="badge bg-label-success ms-1">Live</span>
                     </h5>
                 </div>
-                <div class="d-flex flex-wrap gap-2">
+                <div class="card-header-elements ms-auto">
                     <x-admin.button variant="outline-secondary" shape="square" ripple="true"
                                     href="{{ route('admin.courier.shipments') }}">
                         <i class="ri ri-list-check-2 me-1"></i>Shipments
@@ -143,8 +143,8 @@
 
         <div class="col-12 col-xl-6">
             <div class="card h-100 rounded-0">
-                <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3 gap-2">
-                    <div class="d-flex align-items-center gap-2">
+                <div class="card-header header-elements" data-admin-header>
+                    <div class="card-header-elements ms-auto">
                         <div class="avatar avatar-sm">
                             <span class="avatar-initial rounded bg-label-primary">
                                 <i class="icon-base ri ri-truck-line"></i>
@@ -310,8 +310,8 @@
     {{-- ==================== recent parcels + status split ==================== --}}
     <div class="col-12 col-xl-8">
         <div class="card rounded-0 h-100">
-            <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3 gap-2">
-                <h5 class="mb-0 text-uppercase fw-bold">Recent parcels</h5>
+            <div class="card-header header-elements" data-admin-header>
+                <h5 class="mb-0">Recent parcels</h5>
                 <x-admin.button variant="outline-secondary" size="sm" shape="square" ripple="true" href="{{ route('admin.courier.shipments') }}">
                     All shipments
                 </x-admin.button>
@@ -390,12 +390,12 @@
 
     <div class="col-12 col-xl-4">
         <div class="card rounded-0 h-100">
-            <div class="card-header bg-white border-bottom py-3">
-                <h5 class="mb-0 text-uppercase fw-bold">Delivery status</h5>
+            <div class="card-header header-elements" data-admin-header>
+                <h5 class="mb-0">Delivery status</h5>
             </div>
             <div class="card-body">
                 @if($totalParcels > 0)
-                    <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="card-header-elements ms-auto">
                         <span class="text-muted small">Delivered</span>
                         <span class="small fw-medium">
                             {{ number_format((int) ($totals['delivered'] ?? 0)) }} / {{ number_format($totalParcels) }}

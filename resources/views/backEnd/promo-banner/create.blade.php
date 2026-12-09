@@ -4,19 +4,6 @@
 
 <div class="row">
   <div class="col-12">
-          <div class="card rounded-0 mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
-          <h5 class="mb-0 text-uppercase fw-bold">Promo Banner Create</h5>
-          <div class="d-flex align-items-center gap-2">
-            <a href="{{ route('promo_banners.index') }}" class="btn btn-outline-secondary btn-square waves-effect">
-              <i class="ri ri-arrow-left-line me-1"></i> Manage
-            </a>
-            <x-admin.button variant="primary" shape="square" ripple="true" type="submit" form="promo-bannersForm">
-              <i class="ri ri-save-line me-1"></i> Submit
-            </x-admin.button>
-          </div>
-        </div>
-      </div>
 
 <div class="app-ecommerce">
 <div class="row">
@@ -74,7 +61,12 @@
                             <i class="ri ri-save-line me-1"></i> Save Promo Banner
                         </x-admin.button>
                     </div>
-                </form>
+                        <div class="d-flex justify-content-end gap-2 mb-4">
+          <x-admin.button variant="primary" shape="square" ripple="true" type="submit" form="promo-bannersForm">
+            <i class="ri ri-save-line me-1"></i> Save
+          </x-admin.button>
+        </div>
+      </form>
             </div>
         </div>
     </div>

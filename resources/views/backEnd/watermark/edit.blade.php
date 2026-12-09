@@ -17,14 +17,14 @@
 
 <div id="watermarkPage">
     <div class="card rounded-0 mb-4">
-        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 bg-white border-bottom py-3">
+        <div class="card-header header-elements" data-admin-header>
             <div>
-                <h5 class="mb-0 text-uppercase fw-bold">Watermark</h5>
+                <h5 class="mb-0">Watermark</h5>
                 <div class="text-muted small mt-1">
 
                 </div>
             </div>
-            <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="card-header-elements ms-auto">
                 <a href="{{ route('admin.media.index') }}" class="btn btn-outline-secondary btn-square btn-sm">
                     <i class="ri ri-image-line me-1"></i> Media library
                 </a>
@@ -52,7 +52,7 @@
                 <div class="col-12 col-xl-5">
                     <div class="card h-100">
                         <div class="card-header">
-                            <span class="text-uppercase fw-bold">Watermark type</span>
+                            <span class="fw-semibold">Watermark type</span>
                         </div>
                         <div class="card-body">
                             <div class="btn-group w-100 mb-4" role="group" aria-label="Watermark type" data-wm-type>
@@ -92,7 +92,7 @@
                 <div class="col-12 col-xl-7">
                     <div class="card h-100">
                         <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-                            <span class="text-uppercase fw-bold">Preview</span>
+                            <span class="fw-semibold">Preview</span>
                             <select id="wmSampleSelect" class="form-select w-auto" aria-label="Preview background">
                                 @foreach($samples as $key => $label)
                                     <option value="{{ $key }}">{{ $label }}</option>
@@ -128,7 +128,7 @@
 
             <div class="card mt-4">
                 <div class="card-header">
-                    <span class="text-uppercase fw-bold">Placement</span>
+                    <span class="fw-semibold">Placement</span>
                 </div>
                 <div class="card-body">
                     <div class="row g-4">

@@ -18,9 +18,9 @@
 --}}
 
 <div class="card rounded-0">
-    <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3">
-        <h5 class="mb-0 text-uppercase fw-bold">Newsletter Subscribers</h5>
-        <div class="d-flex flex-wrap gap-2">
+    <div class="card-header header-elements" data-admin-header>
+        <h5 class="mb-0">Newsletter Subscribers</h5>
+        <div class="card-header-elements ms-auto">
             <form method="post" action="{{ route('admin.user-submissions.bulk-notify') }}" data-bulk-notify-form="true" class="d-flex flex-wrap gap-2 m-0">
                 @csrf
                 <input type="hidden" name="type" value="newsletter">

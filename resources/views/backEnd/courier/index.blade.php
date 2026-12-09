@@ -14,11 +14,11 @@
         {{-- House layout: title and its buttons share the card header, like
              Manage Orders / Manage Coupons, instead of a loose page header. --}}
         <div class="card rounded-0">
-            <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3 gap-2">
-                <h5 class="mb-0 text-uppercase fw-bold">
+            <div class="card-header header-elements" data-admin-header>
+                <h5 class="mb-0">
                     <i class="ri ri-truck-line me-2"></i>Couriers
                 </h5>
-                <div class="d-flex flex-wrap gap-2">
+                <div class="card-header-elements ms-auto">
                     <x-admin.button variant="outline-secondary" shape="square" ripple="true"
                                     href="{{ route('admin.courier.shipments') }}">
                         <i class="ri ri-list-check-2 me-1"></i>Shipments

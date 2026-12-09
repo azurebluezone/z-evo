@@ -5,19 +5,6 @@
 @section('content')
 <div class="row">
   <div class="col-12">
-    <div class="card rounded-0 mb-4">
-      <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
-        <h5 class="mb-0 text-uppercase fw-bold">Edit Product</h5>
-        <div class="d-flex align-items-center gap-2">
-            <x-admin.button variant="outline-secondary" shape="square" ripple="true" href="{{ route('products.index') }}">
-                <i class="ri ri-arrow-left-line me-1"></i> All Products
-            </x-admin.button>
-            <x-admin.button variant="success" shape="square" ripple="true" type="submit" form="productEditForm">
-                <i class="ri ri-refresh-line me-1"></i> Update Product
-            </x-admin.button>
-        </div>
-      </div>
-    </div>
 
     <div class="app-ecommerce">
       <form action="{{route('products.update')}}" method="POST" class="row" enctype="multipart/form-data" name="editForm" id="productEditForm">
@@ -342,7 +329,12 @@
           @endcomponent
 
         </div>
-        </form>
+                <div class="d-flex justify-content-end gap-2 mb-4">
+          <x-admin.button variant="primary" shape="square" ripple="true" type="submit" form="productEditForm">
+            <i class="ri ri-save-line me-1"></i> Save
+          </x-admin.button>
+        </div>
+      </form>
 
         {{-- One POST form per gallery photo, outside the edit form because a
              nested form is invalid HTML. The Remove button points here with

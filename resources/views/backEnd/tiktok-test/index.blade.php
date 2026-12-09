@@ -6,10 +6,9 @@
     <div class="row">
         <div class="col-12">
             <div class="card rounded-0 mb-4">
-                <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 bg-white border-bottom py-3">
+                <div class="card-header header-elements" data-admin-header>
                     <div>
-                        <h5 class="mb-0 text-uppercase fw-bold">TikTok Server-Side Tracking Test</h5>
-                        <div class="text-muted small mt-1" data-admin-subtitle>Send a test event and read the provider response.</div>
+                        <h5 class="mb-0">TikTok Server-Side Tracking Test</h5>
                     </div>
                     <a href="{{ route('admin.social-events.index') }}" class="btn btn-sm btn-outline-secondary btn-square">
                         <i class="icon-base ri ri-settings-line me-1"></i> Settings

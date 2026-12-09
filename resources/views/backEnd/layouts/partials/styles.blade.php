@@ -12,10 +12,6 @@
 <link rel="stylesheet" href="{{ asset('admin/assets/vendor/css/core.css') }}" />
 <link rel="stylesheet" href="{{ asset('admin/assets/css/demo.css') }}" />
 
-<!-- Admin page subtitles: hides the muted paragraph under each page heading in
-     one place. Scoped to the h4 sibling so empty-state text stays visible. -->
-<link rel="stylesheet" href="{{ asset('admin/assets/css/admin-page-subtitles.css') }}" />
-
 <link rel="stylesheet" href="{{ asset('admin/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css') }}" />
 
 <!-- Admin responsive layer: keeps card toolbars, filters and tables usable on

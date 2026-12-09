@@ -5,27 +5,11 @@
 
 <div class="row">
     <div class="col-12">
-        <div class="card rounded-0 mb-4">
-            <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
-                <h5 class="mb-0 text-uppercase fw-bold">Users Edit</h5>
-                <div class="d-flex align-items-center gap-2">
-                    <a href="{{ route('users.index') }}" class="btn btn-outline-secondary btn-square waves-effect">
-                        <i class="ri ri-arrow-left-line me-1"></i> Manage
-                    </a>
-                    <x-admin.button variant="primary" shape="square" ripple="true" type="submit" form="usersForm">
-                        <i class="ri ri-save-line me-1"></i> Update
-                    </x-admin.button>
-                </div>
-            </div>
-        </div>
 
         <div class="app-ecommerce">
             <div class="row">
                 <div class="col-12">
                     <div class="card rounded-0">
-                        <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
-                            <h5 class="mb-0 text-uppercase fw-bold">Edit User</h5>
-                        </div>
                         <div class="card-body">
                             <form action="{{ route('users.update') }}" method="POST" class="row g-4" data-parsley-validate="" enctype="multipart/form-data" id="usersForm">
                                 @csrf
@@ -130,7 +114,12 @@
                                     </x-admin.button>
                                 </div>
 
-                            </form>
+                                    <div class="d-flex justify-content-end gap-2 mb-4">
+          <x-admin.button variant="primary" shape="square" ripple="true" type="submit" form="usersForm">
+            <i class="ri ri-save-line me-1"></i> Save
+          </x-admin.button>
+        </div>
+      </form>
 
                         </div> <!-- end card-body-->
                     </div> <!-- end card-->

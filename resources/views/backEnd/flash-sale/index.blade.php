@@ -92,9 +92,9 @@
 </div>
 
 <div class="card rounded-0">
-    <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom py-3">
-        <h5 class="mb-0 text-uppercase fw-bold">Manage Flash Sales</h5>
-        <div class="d-flex gap-2 align-items-center">
+    <div class="card-header header-elements" data-admin-header>
+        <h5 class="mb-0">Manage Flash Sales</h5>
+        <div class="card-header-elements ms-auto">
             <span class="badge bg-label-secondary">{{ $stats['products'] }} {{ \Illuminate\Support\Str::plural('product', $stats['products']) }} linked</span>
             <x-admin.button variant="primary" shape="square" ripple="true" href="{{ route('flash-sales.create') }}">
                 <i aria-hidden="true" class="ri ri-add-line me-1"></i> Create Flash Sale

@@ -6,9 +6,9 @@
 
 @section('content')
 <div class="card rounded-0">
-    <div class="card-header bg-white border-bottom py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <div class="d-flex align-items-center gap-2">
-            <h5 class="mb-0 text-uppercase fw-bold">Landing Page Designs</h5>
+    <div class="card-header header-elements" data-admin-header>
+        <h5 class="mb-0">Landing Page Designs</h5>
+        <div class="card-header-elements ms-auto">
             <span class="badge bg-dark">{{ $templates->count() }}</span>
         </div>
     </div>

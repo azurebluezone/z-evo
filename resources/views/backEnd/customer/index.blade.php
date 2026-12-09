@@ -9,13 +9,14 @@
 
 <!-- Customer List -->
 <div class="card rounded-0">
-    <div class="card-header d-flex flex-wrap justify-content-between align-items-center bg-white border-bottom py-3">
-        <h5 class="mb-0 text-uppercase fw-bold">Manage Customers</h5>
-        <div class="d-flex gap-2 align-items-center flex-wrap">
-            <form class="d-flex align-items-center gap-2 m-0" method="get" action="{{ route('customers.index') }}">
-                <input type="text" name="keyword" class="form-control rounded-0" placeholder="Search phone/name" value="{{ request('keyword') }}" style="min-width: 220px;">
-                <x-admin.button variant="info" shape="square" type="submit">Search</x-admin.button>
-            </form>
+    <div class="card-header header-elements" data-admin-header>
+        <h5 class="mb-0">Manage Customers</h5>
+        <div class="card-header-elements ms-auto">
+            @include('backEnd.partials.search-form', [
+                'action' => route('customers.index'),
+                'placeholder' => 'Search phone or name',
+                'label' => 'Search customers',
+            ])
         </div>
     </div>
     <div class="card-body p-0">
