@@ -3,8 +3,13 @@ import { mkdir, writeFile } from 'node:fs/promises';
 
 const BASE = 'http://127.0.0.1:8000';
 const OUT = 'storage/app/admin-ui-audit';
-const EMAIL = 'admin@gmail.com';
-const PASSWORD = '105585';
+const EMAIL = process.env.ADMIN_AUDIT_EMAIL || 'admin@gmail.com';
+const PASSWORD = process.env.ADMIN_AUDIT_PASSWORD;
+
+if (!PASSWORD) {
+  console.error('ADMIN_AUDIT_PASSWORD is required; export it in the shell, never commit it.');
+  process.exit(2);
+}
 
 const pages = [
   ['sms', '/admin/sms/create'],

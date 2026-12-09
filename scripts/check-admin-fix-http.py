@@ -10,6 +10,7 @@ local server answers on 127.0.0.1.
 from __future__ import annotations
 
 import http.cookiejar
+import os
 import re
 import sys
 import urllib.error
@@ -18,7 +19,11 @@ import urllib.request
 
 BASE = "http://127.0.0.1:8000"
 EMAIL = "admin@gmail.com"
-PASSWORD = "105585"
+PASSWORD = os.environ.get("ADMIN_PASSWORD")
+
+if not PASSWORD:
+    print("ADMIN_PASSWORD is required for the HTTP check; export it in the shell.", file=sys.stderr)
+    sys.exit(2)
 UA = "zombiecoder-admin-audit/1.0"
 
 
