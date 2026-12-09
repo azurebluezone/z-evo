@@ -39,7 +39,7 @@
                                         </li>
                                     </ul>
                                     @if(!empty($discountPercent))
-                                        <span class="badge badge--danger" style="position:absolute;top:10px;left:10px;z-index:2;">-{{ $discountPercent }}%</span>
+                                        <span class="badge badge--danger">-{{ $discountPercent }}%</span>
                                     @endif
                                     @if(!$cardInStock)
                                         <span class="product-stock-badge">Out of Stock</span>

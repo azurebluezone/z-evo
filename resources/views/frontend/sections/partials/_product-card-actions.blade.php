@@ -25,10 +25,10 @@
         <i class="las la-shopping-bag"></i> Out of Stock
     </button>
 @elseif($actionHasVariants)
-    <a href="{{ $actionUrl }}" class="add-to-cart-btn product-card-order-now" title="Choose a size on the product page">
+    <a href="{{ $actionUrl }}" class="add-to-cart-btn product-card-order-now">
         <i class="las la-bolt"></i> Buy Now
     </a>
-    <a href="{{ $actionUrl }}" class="add-to-cart-btn" title="Choose a size on the product page">
+    <a href="{{ $actionUrl }}" class="add-to-cart-btn">
         <i class="las la-shopping-bag"></i> Add to Cart
     </a>
 @else

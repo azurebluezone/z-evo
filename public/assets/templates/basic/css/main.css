@@ -1063,37 +1063,12 @@ input[type="submit"] {
   margin: 0;
 }
 
-.footer-copyright .right {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.footer-copyright .copyright-area .right {
-  flex: 1 1 100%;
-  margin-top: 10px;
-}
-
+/* Payment-methods strip. The ViserMart reference keeps it inline in the
+   copyright row and caps the image at 200px. The earlier custom rules forced
+   it onto its own full-width row as a white card, which broke the footer
+   alignment, so they are removed. */
 .footer-copyright .right img {
-  max-width: 980px;
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-  background: #fff;
-  padding: 10px 14px;
-  border-radius: 8px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
-}
-
-@media (max-width: 575px) {
-  .footer-copyright .copyright-area .right {
-    margin-top: 8px;
-  }
-
-  .footer-copyright .right img {
-    max-width: 100%;
-    padding: 8px 10px;
-  }
+  max-width: 200px;
 }
 
 .footer-copyright p {
