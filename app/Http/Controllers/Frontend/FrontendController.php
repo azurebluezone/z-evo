@@ -22,6 +22,7 @@ use App\Models\ShippingCharge;
 use App\Models\Subcategory;
 use App\Services\CampaignPricing;
 use App\Support\LandingTemplateVars;
+use App\Support\LandingTemplateView;
 use App\Support\MediaPath;
 use App\Support\ShopFilterData;
 use Illuminate\Http\Request;
@@ -104,13 +105,10 @@ class FrontendController extends Controller
         $generalsetting = GeneralSetting::first();
         $campaign->loadMissing(['template', 'product.image', 'product.images', 'images']);
 
-        $templateView = null;
-        if ($campaign->template && $campaign->template->view_name) {
-            $templateView = 'templates.'.$campaign->template->view_name;
-        }
-        if (! $templateView || ! view()->exists($templateView)) {
-            abort(404, 'Template view not found');
-        }
+        // A stale template row must not take a live campaign down: resolve to a
+        // real design view, keeping the page and its order form reachable.
+        $resolved = LandingTemplateView::resolve($campaign->template);
+        $templateView = $resolved['view'];
 
         $pricing = [
             'price' => optional($campaign->product)->new_price,
@@ -202,7 +200,7 @@ class FrontendController extends Controller
             'id' => (int) $campaign->id,
             'slug' => $campaign->slug,
             'name' => $campaign->name,
-            'template' => $campaign->template->view_name ?? 'default',
+            'template' => $resolved['template']->view_name ?? 'default',
             'product_id' => $campaign->product_id !== null ? (int) $campaign->product_id : null,
             'product_name' => $productModel->name ?? null,
             'price' => (float) $pricing['price'],
@@ -212,9 +210,11 @@ class FrontendController extends Controller
             'currency' => 'BDT',
         ];
 
-        $tpl = LandingTemplateVars::make($landingPage, $campaign->template, $campaign);
+        $tpl = LandingTemplateVars::make($landingPage, $resolved['template'], $campaign);
 
-        return view($templateView, compact('landingPage', 'campaign', 'campaignTracking', 'tpl'));
+        $seoModel = $campaign;
+
+        return view($templateView, compact('landingPage', 'campaign', 'campaignTracking', 'tpl', 'seoModel'));
     }
 
     public function checkStock(Request $request)
@@ -966,6 +966,11 @@ class FrontendController extends Controller
 
     public function frontendHome()
     {
+        // The homepage has no record of its own; the general settings row is
+        // where its SEO is stored, so the resolver reads it like any model.
+        $seoModel = GeneralSetting::query()->where('status', 1)->first()
+            ?? GeneralSetting::query()->first();
+
         $banners = Banner::where(['status' => 1, 'category_id' => 1])
             ->select('id', 'image', 'video', 'media_type', 'link', 'title')
             ->get();
@@ -1361,6 +1366,7 @@ class FrontendController extends Controller
             'collections',
             'homeCategoryCollections',
             'banners',
+            'seoModel',
             'featured_categories',
             'featured_products',
             'best_selling_products',

@@ -18,7 +18,7 @@
     <option value="notification">Notification</option>
     <option value="sms" @selected(in_array('sms', $channels, true) && ! in_array('database', $channels, true) && ! in_array('mail', $channels, true))>SMS</option>
   </select>
-  <div class="form-text">SMS turns on the SMS channel only.</div>
+  <div class="form-text"></div>
 </div>
 
 <div class="mb-3">

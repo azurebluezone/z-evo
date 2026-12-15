@@ -160,7 +160,7 @@
                         <div class="media-picker variant-media-picker"
                              data-media-picker
                              data-mode="single"
-                             data-field="#variant_media_placeholder"
+                             data-field="#variant_media_field"
                              data-selected=""
                              data-picker-url="{{ route('admin.media.picker') }}"
                              data-upload-url="{{ route('admin.media.store') }}"
@@ -169,12 +169,12 @@
                              data-media-bgremove="{{ \App\Models\BackgroundRemovalSetting::current()->auto_apply ? '1' : '0' }}"
                              data-media-bgremove-active="{{ \App\Models\BackgroundRemovalSetting::current()->isActive() ? '1' : '0' }}"
                              data-csrf="{{ csrf_token() }}">
-                          <input type="text" id="variant_media_placeholder" name="variant_media_ids[]" value="" class="form-control form-control-sm rounded-0 mb-1" readonly>
+                          <input type="text" id="variant_media_field" name="variant_media_ids[]" value="" class="form-control form-control-sm rounded-0 mb-1" readonly>
                           <div class="btn-group btn-group-sm w-100">
-                            <button type="button" class="btn btn-outline-primary rounded-0" data-media-picker-open>
+                            <x-admin.button type="button" variant="outline-primary" class="rounded-0" data-media-picker-open>
                               <i class="ri ri-image-line me-1"></i> Library
-                            </button>
-                            <button type="button" class="btn btn-outline-secondary rounded-0" data-media-picker-clear>Clear</button>
+                            </x-admin.button>
+                            <x-admin.button type="button" variant="outline-secondary" class="rounded-0" data-media-picker-clear>Clear</x-admin.button>
                           </div>
                           <div class="media-picker-selected d-flex flex-wrap gap-1 mt-1" data-media-picker-selected></div>
                         </div>

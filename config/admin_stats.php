@@ -330,6 +330,102 @@ return [
             'where' => ['status', 0],
             'no_status' => true,
         ],
+        'admin.ai.features.index' => [
+            'label' => 'AI Features',
+            'icon' => 'ri-robot-2-line',
+            'table' => 'ai_features',
+            'metrics' => [
+                ['label' => 'Active AI Features', 'icon' => 'ri-checkbox-circle-line', 'table' => 'ai_features', 'where' => ['enabled', 1]],
+                ['label' => 'Inactive AI Features', 'icon' => 'ri-close-circle-line', 'table' => 'ai_features', 'where' => ['enabled', 0]],
+            ],
+        ],
+        'admin.ai.personas.index' => [
+            'label' => 'AI Personas',
+            'icon' => 'ri-user-voice-line',
+            'table' => 'ai_personas',
+            'metrics' => [
+                ['label' => 'Published Personas', 'icon' => 'ri-checkbox-circle-line', 'table' => 'ai_personas', 'where' => ['status', 'published']],
+                ['label' => 'Draft Personas', 'icon' => 'ri-draft-line', 'table' => 'ai_personas', 'where' => ['status', 'draft']],
+            ],
+        ],
+        'admin.ai.personas.edit' => [
+            'label' => 'AI Personas',
+            'icon' => 'ri-user-voice-line',
+            'table' => 'ai_personas',
+            'metrics' => [
+                ['label' => 'Published Personas', 'icon' => 'ri-checkbox-circle-line', 'table' => 'ai_personas', 'where' => ['status', 'published']],
+                ['label' => 'Draft Personas', 'icon' => 'ri-draft-line', 'table' => 'ai_personas', 'where' => ['status', 'draft']],
+            ],
+        ],
+        'admin.ai.personas.test.form' => [
+            'label' => 'AI Personas',
+            'icon' => 'ri-user-voice-line',
+            'table' => 'ai_personas',
+            'has_list' => false,
+        ],
+        'admin.ai.personas.test' => [
+            'label' => 'AI Personas',
+            'icon' => 'ri-user-voice-line',
+            'table' => 'ai_personas',
+            'has_list' => false,
+        ],
+        'admin.ai.logs.index' => [
+            'label' => 'AI Requests',
+            'icon' => 'ri-file-list-3-line',
+            'table' => 'ai_requests',
+            'metrics' => [
+                ['label' => 'Completed Requests', 'icon' => 'ri-checkbox-circle-line', 'table' => 'ai_requests', 'where' => ['status', 'done']],
+                ['label' => 'Failed Requests', 'icon' => 'ri-close-circle-line', 'table' => 'ai_requests', 'where_in' => ['status', ['failed', 'cancelled']]],
+            ],
+        ],
+        'admin.ai.usage.index' => [
+            'label' => 'AI Requests',
+            'icon' => 'ri-line-chart-line',
+            'table' => 'ai_requests',
+            'metrics' => [
+                ['label' => 'Completed Requests', 'icon' => 'ri-checkbox-circle-line', 'table' => 'ai_requests', 'where' => ['status', 'done']],
+                ['label' => 'Failed Requests', 'icon' => 'ri-close-circle-line', 'table' => 'ai_requests', 'where_in' => ['status', ['failed', 'cancelled']]],
+            ],
+        ],
+        'admin.ai.approvals.index' => [
+            'label' => 'AI Approvals',
+            'icon' => 'ri-shield-check-line',
+            'table' => 'ai_actions',
+            'metrics' => [
+                ['label' => 'Pending Approvals', 'icon' => 'ri-time-line', 'table' => 'ai_actions', 'where' => ['status', 'pending']],
+                ['label' => 'Executed Approvals', 'icon' => 'ri-checkbox-circle-line', 'table' => 'ai_actions', 'where' => ['status', 'executed']],
+            ],
+        ],
+        'admin.ai.approvals.approve' => [
+            'label' => 'AI Approvals',
+            'icon' => 'ri-shield-check-line',
+            'table' => 'ai_actions',
+            'metrics' => [
+                ['label' => 'Pending Approvals', 'icon' => 'ri-time-line', 'table' => 'ai_actions', 'where' => ['status', 'pending']],
+                ['label' => 'Executed Approvals', 'icon' => 'ri-checkbox-circle-line', 'table' => 'ai_actions', 'where' => ['status', 'executed']],
+            ],
+            'has_list' => false,
+        ],
+        'admin.ai.tests.index' => [
+            'label' => 'AI Tests',
+            'icon' => 'ri-flask-line',
+            'table' => 'ai_audit_logs',
+            'where_in' => ['action', ['provider.tested', 'persona.tested', 'feature.tested']],
+            'metrics' => [
+                ['label' => 'Provider Tests', 'icon' => 'ri-plug-line', 'table' => 'ai_audit_logs', 'where' => ['action', 'provider.tested']],
+                ['label' => 'Persona Tests', 'icon' => 'ri-user-voice-line', 'table' => 'ai_audit_logs', 'where' => ['action', 'persona.tested']],
+            ],
+        ],
+        'admin.ai.provider.edit' => [
+            'label' => 'AI Providers',
+            'icon' => 'ri-plug-line',
+            'table' => 'ai_provider_settings',
+            'metrics' => [
+                ['label' => 'Active AI Providers', 'icon' => 'ri-checkbox-circle-line', 'table' => 'ai_provider_settings', 'where' => ['is_active', 1]],
+                ['label' => 'Inactive AI Providers', 'icon' => 'ri-close-circle-line', 'table' => 'ai_provider_settings', 'where' => ['is_active', 0]],
+            ],
+            'has_list' => false,
+        ],
     ],
 
     /*

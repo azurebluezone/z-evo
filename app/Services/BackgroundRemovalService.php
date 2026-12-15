@@ -6,6 +6,7 @@ use App\Models\BackgroundRemovalSetting;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Background removal: PHP GD first, provider fallback only when PHP is weak.
@@ -48,15 +49,44 @@ class BackgroundRemovalService
         $phpPercent = $this->removeWithPhp($sourcePath, $targetPath, $tolerance);
         $phpPercent = $phpPercent !== null ? round($phpPercent, 2) : null;
 
+        // The row-based chain owns the audit trail. Local PHP is the first
+        // attempt in that same trail, whether it wins or loses.
+        $chain = $this->chain();
+
         if ($phpPercent !== null && $phpPercent >= $threshold) {
+            $chain?->logLocal($sourcePath, $phpPercent, $threshold, true);
+
             return ['route' => 'php', 'percent' => $phpPercent, 'php_percent' => $phpPercent, 'path' => $targetPath];
         }
+
+        $chain?->logLocal($sourcePath, $phpPercent, $threshold, false);
 
         $this->logInfo('bg-remove: PHP below threshold, trying provider', [
             'path' => $sourcePath,
             'php_percent' => $phpPercent,
             'threshold' => $threshold,
         ]);
+
+        // Sequential fallback: one enabled row at a time, in sort_order, and
+        // the first success is the last request. No row is touched when the
+        // local result already passed the rule.
+        if ($chain !== null) {
+            $chainResult = $chain->fallbackAfterLocal($sourcePath, $targetPath, $threshold, $phpPercent);
+
+            if ($chainResult !== null) {
+                return $chainResult;
+            }
+
+            // When rows are configured they are the whole external fallback;
+            // do not silently try the legacy single-provider columns too.
+            if ($chain->hasEnabledRows()) {
+                if (is_file($targetPath)) {
+                    @unlink($targetPath);
+                }
+
+                return null;
+            }
+        }
 
         if ($settings !== null && $settings->hasProvider()) {
             $providerPercent = $this->removeWithProvider($sourcePath, $targetPath, $settings);
@@ -320,7 +350,18 @@ class BackgroundRemovalService
         }
 
         $bytes = @file_get_contents($path);
-        $image = $bytes !== false ? @imagecreatefromstring($bytes) : false;
+
+        return $bytes !== false ? $this->transparencyPercentOfString($bytes) : null;
+    }
+
+    /** Same measurement for a provider body that has not been written yet. */
+    public function transparencyPercentOfString(string $bytes): ?float
+    {
+        if (! extension_loaded('gd')) {
+            return null;
+        }
+
+        $image = @imagecreatefromstring($bytes);
 
         if (! $image) {
             return null;
@@ -370,9 +411,35 @@ class BackgroundRemovalService
         }
     }
 
+    /**
+     * The row-based chain, only when a Laravel app and the table exist. The
+     * plain unit tests boot neither, so they keep using the PHP route alone.
+     */
+    private function chain(): ?RemovalProviderChain
+    {
+        if (! $this->canLog()) {
+            return null;
+        }
+
+        try {
+            if (! Schema::hasTable('removal_providers')) {
+                return null;
+            }
+
+            return app(RemovalProviderChain::class);
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
     private function canLog(): bool
     {
-        return class_exists(Facade::class)
-            && Facade::getFacadeApplication() !== null;
+        try {
+            $app = class_exists(Facade::class) ? Facade::getFacadeApplication() : null;
+
+            return $app !== null && $app->bound('config');
+        } catch (\Throwable) {
+            return false;
+        }
     }
 }

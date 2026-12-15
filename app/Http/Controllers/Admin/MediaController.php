@@ -13,6 +13,10 @@ use Toastr;
 /**
  * The admin Media Library.
  *
+ * Uploads go through MediaStoreService::store() so a file stored from any admin
+ * screen keeps one library row with the same title/alt/caption/description
+ * format; this controller only renders, filters and edits those rows.
+ *
  * WordPress-shaped: one toolbar (grid/list, type, date, bulk select, search),
  * a thumbnail grid, an attachment-details panel, and an upload box that can
  * stamp the saved watermark at store time. Watermark settings themselves live
@@ -24,7 +28,10 @@ class MediaController extends Controller
 
     public function index(Request $request)
     {
-        $items = $this->filtered($request)->paginate(24)->withQueryString();
+        $items = $this->filtered($request)
+            ->with(['category:id,name', 'uploader:id,name'])
+            ->paginate(24)
+            ->withQueryString();
 
         $stats = [
             'total' => MediaItem::query()->count(),
@@ -220,10 +227,16 @@ class MediaController extends Controller
         $query = MediaItem::query();
 
         if (($search = trim((string) $request->input('q'))) !== '') {
+            // A keyword an admin typed into any attachment field must find the
+            // row. Before this, searching an alt text or caption returned the
+            // whole library because only the name/path/title were matched.
             $query->where(function ($inner) use ($search) {
                 $inner->where('original_name', 'like', '%'.$search.'%')
                     ->orWhere('path', 'like', '%'.$search.'%')
-                    ->orWhere('title', 'like', '%'.$search.'%');
+                    ->orWhere('title', 'like', '%'.$search.'%')
+                    ->orWhere('alt_text', 'like', '%'.$search.'%')
+                    ->orWhere('caption', 'like', '%'.$search.'%')
+                    ->orWhere('description', 'like', '%'.$search.'%');
             });
         }
 

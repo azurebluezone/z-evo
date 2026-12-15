@@ -85,6 +85,19 @@
     document.getElementById('mediaDetailsMime').textContent = data.mediaMime || 'image';
     document.getElementById('mediaDetailsDate').textContent = data.mediaDate;
     document.getElementById('mediaDetailsSource').textContent = data.mediaSource || 'Upload';
+    document.getElementById('mediaDetailsPath').textContent = data.mediaPath || 'Not recorded';
+    document.getElementById('mediaDetailsHash').textContent = data.mediaHash || 'Not recorded';
+    document.getElementById('mediaDetailsCategory').textContent = data.mediaCategory || 'Uncategorised';
+    document.getElementById('mediaDetailsUploader').textContent = data.mediaUploader || 'Unknown';
+    document.getElementById('mediaDetailsWatermark').textContent = data.mediaWatermarked || 'No';
+    document.getElementById('mediaDetailsOriginal').textContent = data.mediaOriginalPath || 'None';
+    document.getElementById('mediaDetailsUpdated').textContent = data.mediaUpdated || 'Not recorded';
+
+    var background = data.mediaBgRemoved === 'Yes'
+      ? 'Yes' + (data.mediaBgPercent ? ' (' + data.mediaBgPercent + '%' + (data.mediaBgRoute ? ', ' + data.mediaBgRoute : '') + ')' : '')
+      : 'No';
+
+    document.getElementById('mediaDetailsBackground').textContent = background;
     document.getElementById('mediaDetailsFileUrl').value = data.mediaUrl;
 
     document.getElementById('mediaDetailsTitle').value = data.mediaTitle || '';

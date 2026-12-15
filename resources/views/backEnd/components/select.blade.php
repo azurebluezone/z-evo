@@ -22,8 +22,9 @@
 
 @php
     $fieldId = $id ?: 'field-' . \Illuminate\Support\Str::slug($name, '-');
-    $fieldValue = old($name, $selected);
-    $hasError = $errors->has($name);
+    $fieldKey = rtrim(str_replace(['[', ']'], ['.', ''], $name), '.');
+    $fieldValue = old($fieldKey, $selected);
+    $hasError = $errors->has($fieldKey);
 @endphp
 
 <label for="{{ $fieldId }}" class="form-label">
@@ -49,6 +50,6 @@
     @endforeach
 </select>
 
-@error($name)
+@error($fieldKey)
     <div class="invalid-feedback">{{ $message }}</div>
 @enderror

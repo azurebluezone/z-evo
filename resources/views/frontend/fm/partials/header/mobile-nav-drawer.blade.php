@@ -50,12 +50,11 @@
                  breakpoint (fm-ai.css again), so the drawer carries the voice entry
                  too - otherwise hiding them would quietly remove voice search from
                  every tablet width. --}}
-            <li class="fm-drawer-ai d-lg-none">
-                @include('frontend.fm.sections.ai.ai-lens-toggle', ['mode' => 'camera', 'label' => 'AI Lens'])
-            </li>
-            <li class="fm-drawer-ai d-lg-none">
-                @include('frontend.fm.sections.ai.ai-lens-toggle', ['mode' => 'voice', 'label' => 'Voice Search'])
-            </li>
+            @if($aiVoiceEnabled ?? false)
+                <li class="fm-drawer-ai d-lg-none">
+                    @include('frontend.fm.sections.ai.ai-lens-toggle', ['mode' => 'voice', 'label' => 'Voice Search'])
+                </li>
+            @endif
             @auth('customer')
                 <li>
                     {{-- Same destination as the header bell, because the bar

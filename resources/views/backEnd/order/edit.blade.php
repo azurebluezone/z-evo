@@ -210,6 +210,18 @@
                                 </div>
                                 <small class="text-muted d-block mb-3" id="pos_coupon_msg"></small>
                             </div>
+
+                            {{-- The note belongs to the order summary, not a
+                                 section of its own. --}}
+                            <div class="col-12">
+                                <div class="border-top pt-3">
+                                    <h6 class="fw-semibold mb-2">Admin Note</h6>
+                                    <div class="form-floating form-floating-outline">
+                                        <textarea class="form-control rounded-0" name="admin_note" id="adminNote" placeholder="Internal note about this order" style="height: 100px">{{ old('admin_note', $order->admin_note) }}</textarea>
+                                        <label for="adminNote">Admin Note</label>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -221,20 +233,9 @@
                      never submitted by the order Save button. --}}
                 @include('backEnd.order._payment_form', ['order' => $order, 'paymentMethods' => $paymentMethods ?? [], 'embedded' => true])
 
-                {{-- 5. ADMIN NOTE (below payment, above courier) --------------- --}}
-                <div class="card rounded-0 mb-4" id="adminNoteCard">
-                    <div class="card-header border-bottom">
-                        <h5 class="card-title mb-0 fw-semibold">Admin Note</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="form-floating form-floating-outline">
-                            <textarea class="form-control rounded-0" name="admin_note" id="adminNote" placeholder="Internal note about this order" style="height: 100px">{{ old('admin_note', $order->admin_note) }}</textarea>
-                            <label for="adminNote">Admin Note</label>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Save actions ------------------------------------------------ --}}
+                {{-- Save actions ------------------------------------------------
+                     Saving and sending to the courier are the two terminal
+                     actions on the order, so they share one card. --}}
                 <div class="card rounded-0 mb-4">
                     <div class="card-header border-bottom">
                         <h5 class="card-title mb-0 fw-semibold">Save Actions</h5>
@@ -245,6 +246,15 @@
                                 <i class="ri ri-save-line me-1"></i> Save Order Changes
                             </x-admin.button>
                         </div>
+
+                        <div class="border-top mt-3 pt-3 d-flex flex-wrap justify-content-between align-items-center gap-3" id="courierCard">
+                            <p class="text-muted small mb-0">
+                                The district is taken from the delivery address saved on this order; the courier gets that address and the parcel details on the preview screen.
+                            </p>
+                            <x-admin.button variant="outline-primary" shape="square" href="{{ route('admin.order.courier.choose', ['order' => $order->id ?? request('invoice_id')]) }}">
+                                <i class="ri ri-truck-line me-1"></i> Send to courier
+                            </x-admin.button>
+                        </div>
                     </div>
                 </div>
             </form>
@@ -252,27 +262,10 @@
             {{-- The payment controls rendered above belong to this form. It is
                  empty on purpose: a nested <form> inside #orderForm would be
                  invalid HTML, and the payment card must stay between the order
-                 details and the admin note. --}}
+                 details and the save actions. --}}
             <form id="orderPaymentForm" method="POST" action="{{ route('admin.order.payment.update', ['invoice_id' => $order->invoice_id]) }}">
                 @csrf
             </form>
-
-            {{-- 6. COURIER (last step) ---------------------------------------
-                 Sending a parcel is billable and irreversible, so it stays a
-                 separate, final action instead of sitting next to Save. --}}
-            <div class="card rounded-0 mb-4" id="courierCard">
-                <div class="card-header border-bottom">
-                    <h5 class="card-title mb-0 fw-semibold">Courier</h5>
-                </div>
-                <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
-                    <p class="text-muted small mb-0">
-                        The district is taken from the delivery address saved on this order; the courier gets that address and the parcel details on the preview screen.
-                    </p>
-                    <x-admin.button variant="outline-primary" shape="square" href="{{ route('admin.order.courier.choose', ['order' => $order->id ?? request('invoice_id')]) }}">
-                        <i class="ri ri-truck-line me-1"></i> Send to courier
-                    </x-admin.button>
-                </div>
-            </div>
         </div>
     </div>
 </div>

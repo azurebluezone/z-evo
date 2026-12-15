@@ -1,6 +1,13 @@
 <?php
 
 use App\Http\Controllers\Admin\AbandonedCartController;
+use App\Http\Controllers\Admin\Ai\AiActionController;
+use App\Http\Controllers\Admin\Ai\AiFeatureController;
+use App\Http\Controllers\Admin\Ai\AiLogController;
+use App\Http\Controllers\Admin\Ai\AiPersonaController;
+use App\Http\Controllers\Admin\Ai\AiProviderController;
+use App\Http\Controllers\Admin\Ai\AiTestController;
+use App\Http\Controllers\Admin\Ai\AiUsageController;
 use App\Http\Controllers\Admin\AnalyticsDashboardController;
 use App\Http\Controllers\Admin\ApiIntegrationController;
 use App\Http\Controllers\Admin\AttributeController;
@@ -11,6 +18,7 @@ use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CampaignController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\RemovalSettingsController;
 use App\Http\Controllers\Admin\ChildcategoryController;
 use App\Http\Controllers\Admin\CohortRetentionController;
 use App\Http\Controllers\Admin\ColorController;
@@ -997,7 +1005,7 @@ Route::group(['namespace' => 'Admin', 'middleware' => ['auth', 'lock', 'check_re
     Route::get('media/picker', [MediaController::class, 'picker'])->name('admin.media.picker');
     Route::get('media/{media}/preview', [MediaController::class, 'preview'])->name('admin.media.preview');
     Route::post('media/upload', [MediaController::class, 'store'])->name('admin.media.store');
-    Route::post('media/bulk-delete', [MediaController::class, 'bulkDestroy'])->name('admin.media.bulk');
+    Route::post('media/bulk-delete', [MediaController::class, 'bulkDestroy'])->name('admin.media.bulk-delete');
     Route::post('media/{media}/details', [MediaController::class, 'details'])->name('admin.media.details');
     Route::post('media/{media}/delete', [MediaController::class, 'destroy'])->name('admin.media.destroy');
 
@@ -1016,6 +1024,18 @@ Route::group(['namespace' => 'Admin', 'middleware' => ['auth', 'lock', 'check_re
     Route::post('background-removal/test', [BackgroundRemovalController::class, 'test'])->name('admin.background-removal.test');
     Route::post('background-removal/import', [BackgroundRemovalController::class, 'import'])->name('admin.background-removal.import');
     Route::post('background-removal/{media}/apply', [BackgroundRemovalController::class, 'apply'])->name('admin.background-removal.apply');
+
+    // Removal Settings: row-based external providers. Local PHP runs first;
+    // enabled rows are tried one by one in sort order and the first success
+    // stops the chain. The page also shows the attempt audit log.
+    Route::get('removal-settings', [RemovalSettingsController::class, 'index'])->name('admin.removal-settings.index');
+    Route::get('removal-settings/create', [RemovalSettingsController::class, 'create'])->name('admin.removal-settings.create');
+    Route::post('removal-settings', [RemovalSettingsController::class, 'store'])->name('admin.removal-settings.store');
+    Route::get('removal-settings/{provider}/edit', [RemovalSettingsController::class, 'edit'])->name('admin.removal-settings.edit');
+    Route::post('removal-settings/{provider}', [RemovalSettingsController::class, 'update'])->name('admin.removal-settings.update');
+    Route::post('removal-settings/{provider}/toggle', [RemovalSettingsController::class, 'toggle'])->name('admin.removal-settings.toggle');
+    Route::post('removal-settings/{provider}/test', [RemovalSettingsController::class, 'test'])->name('admin.removal-settings.test');
+    Route::post('removal-settings/{provider}/delete', [RemovalSettingsController::class, 'destroy'])->name('admin.removal-settings.destroy');
 
     Route::get('inventory', [InventoryController::class, 'index'])->name('admin.inventory.index');
     Route::get('inventory/ledger', [InventoryController::class, 'ledger'])->name('admin.inventory.ledger');
@@ -1069,6 +1089,52 @@ Route::group(['namespace' => 'Admin', 'middleware' => ['auth', 'lock', 'check_re
     Route::get('frontend-theme', [FrontendThemeController::class, 'edit'])->name('admin.frontend-theme.edit');
     Route::post('frontend-theme', [FrontendThemeController::class, 'update'])->name('admin.frontend-theme.update');
     Route::post('frontend-theme/preview', [FrontendThemeController::class, 'preview'])->name('admin.frontend-theme.preview');
+
+    // AI control panel: the admin is the brake for every AI feature.
+    Route::prefix('ai')->name('admin.ai.')->group(function () {
+        Route::get('features', [AiFeatureController::class, 'index'])->name('features.index');
+        Route::post('features/{feature}', [AiFeatureController::class, 'update'])->name('features.update');
+        Route::post('features/{feature}/test', [AiFeatureController::class, 'test'])->name('features.test');
+        Route::post('kill-switch', [AiFeatureController::class, 'killSwitch'])->name('kill-switch');
+
+        Route::get('personas', [AiPersonaController::class, 'index'])->name('personas.index');
+        Route::get('personas/create', [AiPersonaController::class, 'create'])->name('personas.create');
+        Route::post('personas', [AiPersonaController::class, 'store'])->name('personas.store');
+        Route::get('personas/{persona}/edit', [AiPersonaController::class, 'edit'])->name('personas.edit');
+        Route::post('personas/{persona}/test', [AiPersonaController::class, 'test'])->name('personas.test');
+        Route::post('personas/{persona}/publish', [AiPersonaController::class, 'publish'])->name('personas.publish');
+        Route::post('personas/{persona}', [AiPersonaController::class, 'update'])->name('personas.update');
+
+        Route::get('logs', [AiLogController::class, 'index'])->name('logs.index');
+        Route::get('usage', [AiUsageController::class, 'index'])->name('usage.index');
+
+        Route::get('approvals', [AiActionController::class, 'index'])->name('approvals.index');
+        Route::post('approvals/propose', [AiActionController::class, 'propose'])->name('approvals.propose');
+        Route::post('approvals/{action}/approve', [AiActionController::class, 'approve'])->name('approvals.approve');
+        Route::post('approvals/{action}/execute', [AiActionController::class, 'execute'])->name('approvals.execute');
+        Route::post('approvals/{action}/reject', [AiActionController::class, 'reject'])->name('approvals.reject');
+
+        // A first-class Model entry for the sidebar. The models screen itself
+        // is rendered by the provider controller; this is the short URL.
+        Route::get('models', [AiProviderController::class, 'models'])->name('models.index');
+
+        Route::get('tests', [AiTestController::class, 'index'])->name('tests.index');
+
+        Route::get('provider', [AiProviderController::class, 'edit'])->name('provider.edit');
+        Route::get('provider/create', [AiProviderController::class, 'create'])->name('provider.create');
+        Route::get('provider/models', [AiProviderController::class, 'models'])->name('provider.models');
+        Route::post('provider/models/fetch', [AiProviderController::class, 'fetchModels'])->name('provider.models.fetch');
+        Route::post('provider/sync-env', [AiProviderController::class, 'syncEnv'])->name('provider.sync-env');
+        Route::post('provider/test', [AiProviderController::class, 'test'])->name('provider.test');
+        Route::post('provider', [AiProviderController::class, 'store'])->name('provider.update');
+        Route::get('provider/{provider}/edit', [AiProviderController::class, 'editProvider'])->name('provider.row.edit');
+        Route::post('provider/{provider}', [AiProviderController::class, 'updateProvider'])->name('provider.row.update');
+        Route::post('provider/{provider}/toggle', [AiProviderController::class, 'toggle'])->name('provider.row.toggle');
+        Route::post('provider/{provider}/default', [AiProviderController::class, 'makeDefault'])->name('provider.row.default');
+        Route::post('provider/{provider}/destroy', [AiProviderController::class, 'destroy'])->name('provider.row.destroy');
+        Route::post('provider/{provider}/model/toggle', [AiProviderController::class, 'toggleModel'])->name('provider.model.toggle');
+        Route::post('provider/{provider}/model/default', [AiProviderController::class, 'makeDefaultModel'])->name('provider.model.default');
+    });
 
     Route::get('prompt', function () {
         return view('backEnd.prompt.index');

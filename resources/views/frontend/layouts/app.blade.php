@@ -5,9 +5,11 @@
     <!-- Accessibility Enhancements -->
     <meta name="theme-color" content="#f3532b">
     <meta name="msapplication-TileColor" content="#f3532b">
-    <meta name="description" content="@yield('meta_description', 'Z Evo-Commerce - Your trusted online shopping destination with wide range of products')">
-    <meta name="keywords" content="online shopping, ecommerce, products, fashion, electronics">
-    <link rel="canonical" href="{{ url()->current() }}">
+
+    {{-- The one description, canonical and keyword set come from the shared
+         SEO partial below. This layout used to print a second raw
+         description/canonical pair here, which bypassed both the length limit
+         and the escaping and put two canonical links in one document. --}}
 
     {{-- Resource Hints for Performance --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -162,6 +164,7 @@
         <link rel="stylesheet" href="{{ asset('assets/global/css/select2.min.css') }}">
         <link rel="stylesheet" href="{{ asset('assets/templates/basic/css/service-section.css') }}">
         <link rel="stylesheet" href="{{ asset('assets/templates/basic/css/custom.css') }}">
+        <link rel="stylesheet" href="{{ asset('frontend/css/ai-search.css') }}">
     </noscript>
 
     {{-- Performance Optimizations --}}
@@ -261,6 +264,8 @@
     <header role="banner">
         @include('frontend.layouts.partials.header')
     </header>
+
+    @include('frontend.shared.ai.search-panel', ['aiTemplate' => 'classic'])
 
     <main id="main-content" role="main">
         @yield('content')
@@ -2097,6 +2102,13 @@
             }
         })(jQuery);
     </script>
+
+    @if(($aiTextEnabled ?? false) || ($aiVoiceEnabled ?? false) || ($aiVisualEnabled ?? false))
+        <script src="{{ asset('frontend/js/ai-stream.js') }}"></script>
+    @endif
+    @if($aiVisualEnabled ?? false)
+        <script src="{{ asset('frontend/js/ai-visual.js') }}"></script>
+    @endif
 
     @stack('script')
     @stack('scripts')

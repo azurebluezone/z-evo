@@ -12,16 +12,22 @@
     'checked' => false,
     'value' => '1',
     'id' => null,
+    // Some tables read better with the toggle alone (for example the AI
+    // features list, where every row is a toggle). The label is then kept
+    // for screen readers instead of being dropped, so the switch still has
+    // an accessible name.
+    'labelHidden' => false,
 ])
 
 @php
     $fieldId = $id ?: 'switch-' . \Illuminate\Support\Str::slug($name, '-');
     $isChecked = (bool) old($name, $checked);
+    $labelClass = $labelHidden ? 'form-check-label visually-hidden' : 'form-check-label';
 @endphp
 
 <div class="form-check form-switch">
     <input class="form-check-input" type="checkbox" role="switch"
            name="{{ $name }}" id="{{ $fieldId }}" value="{{ $value }}"
            @checked($isChecked)>
-    <label class="form-check-label" for="{{ $fieldId }}">{{ $label }}</label>
+    <label class="{{ $labelClass }}" for="{{ $fieldId }}">{{ $label }}</label>
 </div>

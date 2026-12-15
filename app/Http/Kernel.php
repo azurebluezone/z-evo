@@ -7,6 +7,7 @@ use App\Http\Middleware\BlockedPhoneGuard;
 use App\Http\Middleware\CheckReffer;
 use App\Http\Middleware\Customer;
 use App\Http\Middleware\EncryptCookies;
+use App\Http\Middleware\EnsureAiEnabled;
 use App\Http\Middleware\IpFilter;
 use App\Http\Middleware\LockAccount;
 use App\Http\Middleware\PreventRequestsDuringMaintenance;
@@ -100,6 +101,7 @@ class Kernel extends HttpKernel
         'permission' => PermissionMiddleware::class,
         'role_or_permission' => RoleOrPermissionMiddleware::class,
         'lock' => LockAccount::class,
+        'ai' => EnsureAiEnabled::class,
         'customer' => Customer::class,
         'ipcheck' => IpFilter::class,
         'check_refer' => CheckReffer::class,

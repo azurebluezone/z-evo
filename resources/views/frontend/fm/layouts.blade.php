@@ -267,6 +267,7 @@ table{max-width:100%;overflow-x:auto;display:block}
   <link rel="stylesheet" href="{{ asset('frontend/css/fm-runtime-fix.css') }}">
   <link rel="stylesheet" href="{{ asset('frontend/css/fm-interaction.css') }}">
   <link rel="stylesheet" href="{{ asset('frontend/css/fm-ai.css') }}">
+  <link rel="stylesheet" href="{{ asset('frontend/css/ai-search.css') }}">
   <link rel="stylesheet" href="{{ asset('frontend/css/fm-events.css') }}">
   <link rel="stylesheet" href="{{ asset('frontend/css/fm-footer.css') }}">
   <link rel="stylesheet" href="{{ asset('frontend/css/fm-slider.css') }}">
@@ -365,6 +366,8 @@ table{max-width:100%;overflow-x:auto;display:block}
     'fmUnreadNotifications' => $fmUnreadNotifications,
 ])
 <!-- /FM:SECTION primary-header -->
+
+@include('frontend.shared.ai.search-panel', ['aiTemplate' => 'fm'])
 
 <!-- FM:SECTION primary-navigation ====================================== -->
 @include('frontend.fm.partials.header.primary-navigation')
@@ -484,6 +487,12 @@ table{max-width:100%;overflow-x:auto;display:block}
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="{{ asset('frontend/js/index.js') }}"></script>
 <script src="{{ asset('frontend/js/fm-app.js') }}"></script>
+@if(($aiTextEnabled ?? false) || ($aiVoiceEnabled ?? false) || ($aiVisualEnabled ?? false))
+<script src="{{ asset('frontend/js/ai-stream.js') }}"></script>
+@endif
+@if($aiVisualEnabled ?? false)
+<script src="{{ asset('frontend/js/ai-visual.js') }}"></script>
+@endif
 <script src="{{ asset('frontend/js/fm-ai.js') }}"></script>
 
 @stack('script')

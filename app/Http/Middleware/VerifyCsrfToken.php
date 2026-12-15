@@ -13,5 +13,8 @@ class VerifyCsrfToken extends Middleware
      */
     protected $except = [
         'events/collect',
+        'ai/query',
+        'ai/text',
+        'ai/voice',
     ];
 }

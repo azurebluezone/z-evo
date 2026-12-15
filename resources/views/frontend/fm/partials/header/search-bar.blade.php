@@ -71,8 +71,9 @@
 
             {{-- The two AI controls, one component each. --}}
             <span class="fm-ai-inline flex items-center space-x-1.5 pr-2 text-gray-400" data-fm-inline-icons>
-                @include('frontend.fm.sections.ai.voice-search')
-                @include('frontend.fm.sections.ai.camera-lens')
+                @include('frontend.shared.ai.search-trigger', ['aiVariant' => 'fm', 'enabled' => $aiTextEnabled ?? false])
+                @include('frontend.shared.ai.microphone-trigger', ['aiVariant' => 'fm', 'enabled' => $aiVoiceEnabled ?? false])
+                @include('frontend.shared.ai.camera-trigger', ['aiVariant' => 'fm', 'enabled' => $aiVisualEnabled ?? false])
             </span>
         </div>
 

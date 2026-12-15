@@ -166,7 +166,7 @@
         </li>
 
         <!-- Media: the library, the upload page and background removal. -->
-        <li class="menu-item {{ request()->routeIs('admin.media.*') || request()->routeIs('admin.background-removal.*') ? 'active open' : '' }}" data-menu="media">
+        <li class="menu-item {{ request()->routeIs('admin.media.*') || request()->routeIs('admin.background-removal.*') || request()->routeIs('admin.removal-settings.*') ? 'active open' : '' }}" data-menu="media">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon icon-base ri ri-image-line"></i>
                 <div>Media</div>
@@ -185,6 +185,11 @@
                 <li class="menu-item {{ request()->routeIs('admin.background-removal.*') ? 'active' : '' }}">
                     <a href="{{ route('admin.background-removal.index') }}" class="menu-link">
                         <div>Background Removal</div>
+                    </a>
+                </li>
+                <li class="menu-item {{ request()->routeIs('admin.removal-settings.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.removal-settings.index') }}" class="menu-link">
+                        <div>Removal Settings</div>
                     </a>
                 </li>
             </ul>
@@ -729,6 +734,67 @@
                 <i class="menu-icon icon-base ri ri-settings-3-line"></i>
                 <div>Report Settings</div>
             </a>
+        </li>
+        @endcan
+
+        <!-- AI Control Panel -->
+        @can('ai-feature-list')
+        <li class="menu-item {{ request()->routeIs('admin.ai.*') ? 'active open' : '' }}">
+            <a href="javascript:void(0);" class="menu-link menu-toggle">
+                <i class="menu-icon icon-base ri ri-robot-2-line"></i>
+                <div>AI Control</div>
+            </a>
+            <ul class="menu-sub">
+                <li class="menu-item {{ request()->routeIs('admin.ai.features.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.ai.features.index') }}" class="menu-link">
+                        <div>Features &amp; Tests</div>
+                    </a>
+                </li>
+                @can('ai-persona-list')
+                <li class="menu-item {{ request()->routeIs('admin.ai.personas.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.ai.personas.index') }}" class="menu-link">
+                        <div>Personas</div>
+                    </a>
+                </li>
+                @endcan
+                @can('ai-provider-list')
+                {{-- Model is the quick entry to the model lists; the long URL is
+                     admin/ai/models, rendered by the provider controller. --}}
+                <li class="menu-item {{ request()->routeIs('admin.ai.models.*') || request()->routeIs('admin.ai.provider.models') ? 'active' : '' }}">
+                    <a href="{{ url('admin/ai/models') }}" class="menu-link" data-sidebar-model>
+                        <div>Model</div>
+                    </a>
+                </li>
+                @endcan
+                @can('ai-log-list')
+                <li class="menu-item {{ request()->routeIs('admin.ai.logs.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.ai.logs.index') }}" class="menu-link">
+                        <div>Redacted Logs</div>
+                    </a>
+                </li>
+                @endcan
+                @can('ai-usage-list')
+                <li class="menu-item {{ request()->routeIs('admin.ai.usage.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.ai.usage.index') }}" class="menu-link">
+                        <div>Usage &amp; Cost</div>
+                    </a>
+                </li>
+                @endcan
+                @can('ai-approval-list')
+                <li class="menu-item {{ request()->routeIs('admin.ai.approvals.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.ai.approvals.index') }}" class="menu-link">
+                        <div>Approvals</div>
+                    </a>
+                </li>
+                @endcan
+                @can('ai-provider-list')
+                <li class="menu-item {{ request()->routeIs('admin.ai.provider.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.ai.provider.edit') }}" class="menu-link">
+                        <div>Provider</div>
+                    </a>
+                </li>
+                @endcan
+            </ul>
         </li>
         @endcan
 

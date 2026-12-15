@@ -230,7 +230,7 @@
                             @endforeach
                         </ul>
                     @else
-                        <div class="text-muted">No courier status recorded for this order yet. Updates appear here after the parcel is booked and the courier reports its status.</div>
+                        <div class="text-muted"></div>
                     @endif
                 </div>
             </div>
@@ -267,7 +267,7 @@
                             </table>
                         </div>
                     @else
-                        <div class="text-muted">No previous courier shipments for this customer.</div>
+                        <div class="text-muted"></div>
                     @endif
                 </div>
             </div>

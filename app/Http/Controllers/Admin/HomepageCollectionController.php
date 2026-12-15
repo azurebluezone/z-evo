@@ -69,7 +69,12 @@ class HomepageCollectionController extends Controller
             $input['banner_image'] = $libraryImage;
         }
 
-        HomepageCollection::create($input);
+        $collection = HomepageCollection::create($input);
+
+        if ($request->has('seo_meta')) {
+            app(\App\Services\SeoMetaService::class)->persist($collection, $request);
+        }
+
         Toastr::success('Success', 'Homepage collection created successfully');
 
         return redirect()->route('admin.homepage.collections.index');
@@ -132,6 +137,11 @@ class HomepageCollectionController extends Controller
         }
 
         $collection->update($input);
+
+        if ($request->has('seo_meta')) {
+            app(\App\Services\SeoMetaService::class)->persist($collection, $request);
+        }
+
         Toastr::success('Success', 'Homepage collection updated successfully');
 
         return redirect()->route('admin.homepage.collections.index');

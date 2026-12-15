@@ -49,6 +49,18 @@ class DatabaseSeeder extends Seeder
             // Report permissions. Runs after the roles exist, is idempotent,
             // and only adds links (never syncPermissions).
             ReportPermissionSeeder::class,
+
+            // AI control-panel permissions. Same idempotent, add-only rule.
+            AiPermissionSeeder::class,
+
+            // Four free removal providers, Disabled with empty keys. The admin
+            // switches one on after pasting its key.
+            RemovalProviderSeeder::class,
+
+            // One published brand persona. Without it the AI pages showed an
+            // empty persona table while the assistant still named the brand
+            // from the immutable ethics block alone.
+            AiPersonaSeeder::class,
         ]);
 
         // Districts only: DevShippingChargeSeeder stays the single owner of

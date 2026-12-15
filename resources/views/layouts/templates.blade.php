@@ -26,8 +26,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $tpl->text('page_title', $tpl->productName()) }}</title>
-    <meta name="description" content="{{ $tpl->text('meta_description') }}">
+    @include('frontend.layouts.partials.seo-meta', [
+        'pageTitle' => $tpl->text('page_title', $tpl->productName()),
+        'pageDescription' => $tpl->text('meta_description'),
+    ])
     @if($favicon)
         <link rel="icon" href="{{ $favicon }}">
     @endif

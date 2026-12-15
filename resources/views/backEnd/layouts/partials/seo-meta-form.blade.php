@@ -2,10 +2,9 @@
     $seoAdvancedCollapseId = 'seoAdvancedCollapse_' . substr(md5((string) get_class($model) . '|' . (string) ($model->id ?? 'new')), 0, 10);
 
     // The field names are array keys (seo_meta[meta_title]). The x-admin
-    // components resolve old()/errors by the literal name, and Laravel's
+    // components resolve old()/errors by a dot-normalised key, and Laravel's
     // old() reads dot notation, so the previous value is resolved here and
-    // passed in as :value / :selected. There are no validation rules on
-    // these fields today, so the bracket name cannot miss a message.
+    // passed in as :value / :selected as well.
     $seoValue = function (string $key, $default = '') use ($model) {
         return old('seo_meta.' . $key, $model->seoMeta->{$key} ?? $default);
     };
@@ -18,6 +17,17 @@
             ->where('path', ltrim((string) preg_replace('~^public/~', '', (string) $seoImagePath), '/'))
             ->first()
         : null;
+
+    // A small hint under each field says whether the stored value was
+    // generated at save time or typed by the admin. The value itself is
+    // already read back into the input by $seoValue above.
+    $seoSourceHint = function (string $key) use ($model): string {
+        return match ($model->seoMeta->{$key.'_source'} ?? null) {
+            'auto' => 'Auto-generated from this page content on save',
+            'admin' => 'Written by admin',
+            default => '',
+        };
+    };
 @endphp
 
 <div class="row">
@@ -25,12 +35,18 @@
         <x-admin.input name="seo_meta[meta_title]" id="meta_title" label="Meta Title"
                        :value="$seoValue('meta_title')"
                        maxlength="60" />
+        @if($seoSourceHint('meta_title') !== '')
+            <small class="text-muted d-block mt-1">{{ $seoSourceHint('meta_title') }}</small>
+        @endif
     </div>
 
     <div class="col-md-12">
         <x-admin.textarea name="seo_meta[meta_description]" id="meta_description" label="Meta Description"
                           :value="$seoValue('meta_description')"
                           rows="3" maxlength="160" />
+        @if($seoSourceHint('meta_description') !== '')
+            <small class="text-muted d-block mt-1">{{ $seoSourceHint('meta_description') }}</small>
+        @endif
     </div>
 
     <div class="col-md-6">
@@ -66,6 +82,9 @@
     <div class="col-md-6">
         <x-admin.input name="seo_meta[canonical_url]" id="canonical_url" label="Canonical URL" type="url"
                        :value="$seoValue('canonical_url')" />
+        <small class="text-muted d-block mt-1">
+            {{ $seoSourceHint('canonical_url') !== '' ? $seoSourceHint('canonical_url').'. ' : '' }}Query string is removed on save.
+        </small>
     </div>
 
     <div class="col-12">

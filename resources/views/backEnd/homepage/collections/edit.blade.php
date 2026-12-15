@@ -83,6 +83,9 @@
                             </div>
                         </div>
 
+                        @php($model = $collection)
+                        @include('backEnd.layouts.partials.seo-meta-form')
+
                         <div class="col-sm-6 mb-3">
                             <div class="form-group">
                                 <label for="status" class="d-block">Status</label>

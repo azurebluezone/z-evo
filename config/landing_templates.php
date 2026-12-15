@@ -18,6 +18,11 @@
 
 return [
 
+    // A legacy template row can outlive its Blade view (rows 1-6 were seeded
+    // before this registry). The renderer uses this design instead of turning a
+    // published page into a 404, and the data should be remapped when possible.
+    'fallback' => 't1',
+
     'templates' => [
         'ht2' => [
             'name' => 'Premium Collection',

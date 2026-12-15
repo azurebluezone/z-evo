@@ -25,7 +25,6 @@
                 <div>
                     <h5 class="mb-0">Cookie Page</h5>
                     <div class="text-muted small mt-1">
-                        Your copy renders first. The default retention, consent controls and cookie table below it come from code and always stay.
                     </div>
                 </div>
                 <div class="card-header-elements ms-auto">

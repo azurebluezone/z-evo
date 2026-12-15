@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class HomepageCollection extends Model
 {
     use HasFactory;
+    use \App\Traits\HasSeoMeta;
 
     /**
      * Allow-list instead of `$guarded = []`.

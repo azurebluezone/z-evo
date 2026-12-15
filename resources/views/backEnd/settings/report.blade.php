@@ -12,7 +12,7 @@
         <div class="card h-100">
             <div class="card-header border-bottom">
                 <h5 class="card-title mb-0">Stock logic</h5>
-                <p class="text-muted small mb-0">Defaults: warning 0 pcs, remaining badge 2 pcs. A submitted 0 is kept as 0.</p>
+                <p class="text-muted small mb-0"></p>
             </div>
             <div class="card-body">
                 <form method="post" action="{{ route('admin.reports.settings.update') }}">
@@ -22,25 +22,25 @@
                             <label for="stock_warning_threshold" class="form-label">Warning threshold (pcs)</label>
                             <input type="number" min="0" max="100000" step="1" id="stock_warning_threshold" name="stock_warning_threshold"
                                    value="{{ old('stock_warning_threshold', $settings->stock_warning_threshold) }}" class="form-control" required>
-                            <div class="form-text">A product warns when available &lt;= this value. 0 means out-of-stock only.</div>
+                            <div class="form-text"></div>
                         </div>
                         <div class="col-12 col-md-6">
                             <label for="stock_remaining_threshold" class="form-label">Remaining badge threshold (pcs)</label>
                             <input type="number" min="0" max="100000" step="1" id="stock_remaining_threshold" name="stock_remaining_threshold"
                                    value="{{ old('stock_remaining_threshold', $settings->stock_remaining_threshold) }}" class="form-control" required>
-                            <div class="form-text">Shows "only N left" when available &lt;= this value. Default 2; 0 is allowed.</div>
+                            <div class="form-text"></div>
                         </div>
                         <div class="col-12 col-md-6">
                             <label for="report_email" class="form-label">Report email</label>
                             <input type="email" id="report_email" name="report_email"
                                    value="{{ old('report_email', $settings->report_email) }}" class="form-control">
-                            <div class="form-text">The A-to-Z report is sent to this address.</div>
+                            <div class="form-text"></div>
                         </div>
                         <div class="col-12 col-md-6">
                             <label for="send_time" class="form-label">Daily send time</label>
                             <input type="time" id="send_time" name="send_time"
                                    value="{{ old('send_time', substr((string) $settings->send_time, 0, 5)) }}" class="form-control" required>
-                            <div class="form-text">The scheduler checks this clock every minute and sends once per day.</div>
+                            <div class="form-text"></div>
                         </div>
                         <div class="col-12">
                             <div class="form-check form-switch">

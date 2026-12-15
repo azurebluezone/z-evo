@@ -2,11 +2,13 @@
 
 namespace App\Services;
 
+use App\Support\MetaText;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Intervention\Image\Facades\Image;
 
 /**
@@ -23,6 +25,8 @@ use Intervention\Image\Facades\Image;
  */
 class SeoMetaService
 {
+    public function __construct(private readonly SeoAutoGenerator $generator) {}
+
     /**
      * Image attribute inputs owned by this service, never by seo_meta_tags.
      *
@@ -35,8 +39,71 @@ class SeoMetaService
         'image_description' => 'description',
     ];
 
+    /**
+     * Server-side rules for every admin SEO form. The edit screens used to
+     * accept any value (a 300-character title, "not a url", a made-up robots
+     * directive) because no controller validated these nested fields.
+     *
+     * @return array<string, string>
+     */
+    public static function rules(): array
+    {
+        return [
+            'seo_meta' => 'nullable|array',
+            // Storage-level guard. The form and the generator cut a long value
+            // to the 60/160 SEO limit, so 520 characters of admin text is
+            // still accepted and shortened; only a payload too large to be a
+            // meta value at all is rejected here.
+            'seo_meta.meta_title' => 'nullable|string|max:1000',
+            'seo_meta.meta_description' => 'nullable|string|max:5000',
+            'seo_meta.meta_keywords' => 'nullable|string|max:255',
+            // Rule::in keeps the comma inside each directive; the string form
+            // `in:index,follow,...` splits on every comma and rejects them all.
+            'seo_meta.robots' => ['nullable', 'string', Rule::in([
+                'index,follow',
+                'noindex,follow',
+                'index,nofollow',
+                'noindex,nofollow',
+            ])],
+            'seo_meta.canonical_url' => 'nullable|url|max:2048',
+            'seo_meta.meta_image' => 'nullable|file|mimes:jpeg,png,jpg,gif,webp,svg|max:8192',
+            'seo_meta.image_title' => 'nullable|string|max:255',
+            'seo_meta.image_alt' => 'nullable|string|max:255',
+            'seo_meta.image_caption' => 'nullable|string|max:255',
+            'seo_meta.image_description' => 'nullable|string|max:2000',
+            'seo_meta.og_title' => 'nullable|string|max:255',
+            'seo_meta.og_image' => 'nullable|string|max:2048',
+            'seo_meta.og_description' => 'nullable|string|max:2000',
+            'seo_meta.twitter_title' => 'nullable|string|max:255',
+            'seo_meta.twitter_image' => 'nullable|string|max:2048',
+            'seo_meta.twitter_description' => 'nullable|string|max:2000',
+        ];
+    }
+
+    public function validate(Request $request): void
+    {
+        // Real HTTP requests arrive through ConvertEmptyStringsToNull, but a
+        // Request built in a unit test (or posted by a custom client) keeps
+        // ''. Normalise here so "leave it blank" is always allowed by the
+        // nullable rules instead of failing the url/max checks.
+        $seo = (array) $request->input('seo_meta', []);
+
+        if ($seo !== []) {
+            $request->merge([
+                'seo_meta' => array_map(
+                    static fn ($value) => $value === '' ? null : $value,
+                    $seo
+                ),
+            ]);
+        }
+
+        $request->validate(self::rules());
+    }
+
     public function persist(Model $model, Request $request): void
     {
+        $this->validate($request);
+
         $payload = (array) $request->input('seo_meta', []);
         $file = $request->file('seo_meta.meta_image');
 
@@ -45,9 +112,16 @@ class SeoMetaService
         }
 
         $imageMeta = [];
+        $imageMetaPosted = [];
 
         foreach (self::IMAGE_META_KEYS as $key => $column) {
-            $imageMeta[$column] = trim((string) ($payload[$key] ?? ''));
+            // null means "the form did not post this field"; an empty string
+            // means the admin cleared it and the stored value should follow.
+            $posted = $request->has('seo_meta.'.$key);
+            $imageMeta[$column] = $posted
+                ? trim((string) $request->input('seo_meta.'.$key, ''))
+                : null;
+            $imageMetaPosted[$column] = $posted;
             unset($payload[$key]);
         }
 
@@ -57,6 +131,10 @@ class SeoMetaService
             $payload,
             static fn ($value) => ! $value instanceof UploadedFile && $value !== null && $value !== ''
         );
+
+        // Empty SEO fields are generated from this page's own content here,
+        // at save time, so the value is stored instead of invented per render.
+        $payload = $this->generator->apply($model, $payload);
 
         $model->updateSeoMeta($payload);
         $model->unsetRelation('seoMeta');
@@ -69,15 +147,19 @@ class SeoMetaService
 
         $originalName = $file instanceof UploadedFile ? $file->getClientOriginalName() : null;
 
-        $this->syncLibraryItem((string) $path, $imageMeta, $originalName);
+        $this->syncLibraryItem((string) $path, $imageMeta, $imageMetaPosted, $originalName);
     }
 
     /**
      * The media library row that owns this path carries all four attachment
-     * values. Blank form fields fall back to the file name, so the data the
-     * admin sees in the library always matches the image it belongs to.
+     * values. A posted value wins (including an intentional clear); an
+     * untouched field keeps what the row already had, and a freshly uploaded
+     * image keeps the metadata derived from the file itself.
+     *
+     * @param  array<string, string|null>  $imageMeta  posted values, null = not posted
+     * @param  array<string, bool>  $posted  which keys the request carried
      */
-    private function syncLibraryItem(string $path, array $imageMeta, ?string $originalName): void
+    private function syncLibraryItem(string $path, array $imageMeta, array $posted, ?string $originalName): void
     {
         $item = MediaStoreService::import($path, 'seo_meta');
 
@@ -86,25 +168,38 @@ class SeoMetaService
         }
 
         $fallback = MediaStoreService::titleFromFileName($originalName ?: basename($path));
-
         $fresh = $originalName !== null;
-        $title = $imageMeta['title'] !== ''
-            ? $imageMeta['title']
-            : ($fresh ? $fallback : ($item->title ?: $fallback));
 
-        // A fresh upload's media row was just created from the stored
-        // (timestamped) file name, so the original client name wins for all
-        // four values. An existing row keeps whatever the admin saved.
-        $altDefault = $fresh ? $title : ($item->alt_text ?: $title);
-        $captionDefault = $fresh ? $title : ($item->caption ?: $title);
-        $descriptionDefault = $fresh ? $title : ($item->description ?: $title);
+        $next = [];
 
-        $item->fill([
-            'title' => $title,
-            'alt_text' => $imageMeta['alt_text'] !== '' ? $imageMeta['alt_text'] : $altDefault,
-            'caption' => $imageMeta['caption'] !== '' ? $imageMeta['caption'] : $captionDefault,
-            'description' => $imageMeta['description'] !== '' ? $imageMeta['description'] : $descriptionDefault,
-        ])->save();
+        foreach (self::IMAGE_META_KEYS as $column) {
+            $wasPosted = $posted[$column] ?? false;
+            $value = $imageMeta[$column] ?? null;
+
+            if (! $wasPosted) {
+                continue;
+            }
+
+            if ($value !== null && $value !== '') {
+                $next[$column] = $value;
+
+                continue;
+            }
+
+            // A blank field on a fresh upload is not an instruction to erase
+            // the metadata derived from the file; on an existing row it is.
+            if ($fresh) {
+                $next[$column] = $item->{$column} ?: ($column === 'title' ? $fallback : '');
+            } else {
+                $next[$column] = '';
+            }
+        }
+
+        if ($next === []) {
+            return;
+        }
+
+        $item->fill($next)->save();
     }
 
     /**

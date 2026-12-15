@@ -41,8 +41,12 @@
 
 @php
     $fieldId = $id ?: 'field-' . \Illuminate\Support\Str::slug($name, '-');
-    $fieldValue = old($name, $value);
-    $hasError = $errors->has($name);
+    // The form posts seo_meta[meta_title]; Laravel validates and re-flashes it
+    // as seo_meta.meta_title. Resolving both here keeps the old value and the
+    // error message attached to the control instead of silently disappearing.
+    $fieldKey = rtrim(str_replace(['[', ']'], ['.', ''], $name), '.');
+    $fieldValue = old($fieldKey, $value);
+    $hasError = $errors->has($fieldKey);
 @endphp
 
 <label for="{{ $fieldId }}" class="form-label">
@@ -62,6 +66,6 @@
     ]) }}
 >
 
-@error($name)
+@error($fieldKey)
     <div class="invalid-feedback">{{ $message }}</div>
 @enderror

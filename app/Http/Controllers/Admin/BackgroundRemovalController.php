@@ -5,21 +5,24 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\BackgroundRemovalSetting;
 use App\Models\MediaItem;
+use App\Models\WatermarkSetting;
 use App\Services\BackgroundRemovalService;
 use App\Services\MediaStoreService;
+use App\Services\WatermarkService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Toastr;
 
 /**
- * Background removal: settings, a one-image test screen and an in-place apply
- * on an existing library image.
+ * Background removal: one upload screen and an in-place apply on an existing
+ * library image.
  *
- * The test screen is the verification tool: it shows the before/after pair,
- * the route that ran (php/provider) and the removed percentage. Applying to a
- * library row keeps the authentic original in original_path unless the admin
- * turns that off.
+ * The upload screen is deliberately small: pick an image, see the spinner
+ * while it is processed, and the last 12 cleaned results at the bottom. Every
+ * upload is stored in the library, which is the only full history. The
+ * quality rule, original backup and automatic fallback stay in code/config,
+ * not on the page.
  */
 class BackgroundRemovalController extends Controller
 {
@@ -27,21 +30,17 @@ class BackgroundRemovalController extends Controller
 
     public function __construct(
         private BackgroundRemovalService $remover,
-        private MediaStoreService $store
+        private MediaStoreService $store,
+        private WatermarkService $watermark
     ) {}
 
     public function index(Request $request)
     {
         $settings = BackgroundRemovalSetting::current();
 
+        // Only a small strip of recent results: the library owns the history.
         $recent = MediaItem::query()
             ->where('bg_removed', true)
-            ->orderByDesc('id')
-            ->limit(12)
-            ->get();
-
-        $library = MediaItem::query()
-            ->where('mime', 'like', 'image/%')
             ->orderByDesc('id')
             ->limit(12)
             ->get();
@@ -49,44 +48,23 @@ class BackgroundRemovalController extends Controller
         return view('backEnd.background-removal.index', [
             'settings' => $settings,
             'gdReady' => extension_loaded('gd'),
-            'gdVersion' => extension_loaded('gd') ? (defined('GD_VERSION') ? GD_VERSION : 'loaded') : null,
             'recent' => $recent,
-            'library' => $library,
-            'preview' => session('bgremove_preview'),
         ]);
     }
 
     public function update(Request $request)
     {
-        $data = $request->validate([
+        $request->validate([
             'enabled' => 'nullable|boolean',
-            'auto_apply' => 'nullable|boolean',
-            'php_threshold' => 'required|integer|min:30|max:95',
-            'provider' => 'required|in:'.implode(',', BackgroundRemovalSetting::PROVIDERS),
-            'provider_key' => 'nullable|string|max:2000',
-            'provider_endpoint' => 'nullable|url|max:255',
-            'provider_header' => 'nullable|string|max:48',
-            'keep_original' => 'nullable|boolean',
         ]);
 
         $settings = BackgroundRemovalSetting::current();
         $settings->enabled = $request->boolean('enabled');
-        $settings->auto_apply = $request->boolean('auto_apply');
-        $settings->php_threshold = (int) $data['php_threshold'];
-        $settings->provider = $data['provider'];
-        $settings->provider_endpoint = $data['provider_endpoint'] ?? null;
-        $settings->provider_header = $data['provider_header'] ?: 'x-api-key';
-        $settings->keep_original = $request->boolean('keep_original');
-
-        if (! empty($data['provider_key'])) {
-            $settings->provider_key = $data['provider_key'];
-        }
-
         $settings->save();
 
         Toastr::success('Background removal settings saved', 'Success');
 
-        return redirect()->route('admin.background-removal.index');
+        return redirect()->route('admin.removal-settings.index');
     }
 
     /** Upload one image, run the best route and show the pair. Nothing is stored. */
@@ -130,32 +108,65 @@ class BackgroundRemovalController extends Controller
         return redirect()->route('admin.background-removal.index')->with('bgremove_preview', $payload);
     }
 
-    /** Upload one image, remove its background and store it in the library. */
+    /** Upload one image or pick a library image, remove its background and store it. */
     public function import(Request $request)
     {
         $request->validate([
-            'image' => 'required|file|mimes:jpeg,png,jpg,webp|max:8192',
+            'image' => 'nullable|file|mimes:jpeg,png,jpg,webp|max:8192',
+            'media_id' => 'nullable|integer|exists:media_items,id',
             'watermark' => 'nullable|boolean',
         ]);
 
         $settings = BackgroundRemovalSetting::current();
 
         if (! $settings->isActive()) {
-            Toastr::warning('Background removal is switched off, so the image was stored untouched.', 'Service off');
+            Toastr::warning('Background removal is switched off.', 'Service off');
 
             return redirect()->route('admin.background-removal.index');
         }
 
-        $item = $this->store->store($request->file('image'), [
-            'remove_bg' => true,
-            'watermark' => $request->boolean('watermark'),
-        ]);
+        if ($request->hasFile('image')) {
+            $item = $this->store->store($request->file('image'), [
+                'remove_bg' => true,
+                'watermark' => $request->boolean('watermark'),
+            ]);
 
-        if ($item->bg_removed) {
-            Toastr::success('Image stored in the library with the background removed.', 'Stored');
-        } else {
-            Toastr::warning('Removal was too weak, so the authentic original image was stored.', 'Original kept');
+            if ($item->bg_removed) {
+                Toastr::success('Image stored in the library with the background removed.', 'Stored');
+            } else {
+                Toastr::success('Image stored in the library.', 'Stored');
+            }
+
+            return redirect()->route('admin.background-removal.index');
         }
+
+        $media = MediaItem::query()->find((int) $request->input('media_id', 0));
+
+        if ($media === null) {
+            Toastr::warning('Pick an image from the Media Library or upload a new one.', 'No image');
+
+            return redirect()->route('admin.background-removal.index');
+        }
+
+        if (! is_file(public_path($media->path))) {
+            Toastr::warning('The selected image is missing on disk.', 'Missing file');
+
+            return redirect()->route('admin.background-removal.index');
+        }
+
+        $result = $this->removeFromMedia($settings, $media);
+
+        if ($result === null) {
+            Toastr::warning('Every route was too weak, so the authentic original was kept.', 'Original kept');
+
+            return redirect()->route('admin.background-removal.index');
+        }
+
+        if ($request->boolean('watermark')) {
+            $this->stampWatermark($media);
+        }
+
+        Toastr::success('Background removed and stored in the library.', 'Stored');
 
         return redirect()->route('admin.background-removal.index');
     }
@@ -169,11 +180,28 @@ class BackgroundRemovalController extends Controller
             return $this->applyResponse($request, false, 'Background removal is switched off.');
         }
 
-        $sourceAbsolute = public_path($media->path);
-
-        if (! is_file($sourceAbsolute)) {
+        if (! is_file(public_path($media->path))) {
             return $this->applyResponse($request, false, 'The stored file is missing on disk.');
         }
+
+        $result = $this->removeFromMedia($settings, $media);
+
+        if ($result === null) {
+            return $this->applyResponse($request, false, 'Every route was too weak, so the authentic original was kept.');
+        }
+
+        return $this->applyResponse($request, true, 'Background removed and stored; original kept.');
+    }
+
+    /**
+     * Run the removal chain on a stored image and replace its file.
+     * Returns the route result, or null when every route was too weak.
+     *
+     * @return array{percent:int|float,route:string}|null
+     */
+    private function removeFromMedia(BackgroundRemovalSetting $settings, MediaItem $media): ?array
+    {
+        $sourceAbsolute = public_path($media->path);
 
         $folder = MediaStoreService::UPLOAD_ROOT.'/'.now()->format('Y/m');
         $targetRelative = $folder.'/'.(Str::slug(pathinfo($media->path, PATHINFO_FILENAME)) ?: 'image')
@@ -183,7 +211,11 @@ class BackgroundRemovalController extends Controller
         $result = $this->remover->process($sourceAbsolute, public_path($targetRelative), $settings);
 
         if ($result === null) {
-            return $this->applyResponse($request, false, 'Every route was too weak, so the authentic original was kept.');
+            // The chain ran and every route failed: keep the authentic file
+            // and mark the media row failed instead of claiming success.
+            $media->forceFill(['bg_route' => 'failed'])->save();
+
+            return null;
         }
 
         $originalPath = $media->original_path;
@@ -218,7 +250,30 @@ class BackgroundRemovalController extends Controller
             File::delete(public_path($oldPath));
         }
 
-        return $this->applyResponse($request, true, 'Background removed and stored; original kept.');
+        return $result;
+    }
+
+    /** Stamp the saved watermark onto a media row that was just cleaned. */
+    private function stampWatermark(MediaItem $media): void
+    {
+        $settings = WatermarkSetting::current();
+
+        if (! $settings->isEnabled() || ! $settings->coversExtension(pathinfo($media->path, PATHINFO_EXTENSION))) {
+            return;
+        }
+
+        $backup = $this->watermark->apply(public_path($media->path), $settings);
+
+        if ($backup === null) {
+            return;
+        }
+
+        $media->forceFill([
+            'watermarked' => true,
+            'size' => @filesize(public_path($media->path)) ?: $media->size,
+            'hash' => @hash_file('sha256', public_path($media->path)) ?: $media->hash,
+            'original_path' => $media->original_path ?: ($backup !== '' ? $backup : null),
+        ])->save();
     }
 
     private function applyResponse(Request $request, bool $ok, string $message)

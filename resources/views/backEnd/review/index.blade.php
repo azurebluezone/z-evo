@@ -54,7 +54,7 @@
                         </td>
                         <td class="fw-medium">{{$value->name}}</td>
                         <td>{{$value->email}}</td>
-                        <td>{{Str::limit($value->review,50)}}</td>
+                        <td>{{ \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) $value->review), ENT_QUOTES | ENT_HTML5, 'UTF-8'))), 50) }}</td>
                         <td>
                             @if($value->product)
                                 {{-- products.edit exists: GET admin/products/{id}/edit --}}

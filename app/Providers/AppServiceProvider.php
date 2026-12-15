@@ -14,10 +14,17 @@ use App\Models\OrderStatus;
 use App\Models\PaymentGateway;
 use App\Models\SocialMedia;
 use App\Services\Admin\PageStats;
+use App\Services\Ai\AiFeatureGate;
+use App\Services\Ai\GatewayAdapter;
+use App\Services\Ai\GatewayClient;
+use App\Services\Ai\OpenAiCompatibleAdapter;
+use App\Services\Ai\ProviderAdapter;
 use App\Support\AnalyticsCache;
 use App\Support\ThemeViewFinder;
 use Config;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -29,6 +36,21 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
+        $this->app->bind(ProviderAdapter::class, function ($app) {
+            $setting = \App\Models\AiProviderSetting::activeOrNull();
+
+            // Every saved provider row is a standard OpenAI-compatible client,
+            // including the local 5050 gateway. Its base URL already contains
+            // /v1, so no provider-specific branch is needed here.
+            if ($setting !== null && trim((string) $setting->base_url) !== '') {
+                return new OpenAiCompatibleAdapter($setting);
+            }
+
+            // Legacy fallback for installs with no provider row: the built-in
+            // gateway client keeps working with the older AI_BASE_URL value.
+            return $app->make(GatewayAdapter::class);
+        });
+
         // Front-end template switching: hand view lookups to the themed finder
         // so App\Support\FrontendTheme can decide which template set answers.
         // Only the two constructor arguments Laravel itself passes are given -
@@ -57,6 +79,21 @@ class AppServiceProvider extends ServiceProvider
     {
         // Use Bootstrap for pagination
         Paginator::useBootstrap();
+
+        View::composer([
+            'frontend.layouts.app',
+            'frontend.fm.layouts',
+            'frontend.layouts.partials.header',
+            'frontend.fm.partials.header.search-bar',
+            'frontend.fm.partials.header.mobile-nav-drawer',
+        ], function ($view): void {
+            $gate = app(AiFeatureGate::class);
+            $visual = $gate->enabled('ai_visual_search');
+            $view->with('aiTextEnabled', $gate->enabled('ai_nl_search'))
+                ->with('aiVoiceEnabled', $gate->enabled('ai_voice_search'))
+                ->with('aiVisualEnabled', $visual)
+                ->with('aiVisualUploadUrl', $visual ? URL::temporarySignedRoute('ai.vision.upload', now()->addMinutes(15)) : '');
+        });
 
         // Orders feed the dashboard's revenue/order KPIs. Hooking the model
         // means every write path - checkout, admin edit, status change, bulk

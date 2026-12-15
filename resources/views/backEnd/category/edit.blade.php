@@ -23,7 +23,7 @@
             </div>
 
             <div class="col-12">
-                @include('frontend.layouts.partials.seo-fields', ['edit_data' => $edit_data])
+                @include('backEnd.layouts.partials.seo-meta-form')
             </div>
 
             <div class="col-12 col-md-6">

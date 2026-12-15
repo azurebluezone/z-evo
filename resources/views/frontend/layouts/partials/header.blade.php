@@ -80,6 +80,9 @@
                         <div class="header-form-group">
                             <button type="button" class="search-close-btn"><i class="las la-arrow-up"></i></button>
                             <input type="text" class="form--control" name="search" value="{{ request('search') }}" placeholder="I am shopping for...">
+                            @include('frontend.shared.ai.search-trigger', ['aiVariant' => 'classic', 'enabled' => $aiTextEnabled ?? false])
+                            @include('frontend.shared.ai.microphone-trigger', ['aiVariant' => 'classic', 'enabled' => $aiVoiceEnabled ?? false])
+                            @include('frontend.shared.ai.camera-trigger', ['aiVariant' => 'classic', 'enabled' => $aiVisualEnabled ?? false])
                         </div>
                         <button class="icon" type="submit"><i class="las la-search"></i></button>
                     </form>

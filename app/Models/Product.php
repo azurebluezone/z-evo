@@ -86,12 +86,12 @@ class Product extends Model
 
     public function image()
     {
-        return $this->hasOne(Productimage::class, 'product_id')->select('id', 'image', 'product_id');
+        return $this->hasOne(Productimage::class, 'product_id')->select('id', 'image', 'product_id', 'media_id');
     }
 
     public function images()
     {
-        return $this->hasMany(Productimage::class, 'product_id')->select('id', 'image', 'product_id', 'title');
+        return $this->hasMany(Productimage::class, 'product_id')->select('id', 'image', 'product_id', 'title', 'media_id');
     }
 
     public function reviews()

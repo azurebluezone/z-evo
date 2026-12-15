@@ -144,7 +144,7 @@ Edit Landing Page
                         </div>
 
                         @php
-                            $model = new App\Models\LandingPage();
+                            $model = $landingPage;
                         @endphp
                         @component('backEnd.layouts.partials.collapse-card', ['title' => 'SEO Meta Tags', 'collapseId' => 'seoMetaCollapse', 'toggleText' => 'SEO'])
                             @include('backEnd.layouts.partials.seo-meta-form')

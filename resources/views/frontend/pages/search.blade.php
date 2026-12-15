@@ -9,10 +9,10 @@
 
         @if(!empty($term))
             <p style="color: #777; margin-bottom: 24px;">
-                &ldquo;{{ $term }}&rdquo; এর জন্য {{ $products->total() ?? 0 }} টি পণ্য পাওয়া গেছে
+                &ldquo;{{ $term }}&rdquo;  {{ $products->total() ?? 0 }} 
             </p>
         @else
-            <p style="color: #777; margin-bottom: 24px;">খুঁজতে চাওয়া শব্দ লিখুন।</p>
+            <p style="color: #777; margin-bottom: 24px;"></p>
         @endif
 
         @if(isset($products) && $products->count())

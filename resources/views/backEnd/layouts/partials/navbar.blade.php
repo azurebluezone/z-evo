@@ -40,6 +40,15 @@
             </li>
             <!-- / Style Switcher-->
 
+            <!-- Visit Store -->
+            <li class="nav-item me-sm-2 me-xl-0">
+                <a class="nav-link btn btn-icon btn-text-secondary rounded-0" href="{{ route('home') }}" aria-label="Visit store" title="Visit store">
+                    <i class="icon-base ri ri-eye-line icon-22px"></i>
+                    <span class="d-none ms-2">Visit</span>
+                </a>
+            </li>
+            <!-- / Visit Store -->
+
             <!-- Notification -->
             @php
             $notifications = auth()->user()->notifications->take(5) ?? collect();

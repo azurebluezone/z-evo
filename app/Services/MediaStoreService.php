@@ -55,9 +55,10 @@ class MediaStoreService
     ) {}
 
     /**
-     * Human attribute text from a file name. Every image the shop stores keeps
-     * the same four attachment values the media details panel edits, so a
-     * freshly uploaded row is never blank: "Red-Shoe_2.png" -> "Red Shoe 2".
+     * Human attribute text from a file name. Kept only as a last-resort
+     * fallback for callers that have no readable image (SEO defaults); new
+     * uploads derive their attachment text from the image itself through
+     * ImageMetadataService, never from this name.
      */
     public static function titleFromFileName(string $name): string
     {
@@ -128,6 +129,9 @@ class MediaStoreService
                         $bgRoute = $result['route'];
                     }
                 } else {
+                    // The attempt ran and every route failed: the original is
+                    // kept and the media row carries the failed marker.
+                    $bgRoute = 'failed';
                     Log::info('bg-remove: upload kept the authentic original', ['path' => $relativePath]);
                 }
             }
@@ -156,15 +160,15 @@ class MediaStoreService
             ? 'image/png'
             : ($file->getClientMimeType() ?: (@mime_content_type($absolutePath) ?: null));
 
-        $title = self::titleFromFileName($file->getClientOriginalName());
+        $meta = ImageMetadataService::derive($absolutePath);
 
         return MediaItem::create([
             'path' => $relativePath,
             'original_name' => $file->getClientOriginalName(),
-            'title' => $title,
-            'alt_text' => $title,
-            'caption' => $title,
-            'description' => $title,
+            'title' => $meta['title'],
+            'alt_text' => $meta['alt_text'],
+            'caption' => $meta['caption'],
+            'description' => $meta['description'],
             'category_id' => ! empty($options['category_id']) ? (int) $options['category_id'] : null,
             'mime' => $mime,
             'size' => @filesize($absolutePath) ?: 0,
@@ -275,15 +279,15 @@ class MediaStoreService
         }
 
         $info = @getimagesize($absolute);
-        $title = self::titleFromFileName(basename($path));
+        $meta = ImageMetadataService::derive($absolute);
 
         return MediaItem::create([
             'path' => $path,
             'original_name' => basename($path),
-            'title' => $title,
-            'alt_text' => $title,
-            'caption' => $title,
-            'description' => $title,
+            'title' => $meta['title'],
+            'alt_text' => $meta['alt_text'],
+            'caption' => $meta['caption'],
+            'description' => $meta['description'],
             'mime' => @mime_content_type($absolute) ?: ($info['mime'] ?? null),
             'size' => @filesize($absolute) ?: 0,
             'width' => $info ? (int) $info[0] : null,

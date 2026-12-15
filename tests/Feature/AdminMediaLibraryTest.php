@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\WatermarkSetting;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /**
@@ -26,6 +27,8 @@ class AdminMediaLibraryTest extends TestCase
     private array $mediaIds = [];
 
     private array $galleryIds = [];
+
+    private array $productIds = [];
 
     private array $paths = [];
 
@@ -45,6 +48,7 @@ class AdminMediaLibraryTest extends TestCase
     protected function tearDown(): void
     {
         Productimage::whereIn('id', $this->galleryIds)->delete();
+        Product::whereIn('id', $this->productIds)->forceDelete();
         MediaItem::whereIn('id', $this->mediaIds)->delete();
 
         foreach ($this->paths as $path) {
@@ -209,6 +213,95 @@ class AdminMediaLibraryTest extends TestCase
         $this->assertSame('__qa alt', $item->alt_text);
         $this->assertSame('__qa caption', $item->caption);
         $this->assertSame('__qa description', $item->description);
+    }
+
+    public function test_media_library_panel_shows_every_stored_detail(): void
+    {
+        $this->actingAs($this->admin());
+
+        $item = $this->mediaItem('__qa-library-panel.png', 'uploads/media/__qa/panel.png');
+        $item->update([
+            'title' => '__qa panel title',
+            'alt_text' => '__qa panel alt',
+            'caption' => '__qa panel caption',
+            'description' => '__qa panel description',
+            'source' => '__qa-panel-source',
+            'watermarked' => true,
+            'original_path' => 'uploads/media/__qa/panel-original.png',
+            'bg_removed' => true,
+            'bg_removed_percent' => 12.5,
+            'bg_route' => 'local',
+        ]);
+
+        $this->get(route('admin.media.index'))
+            ->assertOk()
+            ->assertSee('data-media-hash="'.str_repeat('a', 64).'"', false)
+            ->assertSee('data-media-path="uploads/media/__qa/panel.png"', false)
+            ->assertSee('data-media-category=', false)
+            ->assertSee('data-media-uploader=', false)
+            ->assertSee('data-media-watermarked="Yes"', false)
+            ->assertSee('data-media-bg-removed="Yes"', false)
+            ->assertSee('data-media-original-path="uploads/media/__qa/panel-original.png"', false)
+            ->assertSee('id="mediaDetailsHash"', false)
+            ->assertSee('id="mediaDetailsUploader"', false)
+            ->assertSee('id="mediaDetailsOriginal"', false)
+            ->assertSee('id="mediaDetailsUpdated"', false)
+            ->assertSee('SHA-256');
+    }
+
+    public function test_product_edit_preselects_the_linked_media_item(): void
+    {
+        $this->actingAs($this->admin());
+
+        $media = $this->mediaItem('__qa-product-link.png', 'uploads/media/__qa/product-link.png');
+
+        $product = Product::create([
+            'name' => '__qa product link',
+            'slug' => '__qa-product-link-'.Str::lower(Str::random(6)),
+            'category_id' => (int) Product::query()->whereNotNull('category_id')->value('category_id'),
+            'product_code' => '__QA-'.Str::upper(Str::random(6)),
+            'purchase_price' => 0,
+            'new_price' => 0,
+            'status' => 1,
+        ]);
+        $this->productIds[] = $product->id;
+
+        $gallery = new Productimage;
+        $gallery->product_id = $product->id;
+        $gallery->image = $media->path;
+        $gallery->media_id = $media->id;
+        $gallery->title = '__qa product link';
+        $gallery->save();
+        $this->galleryIds[] = $gallery->id;
+
+        $this->get(route('products.edit', $product->id))
+            ->assertOk()
+            ->assertSee('data-selected="'.$media->id.'"', false)
+            ->assertSee('value="'.$media->id.'"', false);
+    }
+
+    public function test_media_upload_derives_metadata_from_the_image(): void
+    {
+        $this->actingAs($this->admin());
+
+        $file = UploadedFile::fake()->image('warehouse-pallet-photo.jpg', 1200, 800);
+
+        $this->post(route('admin.media.store'), ['files' => [$file]])->assertRedirect();
+
+        $item = MediaItem::query()
+            ->where('original_name', 'warehouse-pallet-photo.jpg')
+            ->latest('id')
+            ->first();
+
+        $this->assertNotNull($item, 'The upload did not create a media row.');
+        $this->mediaIds[] = $item->id;
+        $this->paths[] = $item->path;
+
+        $this->assertNotSame('Warehouse Pallet Photo', $item->title);
+        $this->assertStringContainsString('JPEG', $item->title);
+        $this->assertStringContainsString('1200 by 800', $item->alt_text);
+        $this->assertStringContainsString('1200 by 800', $item->description);
+        $this->assertNotSame($item->caption, $item->description);
     }
 
     public function test_delete_refuses_while_a_product_gallery_uses_the_image(): void

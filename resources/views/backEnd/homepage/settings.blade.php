@@ -11,7 +11,7 @@
 <div class="card rounded-0">
 
     <div class="card-body">
-        <form id="homeSettingsForm" method="post" action="{{ route('admin.homepage.settings.update') }}" class="row g-3">
+        <form id="homeSettingsForm" method="post" action="{{ route('admin.homepage.settings.update') }}" class="row g-3" enctype="multipart/form-data">
                     @csrf
 
                     <div class="col-12">
@@ -285,6 +285,18 @@
                         <label class="form-label">Custom Title</label>
                         <input type="text" class="form-control" name="home_footer_title" value="{{ old('home_footer_title', $settings->home_footer_title) }}" placeholder="Footer">
                     </div>
+
+                    <div class="col-12">
+                        <hr class="my-2">
+                    </div>
+
+                    <div class="col-12">
+                        <h5 class="mb-2">Homepage SEO</h5>
+                        <p class="text-muted small mb-2">Leave a field empty and it is generated from the homepage content on save.</p>
+                    </div>
+
+                    @php($model = $settings)
+                    @include('backEnd.layouts.partials.seo-meta-form')
 
         </form>
     </div>

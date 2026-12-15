@@ -81,7 +81,6 @@
                                     <div class="d-flex align-items-center gap-2 mt-3" id="wmCurrentImage">
                                         <img src="{{ \App\Support\MediaPath::url($settings->image_path) }}"
                                              alt="Current watermark image" class="rounded border" style="max-height: 64px;">
-                                        <span class="text-muted small text-break">{{ $settings->image_path }}</span>
                                     </div>
                                 @endif
                             </div>
@@ -115,11 +114,7 @@
                                 </div>
                             </div>
                             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
-                                <span class="text-muted small" id="wmPreviewStatus">
-                                    <span class="spinner-border spinner-border-sm me-1 d-none" data-wm-busy role="status" aria-hidden="true"></span>
-                                    <span id="wmPreviewText">Waiting for the first poll.</span>
-                                </span>
-                                <span class="badge bg-label-secondary" id="wmPreviewType">{{ $currentType }}</span>
+                               
                             </div>
                         </div>
                     </div>

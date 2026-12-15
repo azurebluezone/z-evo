@@ -11,7 +11,8 @@
 
 @php
     $fieldId = $id ?: 'field-' . \Illuminate\Support\Str::slug($name, '-');
-    $hasError = $errors->has($name);
+    $fieldKey = rtrim(str_replace(['[', ']'], ['.', ''], $name), '.');
+    $hasError = $errors->has($fieldKey);
 @endphp
 
 <label for="{{ $fieldId }}" class="form-label">
@@ -27,8 +28,8 @@
         'required' => $required,
         'aria-invalid' => $hasError ? 'true' : 'false',
     ]) }}
->{{ old($name, $value) }}</textarea>
+>{{ old($fieldKey, $value) }}</textarea>
 
-@error($name)
+@error($fieldKey)
     <div class="invalid-feedback">{{ $message }}</div>
 @enderror

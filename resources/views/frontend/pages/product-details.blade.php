@@ -247,7 +247,32 @@
                                             </div>
                                          </div>
                                          <div class="tab-pane fade" id="reviews">
-                                            <div class="review-area"></div>
+                                            <div class="review-area">
+                                                <h5 class="mb-4">Customer Reviews ({{ $productReviews->count() }})</h5>
+                                                @forelse($productReviews as $productReview)
+                                                    @php
+                                                        $reviewText = (string) ($productReview->review ?? '');
+                                                        $reviewText = preg_replace('~</p\s*>|<br\s*/?>~i', "\n", $reviewText);
+                                                        $reviewText = trim(html_entity_decode(strip_tags($reviewText), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                                                    @endphp
+                                                    <article class="border rounded p-3 mb-3">
+                                                        <div class="d-flex justify-content-between align-items-start gap-3">
+                                                            <div>
+                                                                <h6 class="mb-1">{{ $productReview->name ?: 'Customer' }}</h6>
+                                                                <div class="text-warning" aria-label="Rating: {{ (int) $productReview->ratting }} out of 5">
+                                                                    @for($star = 1; $star <= 5; $star++)
+                                                                        <i class="las la-star{{ $star <= (int) $productReview->ratting ? '' : '-o' }}"></i>
+                                                                    @endfor
+                                                                </div>
+                                                            </div>
+                                                            <small class="text-muted">{{ $productReview->created_at?->format('d M Y') }}</small>
+                                                        </div>
+                                                        <p class="mb-0 mt-2 text-break">{{ $reviewText }}</p>
+                                                    </article>
+                                                @empty
+                                                    <p class="text-muted">No reviews yet.</p>
+                                                @endforelse
+                                            </div>
                                          </div>
                                          @if(!empty($product->pro_video) || (isset($product_videos) && count($product_videos) > 0))
                                              <div class="tab-pane fade" id="video">

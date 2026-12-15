@@ -1,8 +1,5 @@
 @extends('frontend.layouts.app')
 
-@section('title', 'Home')
-@section('meta_description', 'Build your dream e-commerce store with Z-Evo-Commerce, a feature-packed platform offering secure payments and customizable designs to scale your business effortlessly.')
-
 @section('content')
 {{-- Main Content --}}
         {{-- Hero Banner Section --}}

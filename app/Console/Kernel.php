@@ -32,6 +32,12 @@ class Kernel extends ConsoleKernel
         $schedule->command('reports:send-daily')
             ->everyMinute()
             ->withoutOverlapping(5);
+
+        // Phase 5 retention: 90 days of AI request logs, 24 hours of vision
+        // images. Non-destructive to the storefront and safe to re-run.
+        $schedule->command('ai:retention-prune')
+            ->dailyAt('03:15')
+            ->withoutOverlapping(30);
     }
 
     /**

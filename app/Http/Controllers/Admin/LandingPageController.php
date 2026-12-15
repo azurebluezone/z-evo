@@ -9,6 +9,7 @@ use App\Models\Template;
 use App\Services\MediaStoreService;
 use App\Services\SeoMetaService;
 use App\Support\LandingTemplateVars;
+use App\Support\LandingTemplateView;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Toastr;
@@ -103,9 +104,14 @@ class LandingPageController extends Controller
         // keeps the campaign's current template selectable after deactivation.
         $template = Template::findOrFail($id);
 
+        // An inactive legacy row can have no view file. Preview the fallback
+        // design with that design's variable map instead of returning a 404.
+        $resolved = LandingTemplateView::resolve($template);
+        $design = $resolved['template'] ?? $template;
+
         $landingPage = new LandingPage;
-        $landingPage->title = (string) (config('landing_templates.templates.'.$template->view_name.'.name') ?: $template->name);
-        $landingPage->subtitle = $template->description;
+        $landingPage->title = (string) (config('landing_templates.templates.'.$design->view_name.'.name') ?: $design->name);
+        $landingPage->subtitle = $design->description;
         $landingPage->description = null;
         $landingPage->cta_text = 'Order Now';
         $landingPage->cta_link = route('landing.order');
@@ -120,12 +126,9 @@ class LandingPageController extends Controller
             'product_id' => null,
         ];
 
-        $templateView = 'templates.'.$template->view_name;
-        if (! view()->exists($templateView)) {
-            abort(404, 'Template view not found: '.$templateView);
-        }
+        $templateView = $resolved['view'];
 
-        $tpl = LandingTemplateVars::make($landingPage, $template, null);
+        $tpl = LandingTemplateVars::make($landingPage, $design, null);
 
         return view($templateView, compact('landingPage', 'tpl'));
     }
@@ -217,7 +220,13 @@ class LandingPageController extends Controller
     public function edit($id)
     {
         $landingPage = LandingPage::findOrFail($id);
-        $templates = Template::active()->get();
+        // Keep the page's current template selectable even when it is inactive
+        // or legacy, otherwise the form silently switches designs on save.
+        $templates = Template::query()
+            ->where('is_active', true)
+            ->orWhere('id', $landingPage->template_id)
+            ->orderBy('id')
+            ->get();
 
         return view('backEnd.landing-pages.edit', compact('landingPage', 'templates'));
     }

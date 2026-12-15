@@ -50,7 +50,7 @@
                         <option value="{{ $value->id }}" @if(old('customer_id') == $value->id) selected @endif>{{ $value->name }}</option>
                       @endforeach
                     </select>
-                    <div class="form-text">A linked customer's name and email win over the two fields below.</div>
+                    <div class="form-text"></div>
                     @error('customer_id')
                       <span class="invalid-feedback d-block fw-semibold" role="alert">
                         <strong>{{ $message }}</strong>

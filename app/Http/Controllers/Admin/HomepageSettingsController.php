@@ -85,6 +85,13 @@ class HomepageSettingsController extends Controller
             'home_service_title' => $request->input('home_service_title'),
         ]);
 
+        // Homepage SEO lives on the GeneralSetting row (the same row the site
+        // SEO form edits), so an empty title/description/canonical is filled
+        // from the homepage content here instead of at render time.
+        if ($request->has('seo_meta')) {
+            app(\App\Services\SeoMetaService::class)->persist($settings, $request);
+        }
+
         Toastr::success('Success', 'Home settings updated successfully');
 
         return redirect()->back();

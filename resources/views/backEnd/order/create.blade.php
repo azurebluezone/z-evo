@@ -218,20 +218,18 @@
                                         </table>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
 
-                <div class="col-12">
-                    <div class="card rounded-0 mb-4 admin-note-card">
-                        <div class="card-header border-bottom">
-                            <h5 class="card-title mb-0 fw-semibold">Admin Note</h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="form-floating form-floating-outline">
-                                <textarea class="form-control rounded-0" name="admin_note" id="adminNote" placeholder="Internal note about this order" style="height: 100px">{{ old('admin_note') }}</textarea>
-                                <label for="adminNote">Admin Note</label>
+                                {{-- The note belongs to the order summary, not
+                                     a section of its own. --}}
+                                <div class="col-12">
+                                    <div class="border-top pt-3">
+                                        <h6 class="fw-semibold mb-2">Admin Note</h6>
+                                        <div class="form-floating form-floating-outline">
+                                            <textarea class="form-control rounded-0" name="admin_note" id="adminNote" placeholder="Internal note about this order" style="height: 100px">{{ old('admin_note') }}</textarea>
+                                            <label for="adminNote">Admin Note</label>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>

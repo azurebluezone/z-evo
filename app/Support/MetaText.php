@@ -30,6 +30,27 @@ namespace App\Support;
  */
 class MetaText
 {
+    /** Longest title the admin form and the <title> tag accept. */
+    public const TITLE_LIMIT = 60;
+
+    /** Longest meta description the admin form and the tag accept. */
+    public const DESCRIPTION_LIMIT = 160;
+
+    /**
+     * A URL a crawler may index: the query string and the fragment are
+     * dropped, so "?utm_source=fb" never reaches rel=canonical.
+     */
+    public static function canonical(mixed $value): string
+    {
+        $url = self::plain($value);
+
+        if ($url === '') {
+            return '';
+        }
+
+        return preg_replace('/[?#].*$/u', '', $url) ?? $url;
+    }
+
     /**
      * Plain-text form of a shop value, safe to hand to @section('meta_description').
      * Non-strings and blanks come back as an empty string.

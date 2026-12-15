@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\LandingPage;
 use App\Models\Template;
 use App\Support\LandingTemplateVars;
+use App\Support\LandingTemplateView;
 
 class LandingPageController extends Controller
 {
@@ -16,15 +17,12 @@ class LandingPageController extends Controller
             ->where('status', 1)
             ->firstOrFail();
 
-        // Get template view name
-        $templateView = 'templates.'.$landingPage->template->view_name;
+        // A legacy template row can have no view file. Resolve to a real design
+        // instead of aborting: the page is published and must keep rendering.
+        $resolved = LandingTemplateView::resolve($landingPage->template);
+        $templateView = $resolved['view'];
 
-        // Check if template view exists, otherwise stop with a 404.
-        if (! view()->exists($templateView)) {
-            abort(404, 'Template view not found: '.$templateView);
-        }
-
-        $tpl = LandingTemplateVars::make($landingPage, $landingPage->template, null);
+        $tpl = LandingTemplateVars::make($landingPage, $resolved['template'], null);
 
         // Direct landing pages previously passed no campaign context, so the
         // event layer skipped ViewContent and Lead entirely. The page's own
@@ -34,7 +32,7 @@ class LandingPageController extends Controller
             'id' => $tpl->campaignId(),
             'slug' => $landingPage->slug,
             'name' => $landingPage->title,
-            'template' => $landingPage->template->view_name ?? 'default',
+            'template' => $resolved['template']->view_name ?? 'default',
             'product_id' => $tpl->productId(),
             'product_name' => $tpl->productName(),
             'price' => $tpl->priceCurrentNumber(),

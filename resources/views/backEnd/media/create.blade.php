@@ -43,7 +43,7 @@
                 @error('category_id')
                     <span class="invalid-feedback d-block fw-semibold" role="alert"><strong>{{ $message }}</strong></span>
                 @enderror
-                <div class="form-text">Product pickers show this category first, then uncategorised images.</div>
+                <div class="form-text"></div>
             </div>
 
             <div class="border rounded p-3 mb-3">
@@ -60,7 +60,6 @@
                 </div>
                 <div class="form-text">
                     @if($bgSettings->isActive())
-                        PHP removes the background first; below {{ $bgSettings->php_threshold }}% the provider runs, and if that is also weak the authentic original is stored.
                     @else
                         Background removal is switched off on the Background Removal page.
                     @endif

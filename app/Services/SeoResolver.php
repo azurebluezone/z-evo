@@ -69,6 +69,11 @@ class SeoResolver
             $title = MetaText::plain($pageTitle ?? '');
         }
         if ($title === '') {
+            // A homepage (or any page with no model) still has its own SEO
+            // record, stored on the GeneralSetting row.
+            $title = MetaText::plain($this->meta($site)?->meta_title ?? '');
+        }
+        if ($title === '') {
             $title = $siteName;
         }
 
@@ -106,12 +111,14 @@ class SeoResolver
             $keywords = MetaText::plain($this->meta($site)?->meta_keywords ?? '');
         }
 
-        $canonical = MetaText::plain($meta?->canonical_url ?? '');
+        $canonical = MetaText::canonical($meta?->canonical_url ?? '');
         if ($canonical === '') {
-            $canonical = MetaText::plain($pageCanonical ?? '');
+            $canonical = MetaText::canonical($pageCanonical ?? '');
         }
         if ($canonical === '') {
-            $canonical = url()->current();
+            // url()->current() already drops the query string; the helper
+            // keeps a page section that passed one from leaking it.
+            $canonical = MetaText::canonical(url()->current());
         }
 
         $robots = MetaText::plain($meta?->robots ?? '') ?: 'index,follow';
@@ -125,15 +132,15 @@ class SeoResolver
         $twitterImage = MetaText::plain($meta?->twitter_image ?? '') ?: $ogImage;
 
         return [
-            'title' => MetaText::limited($title, 65),
-            'description' => MetaText::limited($description, 160),
+            'title' => MetaText::limited($title, MetaText::TITLE_LIMIT),
+            'description' => MetaText::limited($description, MetaText::DESCRIPTION_LIMIT),
             'keywords' => MetaText::limited($keywords, 255),
             'image' => $image,
-            'og_title' => MetaText::limited($ogTitle, 65),
-            'og_description' => MetaText::limited($ogDescription, 160),
+            'og_title' => MetaText::limited($ogTitle, MetaText::TITLE_LIMIT),
+            'og_description' => MetaText::limited($ogDescription, MetaText::DESCRIPTION_LIMIT),
             'og_image' => $ogImage,
-            'twitter_title' => MetaText::limited($twitterTitle, 65),
-            'twitter_description' => MetaText::limited($twitterDescription, 160),
+            'twitter_title' => MetaText::limited($twitterTitle, MetaText::TITLE_LIMIT),
+            'twitter_description' => MetaText::limited($twitterDescription, MetaText::DESCRIPTION_LIMIT),
             'twitter_image' => $twitterImage,
             'canonical' => $canonical,
             'robots' => $robots,

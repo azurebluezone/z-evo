@@ -91,8 +91,10 @@
 Thumbs.db
 
 # Local database safety copies. These can hold customer rows and are not
-# source, so they stay on the machine that made them.
+# source, so they stay on the machine that made them. storage/backups holds the
+# pre-AI-migration dump, which also carries contacts and courier API rows.
 /backups/
+/storage/backups/
 /database/seeders/.db-backup-*.sql.gz
 # MySQL dumps that release scripts drop beside their gates. The products dump
 # under tools/verify/backups carries real catalogue rows, so it stays on the

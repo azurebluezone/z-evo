@@ -10,7 +10,7 @@
     <div class="card-header header-elements" data-admin-header>
         <div class="card-header-elements ms-auto">
             <div>
-                <h5 class="mb-0">Media Library</h5>
+                <h5 class="mb-0"></h5>
             </div>
             <div class="card-header-elements ms-auto">
                 <a href="{{ route('admin.media.create') }}" class="btn btn-primary btn-square">
@@ -60,11 +60,11 @@
             </div>
         </form>
 
-        <form method="POST" action="{{ route('admin.media.bulk') }}" id="mediaBulkForm" class="card d-none mb-3 border-primary" data-busy-form>
+        <form method="POST" action="{{ route('admin.media.bulk-delete') }}" id="mediaBulkForm" class="card d-none mb-3 border-primary" data-busy-form>
             @csrf
             <div class="card-body py-2 d-flex flex-wrap align-items-center gap-2">
                 <span class="fw-semibold me-auto"><span id="mediaBulkCount">0</span> selected</span>
-                <button type="submit" class="btn btn-sm btn-outline-danger"
+                <button type="submit" class="btn btn-sm btn-outline-danger" data-media-bulk-delete
                         onclick="return confirm('Delete the selected images? Images still used by a form are kept.')">
                     <i class="ri ri-delete-bin-line me-1"></i> Delete selected
                     <span class="spinner-border spinner-border-sm ms-1 d-none" role="status" aria-hidden="true"></span>
@@ -178,6 +178,22 @@
             <dd class="col-7" id="mediaDetailsDate"></dd>
             <dt class="col-5">Source</dt>
             <dd class="col-7" id="mediaDetailsSource"></dd>
+            <dt class="col-5">Stored path</dt>
+            <dd class="col-7 text-break" id="mediaDetailsPath"></dd>
+            <dt class="col-5">SHA-256</dt>
+            <dd class="col-7 text-break font-monospace small" id="mediaDetailsHash"></dd>
+            <dt class="col-5">Category</dt>
+            <dd class="col-7" id="mediaDetailsCategory"></dd>
+            <dt class="col-5">Uploaded by</dt>
+            <dd class="col-7" id="mediaDetailsUploader"></dd>
+            <dt class="col-5">Watermark</dt>
+            <dd class="col-7" id="mediaDetailsWatermark"></dd>
+            <dt class="col-5">Background</dt>
+            <dd class="col-7" id="mediaDetailsBackground"></dd>
+            <dt class="col-5">Original copy</dt>
+            <dd class="col-7 text-break" id="mediaDetailsOriginal"></dd>
+            <dt class="col-5">Last updated</dt>
+            <dd class="col-7" id="mediaDetailsUpdated"></dd>
         </dl>
 
         <form method="POST" action="" id="mediaDetailsForm">
