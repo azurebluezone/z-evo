@@ -15,6 +15,9 @@ exact commands used to publish a build.
 | Credential helper | `gh auth git-credential` (account `azurebluezone`) |
 | Line endings | `core.autocrlf` untouched; `core.fileMode=false` so a 777 file mode on a shared mount cannot create fake changes |
 
+`README.md` quotes the same remote. If the two ever disagree, this file is the
+contract and `README.md` is corrected to match it.
+
 The local checkout was initialised on top of the existing GitHub history
 rather than as an orphan repository:
 
@@ -53,7 +56,7 @@ session dump is hard to remove from a public repository.
 ## 3. Publishing a change
 
 ```bash
-cd ~/Desktop/today
+cd ~/Desktop/aitask
 git status                       # review, expect only intended paths
 git add -A
 git diff --cached --stat         # sanity-check the staged size and file list
@@ -95,23 +98,6 @@ without filtering noise:
 marker=$(bash scripts/check-git-release.sh 2>/dev/null)
 [ "$marker" = "GIT_RELEASE_OK" ] || exit 1
 ```
-
-## 5. Deploy notes
-
-The deploy target needs what git deliberately does not carry:
-
-```bash
-composer install --no-dev --optimize-autoloader
-npm install && npm run build
-cp .env.example .env && php artisan key:generate
-php artisan migrate --force
-php artisan storage:link           # recreates public/storage, which is ignored
-php artisan config:cache && php artisan route:cache && php artisan view:cache
-```
-
-Uploaded media under `public/uploads` and the report output under
-`storage/app/reports` are server-side data: back them up beforrison should include the server.
-
 
 ## 5. Deploy notes
 
